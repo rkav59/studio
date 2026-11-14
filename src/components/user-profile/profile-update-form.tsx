@@ -78,7 +78,7 @@ export function ProfileUpdateForm({ initialDisplayName, initialCountry, onUpdate
                 value={field.value}
                 onChange={(value) => form.setValue("country", value)}
                 placeholder="Select country..."
-                searchPlaceholder=""
+               
               />
               <FormMessage />
             </FormItem>
