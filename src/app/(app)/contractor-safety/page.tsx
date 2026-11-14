@@ -450,7 +450,7 @@ export default function ContractorSafetyPage() {
                                         <p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p>
                                         <p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p>
                                     </div>
-                                    <div className="flex gap-2 self-start sm:self-center shrink-0">
+                                    <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
                                         <Button variant="outline" size="sm" onClick={() => setViewingContractor(contractor)}><Eye className="mr-1 h-3 w-3" /> View</Button>
                                         <Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditContractor(contractor.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
