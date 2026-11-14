@@ -545,7 +545,7 @@ export default function RiskManagementPage() {
               <CardDescription>A register of manually identified hazards. These can be linked to risk assessments.</CardDescription>
           </div>
           <div className="flex w-full md:w-auto items-center gap-2">
-              <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input type="search" placeholder="Search hazards..." className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>
+              <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input type="search" placeholder="" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>
               <Tooltip>
                   <TooltipTrigger asChild><div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className="bg-red-500 hover:bg-red-600 text-white"><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
                   {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -597,7 +597,7 @@ export default function RiskManagementPage() {
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search assessments..."
+                        placeholder=""
                         className="pl-8 w-full sm:w-[250px]"
                         value={assessmentSearchTerm}
                         onChange={(e) => setAssessmentSearchTerm(e.target.value)}
