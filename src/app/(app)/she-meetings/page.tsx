@@ -590,7 +590,7 @@ export default function SheMeetingsPage() {
                         <p className="text-xs text-muted-foreground">Objective: {program.objective.substring(0, 100)}{program.objective.length > 100 ? '...' : ''}</p>
                         <p className={`text-xs font-semibold ${getProgramStatusColor(program.status)}`}>Status: {program.status}</p>
                       </div>
-                      <div className="flex gap-2 self-start sm:self-center shrink-0">
+                      <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
                         <Button variant="outline" size="sm" onClick={() => setViewingProgram(program)}>View</Button>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -652,7 +652,7 @@ export default function SheMeetingsPage() {
                     onChange={(e) => setMeetingSearchTerm(e.target.value)}
                 />
             </div>
-            <div className="flex gap-2 w-full sm:w-auto">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
              <Button onClick={handleDownloadMinutesTemplate} variant="outline" className="w-full">
                 <Download className="mr-2 h-4 w-4" /> Download Minutes Template
              </Button>
@@ -687,7 +687,7 @@ export default function SheMeetingsPage() {
                         <p className="text-xs text-muted-foreground">Actions: {meeting.actionItems.length} (Open: {meeting.actionItems.filter(ai => ai.status === 'Open' || ai.status === 'In Progress').length})</p>
                         {meeting.linkedProgramName && <p className="text-xs text-muted-foreground">Linked Program: {meeting.linkedProgramName}</p>}
                       </div>
-                      <div className="flex gap-2 self-start sm:self-center shrink-0">
+                      <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
                         <Button variant="outline" size="sm" onClick={() => setViewingMeeting(meeting)}>View</Button>
                         <Tooltip>
                             <TooltipTrigger asChild>
