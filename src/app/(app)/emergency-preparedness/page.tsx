@@ -235,7 +235,7 @@ export default function EmergencyPreparednessPage() {
       {pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
       
       <Card id="emergency-plans">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div><CardTitle>Emergency Plans</CardTitle><CardDescription>Manage emergency plans. Monitor review dates.</CardDescription></div>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -256,7 +256,7 @@ export default function EmergencyPreparednessPage() {
 
       <Separator className="my-8"/>
       <Card id="resource-inventory">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div><CardTitle>Resource Inventory</CardTitle><CardDescription>Track emergency equipment and check dates.</CardDescription></div>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -277,7 +277,7 @@ export default function EmergencyPreparednessPage() {
 
       <Separator className="my-8"/>
       <Card id="drill-logbook">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle>Mock Drill Logbook</CardTitle>
                 <CardDescription>Schedule, log, and review mock drills.</CardDescription>

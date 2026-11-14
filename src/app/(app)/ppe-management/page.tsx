@@ -437,7 +437,7 @@ export default function PpeManagementPage() {
       <Separator/>
 
       <Card id="ppe-inventory">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>PPE Inventory</CardTitle>
             <CardDescription>View and manage all PPE items, their status, and next inspection due dates.</CardDescription>
@@ -494,7 +494,7 @@ export default function PpeManagementPage() {
       <Separator />
 
       <Card id="issuance-log">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>PPE Issuance Log</CardTitle>
             <CardDescription>Track PPE issued to employees.</CardDescription>
@@ -543,7 +543,7 @@ export default function PpeManagementPage() {
       <Separator />
 
       <Card id="inspection-log">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-teal-600" />PPE Inspection Log</CardTitle>
             <CardDescription>Record and track inspections of PPE items.</CardDescription>
@@ -599,7 +599,7 @@ export default function PpeManagementPage() {
 
       {/* PPE Job Role Matrix Section */}
       <Card id="job-role-matrix">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-indigo-600" />PPE Job Role Matrix</CardTitle>
             <CardDescription>Define standard PPE requirements for different job roles.</CardDescription>
