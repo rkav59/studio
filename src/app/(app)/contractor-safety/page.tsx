@@ -418,7 +418,7 @@ export default function ContractorSafetyPage() {
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search contractors..."
+                        placeholder=""
                         className="pl-8 w-full sm:w-[250px]"
                         value={contractorSearchTerm}
                         onChange={(e) => setContractorSearchTerm(e.target.value)}
@@ -501,7 +501,7 @@ export default function ContractorSafetyPage() {
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search job cards..."
+                        placeholder=""
                         className="pl-8 w-full sm:w-[250px]"
                         value={jobCardSearchTerm}
                         onChange={(e) => setJobCardSearchTerm(e.target.value)}
@@ -591,7 +591,7 @@ export default function ContractorSafetyPage() {
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
-                        placeholder="Search PTWs..."
+                        placeholder=""
                         className="pl-8 w-full sm:w-[250px]"
                         value={ptwSearchTerm}
                         onChange={(e) => setPtwSearchTerm(e.target.value)}
