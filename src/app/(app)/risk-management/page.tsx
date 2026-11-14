@@ -755,7 +755,7 @@ export default function RiskManagementPage() {
                             <p className={`flex items-center gap-1 font-semibold ${statusColor}`}>Status:</p>
                           </div>
                         </div>
-                        <div className="flex gap-2 self-start sm:self-center shrink-0">
+                        <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
                           <Select
                             value={control.status}
                             onValueChange={(newStatus: Required<RiskAssessmentControl>['status']) => {

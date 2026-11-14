@@ -676,7 +676,7 @@ export default function TrainingCompetencePage() {
                           <h4 className="font-semibold text-lg">{record.employeeName}</h4>
                           <p className="text-sm text-primary">{getCourseName(record.courseId)}</p>
                         </div>
-                        <div className="flex gap-2 self-start sm:self-center shrink-0">
+                        <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
                            <Tooltip>
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
