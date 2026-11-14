@@ -582,7 +582,7 @@ export default function SheqAuditPage() {
           
             <Card id="completed-audits" className="shadow-card mt-6">
               <CardHeader>
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+                <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <CardTitle className="flex items-center gap-2"><CheckSquare className="h-6 w-6 text-primary"/>Completed/Closed Audits</CardTitle>
                         <CardDescription>Review recent past audit records. Older audits are automatically archived.</CardDescription>

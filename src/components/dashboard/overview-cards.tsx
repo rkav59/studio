@@ -258,7 +258,7 @@ function KpiCard({ title, value, valueSuffix = "", kpiKey, threshold, targetDire
 
   return (
     <Card onClick={handleCardClick} className="cursor-pointer hover:shadow-lg transition-shadow duration-200 flex flex-col">
-      <CardHeader className="flex flex-row items-start justify-between space-y-0 pb-2">
+      <CardHeader className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between space-y-0 pb-2">
         <CardTitle className="text-sm font-medium min-h-[40px] flex items-center">{title}</CardTitle>
         {hasThreshold && (
             <p className="text-xs text-muted-foreground font-bold">{threshold}</p>
@@ -426,7 +426,7 @@ export function OverviewCards({ kpiThresholds, kpiVisibility, isLoadingSettings 
       <div className="grid gap-2 auto-rows-fr [grid-template-columns:repeat(auto-fill,minmax(240px,1fr))]">
         {[...Array(Object.keys(kpiInfoMap).length)].map((_, i) => (
             <Card key={`skl-${i}`} className="flex flex-col justify-between">
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between space-y-0 pb-2">
                     <KpiLoader className="h-6 w-6 animate-spin text-muted-foreground/50" />
                 </CardHeader>
                 <CardContent className="flex-grow flex flex-col items-center justify-center">

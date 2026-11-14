@@ -408,7 +408,7 @@ export default function ContractorSafetyPage() {
 
       {/* Contractor Management Section */}
       <Card id="contractor-register">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Contractor Register</CardTitle>
                 <CardDescription>Manage contractor information, vetting status, and inductions.</CardDescription>
@@ -491,7 +491,7 @@ export default function ContractorSafetyPage() {
 
       {/* Job Card Section */}
       <Card id="job-cards">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-6 w-6 text-indigo-500"/>Job Cards</CardTitle>
                 <CardDescription>Manage general work authorizations and safety checks.</CardDescription>
@@ -581,7 +581,7 @@ export default function ContractorSafetyPage() {
 
       {/* Permit to Work (PTW) Section */}
       <Card id="ptw-log">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><FileText className="h-6 w-6 text-accent"/>Permit to Work (PTW) Log</CardTitle>
                 <CardDescription>Manage PTWs and linked on-site supervision records.</CardDescription>

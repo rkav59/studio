@@ -475,7 +475,7 @@ export default function RiskManagementPage() {
 
     {/* Incident Log Section */}
     <Card id="incident-log" className="shadow-card">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2">Incident Log</CardTitle>
                 <CardDescription>Record and track all workplace incidents, near misses, and hazards.</CardDescription>
@@ -539,7 +539,7 @@ export default function RiskManagementPage() {
     
     {/* Manual Hazard Log Section */}
     <Card id="manual-hazard-log" className="shadow-card">
-      <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+      <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
               <CardTitle className="flex items-center gap-2">Hazard Log</CardTitle>
               <CardDescription>A register of manually identified hazards. These can be linked to risk assessments.</CardDescription>
@@ -587,7 +587,7 @@ export default function RiskManagementPage() {
 
       {/* Manual Risk Assessments Section */}
        <Card id="manual-risk-assessments" className="shadow-card">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2">Risk Assessments</CardTitle>
                 <CardDescription>A log of all conducted manual risk assessments.</CardDescription>

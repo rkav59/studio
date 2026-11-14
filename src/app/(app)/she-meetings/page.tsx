@@ -428,7 +428,7 @@ export default function SheMeetingsPage() {
       {/* Reminders Section */}
       <div id="reminders-section" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+          <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="flex items-center gap-2">Upcoming Meetings (Next {UPCOMING_MEETING_DAYS_THRESHOLD} Days)</CardTitle>
             <Button variant="ghost" size="icon" onClick={handleRefreshUpcomingMeetings} disabled={isRefreshingUpcomingMeetings} title="Refresh Upcoming Meetings">
                 {isRefreshingUpcomingMeetings ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -456,7 +456,7 @@ export default function SheMeetingsPage() {
         </Card>
 
         <Card>
-          <CardHeader className="flex flex-row items-start justify-between">
+          <CardHeader className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">Pending & Overdue Action Items</CardTitle>
               <CardDescription>A summary of open action items that are overdue or due soon.</CardDescription>
@@ -560,7 +560,7 @@ export default function SheMeetingsPage() {
 
       {/* SHE Programs Section */}
       <Card id="she-programs">
-        <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-2">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">SHE Programs</CardTitle>
             <CardDescription>Manage ongoing and planned SHE initiatives and campaigns.</CardDescription>

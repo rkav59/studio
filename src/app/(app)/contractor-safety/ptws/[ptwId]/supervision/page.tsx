@@ -168,7 +168,7 @@ export default function PtwSupervisionListPage() {
       </div>
 
       <Card>
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Supervision Log</CardTitle>
             <CardDescription>Manage on-site supervision and performance for this Permit to Work.</CardDescription>

@@ -110,7 +110,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
   return (
     <Card className="shadow-card">
       <CardHeader>
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-2">
+        <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle>Audit Program</CardTitle>
                 <CardDescription>Schedule new audits and manage upcoming ones.</CardDescription>
