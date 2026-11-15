@@ -228,9 +228,6 @@ export default function HealthMonitoringPage() {
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
           <HeartPulse className="h-8 w-8"/> Proactive Health Management
         </h1>
-        <p className="text-muted-foreground">
-          Monitor occupational health, exposure data, medical screenings, and wellness. This module facilitates health monitoring including SEGs, IH sampling, medical tests, and wellness programs. Data is stored in Supabase PostgreSQL.
-        </p>
       </div>
 
        <Card>

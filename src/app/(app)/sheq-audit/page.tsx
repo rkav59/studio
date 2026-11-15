@@ -541,12 +541,6 @@ export default function SheqAuditPage() {
                   AI Audit Insights
               </Button>
             </div>
-            <p className="text-muted-foreground">Ensure compliance and drive continuous improvement across SHEQ. Data now in PostgreSQL.</p>
-            <p className="text-muted-foreground">
-                This module facilitates the planning, execution, and tracking of SHEQ audits, with all data stored in Supabase PostgreSQL.
-                Select from default or custom checklist templates. During execution, customize items, log responsible persons, multiple observations, and comments. Document non-conformances with CAPA details.
-                Checklist items now include fields for audit criteria and evidence gathering to align with ISO 19011 principles.
-            </p>
           </div>
 
            <Card>

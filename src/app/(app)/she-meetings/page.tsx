@@ -405,9 +405,6 @@ export default function SheMeetingsPage() {
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
           <CalendarRange className="h-8 w-8"/> SHE Meetings & Programs
         </h1>
-        <p className="text-muted-foreground">
-          Organize, track, and manage safety, health, and environmental initiatives and communication. Data stored in PostgreSQL.
-        </p>
       </div>
       
        <Card>

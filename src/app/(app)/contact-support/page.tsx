@@ -15,7 +15,6 @@ export default function ContactSupportPage() {
       <div className="text-center">
         <Phone className="mx-auto h-12 w-12 text-primary mb-3" />
         <h1 className="text-3xl font-bold tracking-tight font-headline">Contact Support</h1>
-        <p className="text-muted-foreground">We're here to help. Reach out to us with your questions or issues.</p>
       </div>
 
       <Card className="shadow-card">

@@ -119,7 +119,6 @@ export default function UserProfilePage() {
     <div className="space-y-8 max-w-4xl mx-auto">
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight font-headline">User Profile</h1>
-        <p className="text-muted-foreground">Manage your account settings and preferences.</p>
       </div>
 
       <Card className="shadow-card">
