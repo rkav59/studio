@@ -4,7 +4,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Edit2, Trash2, Copy, Eye, Library, Lock, Loader2 } from "lucide-react";
+import { PlusCircle, Edit2, Trash2, Copy, Eye, Library, Lock, Loader2, Download } from "lucide-react";
 import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
 import { TemplateForm } from "@/components/checklist-templates/template-form";
 import { defaultChecklistTemplates } from '@/lib/checklist-templates';
@@ -211,6 +211,28 @@ export default function ChecklistTemplatesPage() {
       </div>
       
       <Separator />
+
+      <Card className="shadow-card">
+        <CardHeader>
+          <CardTitle>Excel checklists</CardTitle>
+          <CardDescription>
+            Six worksheets covering OH&amp;S, environmental, construction, mining IMS,
+            office safety and custom inspections, with response dropdowns, action
+            tracking and automatic summaries.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Button asChild variant="outline" className="w-full sm:w-auto">
+            <a
+              href="/downloads/SHEiQpro_Professional_Checklists.xlsx"
+              download="SHEiQpro_Professional_Checklists.xlsx"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              Download Excel checklists
+            </a>
+          </Button>
+        </CardContent>
+      </Card>
 
       {allTemplates.length === 0 && !defaultChecklistTemplates.length ? (
         <p className="text-muted-foreground text-center py-8">No checklist templates available. Click "Create New Template" to start.</p>
