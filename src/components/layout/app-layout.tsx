@@ -149,7 +149,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
       <Dialog open={searchOpen} onClose={() => setSearchOpen(false)} fullWidth maxWidth="xs">
         <DialogTitle>Find a page</DialogTitle>
         <DialogContent>
-          <Autocomplete options={nav} getOptionLabel={option => option.label} onChange={(_, option) => { if (option) { setSearchOpen(false); router.push(option.href); } }} renderInput={params => <TextField {...params} autoFocus sx={{ mt: 1 }} />} />
+          <Autocomplete options={nav} getOptionLabel={option => option.label} onChange={(_, option) => { if (option) { setSearchOpen(false); router.push(option.href); } }} renderInput={params => <TextField {...params} autoFocus inputProps={{ ...params.inputProps, "aria-label": "Find a page" }} sx={{ mt: 1 }} />} />
         </DialogContent>
       </Dialog>
       <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 3, lg: 4 }, pt: { xs: 3, md: 4 }, pb: 6 }}>

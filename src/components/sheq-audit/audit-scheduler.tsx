@@ -120,6 +120,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
                         type="search"
+                        aria-label="Search planned audits"
                        
                         className="pl-8 w-full sm:w-[250px]"
                         value={searchTerm}
