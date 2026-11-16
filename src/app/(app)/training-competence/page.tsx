@@ -331,9 +331,6 @@ export default function TrainingCompetencePage() {
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
           <BookUser className="h-8 w-8"/> Training & Competence
         </h1>
-        <p className="text-muted-foreground mt-2">
-            This module allows you to build a course catalog, define training needs by job role, and maintain training records for employees.
-        </p>
       </div>
       
        <Card>

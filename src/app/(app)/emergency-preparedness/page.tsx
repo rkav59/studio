@@ -208,9 +208,6 @@ export default function EmergencyPreparednessPage() {
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
           <Siren className="h-8 w-8"/> Emergency Preparedness
         </h1>
-        <p className="text-muted-foreground">
-          This module assists in creating emergency plans, managing resources, and tracking drills to ensure readiness for any situation. All data is stored securely in Supabase PostgreSQL.
-        </p>
       </div>
 
        <Card>

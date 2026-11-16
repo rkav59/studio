@@ -204,9 +204,6 @@ export default function ChecklistTemplatesPage() {
           <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
             <Library className="h-8 w-8" /> Checklist Template Library
           </h1>
-          <p className="text-muted-foreground mt-1">
-            Manage your reusable checklist templates. System templates can be copied. Custom templates are stored in PostgreSQL.
-          </p>
         </div>
         <Button onClick={handleCreateNew} className="bg-primary hover:bg-primary/90">
           <PlusCircle className="mr-2 h-4 w-4" /> Create New Template

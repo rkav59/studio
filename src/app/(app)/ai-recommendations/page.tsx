@@ -18,10 +18,6 @@ export default function AiRecommendationsPage() {
         <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
           <Sparkles className="h-7 w-7 text-primary" aria-hidden="true" /> AI Safety Hub
         </h1>
-        <p className="max-w-3xl text-sm leading-relaxed text-muted-foreground">
-          One place for SHEQ assistance. Each specialist tool opens in its existing workflow,
-          so your records, reviews and approvals remain in their proper modules.
-        </p>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Specialist AI tools">

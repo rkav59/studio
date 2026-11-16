@@ -70,7 +70,6 @@ export default function FaqPage() {
       <div className="text-center">
         <HelpCircle className="mx-auto h-12 w-12 text-primary mb-3" />
         <h1 className="text-3xl font-bold tracking-tight font-headline">Frequently Asked Questions</h1>
-        <p className="text-muted-foreground">Find answers to common questions about SHEiQpro.</p>
       </div>
 
       <Card className="shadow-card">

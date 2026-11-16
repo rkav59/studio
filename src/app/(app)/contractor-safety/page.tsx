@@ -347,9 +347,6 @@ export default function ContractorSafetyPage() {
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
           <ListChecks className="h-8 w-8"/> Contractor Safety
         </h1>
-        <p className="text-muted-foreground">
-          Oversee contractor vetting, inductions, Permits-to-Work (PTW), and on-site supervision.
-        </p>
          <Alert variant="info" className="!mt-4">
             <ShieldAlert className="h-4 w-4" />
             <AlertTitle>Data Storage & Security</AlertTitle>

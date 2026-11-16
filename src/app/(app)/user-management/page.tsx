@@ -153,7 +153,6 @@ export default function UserManagementPage() {
         <div className="space-y-6">
             <div className="space-y-2">
                 <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2"><Users className="h-8 w-8"/> User Management</h1>
-                <p className="text-muted-foreground">Invite and manage users in your organization. Roles determine which records users can create or update.</p>
             </div>
             <Alert><Mail className="h-4 w-4" /><AlertTitle>Organisation invitations</AlertTitle><AlertDescription>Invited colleagues join using a verified email address. Invitations expire after seven days.</AlertDescription></Alert>
             <Card>
