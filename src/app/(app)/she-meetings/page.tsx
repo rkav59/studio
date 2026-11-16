@@ -641,7 +641,7 @@ export default function SheMeetingsPage() {
           <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto md:self-end">
              <div className="relative w-full sm:w-auto">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
+                <Input aria-label="Search SHE meetings"
                     type="search"
                    
                     className="pl-8 w-full sm:w-[250px]"

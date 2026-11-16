@@ -413,7 +413,7 @@ export default function ContractorSafetyPage() {
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
+                    <Input aria-label="Search contractors"
                         type="search"
                        
                         className="pl-8 w-full sm:w-[250px]"
@@ -496,7 +496,7 @@ export default function ContractorSafetyPage() {
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
+                    <Input aria-label="Search job cards"
                         type="search"
                        
                         className="pl-8 w-full sm:w-[250px]"
@@ -586,7 +586,7 @@ export default function ContractorSafetyPage() {
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
+                    <Input aria-label="Search permits to work"
                         type="search"
                        
                         className="pl-8 w-full sm:w-[250px]"

@@ -25,6 +25,7 @@ interface ComboboxProps {
   onChange: (value: string) => void;
   placeholder?: string;
   searchPlaceholder?: string;
+  searchLabel?: string;
 }
 
 export function Combobox({
@@ -33,6 +34,7 @@ export function Combobox({
   onChange,
   placeholder = "Select an option...",
   searchPlaceholder = "Search...",
+  searchLabel = "Search options",
 }: ComboboxProps) {
   const [open, setOpen] = React.useState(false)
 
@@ -52,8 +54,8 @@ export function Combobox({
         </Button>
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
-        <Command>
-          <CommandInput placeholder={searchPlaceholder} />
+        <Command label={searchLabel}>
+          <CommandInput placeholder={searchPlaceholder} aria-label={searchLabel} />
           <CommandEmpty>No option found.</CommandEmpty>
           <CommandList>
             <CommandGroup>
