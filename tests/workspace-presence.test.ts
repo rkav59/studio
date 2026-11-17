@@ -20,7 +20,7 @@ test("workspace presence enforces tenant isolation, session cleanup and expiry",
       ('${alice}','aaaaaaaa-0000-4000-8000-000000000000','Alice','admin',true),
       ('${bob}','aaaaaaaa-0000-4000-8000-000000000000','Bob','visitor',true),
       ('${outsider}','bbbbbbbb-0000-4000-8000-000000000000','Other tenant','admin',true);`);
-    await db.exec(readFileSync("supabase/migrations/202611170001_workspace_presence.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261117114601_workspace_presence.sql", "utf8"));
     const asUser = async (id: string) => db.exec(`reset role;set role authenticated;select set_config('request.jwt.claim.sub','${id}',false);`);
     const beat = async (session: string, connected = true) => db.query("select public.workspace_heartbeat($1,$2)", [session, connected]);
     const members = async () => (await db.query<{ id: string; online: boolean }>("select * from public.workspace_members()")).rows;
