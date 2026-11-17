@@ -65,7 +65,7 @@ function SideNav({ currentPath, userProfile, close, signOut }: {
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "#FFFFFF", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
       <SheiqproLogo className="h-9 w-9 text-[#0075FF]" />
-      <Box><Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary" }}>{branding.data?.name || "Safety intelligence"}</Typography></Box>
+      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{branding.data?.name || "Safety intelligence"}</Typography></Box>
     </Box>
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #0075FF", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {

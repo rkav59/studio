@@ -73,8 +73,8 @@ function changeLabel(now: number, before: number) {
   return (change > 0 ? "+" : "") + change + "% vs prior period";
 }
 function SurfaceHeading({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
-  return <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1} sx={{ mb: 2.5 }}>
-    <Box sx={{ minWidth: 0 }}><Typography variant="h6">{title}</Typography>{subtitle && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}</Box>
+  return <Stack direction="row" useFlexGap flexWrap="wrap" justifyContent="space-between" alignItems="flex-start" spacing={1} sx={{ mb: 2.5 }}>
+    <Box sx={{ minWidth: 0, flex: "1 1 180px" }}><Typography variant="h6">{title}</Typography>{subtitle && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}</Box>
     {action}
   </Stack>;
 }
