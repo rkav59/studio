@@ -10,6 +10,13 @@ html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDi
 }
 html[data-workspace-text="large"] .MuiChip-root { height: auto; min-height: 32px; }
 html[data-workspace-text="large"] .MuiChip-label { white-space: normal; }
+html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper) :is(.ui-button, .MuiButton-root) {
+  white-space: normal;
+  max-width: 100%;
+  min-width: 44px;
+  flex-shrink: 1;
+}
+html[data-workspace-text="large"] .ui-button > div { min-width: 0; max-width: 100%; white-space: normal; }
 html[data-workspace-density="compact"] .workspace-content .MuiCardContent-root { padding: 16px !important; }
 html[data-workspace-density="compact"] .workspace-content .MuiTableCell-root { padding: 8px 12px !important; }
 html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .MuiDialog-root) *,
