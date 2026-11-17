@@ -19,8 +19,9 @@ export function NotificationCentre() {
     <IconButton aria-label="Open notifications" aria-haspopup="dialog" onClick={() => { setNow(new Date()); setOpen(true); }}>
       <Badge badgeContent={error || quiet ? 0 : events.length} color="primary" max={99}><NotificationsNoneRounded /></Badge>
     </IconButton>
-    <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm">
-      <DialogTitle sx={{ pr: 8 }}>Notifications<IconButton aria-label="Close notifications" onClick={() => setOpen(false)} sx={{ position: "absolute", right: 8, top: 8 }}><CloseRounded /></IconButton></DialogTitle>
+    <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm" aria-labelledby="notification-centre-title">
+      <DialogTitle id="notification-centre-title" sx={{ pr: 8 }}>Notifications</DialogTitle>
+      <IconButton aria-label="Close notifications" onClick={() => setOpen(false)} sx={{ position: "absolute", right: 8, top: 8 }}><CloseRounded /></IconButton>
       <DialogContent><Stack spacing={2}>
         {error ? <Alert severity="warning">Your preferences could not be loaded. Check Settings before changing your reminders.</Alert> : !preferences.notifications.enabled ? <Alert severity="info">In-app event reminders are turned off.</Alert> : <>
           {quiet && <Alert severity="info">Quiet hours are active. The reminder badge is muted; you can still view your upcoming events here.</Alert>}

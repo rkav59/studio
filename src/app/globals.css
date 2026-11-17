@@ -3,7 +3,7 @@
 @tailwind components;
 @tailwind utilities;
 
-html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper) :is(p, label, input, textarea, select, button, td, th, .MuiTypography-body1, .MuiTypography-body2, .MuiTypography-caption, .MuiListItemText-primary, .MuiChip-label) {
+html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper, .MuiPopover-paper, .MuiAutocomplete-popper) :is(p, label, input, textarea, select, button, td, th, .MuiTypography-body1, .MuiTypography-body2, .MuiTypography-caption, .MuiListItemText-primary, .MuiChip-label, .MuiSelect-select, .MuiMenuItem-root, .MuiAutocomplete-option) {
   font-size: 18px !important;
   line-height: 1.5 !important;
   overflow-wrap: anywhere;
