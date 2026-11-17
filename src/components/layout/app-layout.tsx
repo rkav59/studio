@@ -24,6 +24,7 @@ import { useToast } from "@/hooks/use-toast";
 import { VisionThemeProvider, visionColors } from "@/components/dashboard/vision-theme";
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 import { OrganisationPanel } from "@/components/layout/organisation-panel";
+import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 
 const width = 264;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
@@ -97,6 +98,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
+  const presence = useWorkspacePresence(user?.uid, userProfile?.organizationId);
   const fixedHub = useMediaQuery("(min-width:1440px)");
   const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || userProfile?.role === "admin");
   const current = nav.find(n => pathname === n.href || pathname.startsWith(n.href + "/"));
@@ -163,7 +165,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
       PaperProps={{ id: "organisation-hub", component: "aside", "aria-label": "Organisation hub" }}
       sx={{ "& .MuiDrawer-paper": { width: 320, maxWidth: "100vw", boxSizing: "border-box", height: "100dvh", borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
       {!fixedHub && <Box sx={{ display: "flex", justifyContent: "flex-end", p: 1 }}><IconButton aria-label="Close organisation hub" onClick={() => setHubOpen(false)} sx={{ minHeight: 44, minWidth: 44 }}><CloseRounded /></IconButton></Box>}
-      {(fixedHub || hubOpen) && <OrganisationPanel onNavigate={() => setHubOpen(false)} />}
+      {(fixedHub || hubOpen) && <OrganisationPanel presence={presence} onNavigate={() => setHubOpen(false)} />}
     </Drawer>
   </Box>;
 }
