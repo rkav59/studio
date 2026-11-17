@@ -14,6 +14,6 @@ test("provider errors are detected in query or fragment", () => {
 });
 
 test("pending invitations keep their token after Google sign in", () => {
-  assert.equal(postSignInPath(null), "/dashboard");
+  assert.equal(postSignInPath(null), "/workspace");
   assert.equal(postSignInPath("a&b"), "/join?token=a%26b");
 });

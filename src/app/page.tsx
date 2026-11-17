@@ -13,7 +13,7 @@ export default function HomePage() {
   useEffect(() => {
     if (!isAuthenticating) {
       if (user) {
-        router.replace('/dashboard');
+        router.replace('/workspace');
       } else {
         router.replace('/sign-in');
       }

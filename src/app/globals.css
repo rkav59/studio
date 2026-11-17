@@ -3,6 +3,24 @@
 @tailwind components;
 @tailwind utilities;
 
+html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper) :is(p, label, input, textarea, select, button, td, th, .MuiTypography-body1, .MuiTypography-body2, .MuiTypography-caption, .MuiListItemText-primary, .MuiChip-label) {
+  font-size: 18px !important;
+  line-height: 1.5 !important;
+  overflow-wrap: anywhere;
+}
+html[data-workspace-text="large"] .MuiChip-root { height: auto; min-height: 32px; }
+html[data-workspace-text="large"] .MuiChip-label { white-space: normal; }
+html[data-workspace-density="compact"] .workspace-content .MuiCardContent-root { padding: 16px !important; }
+html[data-workspace-density="compact"] .workspace-content .MuiTableCell-root { padding: 8px 12px !important; }
+html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .MuiDialog-root) *,
+html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .MuiDialog-root) *::before,
+html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .MuiDialog-root) *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
+
 @layer base {
   :root {
     --font-app: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;

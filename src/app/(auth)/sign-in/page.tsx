@@ -23,7 +23,7 @@ export default function SignInPage() {
     e.preventDefault(); setError(""); setNotice("");
     if (!emailSchema.safeParse(email.trim()).success) { setError("Enter a valid email address."); return; }
     setBusy(true);
-    try { await signIn(email.trim(), password); router.replace(sessionStorage.getItem("sheiq-invitation") ? "/join" : "/dashboard"); }
+    try { await signIn(email.trim(), password); router.replace(sessionStorage.getItem("sheiq-invitation") ? "/join" : "/workspace"); }
     catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   async function reset() {

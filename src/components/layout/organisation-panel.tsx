@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
+import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
+import { useWorkspaceAgenda } from "@/hooks/use-workspace-agenda";
 import { Alert, Avatar, Box, Button, Chip, Divider, Skeleton, Stack, TextField, Typography } from "@mui/material";
 import { BusinessOutlined, CalendarMonthOutlined, GroupsOutlined } from "@mui/icons-material";
 import { useAuth } from "@/contexts/auth-context";
 import type { useWorkspacePresence } from "@/hooks/use-workspace-presence";
-import { db, getSupabase } from "@/lib/supabase/client";
-import { collection, getDocs, query, where } from "@/lib/supabase/records";
 import { toIso } from "@/lib/supabase/serialization";
-import type { SheMeeting, SheProgram } from "@/lib/types";
 
 const wrap = { overflowWrap: "anywhere" } as const;
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -21,29 +20,9 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
   const { user, userProfile } = useAuth();
   const orgId = userProfile?.organizationId;
   const [filter, setFilter] = useState("");
-  const organization = useQuery({
-    queryKey: ["workspace-organization", orgId, user?.uid],
-    enabled: !!orgId && !!user,
-    queryFn: async () => {
-      const { data, error } = await getSupabase().from("organizations").select("id,name,created_at").eq("id", orgId!).single();
-      if (error) throw error;
-      return data as { id: string; name: string; created_at: string };
-    },
-    staleTime: 60_000,
-  });
-  const agenda = useQuery({
-    queryKey: ["workspace-agenda", orgId, user?.uid],
-    enabled: !!orgId && !!user,
-    refetchInterval: 60_000,
-    queryFn: async () => {
-      const read = async <T,>(name: string) => {
-        const result = await getDocs(query(collection(db, name), where("organizationId", "==", orgId)));
-        return result.docs.map(d => ({ ...d.data(), id: d.id }) as T);
-      };
-      const [programs, meetings] = await Promise.all([read<SheProgram>("shePrograms"), read<SheMeeting>("sheMeetings")]);
-      return { programs, meetings };
-    },
-  });
+  const { preferences } = useWorkspacePreferences();
+  const organization = useOrganisationBranding();
+  const agenda = useWorkspaceAgenda(preferences.hub.programmes);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const programs = (agenda.data?.programs ?? []).filter(p => ["Planned", "Ongoing"].includes(p.status))
     .sort((a, b) => Date.parse(toIso(a.startDate)) - Date.parse(toIso(b.startDate))).slice(0, 3);
@@ -60,12 +39,13 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
     <Box>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}><BusinessOutlined color="primary" /><Typography component="h2" fontWeight={800} fontSize={17}>Organisation hub</Typography></Stack>
       {organization.isPending ? <Skeleton height={48} /> : organization.isError ? <Alert severity="warning">Organisation details unavailable.</Alert> : <>
-        <Typography fontWeight={750}>{organization.data?.name}</Typography>
+        <Stack direction="row" spacing={1.5} alignItems="center">{organization.data?.logo_data_uri && <Avatar variant="rounded" src={organization.data.logo_data_uri} alt="Organisation logo" sx={{ flexShrink: 0, "& img": { objectFit: "contain" } }} />}<Typography fontWeight={750}>{organization.data?.name}</Typography></Stack>
+        {organization.data?.tagline && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{organization.data.tagline}</Typography>}
         <Typography variant="caption" color="text.secondary" component="p">Organisation ID: {orgId}</Typography>
         <Typography variant="caption" color="text.secondary">Your role: {userProfile?.role.replaceAll("_", " ")}</Typography>
       </>}
     </Box>
-    <Divider />
+    {preferences.hub.programmes && <><Divider />
     <Box component="section" aria-label="Programmes and events">
       <SectionTitle><CalendarMonthOutlined sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />Programmes & events</SectionTitle>
       {agenda.isPending ? <Skeleton height={110} /> : agenda.isError ? <Alert severity="warning">Programmes and events could not be loaded.</Alert> : <Stack spacing={1.25}>
@@ -83,8 +63,8 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
       </Stack>}
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1 }}>Shows records you have permission to view.</Typography>
       <Button component={Link} href="/she-meetings" onClick={onNavigate} fullWidth sx={{ minHeight: 44, mt: 1 }}>View programmes & events</Button>
-    </Box>
-    <Divider />
+    </Box></>}
+    {preferences.hub.users && <><Divider />
     <Box component="section" aria-label="Organisation members">
       <SectionTitle><GroupsOutlined sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />Organisation users</SectionTitle>
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1.5 }}>
@@ -99,6 +79,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
         </Stack>)}</Stack>
         {!members.length && <Typography variant="body2" color="text.secondary">{filter ? "No matching users." : "No members available."}</Typography>}
       </Box>}
-    </Box>
+    </Box></>}
   </Stack>;
 }
+
