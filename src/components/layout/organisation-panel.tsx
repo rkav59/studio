@@ -76,7 +76,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
         </Box>)}
         {meetings.map(m => <Box key={m.id} sx={{ p: 1.5, bgcolor: "action.hover", borderRadius: 2 }}>
           <Typography fontWeight={650} fontSize={13}>{m.title}</Typography>
-          <Typography variant="caption" color="text.secondary" component="p">{dateLabel(m.meetingDate)} � {m.meetingType}</Typography>
+          <Typography variant="caption" color="text.secondary" component="p">{dateLabel(m.meetingDate)} | {m.meetingType}</Typography>
           <Typography variant="caption" color="text.secondary">{m.locationOrPlatform}</Typography>
         </Box>)}
         {!programs.length && !meetings.length && <Typography variant="body2" color="text.secondary">No active programmes or upcoming events available.</Typography>}
@@ -88,7 +88,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
     <Box component="section" aria-label="Organisation members">
       <SectionTitle><GroupsOutlined sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />Organisation users</SectionTitle>
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1.5 }}>
-        {presence.available ? `${(presence.data ?? []).filter(m => m.online).length} online � ${(presence.data ?? []).filter(m => !m.online).length} offline` : "Presence unavailable"}
+        {presence.available ? `${(presence.data ?? []).filter(m => m.online).length} online | ${(presence.data ?? []).filter(m => !m.online).length} offline` : "Presence unavailable"}
       </Typography>
       <TextField fullWidth value={filter} onChange={e => setFilter(e.target.value)} inputProps={{ "aria-label": "Filter organisation users" }} sx={{ mb: 1.5, "& input": { fontSize: 16 } }} />
       {presence.isPending ? <Skeleton height={100} /> : presence.isError ? <Alert severity="info">The member directory is unavailable. Please try again later.</Alert> : <Box role="region" aria-label="Organisation user list" tabIndex={0} sx={{ maxHeight: 320, overflowY: "auto" }}>
