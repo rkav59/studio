@@ -638,25 +638,25 @@ export default function SheMeetingsPage() {
               Schedule upcoming meetings, including agenda and attendees. After meetings, update them to log minutes, track outcomes, and manage action items.
             </p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-2 w-full md:w-auto md:self-end">
-             <div className="relative w-full sm:w-auto">
+          <div className="flex flex-wrap gap-2 w-full min-w-0">
+             <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input aria-label="Search SHE meetings"
                     type="search"
                    
-                    className="pl-8 w-full sm:w-[250px]"
+                    className="pl-8 w-full"
                     value={meetingSearchTerm}
                     onChange={(e) => setMeetingSearchTerm(e.target.value)}
                 />
             </div>
-            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
-             <Button onClick={handleDownloadMinutesTemplate} variant="outline" className="w-full">
+            <div className="flex w-full max-w-full flex-wrap gap-2 sm:w-auto">
+             <Button onClick={handleDownloadMinutesTemplate} variant="outline" className="flex-1 min-w-0 whitespace-normal h-auto min-h-11">
                 <Download className="mr-2 h-4 w-4" /> Download Minutes Template
              </Button>
             <Tooltip>
               <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}>
-                    <Button onClick={() => canCreate && handleOpenNewMeetingForm()} disabled={!canCreate} className="bg-primary hover:bg-primary/90 text-primary-foreground w-full">
+                <div tabIndex={0} className={cn("flex-1 min-w-0", !canCreate && "cursor-not-allowed")}>
+                    <Button onClick={() => canCreate && handleOpenNewMeetingForm()} disabled={!canCreate} className="bg-primary hover:bg-primary/90 text-primary-foreground w-full whitespace-normal h-auto min-h-11">
                         <PlusCircle className="mr-2 h-4 w-4" /> Schedule New Meeting
                     </Button>
                 </div>
