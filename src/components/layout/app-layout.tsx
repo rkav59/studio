@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   AppBar, Autocomplete, Avatar, Box, Breadcrumbs, Dialog, DialogContent, DialogTitle, Divider, Drawer, IconButton,
   List, ListItemButton, ListItemIcon, ListItemText, TextField, Toolbar, Tooltip,
-  Typography, InputAdornment,
+  Typography, InputAdornment, useMediaQuery,
 } from "@mui/material";
 import {
   AdminPanelSettingsOutlined, AutoAwesomeOutlined,
@@ -23,6 +23,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { VisionThemeProvider, visionColors } from "@/components/dashboard/vision-theme";
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
+import { OrganisationPanel } from "@/components/layout/organisation-panel";
 
 const width = 264;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
@@ -95,6 +96,8 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [hubOpen, setHubOpen] = useState(false);
+  const fixedHub = useMediaQuery("(min-width:1440px)");
   const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || userProfile?.role === "admin");
   const current = nav.find(n => pathname === n.href || pathname.startsWith(n.href + "/"));
   const title = current?.label ?? "Workspace";
@@ -116,11 +119,11 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         {contents(() => {})}
       </Drawer>
     </Box>
-    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "@media (min-width:1440px)": { mr: "320px" } }}>
       <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "rgba(248,249,250,0.94)", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: "1px solid #EEF1F5" }}>
-        <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 } }}>
+        <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
-          <Box sx={{ flex: 1, minWidth: 0 }}>
+          <Box sx={{ flex: 1, minWidth: 80 }}>
             <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "#9AA6B8" } }}>
               <Typography>Workspace</Typography><Typography>{title}</Typography>
             </Breadcrumbs>
@@ -138,7 +141,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           />
           <IconButton aria-label="Search navigation" onClick={() => setSearchOpen(true)} sx={{ display: { sm: "none" } }}><SearchRounded /></IconButton>
           <Box sx={{ display: "block" }}><GenerateReportButton /></Box>
-          <Tooltip title="SHE meetings and programmes"><IconButton aria-label="Open SHE events" component={Link} href="/she-meetings" sx={{ color: "#64748B" }}><NotificationsNoneRounded /></IconButton></Tooltip>
+          {!fixedHub && <Tooltip title="Organisation hub"><IconButton aria-label="Open organisation hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>}
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
             <Avatar sx={{ bgcolor: "#E5F0FF", color: visionColors.primary, height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
@@ -156,9 +159,16 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}>{children}</Box>
       </Box>
     </Box>
+    <Drawer anchor="right" variant={fixedHub ? "permanent" : "temporary"} open={fixedHub || hubOpen} onClose={() => setHubOpen(false)}
+      PaperProps={{ id: "organisation-hub", component: "aside", "aria-label": "Organisation hub" }}
+      sx={{ "& .MuiDrawer-paper": { width: 320, maxWidth: "100vw", boxSizing: "border-box", height: "100dvh", borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
+      {!fixedHub && <Box sx={{ display: "flex", justifyContent: "flex-end", p: 1 }}><IconButton aria-label="Close organisation hub" onClick={() => setHubOpen(false)} sx={{ minHeight: 44, minWidth: 44 }}><CloseRounded /></IconButton></Box>}
+      {(fixedHub || hubOpen) && <OrganisationPanel onNavigate={() => setHubOpen(false)} />}
+    </Drawer>
   </Box>;
 }
 
 export default function AppLayoutInternal({ children, userProfile }: { children: ReactNode; userProfile: UserProfile | null }) {
   return <VisionThemeProvider><Shell userProfile={userProfile}>{children}</Shell></VisionThemeProvider>;
 }
+
