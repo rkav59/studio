@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Alert, Avatar, Box, Button, Card, CardContent, Chip, CircularProgress,
-  Grid, IconButton, MenuItem, Select, Skeleton,
+  Grid, IconButton, MenuItem, Select, Skeleton, useMediaQuery,
   Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Tooltip, Typography,
 } from "@mui/material";
@@ -25,6 +25,8 @@ import { collection, getDocs, query, where } from "@/lib/supabase/records";
 import { visionColors as c } from "@/components/dashboard/vision-theme";
 import { toIso } from "@/lib/supabase/serialization";
 import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold } from "@/lib/types";
+
+import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 
 type DashboardData = {
   incidents: Incident[];
@@ -71,8 +73,8 @@ function changeLabel(now: number, before: number) {
   return (change > 0 ? "+" : "") + change + "% vs prior period";
 }
 function SurfaceHeading({ title, subtitle, action }: { title: string; subtitle?: string; action?: React.ReactNode }) {
-  return <Stack direction="row" justifyContent="space-between" alignItems="flex-start" spacing={1} sx={{ mb: 2.5 }}>
-    <Box sx={{ minWidth: 0 }}><Typography variant="h6">{title}</Typography>{subtitle && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}</Box>
+  return <Stack direction="row" useFlexGap flexWrap="wrap" justifyContent="space-between" alignItems="flex-start" spacing={1} sx={{ mb: 2.5 }}>
+    <Box sx={{ minWidth: 0, flex: "1 1 180px" }}><Typography variant="h6">{title}</Typography>{subtitle && <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>{subtitle}</Typography>}</Box>
     {action}
   </Stack>;
 }
@@ -92,6 +94,8 @@ function MetricCard({ label, value, detail, trend, icon: Icon, tint }: {
   </CardContent></Card>;
 }
 function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months: number; now: number }) {
+  const { preferences } = useWorkspacePreferences();
+  const systemReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const points = useMemo(() => {
     const today = new Date(now);
     const map = new Map<string, { key: string; month: string; incidents: number; nearMisses: number; hazards: number }>();
@@ -127,9 +131,9 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
           <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#91A0B3", fontSize: 11 }} />
           <ChartTooltip contentStyle={{ border: "1px solid #EEF1F5", borderRadius: 12, boxShadow: "0 8px 20px #00000010" }} />
           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-          <Area type="monotone" dataKey="incidents" name="Incidents" stroke="#0075FF" strokeWidth={2.6} fill="url(#incidentArea)" />
-          <Area type="monotone" dataKey="nearMisses" name="Near misses" stroke="#22B8A8" strokeWidth={2.4} fill="url(#nearArea)" />
-          <Area type="monotone" dataKey="hazards" name="Hazards" stroke="#F5AB45" strokeWidth={2.2} fill="none" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke="#0075FF" strokeWidth={2.6} fill="url(#incidentArea)" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke="#22B8A8" strokeWidth={2.4} fill="url(#nearArea)" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="hazards" name="Hazards" stroke="#F5AB45" strokeWidth={2.2} fill="none" />
         </AreaChart>
       </ResponsiveContainer>
     </Box> : <Stack alignItems="center" justifyContent="center" sx={{ height: 310, color: c.subtle }}>
@@ -208,6 +212,7 @@ function PerformanceTable({ rows }: { rows: { name: string; value: string; targe
 
 export default function DashboardPage() {
   const { user } = useAuth();
+  const { preferences } = useWorkspacePreferences();
   const [months, setMonths] = useState(6);
   const [now, setNow] = useState(() => Date.now());
   const { data, isLoading, isFetching, error, refetch } = useQuery({
@@ -282,16 +287,16 @@ export default function DashboardPage() {
       <Skeleton variant="rounded" height={260} sx={{ borderRadius: 4 }} />
     </Stack> : <>
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-        <Grid item xs={12} sm={6} lg={3}><MetricCard label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} icon={ErrorOutlineRounded} tint="#EAF3FF" /></Grid>
-        <Grid item xs={12} sm={6} lg={3}><MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} icon={HealthAndSafetyOutlined} tint="#E9F7F2" /></Grid>
-        <Grid item xs={12} sm={6} lg={3}><MetricCard label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} icon={WarningAmberRounded} tint="#FFF4E5" /></Grid>
-        <Grid item xs={12} sm={6} lg={3}><MetricCard label="Audits completed" value={model.auditPct === null ? "—" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} icon={AssignmentTurnedInOutlined} tint="#F0EDFF" /></Grid>
+        {preferences.dashboardMetrics.map(key => <Grid item xs={12} sm={preferences.dashboardMetrics.length === 1 ? 12 : 6} lg={preferences.dashboardMetrics.length >= 4 ? 3 : preferences.dashboardMetrics.length === 3 ? 4 : preferences.dashboardMetrics.length === 2 ? 6 : 12} key={key}>
+          {({ incidents: <MetricCard label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} icon={ErrorOutlineRounded} tint="#EAF3FF" />, lostDays: <MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} icon={HealthAndSafetyOutlined} tint="#E9F7F2" />, nearMisses: <MetricCard label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} icon={WarningAmberRounded} tint="#FFF4E5" />, audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "—" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} icon={AssignmentTurnedInOutlined} tint="#F0EDFF" /> })[key]}
+        </Grid>)}
       </Grid>
       <Grid container spacing={2.5} alignItems="stretch" sx={{ mb: 2.5 }}>
-        <Grid item xs={12} lg={8}><ChartPanel incidents={data.incidents} months={months} now={now} /></Grid>
-        <Grid item xs={12} lg={4}><Stack spacing={2.5} sx={{ height: "100%" }}><EventsPanel events={model.events} /><ProgressPanel audits={model.audits} /></Stack></Grid>
+        {preferences.dashboardSections.includes("trends") && <Grid item xs={12} lg={preferences.dashboardSections.some(s => s === "events" || s === "auditProgress") ? 8 : 12}><ChartPanel incidents={data.incidents} months={months} now={now} /></Grid>}
+        {preferences.dashboardSections.some(s => s === "events" || s === "auditProgress") && <Grid item xs={12} lg={preferences.dashboardSections.includes("trends") ? 4 : 12}><Stack spacing={2.5} sx={{ height: "100%" }}>{preferences.dashboardSections.includes("events") && <EventsPanel events={model.events} />}{preferences.dashboardSections.includes("auditProgress") && <ProgressPanel audits={model.audits} />}</Stack></Grid>}
       </Grid>
-      <PerformanceTable rows={model.rows} />
+      {preferences.dashboardSections.includes("performance") && <PerformanceTable rows={model.rows} />}
     </>}
   </Box>;
 }
+

@@ -18,5 +18,5 @@ export function callbackError(search: string, hash: string): boolean {
 }
 
 export function postSignInPath(invitationToken: string | null): string {
-  return invitationToken ? "/join?token=" + encodeURIComponent(invitationToken) : "/dashboard";
+  return invitationToken ? "/join?token=" + encodeURIComponent(invitationToken) : "/workspace";
 }
