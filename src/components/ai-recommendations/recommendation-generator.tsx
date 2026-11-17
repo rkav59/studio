@@ -1,6 +1,8 @@
 
 "use client";
 
+import { SummaryDocumentUpload } from "./summary-document-upload";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -42,6 +44,9 @@ type RecommendationFormValues = z.infer<typeof recommendationFormSchema>;
 
 export function RecommendationGenerator() {
   const { toast } = useToast();
+  const [readingIncident, setReadingIncident] = useState(false);
+  const [readingInspection, setReadingInspection] = useState(false);
+  const isReading = readingIncident || readingInspection;
   const [isLoading, setIsLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<string | null>(null);
   const [geminiReady, setGeminiReady] = useState<boolean | null>(null);
@@ -69,7 +74,7 @@ export function RecommendationGenerator() {
   });
 
   async function onSubmit(data: RecommendationFormValues) {
-    if (geminiReady !== true) return;
+    if (geminiReady !== true || isReading || isLoading) return;
     setIsLoading(true);
     setRecommendations(null);
     try {
@@ -106,6 +111,8 @@ export function RecommendationGenerator() {
             name="incidentLogs"
             render={({ field }) => (
               <FormItem>
+                <SummaryDocumentUpload label="incident logs" disabled={isLoading} onBusyChange={setReadingIncident}
+                  onImport={text => form.setValue("incidentLogs", text, { shouldDirty: true, shouldValidate: true })} />
                 <FormLabel>Incident Logs Summary</FormLabel>
                 <FormControl>
                   <Textarea
@@ -127,6 +134,8 @@ export function RecommendationGenerator() {
             name="inspectionData"
             render={({ field }) => (
               <FormItem>
+                <SummaryDocumentUpload label="inspection data" disabled={isLoading} onBusyChange={setReadingInspection}
+                  onImport={text => form.setValue("inspectionData", text, { shouldDirty: true, shouldValidate: true })} />
                 <FormLabel>Inspection Data Summary</FormLabel>
                 <FormControl>
                   <Textarea
@@ -178,7 +187,7 @@ export function RecommendationGenerator() {
             />
           </div>
           
-          <Button type="submit" disabled={isLoading || geminiReady !== true} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button type="submit" disabled={isLoading || isReading || geminiReady !== true} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
             {isLoading ? (
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
             ) : (
