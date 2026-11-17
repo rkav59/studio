@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Alert, Avatar, Box, Button, Chip, Divider, Skeleton, Stack, TextField, Typography } from "@mui/material";
 import { BusinessOutlined, CalendarMonthOutlined, GroupsOutlined } from "@mui/icons-material";
 import { useAuth } from "@/contexts/auth-context";
-import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
+import type { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 import { db, getSupabase } from "@/lib/supabase/client";
 import { collection, getDocs, query, where } from "@/lib/supabase/records";
 import { toIso } from "@/lib/supabase/serialization";
@@ -17,11 +17,10 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
   return <Typography component="h3" sx={{ fontWeight: 750, fontSize: 14, mb: 1.5 }}>{children}</Typography>;
 }
 
-export function OrganisationPanel({ onNavigate }: { onNavigate?: () => void }) {
+export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnType<typeof useWorkspacePresence>; onNavigate?: () => void }) {
   const { user, userProfile } = useAuth();
   const orgId = userProfile?.organizationId;
   const [filter, setFilter] = useState("");
-  const presence = useWorkspacePresence(user?.uid, orgId);
   const organization = useQuery({
     queryKey: ["workspace-organization", orgId, user?.uid],
     enabled: !!orgId && !!user,
