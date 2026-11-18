@@ -1,6 +1,7 @@
 import type {
   Incident,
   KpiWorkHoursRecord,
+  KpiStaffComplementRecord,
   SheMeeting,
   SheProgram,
   SheqAudit,
@@ -32,6 +33,9 @@ export const kpiMetricCatalog: Record<string, KpiMetricDefinition> = {
   incident_closure_rate: { label: "Incident closure rate", unit: "%", defaultTargetDirection: "above", description: "Closed incident and near-miss records divided by all such records in the selected period." },
   trir: { label: "Total recordable incident rate (per 200,000 hours)", unit: "per 200,000 h", defaultTargetDirection: "below", description: "Recordable incidents × 200,000 ÷ hours worked recorded for the selected period." },
   near_miss_rate: { label: "Near-miss frequency rate (per 200,000 hours)", unit: "per 200,000 h", defaultTargetDirection: "above", description: "Near-miss reports × 200,000 ÷ hours worked recorded for the selected period." },
+  incident_rate_per_100_employees: { label: "Incidents per 100 employees", unit: "per 100 employees", defaultTargetDirection: "below", description: "Incident reports × 100 ÷ the average monthly staff complement recorded in the selected period." },
+  recordable_incident_rate_per_100_employees: { label: "Recordable incidents per 100 employees", unit: "per 100 employees", defaultTargetDirection: "below", description: "Recordable incidents × 100 ÷ the average monthly staff complement recorded in the selected period." },
+  near_miss_rate_per_100_employees: { label: "Near-miss reports per 100 employees", unit: "per 100 employees", defaultTargetDirection: "above", description: "Near-miss reports × 100 ÷ the average monthly staff complement recorded in the selected period." },
   severity_rate: { label: "Injury severity rate (per 200,000 hours)", unit: "per 200,000 h", defaultTargetDirection: "below", description: "Lost workdays × 200,000 ÷ hours worked recorded for the selected period." },
   audit_count: { label: "Audits recorded", unit: "audits", defaultTargetDirection: "above", description: "Count of audits dated in the selected period." },
   audit_completion_rate: { label: "Audit completion rate", unit: "%", defaultTargetDirection: "above", description: "Audits marked completed or closed divided by audits dated in the selected period." },
@@ -51,6 +55,7 @@ export type KpiMetricData = {
   meetings: SheMeeting[];
   programs: SheProgram[];
   workHours: KpiWorkHoursRecord[];
+  staffComplement: KpiStaffComplementRecord[];
 };
 
 export function isRecordableIncident(incident: Incident): boolean {
@@ -64,6 +69,12 @@ function roundRate(value: number): number {
 
 export function calculateKpiMetric(metricKey: string, data: KpiMetricData): number | null {
   const hours = data.workHours.reduce((sum, entry) => sum + Math.max(0, Number(entry.hoursWorked) || 0), 0);
+  const staffComplements = data.staffComplement
+    .map(entry => Math.max(0, Number(entry.staffComplement) || 0))
+    .filter(value => value > 0);
+  const averageStaffComplement = staffComplements.length
+    ? staffComplements.reduce((sum, value) => sum + value, 0) / staffComplements.length
+    : 0;
   const incidents = data.incidents;
   const recordables = incidents.filter(isRecordableIncident).length;
   const nearMisses = incidents.filter(item => item.type === "Near Miss").length;
@@ -86,6 +97,14 @@ export function calculateKpiMetric(metricKey: string, data: KpiMetricData): numb
       return hours > 0 ? roundRate(nearMisses * 200_000 / hours) : null;
     case "severity_rate":
       return hours > 0 ? roundRate(lostWorkdays * 200_000 / hours) : null;
+    case "incident_rate_per_100_employees":
+      return averageStaffComplement > 0
+        ? roundRate(incidents.filter(item => item.type === "Incident").length * 100 / averageStaffComplement)
+        : null;
+    case "recordable_incident_rate_per_100_employees":
+      return averageStaffComplement > 0 ? roundRate(recordables * 100 / averageStaffComplement) : null;
+    case "near_miss_rate_per_100_employees":
+      return averageStaffComplement > 0 ? roundRate(nearMisses * 100 / averageStaffComplement) : null;
     case "audit_count": return data.audits.length;
     case "audit_completion_rate":
       return data.audits.length
