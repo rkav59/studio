@@ -297,7 +297,7 @@ export default function KpiSettingsPage() {
           <Card>
             <CardHeader>
               <CardTitle>Monthly staff complement</CardTitle>
-              <CardDescription>Record the total employees covered by incident records in your account for each month. Employee-based KPIs use the average of the recorded monthly totals in the selected dashboard period.</CardDescription>
+              <CardDescription>Record the total employees covered by incident records in your account for each month. Employee-based KPIs use the average monthly total and remain unavailable until each month in the selected dashboard period has a staff count.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <form onSubmit={saveStaffComplement} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
