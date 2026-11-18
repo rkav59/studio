@@ -100,6 +100,7 @@ async function write(
   });
   if (error) throw error;
 }
+export const createDoc = (reference: Document, data: any) => write(reference, data, "create");
 export async function addDoc(reference: Collection, data: any) {
   const document = doc(reference);
   await write(document, data, "create");
