@@ -29,6 +29,7 @@ import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { NotificationCentre } from "@/components/layout/notification-centre";
+import { OfflineIncidentStatus } from "@/components/layout/offline-incident-status";
 
 const width = 264;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
@@ -171,7 +172,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         </DialogContent>
       </Dialog>
       <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 3, lg: 4 }, pt: { xs: 3, md: 4 }, pb: 6 }}>
-        <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}>{children}</Box>
+        <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}><OfflineIncidentStatus />{children}</Box>
       </Box>
     </Box>
     <Drawer anchor="right" variant={fixedHub ? "permanent" : "temporary"} open={fixedHub || hubOpen} onClose={() => setHubOpen(false)}
