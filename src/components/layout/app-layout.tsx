@@ -110,7 +110,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const [searchOpen, setSearchOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const presence = useWorkspacePresence(user?.uid, userProfile?.organizationId);
-  const { preferences, save, isSaving } = useWorkspacePreferences();
+  const { preferences, save, isSaving, isLoading, error: preferencesError } = useWorkspacePreferences();
   const desktopHub = useMediaQuery("(min-width:1440px)");
   const [hubCollapsed, setHubCollapsed] = useState(false);
   const fixedHub = desktopHub && preferences.hub.pinned && !hubCollapsed;
@@ -118,6 +118,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const current = nav.find(n => pathname === n.href || pathname.startsWith(n.href + "/"));
   const title = current?.label ?? "Workspace";
   async function toggleGuide() {
+    if (isLoading || preferencesError || isSaving) return;
     try { await save({ ...preferences, guide: { enabled: !preferences.guide.enabled } }); }
     catch { toast({ title: "Guide Mode unavailable", description: "Your preference could not be saved. Try again.", variant: "destructive" }); }
   }
@@ -162,7 +163,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           <IconButton aria-label="Search navigation" onClick={() => setSearchOpen(true)} sx={{ display: { sm: "none" } }}><SearchRounded /></IconButton>
           <Box sx={{ display: "block" }}><GenerateReportButton /></Box>
           <Button type="button" size="small" variant={preferences.guide.enabled ? "contained" : "outlined"} startIcon={<MenuBookRounded />}
-            aria-pressed={preferences.guide.enabled} onClick={() => void toggleGuide()} disabled={isSaving}
+            aria-pressed={preferences.guide.enabled} onClick={() => void toggleGuide()} disabled={isSaving || isLoading || !!preferencesError}
             sx={{ minHeight: 44, whiteSpace: "nowrap" }}>Guide</Button>
           <NotificationCentre />
           {!fixedHub && <Tooltip title="Organisation hub"><IconButton aria-label="Open organisation hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => { if (desktopHub && preferences.hub.pinned) setHubCollapsed(false); else setHubOpen(true); }} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>}
