@@ -38,6 +38,14 @@ type DashboardData = {
   visibility: Record<string, boolean>;
 };
 type EventItem = { id: string; title: string; type: "Meeting" | "Programme"; date: number; href: string };
+type PerformanceRow = {
+  name: string;
+  value: string;
+  target: number | null;
+  unit: string;
+  status: "On target" | "Below target" | "Above target" | "No target" | "Not available";
+  kpiKey?: string;
+};
 const cardSx = { height: "100%", borderRadius: "16px", bgcolor: c.paper, boxShadow: "0 7px 32px rgba(37,64,97,0.055)" };
 const shortDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 const monthName = new Intl.DateTimeFormat("en", { month: "short" });
@@ -191,14 +199,14 @@ function StatusChip({ status }: { status: "On target" | "Below target" | "Above 
   const color = status === "On target" ? "success" : status === "No target" || status === "Not available" ? "default" : "warning";
   return <Chip label={status} color={color} size="small" sx={{ bgcolor: color === "default" ? "#F0F3F8" : undefined, fontSize: 11 }} />;
 }
-function PerformanceTable({ rows }: { rows: { name: string; value: string; target: number | null; unit: string; status: "On target" | "Below target" | "Above target" | "No target" | "Not available" }[] }) {
+function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
   return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2.5, sm: 3 }, "&:last-child": { pb: 2 } }}>
     <SurfaceHeading title="SHEQ performance overview" subtitle="Operational KPIs based on your recorded data and configured targets"
       action={<Button component={Link} href="/dashboard/kpi-settings" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>KPI targets</Button>} />
     <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "2px solid #0075FF", outlineOffset: 2 } }}>
       <Table size="small" sx={{ minWidth: 560 }} aria-label="SHEQ KPI performance table">
         <TableHead><TableRow sx={{ bgcolor: "#FAFBFD" }}>{["INDICATOR", "CURRENT VALUE", "TARGET", "STATUS"].map(h => <TableCell key={h} sx={{ fontSize: 10, letterSpacing: 0.6, fontWeight: 800, color: "#9AA6B8", py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
-        <TableBody>{rows.map(row => <TableRow key={row.name} hover>
+        <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>
           <TableCell sx={{ fontSize: 13, fontWeight: 700, py: 2 }}>{row.name}</TableCell>
           <TableCell sx={{ fontSize: 13, fontWeight: 750 }}>{row.value}</TableCell>
           <TableCell sx={{ fontSize: 12.5, color: c.muted }}>{row.target === null ? "Not set" : row.target + row.unit}</TableCell>
@@ -250,13 +258,30 @@ export default function DashboardPage() {
       if ((direction === "above" && value >= target) || (direction === "below" && value <= target)) return "On target" as const;
       return direction === "above" ? "Below target" as const : "Above target" as const;
     };
-    const rows = [
+    const baseRows: PerformanceRow[] = [
       { name: "Incident closure rate", value: closurePct === null ? "—" : closurePct + "%", target: threshold("IncidentClosureRate"), unit: "%", status: result(closurePct, threshold("IncidentClosureRate"), direction("IncidentClosureRate")) },
       { name: "Injury severity rate (per 200,000 hrs)", value: "—", target: threshold("SeverityRate"), unit: "", status: "Not available" as const },
       { name: "Near-miss reports", value: String(nearMisses), target: null, unit: "", status: "No target" as const },
       { name: "Audit completion", value: auditPct === null ? "—" : auditPct + "%", target: null, unit: "%", status: auditPct === null ? "Not available" as const : "No target" as const },
       { name: "Training completion", value: trainingPct === null ? "—" : trainingPct + "%", target: null, unit: "%", status: trainingPct === null ? "Not available" as const : "No target" as const },
     ];
+    const customRows: PerformanceRow[] = data.targets
+      .filter(target => target.isCustom === true && target.isVisible !== false)
+      .map(target => {
+        const hasCurrentValue = typeof target.currentValue === "number" && Number.isFinite(target.currentValue);
+        const unit = target.unit ?? "";
+        return {
+          name: target.title?.trim() || target.kpiKey,
+          kpiKey: target.kpiKey,
+          value: hasCurrentValue ? String(target.currentValue) + (unit ? " " + unit : "") : "—",
+          target: target.value ?? null,
+          unit,
+          status: hasCurrentValue
+            ? result(target.currentValue!, target.value ?? null, target.targetDirection)
+            : "Not available",
+        };
+      });
+    const rows: PerformanceRow[] = [...baseRows, ...customRows];
     const todayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
     const events: EventItem[] = [
       ...data.meetings.filter(m => ms(m.meetingDate) >= todayStart).map(m => ({ id: "meeting-" + m.id, title: m.title, type: "Meeting" as const, date: ms(m.meetingDate), href: "/she-meetings" })),
@@ -264,7 +289,7 @@ export default function DashboardPage() {
         .map(p => ({ id: "program-" + p.id, title: p.programName, type: "Programme" as const, date: Math.max(todayStart, ms(p.startDate)), href: "/she-meetings" })),
     ].filter(e => Number.isFinite(e.date)).sort((a, b) => a.date - b.date);
     const visibilityKey: Record<string, string> = { "Incident closure rate": "IncidentClosureRate", "Injury severity rate (per 200,000 hrs)": "SeverityRate", "Near-miss reports": "NMFR", "Audit completion": "AuditCompletion", "Training completion": "TrainingCompletion" };
-    return { inc, recordables, previousRecordables, nearMisses, previousNearMisses, lostDays, prevLostDays, auditPct, audits, events, rows: rows.filter(row => data.visibility[visibilityKey[row.name] ?? row.name] !== false) };
+    return { inc, recordables, previousRecordables, nearMisses, previousNearMisses, lostDays, prevLostDays, auditPct, audits, events, rows: rows.filter(row => data.visibility[row.kpiKey ?? visibilityKey[row.name] ?? row.name] !== false) };
   }, [data, months, now]);
 
   return <Box sx={{ maxWidth: 1700, mx: "auto" }}>
