@@ -26,7 +26,8 @@ function openDatabase(): Promise<IDBDatabase> {
         database.createObjectStore(STORE, { keyPath: "id" });
       }
     };
-    request.onsuccess = () => result(request.result);
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error);
   });
 }
 
@@ -61,8 +62,7 @@ export function onOutboxChanged(callback: () => void) {
 export async function pendingIncidents(userId: string, organizationId: string) {
   const all = await transaction<PendingIncident[]>("readonly", (store, result) => {
     const request = store.getAll();
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => result(request.result);
   });
   return all.filter(item => item.userId === userId && item.organizationId === organizationId);
 }
