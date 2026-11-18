@@ -13,7 +13,7 @@ import {
   CalendarMonthOutlined, ChecklistRtlOutlined, DashboardRounded, FactCheckOutlined,
   FavoriteBorderRounded, GroupsOutlined, HealthAndSafetyOutlined, LibraryBooksOutlined,
   LogoutRounded, MenuRounded, NotificationsNoneRounded, SearchRounded,
-  ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded,
+  ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded, MenuBookRounded,
 } from "@mui/icons-material";
 import type { SvgIconComponent } from "@mui/icons-material";
 import type { UserProfile } from "@/lib/types";
@@ -29,6 +29,7 @@ import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { NotificationCentre } from "@/components/layout/notification-centre";
+import { GuideMode } from "@/components/layout/guide-mode";
 
 const width = 264;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
@@ -108,13 +109,17 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const [searchOpen, setSearchOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const presence = useWorkspacePresence(user?.uid, userProfile?.organizationId);
-  const { preferences } = useWorkspacePreferences();
+  const { preferences, save, isSaving } = useWorkspacePreferences();
   const desktopHub = useMediaQuery("(min-width:1440px)");
   const [hubCollapsed, setHubCollapsed] = useState(false);
   const fixedHub = desktopHub && preferences.hub.pinned && !hubCollapsed;
   const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || userProfile?.role === "admin");
   const current = nav.find(n => pathname === n.href || pathname.startsWith(n.href + "/"));
   const title = current?.label ?? "Workspace";
+  async function toggleGuide() {
+    try { await save({ ...preferences, guide: { enabled: !preferences.guide.enabled } }); }
+    catch { toast({ title: "Guide Mode unavailable", description: "Your preference could not be saved. Try again.", variant: "destructive" }); }
+  }
   async function logout() {
     try { await signOutUser(); router.replace("/sign-in"); }
     catch (error) { toast({ title: "Unable to sign out", description: (error as Error).message, variant: "destructive" }); }
@@ -155,6 +160,9 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           />
           <IconButton aria-label="Search navigation" onClick={() => setSearchOpen(true)} sx={{ display: { sm: "none" } }}><SearchRounded /></IconButton>
           <Box sx={{ display: "block" }}><GenerateReportButton /></Box>
+          <Button type="button" size="small" variant={preferences.guide.enabled ? "contained" : "outlined"} startIcon={<MenuBookRounded />}
+            aria-pressed={preferences.guide.enabled} onClick={() => void toggleGuide()} disabled={isSaving}
+            sx={{ minHeight: 44, whiteSpace: "nowrap" }}>Guide</Button>
           <NotificationCentre />
           {!fixedHub && <Tooltip title="Organisation hub"><IconButton aria-label="Open organisation hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => { if (desktopHub && preferences.hub.pinned) setHubCollapsed(false); else setHubOpen(true); }} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>}
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
@@ -171,7 +179,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         </DialogContent>
       </Dialog>
       <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 3, lg: 4 }, pt: { xs: 3, md: 4 }, pb: 6 }}>
-        <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}>{children}</Box>
+        <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}><GuideMode />{children}</Box>
       </Box>
     </Box>
     <Drawer anchor="right" variant={fixedHub ? "permanent" : "temporary"} open={fixedHub || hubOpen} onClose={() => setHubOpen(false)}
