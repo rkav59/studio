@@ -47,6 +47,9 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
           <Typography component="h3" fontWeight={700} fontSize={14} sx={{ mt: 3 }}>Dashboard sections</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>{sectionOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardSections.includes(key)} onChange={() => patch({ dashboardSections: toggle(draft.dashboardSections, key) })} />} />)}</Box>
         </Section>
+        <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. You can also switch it on or off from the workspace header.">
+          <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { enabled } })} />} />
+        </Section>
         <Section id="hub" title="Organisation hub" description="Keep the right column visible on larger screens, or open it when needed.">
           <Stack spacing={2}>
             <FormControlLabel label="Keep the hub pinned on desktop" control={<Switch checked={draft.hub.pinned} onChange={(_, pinned) => patch({ hub: { ...draft.hub, pinned } })} />} />
