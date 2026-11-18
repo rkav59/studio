@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, type FormEvent } from 'react';
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -28,6 +28,7 @@ import { z } from "zod";
 import { kpiInfoMap } from "@/components/dashboard/overview-cards";
 import { useRouter } from 'next/navigation';
 import { Separator } from '@/components/ui/separator';
+import { useQueryClient } from "@tanstack/react-query";
 
 const KPI_THRESHOLDS_COLLECTION = 'kpiThresholds';
 const KPI_VISIBILITY_COLLECTION = 'kpiVisibilitySettings';
@@ -73,6 +74,7 @@ export default function KpiSettingsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
+  const queryClient = useQueryClient();
   
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -164,7 +166,7 @@ export default function KpiSettingsPage() {
   }, [user?.uid, thresholdForm, visibilityForm, toast, defaultThresholdFormValues.thresholds, defaultVisibilityFormValues.visibilities]);
 
 
-  const saveCustomKpi = async (event: React.FormEvent<HTMLFormElement>) => {
+  const saveCustomKpi = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user?.uid || isSavingCustom) return;
     const title = customDraft.title.trim();
@@ -200,6 +202,7 @@ export default function KpiSettingsPage() {
         ? previous.map(item => item.kpiKey === kpiKey ? saved : item)
         : [...previous, saved]);
       setCustomDraft(emptyCustomKpiDraft);
+      void queryClient.invalidateQueries({ queryKey: ["vision-dashboard", user.uid] });
       toast({ title: "Custom KPI saved", description: "It is now available in your dashboard performance table." });
     } catch (error) {
       console.error("Error saving custom KPI:", error);
@@ -226,6 +229,7 @@ export default function KpiSettingsPage() {
     try {
       await setDoc(doc(db, KPI_THRESHOLDS_COLLECTION, id), record, { merge: true });
       setCustomKpis(previous => previous.map(kpi => kpi.kpiKey === item.kpiKey ? updated : kpi));
+      void queryClient.invalidateQueries({ queryKey: ["vision-dashboard", user.uid] });
     } catch (error) {
       console.error("Error updating custom KPI visibility:", error);
       toast({ title: "Error", description: "Could not update dashboard visibility.", variant: "destructive" });
@@ -237,6 +241,7 @@ export default function KpiSettingsPage() {
     try {
       await deleteDoc(doc(db, KPI_THRESHOLDS_COLLECTION, item.id));
       setCustomKpis(previous => previous.filter(kpi => kpi.kpiKey !== item.kpiKey));
+      void queryClient.invalidateQueries({ queryKey: ["vision-dashboard", user.uid] });
       if (customDraft.kpiKey === item.kpiKey) setCustomDraft(emptyCustomKpiDraft);
       toast({ title: "Custom KPI deleted" });
     } catch (error) {
@@ -381,25 +386,25 @@ export default function KpiSettingsPage() {
             <CardContent className="space-y-5">
               <form onSubmit={saveCustomKpi} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-                  <label className="space-y-1.5 text-sm font-medium">KPI name
+                  <label className="block space-y-1.5 text-sm font-medium">KPI name
                     <Input required maxLength={80} value={customDraft.title} onChange={event => setCustomDraft(draft => ({ ...draft, title: event.target.value }))} placeholder="e.g. Corrective actions overdue" />
                   </label>
-                  <label className="space-y-1.5 text-sm font-medium">Unit
+                  <label className="block space-y-1.5 text-sm font-medium">Unit
                     <Input maxLength={20} value={customDraft.unit} onChange={event => setCustomDraft(draft => ({ ...draft, unit: event.target.value }))} placeholder="e.g. %, days, cases" />
                   </label>
-                  <label className="space-y-1.5 text-sm font-medium">Current value
+                  <label className="block space-y-1.5 text-sm font-medium">Current value
                     <Input required type="number" step="any" value={customDraft.currentValue} onChange={event => setCustomDraft(draft => ({ ...draft, currentValue: event.target.value }))} placeholder="Enter the latest value" />
                   </label>
-                  <label className="space-y-1.5 text-sm font-medium">Target value
+                  <label className="block space-y-1.5 text-sm font-medium">Target value
                     <Input required type="number" step="any" value={customDraft.targetValue} onChange={event => setCustomDraft(draft => ({ ...draft, targetValue: event.target.value }))} placeholder="Enter the target" />
                   </label>
-                  <label className="space-y-1.5 text-sm font-medium">Target direction
+                  <label className="block space-y-1.5 text-sm font-medium">Target direction
                     <select value={customDraft.targetDirection} onChange={event => setCustomDraft(draft => ({ ...draft, targetDirection: event.target.value as 'above' | 'below' }))} className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
                       <option value="below">Lower is better</option>
                       <option value="above">Higher is better</option>
                     </select>
                   </label>
-                  <label className="space-y-1.5 text-sm font-medium">Definition (optional)
+                  <label className="block space-y-1.5 text-sm font-medium">Definition (optional)
                     <Input maxLength={240} value={customDraft.definition} onChange={event => setCustomDraft(draft => ({ ...draft, definition: event.target.value }))} placeholder="What this KPI measures" />
                   </label>
                 </div>
