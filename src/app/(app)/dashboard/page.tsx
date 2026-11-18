@@ -24,7 +24,7 @@ import { db } from "@/lib/supabase/client";
 import { collection, getDocs, query, where } from "@/lib/supabase/records";
 import { visionColors as c } from "@/components/dashboard/vision-theme";
 import { toIso } from "@/lib/supabase/serialization";
-import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold, KpiWorkHoursRecord } from "@/lib/types";
+import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold, KpiWorkHoursRecord, KpiStaffComplementRecord } from "@/lib/types";
 import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/lib/kpi-metrics";
 
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
@@ -37,6 +37,7 @@ type DashboardData = {
   training: TrainingRecord[];
   targets: KpiThreshold[];
   workHours: KpiWorkHoursRecord[];
+  staffComplements: KpiStaffComplementRecord[];
   visibility: Record<string, boolean>;
 };
 type EventItem = { id: string; title: string; type: "Meeting" | "Programme"; date: number; href: string };
@@ -72,7 +73,7 @@ async function read<T>(name: string, uid: string): Promise<T[]> {
   return snap.docs.map(doc => ({ ...doc.data(), id: doc.id } as T));
 }
 async function loadDashboard(uid: string): Promise<DashboardData> {
-  const [incidents, audits, meetings, programs, training, targets, workHours, visibilityDocs] = await Promise.all([
+  const [incidents, audits, meetings, programs, training, targets, workHours, staffComplements, visibilityDocs] = await Promise.all([
     read<Incident>("incidents", uid),
     read<SheqAudit>("sheqAudits", uid),
     read<SheMeeting>("sheMeetings", uid),
@@ -80,9 +81,10 @@ async function loadDashboard(uid: string): Promise<DashboardData> {
     read<TrainingRecord>("trainingRecords", uid),
     read<KpiThreshold>("kpiThresholds", uid),
     read<KpiWorkHoursRecord>("kpiWorkHours", uid),
+    read<KpiStaffComplementRecord>("kpiStaffComplement", uid),
     read<{ visibility?: Record<string, boolean> }>("kpiVisibilitySettings", uid),
   ]);
-  return { incidents, audits, meetings, programs, training, targets, workHours, visibility: visibilityDocs[0]?.visibility ?? {} };
+  return { incidents, audits, meetings, programs, training, targets, workHours, staffComplements, visibility: visibilityDocs[0]?.visibility ?? {} };
 }
 function changeLabel(now: number, before: number) {
   if (before === 0) return now === 0 ? "No change" : "New this period";
@@ -223,7 +225,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
         </TableRow>)}</TableBody>
       </Table>
     </TableContainer>
-    <Typography sx={{ fontSize: 11.5, mt: 2, color: c.muted }}>Rates per 200,000 hours use monthly work-hour records entered in KPI Settings; they show unavailable when the period has no recorded hours.</Typography>
+    <Typography sx={{ fontSize: 11.5, mt: 2, color: c.muted }}>Rates per 200,000 hours use monthly work-hour records entered in KPI Settings. Employee-based rates use recorded monthly staff complement. Rates show unavailable when the required denominator is missing.</Typography>
   </CardContent></Card>;
 }
 
@@ -254,7 +256,8 @@ export default function DashboardPage() {
     const meetings = data.meetings.filter(m => inRange(m.meetingDate, currentStart, now + 1));
     const programs = data.programs.filter(p => inRange(p.startDate, currentStart, now + 1));
     const workHours = data.workHours.filter(item => monthInRange(item.period, currentStart, now + 1));
-    const metricData = { incidents: inc, audits, training, meetings, programs, workHours };
+    const staffComplement = data.staffComplements.filter(item => monthInRange(item.period, currentStart, now + 1));
+    const metricData = { incidents: inc, audits, training, meetings, programs, workHours, staffComplement };
     const auditPct = calculateKpiMetric("audit_completion_rate", metricData);
     const trainingPct = calculateKpiMetric("training_completion_rate", metricData);
     const closurePct = calculateKpiMetric("incident_closure_rate", metricData);
