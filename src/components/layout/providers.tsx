@@ -41,6 +41,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       disableTransitionOnChange
     >
       <QueryClientProvider client={queryClient}>
+        <DashboardDataSync />
         <AuthProvider>
           <WorkspacePreferencesProvider>{children}</WorkspacePreferencesProvider>
         </AuthProvider>
