@@ -886,16 +886,23 @@ export interface KpiSuggestion {
 export interface KpiThreshold {
   id: string; // Composite key: `${userId}_${kpiKey}`
   userId: string;
-  kpiKey: string; // e.g., "TRIR", "NMFR"
+  kpiKey: string;
   value: number;
-  targetDirection: 'above' | 'below'; // 'above' means higher is better, 'below' means lower is better
+  targetDirection: 'above' | 'below';
   lastUpdated: string; // ISO string for timestamp
   isCustom?: boolean;
+  metricKey?: string;
   title?: string;
   definition?: string;
-  unit?: string;
-  currentValue?: number;
   isVisible?: boolean;
+}
+
+export interface KpiWorkHoursRecord {
+  id: string; // Composite key: `${userId}_${period}`
+  userId: string;
+  period: string; // YYYY-MM
+  hoursWorked: number;
+  lastUpdated: string;
 }
 // --- End KPI Threshold Type ---
 
