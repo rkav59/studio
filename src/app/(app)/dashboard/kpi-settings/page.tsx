@@ -1,326 +1,453 @@
-
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
+import { ArrowLeft, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Form,
-  FormControl,
-  FormField,
-  FormItem,
-  FormLabel,
-  FormMessage,
-  FormDescription,
-} from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Settings, Save, Loader2 as FormLoader, ArrowLeft, Eye, EyeOff } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { useAuth } from '@/contexts/auth-context';
-import { useToast } from '@/hooks/use-toast';
-import { db } from '@/lib/supabase/client';
-import { collection, doc, getDoc, setDoc, query, where, getDocs, Timestamp } from '@/lib/supabase/records';
-import type { KpiThreshold, KpiVisibilitySettings } from '@/lib/types';
-import { useForm, useFieldArray, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import { kpiInfoMap } from "@/components/dashboard/overview-cards";
-import { useRouter } from 'next/navigation';
-import { Separator } from '@/components/ui/separator';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useAuth } from "@/contexts/auth-context";
+import { useToast } from "@/hooks/use-toast";
+import { db } from "@/lib/supabase/client";
+import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from "@/lib/supabase/records";
+import type { KpiThreshold, KpiVisibilitySettings, KpiWorkHoursRecord, KpiStaffComplementRecord } from "@/lib/types";
+import { kpiInfoMap, kpiMetricCatalog } from "@/lib/kpi-metrics";
 
-const KPI_THRESHOLDS_COLLECTION = 'kpiThresholds';
-const KPI_VISIBILITY_COLLECTION = 'kpiVisibilitySettings';
-
-const kpiThresholdItemSchema = z.object({
-  kpiKey: z.string(),
-  title: z.string(),
-  value: z.coerce.number({invalid_type_error: "Value must be a number."}).optional(),
-  targetDirection: z.enum(['above', 'below'], {errorMap: () => ({ message: "Please select target direction." })}).optional(),
-});
-
-const kpiThresholdsFormSchema = z.object({
-  thresholds: z.array(kpiThresholdItemSchema),
-});
-
-type KpiThresholdsFormValues = z.infer<typeof kpiThresholdsFormSchema>;
-
-const kpiVisibilityItemSchema = z.object({
-  kpiKey: z.string(),
-  title: z.string(),
-  isVisible: z.boolean(),
-});
-
-const kpiVisibilityFormSchema = z.object({
-  visibilities: z.array(kpiVisibilityItemSchema),
-});
-type KpiVisibilityFormValues = z.infer<typeof kpiVisibilityFormSchema>;
-
+const KPI_THRESHOLDS_COLLECTION = "kpiThresholds";
+const KPI_VISIBILITY_COLLECTION = "kpiVisibilitySettings";
+const KPI_WORK_HOURS_COLLECTION = "kpiWorkHours";
+const KPI_STAFF_COMPLEMENT_COLLECTION = "kpiStaffComplement";
+type Direction = "above" | "below";
+type TargetDraft = { value: string; direction: Direction };
+type CustomKpiDraft = {
+  kpiKey: string;
+  title: string;
+  definition: string;
+  metricKey: string;
+  targetValue: string;
+  targetDirection: Direction;
+};
+const emptyCustomKpi: CustomKpiDraft = {
+  kpiKey: "", title: "", definition: "", metricKey: "", targetValue: "", targetDirection: "below",
+};
+function currentMonth() {
+  const date = new Date();
+  return date.getFullYear() + "-" + String(date.getMonth() + 1).padStart(2, "0");
+}
 
 export default function KpiSettingsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const router = useRouter();
-  
+  const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  
-  const defaultThresholdFormValues = useMemo<KpiThresholdsFormValues>(() => ({
-    thresholds: Object.keys(kpiInfoMap).map(key => ({
-      kpiKey: key,
-      title: kpiInfoMap[key].title || key,
-      value: undefined,
-      targetDirection: kpiInfoMap[key].defaultTargetDirection,
-    })),
-  }), []);
+  const [targets, setTargets] = useState<Record<string, TargetDraft>>({});
+  const [visibility, setVisibility] = useState<Record<string, boolean>>({});
+  const [savedThresholds, setSavedThresholds] = useState<KpiThreshold[]>([]);
+  const [customDraft, setCustomDraft] = useState<CustomKpiDraft>(emptyCustomKpi);
+  const [isSavingCustom, setIsSavingCustom] = useState(false);
+  const [workHours, setWorkHours] = useState<KpiWorkHoursRecord[]>([]);
+  const [staffComplements, setStaffComplements] = useState<KpiStaffComplementRecord[]>([]);
+  const [staffPeriod, setStaffPeriod] = useState(currentMonth);
+  const [staffValue, setStaffValue] = useState("");
+  const [isSavingStaff, setIsSavingStaff] = useState(false);
+  const [hoursPeriod, setHoursPeriod] = useState(currentMonth);
+  const [hoursValue, setHoursValue] = useState("");
+  const [isSavingHours, setIsSavingHours] = useState(false);
 
-  const defaultVisibilityFormValues = useMemo<KpiVisibilityFormValues>(() => ({
-    visibilities: Object.keys(kpiInfoMap).map(key => ({
-      kpiKey: key,
-      title: kpiInfoMap[key].title || key,
-      isVisible: true, // Default to visible
-    })),
-  }), []);
-
-  const thresholdForm = useForm<KpiThresholdsFormValues>({
-    resolver: zodResolver(kpiThresholdsFormSchema),
-    defaultValues: defaultThresholdFormValues,
-  });
-
-  const visibilityForm = useForm<KpiVisibilityFormValues>({
-    resolver: zodResolver(kpiVisibilityFormSchema),
-    defaultValues: defaultVisibilityFormValues,
-  });
-
-  const { fields: thresholdFields } = useFieldArray({
-    control: thresholdForm.control,
-    name: "thresholds",
-  });
-
-  const { fields: visibilityFields } = useFieldArray({
-    control: visibilityForm.control,
-    name: "visibilities",
-  });
+  const customKpis = useMemo(() => savedThresholds.filter(item => item.isCustom === true), [savedThresholds]);
 
   useEffect(() => {
-    if (!user?.uid) return;
-    const fetchSettings = async () => {
+    if (!user?.uid) {
+      setIsLoading(false);
+      return;
+    }
+    let active = true;
+    const load = async () => {
       setIsLoading(true);
       try {
-        // Fetch Thresholds
-        const thresholdQuery = query(collection(db, KPI_THRESHOLDS_COLLECTION), where("userId", "==", user.uid));
-        const thresholdSnapshot = await getDocs(thresholdQuery);
-        const fetchedThresholds: KpiThreshold[] = [];
-        thresholdSnapshot.forEach((docSnap) => {
-          fetchedThresholds.push({ id: docSnap.id, ...docSnap.data() } as KpiThreshold);
-        });
-        const updatedThresholdFormValues = defaultThresholdFormValues.thresholds.map(defaultItem => {
-          const matchingFetched = fetchedThresholds.find(ft => ft.kpiKey === defaultItem.kpiKey);
-          return matchingFetched 
-            ? { ...defaultItem, value: matchingFetched.value, targetDirection: matchingFetched.targetDirection }
-            : defaultItem;
-        });
-        thresholdForm.reset({ thresholds: updatedThresholdFormValues });
-
-        // Fetch Visibility Settings
-        const visibilityDocRef = doc(db, KPI_VISIBILITY_COLLECTION, user.uid);
-        const visibilitySnap = await getDoc(visibilityDocRef);
-        if (visibilitySnap.exists()) {
-          const data = visibilitySnap.data() as Omit<KpiVisibilitySettings, 'id'>;
-          const updatedVisibilityFormValues = defaultVisibilityFormValues.visibilities.map(defaultItem => ({
-            ...defaultItem,
-            isVisible: data.visibility[defaultItem.kpiKey] !== undefined ? data.visibility[defaultItem.kpiKey] : true,
-          }));
-          visibilityForm.reset({ visibilities: updatedVisibilityFormValues });
-        } else {
-          // If no settings found, all KPIs are visible by default (already set in defaultVisibilityFormValues)
-          visibilityForm.reset(defaultVisibilityFormValues);
-        }
-
+        const [thresholdSnapshot, visibilitySnapshot, hoursSnapshot, staffSnapshot] = await Promise.all([
+          getDocs(query(collection(db, KPI_THRESHOLDS_COLLECTION), where("userId", "==", user.uid))),
+          getDocs(query(collection(db, KPI_VISIBILITY_COLLECTION), where("userId", "==", user.uid))),
+          getDocs(query(collection(db, KPI_WORK_HOURS_COLLECTION), where("userId", "==", user.uid))),
+          getDocs(query(collection(db, KPI_STAFF_COMPLEMENT_COLLECTION), where("userId", "==", user.uid))),
+        ]);
+        if (!active) return;
+        const thresholds = thresholdSnapshot.docs.map(item => ({ id: item.id, ...item.data() } as KpiThreshold));
+        const hours = hoursSnapshot.docs.map(item => ({ id: item.id, ...item.data() } as KpiWorkHoursRecord));
+        const staff = staffSnapshot.docs.map(item => ({ id: item.id, ...item.data() } as KpiStaffComplementRecord));
+        const visibilityRecord = visibilitySnapshot.docs[0]?.data() as Omit<KpiVisibilitySettings, "id"> | undefined;
+        setSavedThresholds(thresholds);
+        setWorkHours(hours);
+        setStaffComplements(staff);
+        setTargets(Object.fromEntries(Object.entries(kpiInfoMap).map(([key, info]) => {
+          const existing = thresholds.find(item => item.kpiKey === key && item.isCustom !== true);
+          return [key, { value: existing ? String(existing.value) : "", direction: existing?.targetDirection ?? info.defaultTargetDirection }];
+        })));
+        setVisibility(visibilityRecord?.visibility ?? {});
       } catch (error) {
-        console.error("Error fetching KPI settings:", error);
-        toast({ title: "Error", description: "Could not load KPI settings.", variant: "destructive" });
+        console.error("Error loading KPI settings:", error);
+        toast({ title: "Could not load KPI settings", description: "Check your connection and try again.", variant: "destructive" });
       } finally {
-        setIsLoading(false);
+        if (active) setIsLoading(false);
       }
     };
-    fetchSettings();
-  }, [user?.uid, thresholdForm, visibilityForm, toast, defaultThresholdFormValues.thresholds, defaultVisibilityFormValues.visibilities]);
+    void load();
+    return () => { active = false; };
+  }, [user?.uid, toast]);
 
+  const refreshDashboard = () => {
+    if (user?.uid) void queryClient.invalidateQueries({ queryKey: ["vision-dashboard", user.uid] });
+  };
 
-  const onSaveSettings = async () => {
-    if (!user?.uid) return;
+  const saveSettings = async () => {
+    if (!user?.uid || isSaving) return;
     setIsSaving(true);
     try {
-      // Save Thresholds
-      const thresholdData = thresholdForm.getValues();
-      const thresholdPromises = thresholdData.thresholds
-        .filter(item => item.value !== undefined && item.targetDirection !== undefined)
-        .map(async (item) => {
-          const thresholdDocRef = doc(db, KPI_THRESHOLDS_COLLECTION, `${user.uid}_${item.kpiKey}`);
-          const thresholdItemData: Omit<KpiThreshold, 'id'> = {
-            userId: user.uid,
-            kpiKey: item.kpiKey,
-            value: item.value!,
-            targetDirection: item.targetDirection!,
-            lastUpdated: new Date().toISOString(),
-          };
-          await setDoc(thresholdDocRef, thresholdItemData, { merge: true });
-        });
-      
-      // Save Visibility Settings
-      const visibilityData = visibilityForm.getValues();
-      const visibilityMap: Record<string, boolean> = {};
-      visibilityData.visibilities.forEach(item => {
-        visibilityMap[item.kpiKey] = item.isVisible;
-      });
-      const visibilityDocRef = doc(db, KPI_VISIBILITY_COLLECTION, user.uid);
-      const visibilitySettingsToSave: Omit<KpiVisibilitySettings, 'id'> = {
+      const writes: Promise<unknown>[] = [];
+      for (const [key, draft] of Object.entries(targets)) {
+        const stored = savedThresholds.find(item => item.kpiKey === key && item.isCustom !== true);
+        if (!draft.value.trim()) {
+          if (stored) writes.push(deleteDoc(doc(db, KPI_THRESHOLDS_COLLECTION, stored.id)));
+          continue;
+        }
+        const value = Number(draft.value);
+        if (!Number.isFinite(value)) throw new Error("Enter a valid target for " + (kpiInfoMap[key]?.title ?? key) + ".");
+        writes.push(setDoc(doc(db, KPI_THRESHOLDS_COLLECTION, user.uid + "_" + key), {
+          userId: user.uid, kpiKey: key, value, targetDirection: draft.direction, lastUpdated: new Date().toISOString(),
+        }, { merge: true }));
+      }
+      const visibilityRecord: Omit<KpiVisibilitySettings, "id"> = {
         userId: user.uid,
-        visibility: visibilityMap,
+        visibility: Object.fromEntries(Object.keys(kpiInfoMap).map(key => [key, visibility[key] !== false])),
         lastUpdated: new Date().toISOString(),
       };
-      const visibilityPromise = setDoc(visibilityDocRef, visibilitySettingsToSave, { merge: true });
-
-      await Promise.all([...thresholdPromises, visibilityPromise]);
-      toast({ title: "Success", description: "KPI settings saved." });
+      writes.push(setDoc(doc(db, KPI_VISIBILITY_COLLECTION, user.uid), visibilityRecord, { merge: true }));
+      await Promise.all(writes);
+      const next = Object.entries(targets).flatMap(([key, draft]) => {
+        if (!draft.value.trim()) return [];
+        const existing = savedThresholds.find(item => item.kpiKey === key && item.isCustom !== true);
+        return [{ ...(existing ?? {}), id: user.uid + "_" + key, userId: user.uid, kpiKey: key, value: Number(draft.value), targetDirection: draft.direction, lastUpdated: new Date().toISOString() } as KpiThreshold];
+      });
+      setSavedThresholds(previous => [...previous.filter(item => item.isCustom === true), ...next]);
+      refreshDashboard();
+      toast({ title: "KPI settings saved" });
     } catch (error) {
       console.error("Error saving KPI settings:", error);
-      toast({ title: "Error", description: "Could not save KPI settings.", variant: "destructive" });
+      toast({ title: "Could not save KPI settings", description: error instanceof Error ? error.message : "Try again.", variant: "destructive" });
     } finally {
       setIsSaving(false);
     }
   };
 
+  const saveWorkHours = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user?.uid || isSavingHours) return;
+    const hours = Number(hoursValue);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(hoursPeriod) || !hoursValue.trim() || !Number.isFinite(hours) || hours <= 0) {
+      toast({ title: "Enter valid work-hour data", description: "Choose a month and enter a total greater than zero.", variant: "destructive" });
+      return;
+    }
+    setIsSavingHours(true);
+    try {
+      const id = user.uid + "_" + hoursPeriod;
+      const record: Omit<KpiWorkHoursRecord, "id"> = { userId: user.uid, period: hoursPeriod, hoursWorked: hours, lastUpdated: new Date().toISOString() };
+      await setDoc(doc(db, KPI_WORK_HOURS_COLLECTION, id), record, { merge: true });
+      const saved: KpiWorkHoursRecord = { id, ...record };
+      setWorkHours(previous => previous.some(item => item.period === hoursPeriod)
+        ? previous.map(item => item.period === hoursPeriod ? saved : item)
+        : [...previous, saved]);
+      setHoursValue("");
+      refreshDashboard();
+      toast({ title: "Work hours saved", description: "Rates using this month will recalculate from the saved total." });
+    } catch (error) {
+      console.error("Error saving work hours:", error);
+      toast({ title: "Could not save work hours", description: "Try again when connected.", variant: "destructive" });
+    } finally {
+      setIsSavingHours(false);
+    }
+  };
+
+  const editWorkHours = (record: KpiWorkHoursRecord) => {
+    setHoursPeriod(record.period);
+    setHoursValue(String(record.hoursWorked));
+  };
+
+  const saveStaffComplement = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user?.uid || isSavingStaff) return;
+    const count = Number(staffValue);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(staffPeriod) || !staffValue.trim() || !Number.isInteger(count) || count < 1) {
+      toast({ title: "Enter valid staff complement", description: "Choose a month and enter a whole number greater than zero.", variant: "destructive" });
+      return;
+    }
+    setIsSavingStaff(true);
+    try {
+      const id = user.uid + "_" + staffPeriod;
+      const record: Omit<KpiStaffComplementRecord, "id"> = {
+        userId: user.uid, period: staffPeriod, staffComplement: count, lastUpdated: new Date().toISOString(),
+      };
+      await setDoc(doc(db, KPI_STAFF_COMPLEMENT_COLLECTION, id), record, { merge: true });
+      const saved: KpiStaffComplementRecord = { id, ...record };
+      setStaffComplements(previous => previous.some(item => item.period === staffPeriod)
+        ? previous.map(item => item.period === staffPeriod ? saved : item)
+        : [...previous, saved]);
+      setStaffValue("");
+      refreshDashboard();
+      toast({ title: "Staff complement saved", description: "Employee-based rates will use this month's recorded total." });
+    } catch (error) {
+      console.error("Error saving staff complement:", error);
+      toast({ title: "Could not save staff complement", description: "Try again when connected.", variant: "destructive" });
+    } finally {
+      setIsSavingStaff(false);
+    }
+  };
+
+  const editStaffComplement = (record: KpiStaffComplementRecord) => {
+    setStaffPeriod(record.period);
+    setStaffValue(String(record.staffComplement));
+  };
+
+
+  const saveCustomKpi = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user?.uid || isSavingCustom) return;
+    const title = customDraft.title.trim();
+    const metric = kpiMetricCatalog[customDraft.metricKey];
+    const target = Number(customDraft.targetValue);
+    if (!title || !metric || !customDraft.targetValue.trim() || !Number.isFinite(target)) {
+      toast({ title: "Complete the KPI details", description: "Choose a measurable source and enter a target.", variant: "destructive" });
+      return;
+    }
+    setIsSavingCustom(true);
+    try {
+      const existing = customKpis.find(item => item.kpiKey === customDraft.kpiKey);
+      const kpiKey = customDraft.kpiKey || "Custom_" + crypto.randomUUID().replace(/-/g, "");
+      const id = user.uid + "_" + kpiKey;
+      const record: Omit<KpiThreshold, "id"> = {
+        userId: user.uid, kpiKey, title, definition: customDraft.definition.trim(),
+        metricKey: customDraft.metricKey, value: target, targetDirection: customDraft.targetDirection,
+        isCustom: true, isVisible: existing?.isVisible !== false, lastUpdated: new Date().toISOString(),
+      };
+      await setDoc(doc(db, KPI_THRESHOLDS_COLLECTION, id), record, { merge: true });
+      const saved: KpiThreshold = { id, ...record };
+      setSavedThresholds(previous => previous.some(item => item.kpiKey === kpiKey)
+        ? previous.map(item => item.kpiKey === kpiKey ? saved : item)
+        : [...previous, saved]);
+      setCustomDraft(emptyCustomKpi);
+      refreshDashboard();
+      toast({ title: "Custom KPI saved", description: "Its value is calculated from saved SHEiQpro records." });
+    } catch (error) {
+      console.error("Error saving custom KPI:", error);
+      toast({ title: "Could not save custom KPI", description: "Try again.", variant: "destructive" });
+    } finally {
+      setIsSavingCustom(false);
+    }
+  };
+
+  const editCustomKpi = (item: KpiThreshold) => setCustomDraft({
+    kpiKey: item.kpiKey, title: item.title ?? "", definition: item.definition ?? "",
+    metricKey: item.metricKey ?? "", targetValue: String(item.value), targetDirection: item.targetDirection,
+  });
+
+  const toggleCustomKpiVisibility = async (item: KpiThreshold, isVisible: boolean) => {
+    if (!user?.uid) return;
+    const updated = { ...item, isVisible, lastUpdated: new Date().toISOString() };
+    const { id, ...record } = updated;
+    try {
+      await setDoc(doc(db, KPI_THRESHOLDS_COLLECTION, id), record, { merge: true });
+      setSavedThresholds(previous => previous.map(kpi => kpi.kpiKey === item.kpiKey ? updated : kpi));
+      refreshDashboard();
+    } catch (error) {
+      console.error("Error updating custom KPI visibility:", error);
+      toast({ title: "Could not update dashboard visibility", variant: "destructive" });
+    }
+  };
+
+  const removeCustomKpi = async (item: KpiThreshold) => {
+    if (!user?.uid || !window.confirm("Delete this custom KPI? This cannot be undone.")) return;
+    try {
+      await deleteDoc(doc(db, KPI_THRESHOLDS_COLLECTION, item.id));
+      setSavedThresholds(previous => previous.filter(kpi => kpi.kpiKey !== item.kpiKey));
+      if (customDraft.kpiKey === item.kpiKey) setCustomDraft(emptyCustomKpi);
+      refreshDashboard();
+      toast({ title: "Custom KPI deleted" });
+    } catch (error) {
+      console.error("Error deleting custom KPI:", error);
+      toast({ title: "Could not delete custom KPI", variant: "destructive" });
+    }
+  };
+
+  const updateTarget = (key: string, field: keyof TargetDraft, value: string) => {
+    setTargets(previous => ({ ...previous, [key]: { ...previous[key], [field]: value } }));
+  };
+
   return (
-    <div className="space-y-6">
+    <main className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">KPI Settings</h1>
-        <Button variant="outline" onClick={() => router.push('/dashboard')}>
-          <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Dashboard
-        </Button>
+        <h1 className="text-3xl font-bold tracking-tight">KPI Settings & Measurements</h1>
+        <Button type="button" variant="outline" onClick={() => router.push("/dashboard")}><ArrowLeft className="mr-2 h-4 w-4" />Back to Dashboard</Button>
       </div>
 
-      {isLoading ? (
-        <div className="flex items-center justify-center p-8">
-          <FormLoader className="h-8 w-8 animate-spin text-primary" />
-          <p className="ml-2 text-muted-foreground">Loading settings...</p>
-        </div>
-      ) : (
+      {isLoading ? <div className="p-8 text-center text-muted-foreground">Loading KPI data…</div> : (
         <>
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Settings className="h-5 w-5"/>Configure Thresholds</CardTitle>
-              <CardDescription>Set your desired thresholds for dashboard KPIs. Lower values are generally better for rates/counts, higher for completion/attendance percentages.</CardDescription>
+              <CardTitle>Monthly staff complement</CardTitle>
+              <CardDescription>Record the total employees covered by incident records in your account for each month. Employee-based KPIs use the average monthly total and remain unavailable until each month in the selected dashboard period has a staff count.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <Form {...thresholdForm}>
-                <form id="thresholdsForm" className="space-y-6"> {/* No onSubmit here, handled by master button */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-8">
-                    {thresholdFields.map((field, index) => (
-                      <Card key={field.id} className="p-3 bg-background shadow-card">
-                        <h4 className="text-sm font-medium mb-2 text-primary">{field.title}</h4>
-                          <div className="grid grid-cols-2 gap-3 items-end">
-                              <FormField
-                                control={thresholdForm.control}
-                                name={`thresholds.${index}.value`}
-                                render={({ field: itemField }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-xs">Threshold Value</FormLabel>
-                                    <FormControl>
-                                      <Input
-                                        type="number"
-                                        step="any"
-                                        placeholder={kpiInfoMap[field.kpiKey]?.unit === '%' ? "e.g., 90 (%)" : "e.g., 2.0"}
-                                        {...itemField}
-                                        value={itemField.value ?? ''}
-                                      />
-                                    </FormControl>
-                                    {kpiInfoMap[field.kpiKey]?.unit === '%' && (
-                                        <FormDescription className="text-xs">
-                                          Enter a percentage value (0-100).
-                                        </FormDescription>
-                                      )}
-                                    <FormMessage className="text-xs"/>
-                                  </FormItem>
-                                )}
-                              />
-                              <FormField
-                                control={thresholdForm.control}
-                                name={`thresholds.${index}.targetDirection`}
-                                render={({ field: itemField }) => (
-                                  <FormItem>
-                                    <FormLabel className="text-xs">Target Is</FormLabel>
-                                    <Select onValueChange={itemField.onChange} value={itemField.value}>
-                                      <FormControl>
-                                        <SelectTrigger className="text-xs h-9">
-                                          <SelectValue placeholder="Select direction" />
-                                        </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent>
-                                        <SelectItem value="below">Lower is Better</SelectItem>
-                                        <SelectItem value="above">Higher is Better</SelectItem>
-                                      </SelectContent>
-                                    </Select>
-                                    <FormMessage className="text-xs"/>
-                                  </FormItem>
-                                )}
-                              />
-                          </div>
-                      </Card>
-                    ))}
-                  </div>
-                </form>
-              </Form>
+            <CardContent className="space-y-4">
+              <form onSubmit={saveStaffComplement} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label className="block space-y-1.5 text-sm font-medium">Reporting month
+                  <Input type="month" required value={staffPeriod} onChange={event => setStaffPeriod(event.target.value)} />
+                </label>
+                <label className="block space-y-1.5 text-sm font-medium">Staff complement
+                  <Input type="number" min="1" step="1" required value={staffValue} onChange={event => setStaffValue(event.target.value)} placeholder="e.g. 250" />
+                </label>
+                <Button type="submit" disabled={isSavingStaff}>{isSavingStaff ? "Saving…" : "Save staff count"}</Button>
+              </form>
+              {staffComplements.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly staff totals to make employee-based rates available.</p> : (
+                <div className="divide-y rounded-md border">
+                  {[...staffComplements].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
+                    <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                      <span><strong>{record.period}</strong> · {record.staffComplement.toLocaleString()} employees</span>
+                      <Button type="button" variant="outline" size="sm" onClick={() => editStaffComplement(record)}>Edit</Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
-
-          <Separator className="my-8" />
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Eye className="h-5 w-5"/>Configure KPI Visibility</CardTitle>
-              <CardDescription>Select which KPIs you want to display on your dashboard.</CardDescription>
+              <CardTitle>Monthly hours worked</CardTitle>
+              <CardDescription>Record the total hours worked for the same sites and workforce covered by incident records in your account. TRIR, near-miss frequency rate and injury severity rate use these measured hours as their denominator.</CardDescription>
             </CardHeader>
-            <CardContent>
-              <Form {...visibilityForm}>
-                <form id="visibilityForm" className="space-y-4"> {/* No onSubmit here */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-                    {visibilityFields.map((field, index) => (
-                      <FormField
-                        key={field.id}
-                        control={visibilityForm.control}
-                        name={`visibilities.${index}.isVisible`}
-                        render={({ field: itemField }) => (
-                          <FormItem className="flex flex-row items-center space-x-3 space-y-0 rounded-md border p-3 bg-background shadow">
-                            <FormControl>
-                              <Checkbox
-                                checked={itemField.value}
-                                onCheckedChange={itemField.onChange}
-                              />
-                            </FormControl>
-                            <FormLabel className="text-sm font-normal cursor-pointer hover:text-primary transition-colors">
-                              {visibilityForm.getValues(`visibilities.${index}.title`)}
-                            </FormLabel>
-                          </FormItem>
-                        )}
-                      />
-                    ))}
-                  </div>
-                </form>
-              </Form>
+            <CardContent className="space-y-4">
+              <form onSubmit={saveWorkHours} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label className="block space-y-1.5 text-sm font-medium">Reporting month
+                  <Input type="month" required value={hoursPeriod} onChange={event => setHoursPeriod(event.target.value)} />
+                </label>
+                <label className="block space-y-1.5 text-sm font-medium">Total work hours
+                  <Input type="number" min="0.01" step="any" required value={hoursValue} onChange={event => setHoursValue(event.target.value)} placeholder="e.g. 24,500" />
+                </label>
+                <Button type="submit" disabled={isSavingHours}>{isSavingHours ? "Saving…" : "Save hours"}</Button>
+              </form>
+              {workHours.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly totals to make hours-based rates available.</p> : (
+                <div className="divide-y rounded-md border">
+                  {[...workHours].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
+                    <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                      <span><strong>{record.period}</strong> · {record.hoursWorked.toLocaleString()} hours</span>
+                      <Button type="button" variant="outline" size="sm" onClick={() => editWorkHours(record)}>Edit</Button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
-          
-          <div className="mt-8 flex justify-end">
-            <Button onClick={onSaveSettings} disabled={isSaving} className="min-w-[150px]">
-              {isSaving && <FormLoader className="mr-2 h-4 w-4 animate-spin" />}
-              <Save className="mr-2 h-4 w-4"/> Save All Settings
-            </Button>
-          </div>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Create a custom KPI from measured data</CardTitle>
+              <CardDescription>Choose a calculation that SHEiQpro can derive from saved records. Current values update when those records or hours are changed.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <form onSubmit={saveCustomKpi} className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  <label className="block space-y-1.5 text-sm font-medium">KPI name
+                    <Input required maxLength={80} value={customDraft.title} onChange={event => setCustomDraft(draft => ({ ...draft, title: event.target.value }))} placeholder="e.g. Site near-miss rate" />
+                  </label>
+                  <label className="block space-y-1.5 text-sm font-medium">Measured from
+                    <select required value={customDraft.metricKey} onChange={event => {
+                      const metricKey = event.target.value;
+                      setCustomDraft(draft => ({ ...draft, metricKey, targetDirection: kpiMetricCatalog[metricKey]?.defaultTargetDirection ?? draft.targetDirection }));
+                    }} className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                      <option value="">Select a measured KPI</option>
+                      {Object.entries(kpiMetricCatalog).map(([key, metric]) => <option key={key} value={key}>{metric.label}</option>)}
+                    </select>
+                  </label>
+                  <label className="block space-y-1.5 text-sm font-medium">Target value
+                    <Input required type="number" step="any" value={customDraft.targetValue} onChange={event => setCustomDraft(draft => ({ ...draft, targetValue: event.target.value }))} placeholder="Enter target" />
+                  </label>
+                  <label className="block space-y-1.5 text-sm font-medium">Target direction
+                    <select value={customDraft.targetDirection} onChange={event => setCustomDraft(draft => ({ ...draft, targetDirection: event.target.value as Direction }))} className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
+                      <option value="below">Lower is better</option><option value="above">Higher is better</option>
+                    </select>
+                  </label>
+                  <label className="block space-y-1.5 text-sm font-medium md:col-span-2">Definition (optional)
+                    <Input maxLength={240} value={customDraft.definition} onChange={event => setCustomDraft(draft => ({ ...draft, definition: event.target.value }))} placeholder="Describe what the KPI helps you monitor" />
+                  </label>
+                </div>
+                {customDraft.metricKey && <p className="text-sm text-muted-foreground">{kpiMetricCatalog[customDraft.metricKey]?.description} Unit: {kpiMetricCatalog[customDraft.metricKey]?.unit}.</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Button type="submit" disabled={isSavingCustom}>{isSavingCustom ? "Saving…" : <><Plus className="mr-2 h-4 w-4" />{customDraft.kpiKey ? "Update KPI" : "Add KPI"}</>}</Button>
+                  {customDraft.kpiKey && <Button type="button" variant="outline" onClick={() => setCustomDraft(emptyCustomKpi)}>Cancel editing</Button>}
+                </div>
+              </form>
+
+              {customKpis.length === 0 ? <p className="text-sm text-muted-foreground">No custom KPIs yet.</p> : (
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                  {customKpis.map(item => {
+                    const metric = item.metricKey ? kpiMetricCatalog[item.metricKey] : undefined;
+                    return <div key={item.kpiKey} className="space-y-3 rounded-lg border p-4">
+                      <div className="flex flex-wrap items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="font-semibold">{item.title || item.kpiKey}</h3>
+                          <p className="mt-1 text-sm text-muted-foreground">{metric?.label ?? "Metric unavailable"} · target {item.value}{metric?.unit ? " " + metric.unit : ""} · {item.targetDirection === "above" ? "higher" : "lower"} is better</p>
+                          {item.definition && <p className="mt-1 text-sm text-muted-foreground">{item.definition}</p>}
+                        </div>
+                        <label className="flex items-center gap-2 text-sm">
+                          <Checkbox checked={item.isVisible !== false} onCheckedChange={checked => void toggleCustomKpiVisibility(item, checked === true)} />Show on dashboard
+                        </label>
+                      </div>
+                      <div className="flex flex-wrap gap-2">
+                        <Button type="button" size="sm" variant="outline" onClick={() => editCustomKpi(item)}><Pencil className="mr-2 h-4 w-4" />Edit</Button>
+                        <Button type="button" size="sm" variant="ghost" onClick={() => void removeCustomKpi(item)}><Trash2 className="mr-2 h-4 w-4" />Delete</Button>
+                      </div>
+                    </div>;
+                  })}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle>Built-in dashboard KPI targets and visibility</CardTitle>
+              <CardDescription>These indicators use calculations from saved incident, audit and training records. A blank target removes the target from the dashboard.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-5">
+              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                {Object.entries(kpiInfoMap).map(([key, info]) => (
+                  <div key={key} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="font-medium">{info.title}</p>
+                      <label className="mt-2 block text-xs text-muted-foreground">Target ({info.unit === "%" ? "percent" : "value"})
+                        <Input type="number" step="any" value={targets[key]?.value ?? ""} onChange={event => updateTarget(key, "value", event.target.value)} />
+                      </label>
+                      <label className="mt-2 block text-xs text-muted-foreground">Target direction
+                        <select value={targets[key]?.direction ?? info.defaultTargetDirection} onChange={event => updateTarget(key, "direction", event.target.value)} className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
+                          <option value="below">Lower is better</option><option value="above">Higher is better</option>
+                        </select>
+                      </label>
+                    </div>
+                    <label className="flex items-center gap-2 text-sm">
+                      <Checkbox checked={visibility[key] !== false} onCheckedChange={checked => setVisibility(previous => ({ ...previous, [key]: checked === true }))} />Visible
+                    </label>
+                  </div>
+                ))}
+              </div>
+              <div className="flex justify-end">
+                <Button type="button" onClick={() => void saveSettings()} disabled={isSaving}>{isSaving ? <><span className="mr-2 h-4 w-4 animate-spin">◌</span>Saving…</> : <><Save className="mr-2 h-4 w-4" />Save KPI settings</>}</Button>
+              </div>
+            </CardContent>
+          </Card>
         </>
       )}
-    </div>
+    </main>
   );
 }

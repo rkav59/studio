@@ -2,6 +2,13 @@ import { db } from "./client";
 import { encode, decode } from "./serialization";
 export { Timestamp } from "./serialization";
 
+export const RECORD_MUTATION_EVENT = "sheiqpro:record-mutated";
+function notifyRecordMutation(collectionName: string) {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new CustomEvent(RECORD_MUTATION_EVENT, { detail: { collectionName } }));
+  }
+}
+
 // A narrow record API keeps existing forms intact. All reads/writes go through
 // authenticated Supabase RPCs; PostgreSQL owns identity, membership and access.
 type Database = typeof db;
@@ -99,6 +106,7 @@ async function write(
     write_mode: mode,
   });
   if (error) throw error;
+  notifyRecordMutation(reference.name);
 }
 export const createDoc = (reference: Document, data: any) => write(reference, data, "create");
 export async function addDoc(reference: Collection, data: any) {
@@ -119,4 +127,5 @@ export async function deleteDoc(reference: Document) {
     record_id: reference.id,
   });
   if (error) throw error;
+  notifyRecordMutation(reference.name);
 }
