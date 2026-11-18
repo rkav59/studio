@@ -12,12 +12,13 @@ import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/supabase/client";
 import { collection, deleteDoc, doc, getDocs, query, setDoc, where } from "@/lib/supabase/records";
-import type { KpiThreshold, KpiVisibilitySettings, KpiWorkHoursRecord } from "@/lib/types";
+import type { KpiThreshold, KpiVisibilitySettings, KpiWorkHoursRecord, KpiStaffComplementRecord } from "@/lib/types";
 import { kpiInfoMap, kpiMetricCatalog } from "@/lib/kpi-metrics";
 
 const KPI_THRESHOLDS_COLLECTION = "kpiThresholds";
 const KPI_VISIBILITY_COLLECTION = "kpiVisibilitySettings";
 const KPI_WORK_HOURS_COLLECTION = "kpiWorkHours";
+const KPI_STAFF_COMPLEMENT_COLLECTION = "kpiStaffComplement";
 type Direction = "above" | "below";
 type TargetDraft = { value: string; direction: Direction };
 type CustomKpiDraft = {
@@ -49,6 +50,10 @@ export default function KpiSettingsPage() {
   const [customDraft, setCustomDraft] = useState<CustomKpiDraft>(emptyCustomKpi);
   const [isSavingCustom, setIsSavingCustom] = useState(false);
   const [workHours, setWorkHours] = useState<KpiWorkHoursRecord[]>([]);
+  const [staffComplements, setStaffComplements] = useState<KpiStaffComplementRecord[]>([]);
+  const [staffPeriod, setStaffPeriod] = useState(currentMonth);
+  const [staffValue, setStaffValue] = useState("");
+  const [isSavingStaff, setIsSavingStaff] = useState(false);
   const [hoursPeriod, setHoursPeriod] = useState(currentMonth);
   const [hoursValue, setHoursValue] = useState("");
   const [isSavingHours, setIsSavingHours] = useState(false);
@@ -64,17 +69,20 @@ export default function KpiSettingsPage() {
     const load = async () => {
       setIsLoading(true);
       try {
-        const [thresholdSnapshot, visibilitySnapshot, hoursSnapshot] = await Promise.all([
+        const [thresholdSnapshot, visibilitySnapshot, hoursSnapshot, staffSnapshot] = await Promise.all([
           getDocs(query(collection(db, KPI_THRESHOLDS_COLLECTION), where("userId", "==", user.uid))),
           getDocs(query(collection(db, KPI_VISIBILITY_COLLECTION), where("userId", "==", user.uid))),
           getDocs(query(collection(db, KPI_WORK_HOURS_COLLECTION), where("userId", "==", user.uid))),
+          getDocs(query(collection(db, KPI_STAFF_COMPLEMENT_COLLECTION), where("userId", "==", user.uid))),
         ]);
         if (!active) return;
         const thresholds = thresholdSnapshot.docs.map(item => ({ id: item.id, ...item.data() } as KpiThreshold));
         const hours = hoursSnapshot.docs.map(item => ({ id: item.id, ...item.data() } as KpiWorkHoursRecord));
+        const staff = staffSnapshot.docs.map(item => ({ id: item.id, ...item.data() } as KpiStaffComplementRecord));
         const visibilityRecord = visibilitySnapshot.docs[0]?.data() as Omit<KpiVisibilitySettings, "id"> | undefined;
         setSavedThresholds(thresholds);
         setWorkHours(hours);
+        setStaffComplements(staff);
         setTargets(Object.fromEntries(Object.entries(kpiInfoMap).map(([key, info]) => {
           const existing = thresholds.find(item => item.kpiKey === key && item.isCustom !== true);
           return [key, { value: existing ? String(existing.value) : "", direction: existing?.targetDirection ?? info.defaultTargetDirection }];
@@ -168,6 +176,42 @@ export default function KpiSettingsPage() {
     setHoursValue(String(record.hoursWorked));
   };
 
+  const saveStaffComplement = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!user?.uid || isSavingStaff) return;
+    const count = Number(staffValue);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(staffPeriod) || !staffValue.trim() || !Number.isInteger(count) || count < 1) {
+      toast({ title: "Enter valid staff complement", description: "Choose a month and enter a whole number greater than zero.", variant: "destructive" });
+      return;
+    }
+    setIsSavingStaff(true);
+    try {
+      const id = user.uid + "_" + staffPeriod;
+      const record: Omit<KpiStaffComplementRecord, "id"> = {
+        userId: user.uid, period: staffPeriod, staffComplement: count, lastUpdated: new Date().toISOString(),
+      };
+      await setDoc(doc(db, KPI_STAFF_COMPLEMENT_COLLECTION, id), record, { merge: true });
+      const saved: KpiStaffComplementRecord = { id, ...record };
+      setStaffComplements(previous => previous.some(item => item.period === staffPeriod)
+        ? previous.map(item => item.period === staffPeriod ? saved : item)
+        : [...previous, saved]);
+      setStaffValue("");
+      refreshDashboard();
+      toast({ title: "Staff complement saved", description: "Employee-based rates will use this month's recorded total." });
+    } catch (error) {
+      console.error("Error saving staff complement:", error);
+      toast({ title: "Could not save staff complement", description: "Try again when connected.", variant: "destructive" });
+    } finally {
+      setIsSavingStaff(false);
+    }
+  };
+
+  const editStaffComplement = (record: KpiStaffComplementRecord) => {
+    setStaffPeriod(record.period);
+    setStaffValue(String(record.staffComplement));
+  };
+
+
   const saveCustomKpi = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!user?.uid || isSavingCustom) return;
@@ -250,6 +294,34 @@ export default function KpiSettingsPage() {
 
       {isLoading ? <div className="p-8 text-center text-muted-foreground">Loading KPI data…</div> : (
         <>
+          <Card>
+            <CardHeader>
+              <CardTitle>Monthly staff complement</CardTitle>
+              <CardDescription>Record the total employees covered by incident records in your account for each month. Employee-based KPIs use the average of the recorded monthly totals in the selected dashboard period.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <form onSubmit={saveStaffComplement} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
+                <label className="block space-y-1.5 text-sm font-medium">Reporting month
+                  <Input type="month" required value={staffPeriod} onChange={event => setStaffPeriod(event.target.value)} />
+                </label>
+                <label className="block space-y-1.5 text-sm font-medium">Staff complement
+                  <Input type="number" min="1" step="1" required value={staffValue} onChange={event => setStaffValue(event.target.value)} placeholder="e.g. 250" />
+                </label>
+                <Button type="submit" disabled={isSavingStaff}>{isSavingStaff ? "Saving…" : "Save staff count"}</Button>
+              </form>
+              {staffComplements.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly staff totals to make employee-based rates available.</p> : (
+                <div className="divide-y rounded-md border">
+                  {[...staffComplements].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
+                    <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
+                      <span><strong>{record.period}</strong> · {record.staffComplement.toLocaleString()} employees</span>
+                      <Button type="button" variant="outline" size="sm" onClick={() => editStaffComplement(record)}>Edit</Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
           <Card>
             <CardHeader>
               <CardTitle>Monthly hours worked</CardTitle>
