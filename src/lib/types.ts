@@ -890,6 +890,12 @@ export interface KpiThreshold {
   value: number;
   targetDirection: 'above' | 'below'; // 'above' means higher is better, 'below' means lower is better
   lastUpdated: string; // ISO string for timestamp
+  isCustom?: boolean;
+  title?: string;
+  definition?: string;
+  unit?: string;
+  currentValue?: number;
+  isVisible?: boolean;
 }
 // --- End KPI Threshold Type ---
 
