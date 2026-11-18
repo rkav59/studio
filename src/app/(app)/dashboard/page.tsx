@@ -257,7 +257,7 @@ export default function DashboardPage() {
     const programs = data.programs.filter(p => inRange(p.startDate, currentStart, now + 1));
     const workHours = data.workHours.filter(item => monthInRange(item.period, currentStart, now + 1));
     const staffComplement = data.staffComplements.filter(item => monthInRange(item.period, currentStart, now + 1));
-    const metricData = { incidents: inc, audits, training, meetings, programs, workHours, staffComplement };
+    const metricData = { incidents: inc, audits, training, meetings, programs, workHours, staffComplement, expectedMonths: months };
     const auditPct = calculateKpiMetric("audit_completion_rate", metricData);
     const trainingPct = calculateKpiMetric("training_completion_rate", metricData);
     const closurePct = calculateKpiMetric("incident_closure_rate", metricData);
