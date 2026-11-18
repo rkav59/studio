@@ -91,8 +91,13 @@ export async function syncPendingIncidents(userId: string, organizationId: strin
   syncing = true;
   try {
     for (const item of await pendingIncidents(userId, organizationId)) {
-      const { data: { user }, error } = await getSupabase().auth.getUser();
-      if (error || user?.id !== userId) break;
+      let authenticatedUserId: string | undefined;
+      try {
+        const { data, error } = await getSupabase().auth.getSession();
+        if (error) break;
+        authenticatedUserId = data.session?.user.id;
+      } catch { break; }
+      if (authenticatedUserId !== userId) break;
       try {
         try {
           await createDoc(doc(db, "incidents", item.id), item.payload);
