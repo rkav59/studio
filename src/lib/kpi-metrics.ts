@@ -7,6 +7,15 @@ import type {
   TrainingRecord,
 } from "@/lib/types";
 
+export const kpiInfoMap: Record<string, { title: string; defaultTargetDirection: "above" | "below"; unit?: string }> = {
+  IncidentClosureRate: { title: "Incident closure rate", defaultTargetDirection: "above", unit: "%" },
+  TRIR: { title: "Total recordable incident rate (per 200,000 hours)", defaultTargetDirection: "below", unit: "rate" },
+  SeverityRate: { title: "Injury severity rate (per 200,000 hours)", defaultTargetDirection: "below", unit: "rate" },
+  AuditCompletion: { title: "Audit completion rate", defaultTargetDirection: "above", unit: "%" },
+  AuditComplianceRate: { title: "Audit checklist compliance rate", defaultTargetDirection: "above", unit: "%" },
+  TrainingCompletion: { title: "Training record completion rate", defaultTargetDirection: "above", unit: "%" },
+};
+
 export type KpiMetricDefinition = {
   label: string;
   unit: string;
