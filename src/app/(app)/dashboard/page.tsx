@@ -62,7 +62,7 @@ function inRange(date: unknown, start: number, end: number) {
   const n = ms(date); return Number.isFinite(n) && n >= start && n < end;
 }
 function monthInRange(period: string, start: number, end: number) {
-  const match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(period);
+  const match = /^(\d{4})-(0[1-9]|1[0-2])$/.exec(period);
   if (!match) return false;
   const monthStart = new Date(Number(match[1]), Number(match[2]) - 1, 1).getTime();
   return monthStart >= start && monthStart < end;
