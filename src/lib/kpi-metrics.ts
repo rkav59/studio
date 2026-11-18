@@ -56,6 +56,7 @@ export type KpiMetricData = {
   programs: SheProgram[];
   workHours: KpiWorkHoursRecord[];
   staffComplement: KpiStaffComplementRecord[];
+  expectedMonths: number;
 };
 
 export function isRecordableIncident(incident: Incident): boolean {
@@ -72,8 +73,9 @@ export function calculateKpiMetric(metricKey: string, data: KpiMetricData): numb
   const staffComplements = data.staffComplement
     .map(entry => Math.max(0, Number(entry.staffComplement) || 0))
     .filter(value => value > 0);
-  const averageStaffComplement = staffComplements.length
-    ? staffComplements.reduce((sum, value) => sum + value, 0) / staffComplements.length
+  const recordedStaffMonths = new Set(data.staffComplement.map(entry => entry.period)).size;
+  const averageStaffComplement = data.expectedMonths > 0 && recordedStaffMonths >= data.expectedMonths
+    ? staffComplements.reduce((sum, value) => sum + value, 0) / recordedStaffMonths
     : 0;
   const incidents = data.incidents;
   const recordables = incidents.filter(isRecordableIncident).length;
