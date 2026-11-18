@@ -24,7 +24,8 @@ import { db } from "@/lib/supabase/client";
 import { collection, getDocs, query, where } from "@/lib/supabase/records";
 import { visionColors as c } from "@/components/dashboard/vision-theme";
 import { toIso } from "@/lib/supabase/serialization";
-import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold } from "@/lib/types";
+import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold, KpiWorkHoursRecord } from "@/lib/types";
+import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/lib/kpi-metrics";
 
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 
@@ -35,6 +36,7 @@ type DashboardData = {
   programs: SheProgram[];
   training: TrainingRecord[];
   targets: KpiThreshold[];
+  workHours: KpiWorkHoursRecord[];
   visibility: Record<string, boolean>;
 };
 type EventItem = { id: string; title: string; type: "Meeting" | "Programme"; date: number; href: string };
@@ -59,21 +61,28 @@ function ms(value: unknown): number {
 function inRange(date: unknown, start: number, end: number) {
   const n = ms(date); return Number.isFinite(n) && n >= start && n < end;
 }
+function monthInRange(period: string, start: number, end: number) {
+  const match = /^(\\d{4})-(0[1-9]|1[0-2])$/.exec(period);
+  if (!match) return false;
+  const monthStart = new Date(Number(match[1]), Number(match[2]) - 1, 1).getTime();
+  return monthStart >= start && monthStart < end;
+}
 async function read<T>(name: string, uid: string): Promise<T[]> {
   const snap = await getDocs(query(collection(db, name), where("userId", "==", uid)));
   return snap.docs.map(doc => ({ ...doc.data(), id: doc.id } as T));
 }
 async function loadDashboard(uid: string): Promise<DashboardData> {
-  const [incidents, audits, meetings, programs, training, targets, visibilityDocs] = await Promise.all([
+  const [incidents, audits, meetings, programs, training, targets, workHours, visibilityDocs] = await Promise.all([
     read<Incident>("incidents", uid),
     read<SheqAudit>("sheqAudits", uid),
     read<SheMeeting>("sheMeetings", uid),
     read<SheProgram>("shePrograms", uid),
     read<TrainingRecord>("trainingRecords", uid),
     read<KpiThreshold>("kpiThresholds", uid),
+    read<KpiWorkHoursRecord>("kpiWorkHours", uid),
     read<{ visibility?: Record<string, boolean> }>("kpiVisibilitySettings", uid),
   ]);
-  return { incidents, audits, meetings, programs, training, targets, visibility: visibilityDocs[0]?.visibility ?? {} };
+  return { incidents, audits, meetings, programs, training, targets, workHours, visibility: visibilityDocs[0]?.visibility ?? {} };
 }
 function changeLabel(now: number, before: number) {
   if (before === 0) return now === 0 ? "No change" : "New this period";
@@ -214,7 +223,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
         </TableRow>)}</TableBody>
       </Table>
     </TableContainer>
-    <Typography sx={{ fontSize: 11.5, mt: 2, color: c.muted }}>Injury severity rate requires verified hours worked. It is intentionally not estimated from incident counts alone.</Typography>
+    <Typography sx={{ fontSize: 11.5, mt: 2, color: c.muted }}>Rates per 200,000 hours use monthly work-hour records entered in KPI Settings; they show unavailable when the period has no recorded hours.</Typography>
   </CardContent></Card>;
 }
 
@@ -236,51 +245,52 @@ export default function DashboardPage() {
     const previousStart = new Date(date.getFullYear(), date.getMonth() - months * 2 + 1, 1).getTime();
     const inc = data.incidents.filter(i => inRange(i.timestamp, currentStart, now + 1));
     const prevInc = data.incidents.filter(i => inRange(i.timestamp, previousStart, currentStart));
-    const isRecorded = (i: Incident) => i.type === "Incident" && (i.isRecordable === true || i.classification === "Recordable" || i.classification === "Lost Time");
-    const recordables = inc.filter(isRecorded).length, previousRecordables = prevInc.filter(isRecorded).length;
+    const recordables = inc.filter(isRecordableIncident).length, previousRecordables = prevInc.filter(isRecordableIncident).length;
     const nearMisses = inc.filter(i => i.type === "Near Miss").length, previousNearMisses = prevInc.filter(i => i.type === "Near Miss").length;
     const lostDays = inc.filter(i => i.type === "Incident").reduce((sum, i) => sum + Math.max(0, Number(i.lostWorkDays) || 0), 0);
     const prevLostDays = prevInc.filter(i => i.type === "Incident").reduce((sum, i) => sum + Math.max(0, Number(i.lostWorkDays) || 0), 0);
     const audits = data.audits.filter(a => inRange(a.auditDate, currentStart, now + 1));
-    const closedAudits = audits.filter(a => a.status === "Closed" || a.status === "Completed").length;
-    const auditPct = audits.length ? Math.round(closedAudits / audits.length * 100) : null;
-    const tracked = inc.filter(i => i.type !== "Hazard");
-    const closed = tracked.filter(i => i.status === "Closed").length;
-    const closurePct = tracked.length ? Math.round(closed / tracked.length * 100) : null;
     const training = data.training.filter(t => inRange(t.trainingDate, currentStart, now + 1));
-    const trainingPct = training.length ? Math.round(training.filter(t => t.status === "Completed").length / training.length * 100) : null;
+    const meetings = data.meetings.filter(m => inRange(m.meetingDate, currentStart, now + 1));
+    const programs = data.programs.filter(p => inRange(p.startDate, currentStart, now + 1));
+    const workHours = data.workHours.filter(item => monthInRange(item.period, currentStart, now + 1));
+    const metricData = { incidents: inc, audits, training, meetings, programs, workHours };
+    const auditPct = calculateKpiMetric("audit_completion_rate", metricData);
+    const trainingPct = calculateKpiMetric("training_completion_rate", metricData);
+    const closurePct = calculateKpiMetric("incident_closure_rate", metricData);
     const target = (key: string) => data.targets.find(t => t.kpiKey === key);
-    const threshold = (key: string) => target(key)?.value ?? null;
-    const direction = (key: string): "above" | "below" => target(key)?.targetDirection === "below" ? "below" : "above";
-    const result = (value: number | null, target: number | null, direction: "above" | "below") => {
+    const result = (value: number | null, targetValue: number | null, direction: "above" | "below") => {
       if (value === null) return "Not available" as const;
-      if (target === null) return "No target" as const;
-      if ((direction === "above" && value >= target) || (direction === "below" && value <= target)) return "On target" as const;
+      if (targetValue === null) return "No target" as const;
+      if ((direction === "above" && value >= targetValue) || (direction === "below" && value <= targetValue)) return "On target" as const;
       return direction === "above" ? "Below target" as const : "Above target" as const;
     };
+    const makeRow = (name: string, kpiKey: string, metricKey: string, definitionKey = kpiKey): PerformanceRow => {
+      const definition = kpiMetricCatalog[metricKey];
+      const value = calculateKpiMetric(metricKey, metricData);
+      const configured = target(definitionKey);
+      const unit = definition?.unit ?? "";
+      return {
+        name,
+        kpiKey: definitionKey,
+        value: value === null ? "—" : String(value) + (unit === "%" ? "%" : unit ? " " + unit : ""),
+        target: configured?.value ?? null,
+        unit: unit === "%" ? "%" : unit ? " " + unit : "",
+        status: result(value, configured?.value ?? null, configured?.targetDirection ?? definition?.defaultTargetDirection ?? "below"),
+      };
+    };
     const baseRows: PerformanceRow[] = [
-      { name: "Incident closure rate", value: closurePct === null ? "—" : closurePct + "%", target: threshold("IncidentClosureRate"), unit: "%", status: result(closurePct, threshold("IncidentClosureRate"), direction("IncidentClosureRate")) },
-      { name: "Injury severity rate (per 200,000 hrs)", value: "—", target: threshold("SeverityRate"), unit: "", status: "Not available" as const },
-      { name: "Near-miss reports", value: String(nearMisses), target: null, unit: "", status: "No target" as const },
-      { name: "Audit completion", value: auditPct === null ? "—" : auditPct + "%", target: null, unit: "%", status: auditPct === null ? "Not available" as const : "No target" as const },
-      { name: "Training completion", value: trainingPct === null ? "—" : trainingPct + "%", target: null, unit: "%", status: trainingPct === null ? "Not available" as const : "No target" as const },
+      makeRow("Incident closure rate", "IncidentClosureRate", "incident_closure_rate"),
+      makeRow("Total recordable incident rate", "TRIR", "trir"),
+      makeRow("Injury severity rate", "SeverityRate", "severity_rate"),
+      { ...makeRow("Near-miss reports", "NMFR", "near_miss_count"), target: null, status: "No target" },
+      makeRow("Audit completion rate", "AuditCompletion", "audit_completion_rate"),
+      makeRow("Audit checklist compliance rate", "AuditComplianceRate", "audit_compliance_rate"),
+      makeRow("Training record completion rate", "TrainingCompletion", "training_completion_rate"),
     ];
     const customRows: PerformanceRow[] = data.targets
-      .filter(target => target.isCustom === true && target.isVisible !== false)
-      .map(target => {
-        const hasCurrentValue = typeof target.currentValue === "number" && Number.isFinite(target.currentValue);
-        const unit = target.unit ?? "";
-        return {
-          name: target.title?.trim() || target.kpiKey,
-          kpiKey: target.kpiKey,
-          value: hasCurrentValue ? String(target.currentValue) + (unit ? " " + unit : "") : "—",
-          target: target.value ?? null,
-          unit,
-          status: hasCurrentValue
-            ? result(target.currentValue!, target.value ?? null, target.targetDirection)
-            : "Not available",
-        };
-      });
+      .filter(item => item.isCustom === true && item.isVisible !== false && !!item.metricKey)
+      .map(item => makeRow(item.title?.trim() || item.kpiKey, item.kpiKey, item.metricKey!, item.kpiKey));
     const rows: PerformanceRow[] = [...baseRows, ...customRows];
     const todayStart = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
     const events: EventItem[] = [
@@ -288,8 +298,11 @@ export default function DashboardPage() {
       ...data.programs.filter(p => p.status !== "Cancelled" && p.status !== "Completed" && (ms(p.startDate) >= todayStart || (p.status === "Ongoing" && (!p.endDate || ms(p.endDate) >= todayStart))))
         .map(p => ({ id: "program-" + p.id, title: p.programName, type: "Programme" as const, date: Math.max(todayStart, ms(p.startDate)), href: "/she-meetings" })),
     ].filter(e => Number.isFinite(e.date)).sort((a, b) => a.date - b.date);
-    const visibilityKey: Record<string, string> = { "Incident closure rate": "IncidentClosureRate", "Injury severity rate (per 200,000 hrs)": "SeverityRate", "Near-miss reports": "NMFR", "Audit completion": "AuditCompletion", "Training completion": "TrainingCompletion" };
-    return { inc, recordables, previousRecordables, nearMisses, previousNearMisses, lostDays, prevLostDays, auditPct, audits, events, rows: rows.filter(row => data.visibility[row.kpiKey ?? visibilityKey[row.name] ?? row.name] !== false) };
+    const visibilityKey: Record<string, string> = {};
+    const visibleRows = rows.filter(row => row.kpiKey?.startsWith("Custom_")
+      ? true
+      : data.visibility[row.kpiKey ?? visibilityKey[row.name] ?? row.name] !== false);
+    return { inc, recordables, previousRecordables, nearMisses, previousNearMisses, lostDays, prevLostDays, auditPct, audits, events, rows: visibleRows };
   }, [data, months, now]);
 
   return <Box sx={{ maxWidth: 1700, mx: "auto" }}>
