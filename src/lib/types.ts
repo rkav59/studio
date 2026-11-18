@@ -904,6 +904,14 @@ export interface KpiWorkHoursRecord {
   hoursWorked: number;
   lastUpdated: string;
 }
+
+export interface KpiStaffComplementRecord {
+  id: string; // Composite key: `${userId}_${period}`
+  userId: string;
+  period: string; // YYYY-MM
+  staffComplement: number;
+  lastUpdated: string;
+}
 // --- End KPI Threshold Type ---
 
 // --- KPI Visibility Settings Type ---
