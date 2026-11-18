@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Checkbox, Chip, Divider, FormControlLabel, IconButton, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { ArrowUpwardRounded, ArrowDownwardRounded, RestartAltRounded, SaveOutlined } from "@mui/icons-material";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
@@ -13,6 +13,18 @@ function Section({ id, title, description, children }: { id: string; title: stri
 export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) {
   const { save, isSaving } = useWorkspacePreferences();
   const [draft, setDraft] = useState(initial);
+  const previousInitial = useRef(initial);
+  useEffect(() => {
+    const previous = previousInitial.current;
+    setDraft(current => {
+      if (JSON.stringify(current) === JSON.stringify(previous)) return initial;
+      // Keep unsaved form edits, but reflect a header toggle when this field was untouched.
+      return current.guide.enabled === previous.guide.enabled
+        ? { ...current, guide: initial.guide }
+        : current;
+    });
+    previousInitial.current = initial;
+  }, [initial]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
