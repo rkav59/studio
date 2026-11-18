@@ -2,7 +2,7 @@
 
 import type { Incident } from "@/lib/types";
 import { db, getSupabase } from "@/lib/supabase/client";
-import { doc, setDoc } from "@/lib/supabase/records";
+import { createDoc, doc, getDoc } from "@/lib/supabase/records";
 
 const DB_NAME = "sheiqpro-offline-v1";
 const STORE = "incident-outbox";
@@ -26,21 +26,23 @@ function openDatabase(): Promise<IDBDatabase> {
         database.createObjectStore(STORE, { keyPath: "id" });
       }
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => result(request.result);
   });
 }
 
 async function transaction<T>(
   mode: IDBTransactionMode,
-  action: (store: IDBObjectStore, resolve: (value: T) => void, reject: (error: unknown) => void) => void,
+  action: (store: IDBObjectStore, result: (value: T) => void) => void,
 ): Promise<T> {
   const database = await openDatabase();
   try {
     return await new Promise<T>((resolve, reject) => {
       const tx = database.transaction(STORE, mode);
+      let value: T;
+      tx.oncomplete = () => resolve(value);
       tx.onerror = () => reject(tx.error);
-      action(tx.objectStore(STORE), resolve, reject);
+      tx.onabort = () => reject(tx.error);
+      action(tx.objectStore(STORE), result => { value = result; });
     });
   } finally {
     database.close();
@@ -57,7 +59,7 @@ export function onOutboxChanged(callback: () => void) {
 }
 
 export async function pendingIncidents(userId: string, organizationId: string) {
-  const all = await transaction<PendingIncident[]>("readonly", (store, resolve, reject) => {
+  const all = await transaction<PendingIncident[]>("readonly", (store, result) => {
     const request = store.getAll();
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
@@ -66,19 +68,17 @@ export async function pendingIncidents(userId: string, organizationId: string) {
 }
 
 export async function queueIncident(item: PendingIncident) {
-  await transaction<void>("readwrite", (store, resolve, reject) => {
+  await transaction<void>("readwrite", (store, result) => {
     const request = store.put(item);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => result();
   });
   changed();
 }
 
 async function removeIncident(id: string) {
-  await transaction<void>("readwrite", (store, resolve, reject) => {
+  await transaction<void>("readwrite", (store, result) => {
     const request = store.delete(id);
-    request.onsuccess = () => resolve();
-    request.onerror = () => reject(request.error);
+    request.onsuccess = () => result();
   });
   changed();
 }
@@ -94,7 +94,18 @@ export async function syncPendingIncidents(userId: string, organizationId: strin
       const { data: { user }, error } = await getSupabase().auth.getUser();
       if (error || user?.id !== userId) break;
       try {
-        await setDoc(doc(db, "incidents", item.id), item.payload);
+        try {
+          await createDoc(doc(db, "incidents", item.id), item.payload);
+        } catch (cause) {
+          // A lost response after a successful create is safe to retry: the
+          // server rejects a duplicate, and a matching owned record proves delivery.
+          if ((cause as Error).message !== "Record state conflict") throw cause;
+          const existing = await getDoc(doc(db, "incidents", item.id));
+          const data = existing.data();
+          if (!existing.exists() || data.type !== item.payload.type ||
+              data.timestamp !== item.payload.timestamp ||
+              data.description !== item.payload.description) throw cause;
+        }
         await removeIncident(item.id);
       } catch (cause) {
         // Preserve the report for a future retry, including server-side permission failures.
