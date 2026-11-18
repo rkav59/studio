@@ -70,7 +70,7 @@ export async function pendingIncidents(userId: string, organizationId: string) {
 export async function queueIncident(item: PendingIncident) {
   await transaction<void>("readwrite", (store, result) => {
     const request = store.put(item);
-    request.onsuccess = () => result();
+    request.onsuccess = () => result(undefined);
   });
   changed();
 }
@@ -78,7 +78,7 @@ export async function queueIncident(item: PendingIncident) {
 async function removeIncident(id: string) {
   await transaction<void>("readwrite", (store, result) => {
     const request = store.delete(id);
-    request.onsuccess = () => result();
+    request.onsuccess = () => result(undefined);
   });
   changed();
 }
