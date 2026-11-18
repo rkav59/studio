@@ -14,7 +14,7 @@ function DashboardDataSync() {
   useEffect(() => {
     const dashboardCollections = new Set([
       "incidents", "sheqAudits", "trainingRecords", "sheMeetings", "shePrograms",
-      "kpiThresholds", "kpiVisibilitySettings", "kpiWorkHours",
+      "kpiThresholds", "kpiVisibilitySettings", "kpiWorkHours", "kpiStaffComplement",
     ]);
     const onRecordMutation = (event: Event) => {
       const collectionName = (event as CustomEvent<{ collectionName?: string }>).detail?.collectionName;
