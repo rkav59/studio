@@ -8,8 +8,7 @@ export const metadata: Metadata = {
   title: 'SHEiQpro - Safety, Health & Environment',
   description: 'Comprehensive SHE management platform by SHEiQpro',
   icons: {
-    icon: '/sheiqpro-logo.png',
-    apple: '/sheiqpro-logo.png',
+    icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],
   },
 };
 
