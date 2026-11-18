@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Plus, Save, Trash2, Clock3 } from "lucide-react";
+import { ArrowLeft, Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -122,7 +122,7 @@ export default function KpiSettingsPage() {
       const next = Object.entries(targets).flatMap(([key, draft]) => {
         if (!draft.value.trim()) return [];
         const existing = savedThresholds.find(item => item.kpiKey === key && item.isCustom !== true);
-        return [{ id: user.uid + "_" + key, userId: user.uid, kpiKey: key, value: Number(draft.value), targetDirection: draft.direction, lastUpdated: new Date().toISOString(), ...(existing ?? {}) } as KpiThreshold];
+        return [{ ...(existing ?? {}), id: user.uid + "_" + key, userId: user.uid, kpiKey: key, value: Number(draft.value), targetDirection: draft.direction, lastUpdated: new Date().toISOString() } as KpiThreshold];
       });
       setSavedThresholds(previous => [...previous.filter(item => item.isCustom === true), ...next]);
       refreshDashboard();
