@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Checkbox, Chip, Divider, FormControlLabel, IconButton, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { ArrowUpwardRounded, ArrowDownwardRounded, RestartAltRounded, SaveOutlined } from "@mui/icons-material";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
@@ -13,6 +13,18 @@ function Section({ id, title, description, children }: { id: string; title: stri
 export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) {
   const { save, isSaving } = useWorkspacePreferences();
   const [draft, setDraft] = useState(initial);
+  const previousInitial = useRef(initial);
+  useEffect(() => {
+    const previous = previousInitial.current;
+    setDraft(current => {
+      if (JSON.stringify(current) === JSON.stringify(previous)) return initial;
+      // Keep unsaved form edits, but reflect a header toggle when this field was untouched.
+      return current.guide.enabled === previous.guide.enabled
+        ? { ...current, guide: initial.guide }
+        : current;
+    });
+    previousInitial.current = initial;
+  }, [initial]);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
@@ -46,6 +58,9 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
           </Stack>)}</Stack>
           <Typography component="h3" fontWeight={700} fontSize={14} sx={{ mt: 3 }}>Dashboard sections</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>{sectionOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardSections.includes(key)} onChange={() => patch({ dashboardSections: toggle(draft.dashboardSections, key) })} />} />)}</Box>
+        </Section>
+        <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. You can also switch it on or off from the workspace header.">
+          <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { enabled } })} />} />
         </Section>
         <Section id="hub" title="Organisation hub" description="Keep the right column visible on larger screens, or open it when needed.">
           <Stack spacing={2}>
