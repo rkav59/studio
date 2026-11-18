@@ -1,21 +1,13 @@
 "use client";
 
-import type { Incident } from "@/lib/types";
+import { syncIncidentItems, type PendingIncident } from "./incident-sync";
+export type { PendingIncident } from "./incident-sync";
 import { db, getSupabase } from "@/lib/supabase/client";
 import { createDoc, doc, getDoc } from "@/lib/supabase/records";
 
 const DB_NAME = "sheiqpro-offline-v1";
 const STORE = "incident-outbox";
 const EVENT = "sheiqpro:outbox-changed";
-
-export type PendingIncident = {
-  id: string;
-  userId: string;
-  organizationId: string;
-  payload: Omit<Incident, "id">;
-  queuedAt: string;
-  error?: string;
-};
 
 function openDatabase(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
@@ -90,34 +82,21 @@ export async function syncPendingIncidents(userId: string, organizationId: strin
   if (syncing || !navigator.onLine) return;
   syncing = true;
   try {
-    for (const item of await pendingIncidents(userId, organizationId)) {
-      let authenticatedUserId: string | undefined;
-      try {
+    await syncIncidentItems(await pendingIncidents(userId, organizationId), userId, organizationId, {
+      isOnline: () => navigator.onLine,
+      currentUserId: async () => {
         const { data, error } = await getSupabase().auth.getSession();
-        if (error) break;
-        authenticatedUserId = data.session?.user.id;
-      } catch { break; }
-      if (authenticatedUserId !== userId) break;
-      try {
-        try {
-          await createDoc(doc(db, "incidents", item.id), item.payload);
-        } catch (cause) {
-          // A lost response after a successful create is safe to retry: the
-          // server rejects a duplicate, and a matching owned record proves delivery.
-          if ((cause as Error).message !== "Record state conflict") throw cause;
-          const existing = await getDoc(doc(db, "incidents", item.id));
-          const data = existing.data();
-          if (!existing.exists() || data.type !== item.payload.type ||
-              data.timestamp !== item.payload.timestamp ||
-              data.description !== item.payload.description) throw cause;
-        }
-        await removeIncident(item.id);
-      } catch (cause) {
-        // Preserve the report for a future retry, including server-side permission failures.
-        await queueIncident({ ...item, error: (cause as Error).message || "Sync failed" });
-        if (!navigator.onLine) break;
-      }
-    }
+        if (error) throw error;
+        return data.session?.user.id;
+      },
+      create: item => createDoc(doc(db, "incidents", item.id), item.payload),
+      read: async item => {
+        const existing = await getDoc(doc(db, "incidents", item.id));
+        return existing.exists() ? existing.data() : null;
+      },
+      remove: itemId => removeIncident(itemId),
+      markError: (item, error) => queueIncident({ ...item, error }),
+    });
   } finally {
     syncing = false;
   }
