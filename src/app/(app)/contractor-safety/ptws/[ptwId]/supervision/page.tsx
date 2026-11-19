@@ -185,7 +185,7 @@ export default function PtwSupervisionListPage() {
               <div className="space-y-3">
                 {supervisionRecords.map(record => (
                   <Card key={record.id} className="p-4 shadow-card">
-                    <div className="flex flex-col sm:flex-row justify-between items-start">
+                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="mb-2 sm:mb-0">
                         <h4 className="font-semibold text-lg">Supervision Date: {format(parseISO(record.supervisionDate), "PPP")}</h4>
                         <p className="text-sm text-muted-foreground">Supervisor: {record.supervisorName}</p>
@@ -193,7 +193,7 @@ export default function PtwSupervisionListPage() {
                           Overall Rating: {record.overallPerformanceRating}
                         </p>
                       </div>
-                      <div className="flex gap-2 self-start sm:self-center shrink-0 mt-2 sm:mt-0">
+                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                         <Button variant="secondary" size="sm" onClick={() => handleEditSupervision(record.id)}>
                           <Edit2 className="mr-1 h-3 w-3" /> Edit
                         </Button>
