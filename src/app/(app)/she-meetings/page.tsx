@@ -582,7 +582,7 @@ export default function SheMeetingsPage() {
                 {programs.map(program => (
                   <Card key={program.id} className="p-4 shadow-card">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="mb-2 sm:mb-0">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h4 className="font-semibold text-lg">{program.programName} <span className="text-sm text-muted-foreground">({program.programType})</span></h4>
                         <p className="text-xs text-muted-foreground">Objective: {program.objective.substring(0, 100)}{program.objective.length > 100 ? '...' : ''}</p>
                         <p className={`text-xs font-semibold ${getProgramStatusColor(program.status)}`}>Status: {program.status}</p>
@@ -677,7 +677,7 @@ export default function SheMeetingsPage() {
                 {filteredMeetings.map(meeting => (
                   <Card key={meeting.id} className="p-4 shadow-card">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="mb-2 sm:mb-0">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h4 className="font-semibold text-lg">{meeting.title}</h4>
                         <p className={`text-sm font-medium ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</p>
                         <p className="text-xs text-muted-foreground">Date: {format(parseISO(meeting.meetingDate), "PPP")} | Location: {meeting.locationOrPlatform}</p>
