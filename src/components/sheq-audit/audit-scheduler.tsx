@@ -206,8 +206,8 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
         ) : (
           <ul className="space-y-4">
             {filteredPendingAudits.map((audit) => (
-              <li key={audit.id} className="flex flex-col sm:flex-row items-start sm:items-center justify-between p-4 border rounded-lg hover:shadow-card transition-shadow bg-secondary/30">
-                <div className="flex-grow mb-2 sm:mb-0">
+              <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-lg border bg-secondary/30 p-4 transition-shadow hover:shadow-card sm:flex-row sm:items-center sm:justify-between">
+                <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <div className="flex items-center gap-2">
                     <BookOpenCheck className="h-5 w-5 text-primary" />
                     <h3 className="font-semibold">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></h3>
@@ -219,7 +219,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                   <p className="text-sm text-muted-foreground">Auditor(s): {audit.auditor}</p>
                   <p className={`text-xs font-medium ${getStatusColor(audit.status)}`}>Status: {audit.status}</p>
                 </div>
-                <div className="flex gap-2 mt-2 sm:mt-0 self-start sm:self-center">
+                <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                   <TooltipProvider>
                     <Tooltip>
                       <TooltipTrigger asChild>
