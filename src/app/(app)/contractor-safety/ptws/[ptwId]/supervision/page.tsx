@@ -186,7 +186,7 @@ export default function PtwSupervisionListPage() {
                 {supervisionRecords.map(record => (
                   <Card key={record.id} className="p-4 shadow-card">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="mb-2 sm:mb-0">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h4 className="font-semibold text-lg">Supervision Date: {format(parseISO(record.supervisionDate), "PPP")}</h4>
                         <p className="text-sm text-muted-foreground">Supervisor: {record.supervisorName}</p>
                         <p className={`text-xs font-semibold ${getPerformanceRatingColor(record.overallPerformanceRating)}`}>
