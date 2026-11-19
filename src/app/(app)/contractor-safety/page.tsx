@@ -442,7 +442,7 @@ export default function ContractorSafetyPage() {
                         {filteredContractors.map(contractor => (
                             <Card key={contractor.id} className="p-4 shadow-card">
                                 <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="mb-2 sm:mb-0">
+                                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                         <h4 className="font-semibold text-lg">{contractor.companyName}</h4>
                                         <p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p>
                                         <p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p>
@@ -527,7 +527,7 @@ export default function ContractorSafetyPage() {
                       {filteredJobCards.map(jc => (
                           <Card key={jc.id} className="p-4 shadow-card">
                               <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                  <div className="mb-2 sm:mb-0">
+                                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                       <h4 className="font-semibold text-lg">Job Card #: {jc.jobCardNumber}</h4>
                                       <p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p>
                                       <p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p>
@@ -619,7 +619,7 @@ export default function ContractorSafetyPage() {
                           return (
                             <Card key={ptw.id} className="p-4 shadow-card">
                                 <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="mb-2 sm:mb-0">
+                                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                         <h4 className="font-semibold text-lg">PTW #: {ptw.ptwNumber}</h4>
                                         <p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p>
                                         <p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p>
