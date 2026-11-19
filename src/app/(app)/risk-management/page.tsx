@@ -559,13 +559,13 @@ export default function RiskManagementPage() {
                   <div className="space-y-3">
                       {filteredHazards.map(hazard => (
                           <Card key={hazard.id} className="p-3 shadow-card">
-                              <div className="flex justify-between items-start">
-                                  <div className="flex-grow">
+                              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                       <h4 className="font-semibold">{hazard.hazardDescription}</h4>
                                       <p className="text-xs text-muted-foreground">Activity: {hazard.activityDescription}</p>
                                       <p className="text-xs text-muted-foreground">Identified by: {hazard.identifiedBy} on {format(parseISO(hazard.dateIdentified), "PPP")}</p>
                                   </div>
-                                  <div className="flex gap-1 shrink-0 ml-2">
+                                  <div className="flex w-full flex-wrap gap-2 sm:ml-2 sm:w-auto sm:shrink-0 sm:justify-end">
                                       <Button variant="secondary" size="sm" className="h-7" onClick={() => router.push(`/risk-management/hazards/edit/${hazard.id}`)}><Edit2 className="h-3 w-3" /></Button>
                                       <AlertDialog>
                                           <AlertDialogTrigger asChild><Button variant="destructive" size="sm" className="h-7" disabled={deleteHazardMutation.isPending && deleteHazardMutation.variables === hazard.id}><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
@@ -624,14 +624,14 @@ export default function RiskManagementPage() {
                             const displayRiskLevel = assessment.residualRiskLevel || assessment.initialRiskLevel;
                             return (
                                 <Card key={assessment.id} className="p-3 shadow-card">
-                                    <div className="flex justify-between items-start">
-                                        <div className="flex-grow">
+                                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                             <h4 className="font-semibold">{assessment.activityOrProcess}</h4>
                                             <p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p>
                                             <p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p>
                                             <p className="text-xs">Status: {assessment.status}</p>
                                         </div>
-                                        <div className="flex gap-1 shrink-0">
+                                        <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
                                             <Button variant="outline" size="sm" onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)}>
                                                 <Edit2 className="mr-1 h-3 w-3" />Edit
                                             </Button>
@@ -688,8 +688,8 @@ export default function RiskManagementPage() {
                             const reviewDateStatus = getReviewDateStatusInfo(entry.nextReviewDate);
                             return (
                                 <Card key={entry.id} className="p-3 shadow-card">
-                                    <div className="flex justify-between items-start">
-                                        <div className="flex-grow">
+                                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                             <h4 className="font-semibold">{entry.riskTitle}</h4>
                                             <p className="text-xs text-muted-foreground">Category: {entry.category || "N/A"} | Owner: {entry.riskOwner || "N/A"}</p>
                                             <p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p>
@@ -697,7 +697,7 @@ export default function RiskManagementPage() {
                                             {reviewDateStatus && <p className={`text-xs flex items-center ${reviewDateStatus.textClass}`}>{reviewDateStatus.icon}{reviewDateStatus.displayText}</p>}
                                             {entry.linkedSheqAuditName && <p className="text-xs text-muted-foreground flex items-center"><LinkIcon className="h-3 w-3 mr-1"/>Linked Audit: {entry.linkedSheqAuditName}</p>}
                                         </div>
-                                        <div className="flex gap-1 shrink-0">
+                                        <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
                                             <Button variant="outline" size="sm" onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild><Button variant="destructive" size="sm"><Trash2 className="mr-1 h-3 w-3"/>Delete</Button></AlertDialogTrigger>
@@ -754,7 +754,7 @@ export default function RiskManagementPage() {
                             <p className={`flex items-center gap-1 font-semibold ${statusColor}`}>Status:</p>
                           </div>
                         </div>
-                        <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
+                        <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                           <Select
                             value={control.status}
                             onValueChange={(newStatus: Required<RiskAssessmentControl>['status']) => {
