@@ -523,12 +523,12 @@ export default function TrainingCompetencePage() {
             <ScrollArea className="max-h-[300px] pr-3">
               <ul className="space-y-3">
                 {filteredJobRoleMatrix.map(entry => (
-                  <li key={entry.id} className="p-3 border rounded-md bg-secondary/30 flex justify-between items-start">
+                  <li key={entry.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-secondary/30 p-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
                       <h4 className="font-semibold">{entry.jobRole}</h4>
                       <p className="text-xs text-muted-foreground">{entry.requiredCourseIds.length} course(s) required</p>
                     </div>
-                    <div className="flex gap-2 shrink-0 ml-4">
+                    <div className="flex w-full flex-wrap gap-2 sm:ml-4 sm:w-auto sm:shrink-0 sm:justify-end">
                       <Button variant="outline" size="sm" onClick={() => setViewingJobRoleEntry(entry)}>View</Button>
                       <Tooltip>
                           <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManageCourses && handleEditJobRoleEntry(entry)} disabled={!canManageCourses}>Edit</Button></div></TooltipTrigger>
@@ -584,13 +584,13 @@ export default function TrainingCompetencePage() {
             <ScrollArea className="max-h-[300px] pr-3">
               <ul className="space-y-3">
                 {filteredCourses.map(course => (
-                  <li key={course.id} className="p-3 border rounded-md bg-secondary/30 flex justify-between items-start">
+                  <li key={course.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-secondary/30 p-3 sm:flex-row sm:items-start sm:justify-between">
                     <div>
-                      <h4 className="font-semibold">{course.name}</h4>
+                      <h4 className="font-semibold [overflow-wrap:anywhere]">{course.name}</h4>
                       <p className="text-xs text-muted-foreground">{course.category || "Uncategorized"}</p>
-                      <p className="text-sm text-muted-foreground mt-1 truncate max-w-md">{course.description || "No description."}</p>
+                      <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{course.description || "No description."}</p>
                     </div>
-                    <div className="flex gap-2 shrink-0 ml-4">
+                    <div className="flex w-full flex-wrap gap-2 sm:ml-4 sm:w-auto sm:shrink-0 sm:justify-end">
                       <Tooltip>
                           <TooltipTrigger asChild>
                               <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
@@ -668,12 +668,12 @@ export default function TrainingCompetencePage() {
                   const derivedStatus = getDerivedStatus(record);
                   return (
                     <Card key={record.id} className="p-4 shadow-card border">
-                      <div className="flex flex-col sm:flex-row justify-between items-start">
+                      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="mb-2 sm:mb-0">
                           <h4 className="font-semibold text-lg">{record.employeeName}</h4>
                           <p className="text-sm text-primary">{getCourseName(record.courseId)}</p>
                         </div>
-                        <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
+                        <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                            <Tooltip>
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
