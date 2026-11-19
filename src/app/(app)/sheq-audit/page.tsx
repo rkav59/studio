@@ -623,14 +623,14 @@ export default function SheqAuditPage() {
                 ) : (
                 <ul className="space-y-3">
                   {filteredActiveCompletedAudits.map(audit => (
-                    <li key={audit.id} className="p-3 border rounded-md bg-secondary/30 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-                      <div className="flex-grow">
+                    <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                         <p className="text-sm text-muted-foreground">Scope: {audit.scope}</p>
                         <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>
                         <p className={`text-xs font-medium ${getStatusColor(audit.status)}`}>Status: {audit.status}</p>
                       </div>
-                      <div className="flex flex-wrap gap-2 mt-2 sm:mt-0 self-start sm:self-auto">
+                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
                         <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>
                           <Eye className="mr-2 h-4 w-4" /> View Details
                         </Button>
@@ -675,12 +675,12 @@ export default function SheqAuditPage() {
                           <ScrollArea className="max-h-[60vh]">
                             <ul className="space-y-3 pr-4">
                               {filteredArchivedAudits.map(audit => (
-                                <li key={audit.id} className="p-3 border rounded-md bg-muted/50 flex flex-col sm:flex-row justify-between items-start sm:items-center">
-                                  <div className="flex-grow">
+                                <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-muted/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                     <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                                     <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>
                                   </div>
-                                  <div className="flex flex-wrap gap-2 mt-2 sm:mt-0 self-start sm:self-auto">
+                                  <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
                                     <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>View</Button>
                                     <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: false })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                                         <ArchiveRestore className="mr-2 h-4 w-4" /> Unarchive
