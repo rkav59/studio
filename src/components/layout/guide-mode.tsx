@@ -12,11 +12,12 @@ import { guideForPath } from "@/lib/guide-content";
 export function GuideMode() {
   const pathname = usePathname();
   const { userProfile } = useAuth();
+  const role = userProfile?.role;
   const { preferences, save, isSaving } = useWorkspacePreferences();
   const [stepIndex, setStepIndex] = useState(0);
   const [error, setError] = useState("");
-  const guide = userProfile ? guideForPath(pathname, userProfile.role) : null;
-  useEffect(() => { setStepIndex(0); }, [pathname, userProfile?.role]);
+  const guide = role ? guideForPath(pathname, role) : null;
+  useEffect(() => { setStepIndex(0); }, [pathname, role]);
   if (!preferences.guide.enabled || !guide) return null;
   const index = Math.min(stepIndex, guide.steps.length - 1);
   const step = guide.steps[index];
@@ -32,7 +33,7 @@ export function GuideMode() {
           <Box sx={{ flex: 1, minWidth: 0 }}>
             <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
               <Chip label="Guide Mode" size="small" color="primary" variant="outlined" />
-              <Chip label={`For your role: ${userProfile.role.replaceAll("_", " ")}`} size="small" variant="outlined" />
+              <Chip label={`For your role: ${role?.replaceAll("_", " ") ?? "member"}`} size="small" variant="outlined" />
             </Stack>
             <Typography component="h2" variant="h6" sx={{ mt: 1 }}>{guide.title}</Typography>
             <Typography variant="body2" color="text.secondary">{guide.intro}</Typography>
