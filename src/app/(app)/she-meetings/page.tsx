@@ -581,13 +581,13 @@ export default function SheMeetingsPage() {
               <div className="space-y-3">
                 {programs.map(program => (
                   <Card key={program.id} className="p-4 shadow-card">
-                    <div className="flex flex-col sm:flex-row justify-between items-start">
+                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="mb-2 sm:mb-0">
                         <h4 className="font-semibold text-lg">{program.programName} <span className="text-sm text-muted-foreground">({program.programType})</span></h4>
                         <p className="text-xs text-muted-foreground">Objective: {program.objective.substring(0, 100)}{program.objective.length > 100 ? '...' : ''}</p>
                         <p className={`text-xs font-semibold ${getProgramStatusColor(program.status)}`}>Status: {program.status}</p>
                       </div>
-                      <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
+                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                         <Button variant="outline" size="sm" onClick={() => setViewingProgram(program)}>View</Button>
                         <Tooltip>
                           <TooltipTrigger asChild>
@@ -676,7 +676,7 @@ export default function SheMeetingsPage() {
               <div className="space-y-3">
                 {filteredMeetings.map(meeting => (
                   <Card key={meeting.id} className="p-4 shadow-card">
-                    <div className="flex flex-col sm:flex-row justify-between items-start">
+                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="mb-2 sm:mb-0">
                         <h4 className="font-semibold text-lg">{meeting.title}</h4>
                         <p className={`text-sm font-medium ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</p>
@@ -684,7 +684,7 @@ export default function SheMeetingsPage() {
                         <p className="text-xs text-muted-foreground">Actions: {meeting.actionItems.length} (Open: {meeting.actionItems.filter(ai => ai.status === 'Open' || ai.status === 'In Progress').length})</p>
                         {meeting.linkedProgramName && <p className="text-xs text-muted-foreground">Linked Program: {meeting.linkedProgramName}</p>}
                       </div>
-                      <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
+                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                         <Button variant="outline" size="sm" onClick={() => setViewingMeeting(meeting)}>View</Button>
                         <Tooltip>
                             <TooltipTrigger asChild>
