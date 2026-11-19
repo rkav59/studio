@@ -413,7 +413,7 @@ export default function PpeManagementPage() {
                   return (
                     <Card key={`due-${item.id}`} className={`p-3 shadow-sm border-l-4 ${statusColorClass}`}>
                       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="mb-1 sm:mb-0">
+                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                           <h4 className="font-semibold text-md">{item.name} {item.latestInspection?.uniquePpeIdentifier ? `(ID: ${item.latestInspection.uniquePpeIdentifier})` : ''}</h4>
                           <p className={`text-xs font-semibold ${getDueDateStatusColor(item.dueStatus)}`}>
                             Status: {item.dueStatus}
@@ -453,7 +453,7 @@ export default function PpeManagementPage() {
                 {filteredPpeItems.map(item => (
                   <Card key={item.id} className="p-4 shadow-card">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="mb-2 sm:mb-0">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h4 className="font-semibold text-lg">{item.name} <span className="text-sm text-muted-foreground">({item.type} - {item.category})</span></h4>
                         <p className="text-xs text-muted-foreground">Stock: {item.currentStock} | Reorder: {item.reorderLevel}
                           {item.currentStock < item.reorderLevel && <span className="ml-2 text-red-500 font-bold">(Low Stock!)</span>}
@@ -512,7 +512,7 @@ export default function PpeManagementPage() {
                 {filteredPpeIssuances.map(issuance => (
                   <Card key={issuance.id} className="p-4 shadow-card">
                      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="mb-2 sm:mb-0">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h4 className="font-semibold text-lg">{issuance.employeeName} - {getPpeItemName(issuance.ppeItemId)} (x{issuance.quantityIssued})</h4>
                         <p className="text-xs text-muted-foreground">Issued: {format(parseISO(issuance.issuedDate), "PPP")}</p>
                       </div>
@@ -561,7 +561,7 @@ export default function PpeManagementPage() {
                 {filteredPpeInspections.map(inspection => (
                   <Card key={inspection.id} className="p-4 shadow-card">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="mb-2 sm:mb-0">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h4 className="font-semibold text-lg">{getPpeItemName(inspection.ppeItemId)} {inspection.uniquePpeIdentifier ? `(ID: ${inspection.uniquePpeIdentifier})`: ''}</h4>
                         <p className="text-xs text-muted-foreground">Inspector: {inspection.inspectorName} | Date: {format(parseISO(inspection.inspectionDate), "PPP")}</p>
                         <p className={`text-sm font-semibold ${getPpeInspectionStatusColor(inspection.overallStatus)}`}>Status: {inspection.overallStatus}</p>
@@ -617,7 +617,7 @@ export default function PpeManagementPage() {
                 {filteredJobRoleMatrix.map(entry => (
                   <Card key={entry.id} className="p-4 shadow-card">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="mb-2 sm:mb-0">
+                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <h4 className="font-semibold text-lg">{entry.jobRole}</h4>
                         <p className="text-xs text-muted-foreground">Requires: {entry.requiredPpeItemIds.length} PPE item(s)</p>
                       </div>
