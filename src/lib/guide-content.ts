@@ -164,9 +164,66 @@ export function guideForPath(pathname: string, role: UserRole): Guide {
       ],
     };
   }
-  const page = pathname.startsWith("/contractor-safety") ? "contractor work" : pathname.startsWith("/emergency-preparedness") ? "emergency arrangements" : pathname.startsWith("/training-competence") ? "training records" : "this page";
+  if (pathname.startsWith("/she-meetings")) {
+    const canCreate = REPORT_ROLES.includes(role);
+    return {
+      title: "Use SHE meetings and programmes", intro: canCreate ? "Turn observations and decisions into assigned follow-up." : "Review meeting information shared with your role and raise gaps with the SHE team.",
+      steps: canCreate ? [
+        step("Prepare the purpose", "State the topic, date, location, participants and outcome you expect from the meeting or programme.", "Check the invite reaches the people who need to act."),
+        step("Record decisions", "Capture what was agreed, including each action, responsible person and due date.", "Confirm the minutes distinguish a decision from a suggestion."),
+        role === "she_rep"
+          ? step("Pass on follow-up", "Share outstanding actions with the SHE officer who manages the record and check progress with the assigned owner.", "Confirm the next review date is known.")
+          : step("Manage follow-up", "Review open actions, evidence and overdue dates before updating the meeting or programme status.", "Check that completion is supported by evidence."),
+      ] : [
+        step("Review the schedule", "Read upcoming meetings and programmes relevant to your work area.", "Confirm the date, location and required participation."),
+        step("Raise missing information", "Ask the meeting owner or SHE team about unclear decisions or actions.", "Confirm who owns the follow-up."),
+      ],
+    };
+  }
+  if (pathname.startsWith("/training-competence")) {
+    return {
+      title: "Check training and competence", intro: MANAGE_ROLES.includes(role) ? "Keep course requirements and completion records current." : "Review training relevant to your duties and escalate missing evidence.",
+      steps: [
+        step("Check the requirement", "Compare the task and job role with required training and the current course or record.", "Identify any missing, expired or unverified competence."),
+        REPORT_ROLES.includes(role)
+          ? step("Record evidence", "Enter a completion record only after checking the participant, course, date and supporting evidence.", "Check the record belongs to the correct person and course.")
+          : step("Request an update", "Contact the SHE officer with the course, person and evidence that needs to be reviewed.", "Do not treat a planned course as completed."),
+        step("Follow up", "Review upcoming renewals and ensure people are not assigned tasks without required competence.", "Confirm the responsible person knows the next action."),
+      ],
+    };
+  }
+  if (pathname.startsWith("/emergency-preparedness")) {
+    return {
+      title: "Understand emergency readiness", intro: MANAGE_ROLES.includes(role) ? "Keep plans, resources and drill findings usable for the site." : "Know the arrangements for your area and report gaps promptly.",
+      steps: [
+        step("Know the response", "Check the alarm method, evacuation route, assembly point and emergency contacts for the location.", "Confirm the arrangements with the site owner."),
+        step("Check resources", "Review equipment and response roles against the plan; report missing or unavailable resources.", "Know who to notify if a resource is not ready."),
+        MANAGE_ROLES.includes(role)
+          ? step("Review drills", "Record drill observations and assign actions for delays or failures, then verify closeout.", "Check that the plan reflects lessons from the drill.")
+          : step("Raise gaps", "Tell the responsible SHE officer about unclear instructions or blocked routes.", "Confirm the concern reaches someone able to act."),
+      ],
+    };
+  }
+  if (pathname.startsWith("/contractor-safety") || pathname.startsWith("/health-monitoring")) {
+    const contractor = pathname.startsWith("/contractor-safety");
+    const section = contractor ? "contractor safety" : "health monitoring";
+    if (!MANAGE_ROLES.includes(role)) return restricted(role, section, contractor ? "/contractor-safety" : "/health-monitoring");
+    return {
+      title: contractor ? "Manage contractor safety" : "Manage exposure and health records",
+      intro: contractor ? "Check prerequisites before work and verify controls during the job." : "Use verified exposure and screening information to plan follow-up.",
+      steps: contractor ? [
+        step("Check the work scope", "Identify the contractor, location, task, hazards and the people supervising the work.", "Check induction and required documents are current."),
+        step("Verify precautions", "Review permit conditions, PPE, isolations and controls against the actual work on site.", "Escalate missing controls before work proceeds."),
+        step("Close the loop", "Record supervision findings, actions and evidence before closing the job.", "Confirm the responsible person has signed off through the proper process."),
+      ] : [
+        step("Identify exposure", "Link the worker or exposure group to the task and agent being monitored.", "Check sample date, units and context before interpretation."),
+        step("Review results", "Compare verified measurements and screening summaries with the relevant criteria and professional advice.", "Escalate abnormal results through the appropriate confidential process."),
+        step("Plan follow-up", "Record responsible people, review dates and controls without exposing unnecessary medical details.", "Check the action is documented and access is appropriate."),
+      ],
+    };
+  }
   return {
-    title: `Review ${page}`, intro: `${label[role]} guidance for the information available on this page.`,
+    title: "Review this page", intro: `${label[role]} guidance for the information available on this page.`,
     steps: [
       step("Understand the scope", "Read the current records, dates and responsibilities before taking action.", "Check that the information applies to your location and role."),
       step("Record or escalate", REPORT_ROLES.includes(role) ? "Use the available controls to enter factual details within your permissions, or escalate work outside your scope." : "Tell the responsible SHE officer or administrator about missing or inaccurate information.", "Confirm the responsible person knows what needs attention."),
