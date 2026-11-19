@@ -441,13 +441,13 @@ export default function ContractorSafetyPage() {
                     <div className="space-y-3">
                         {filteredContractors.map(contractor => (
                             <Card key={contractor.id} className="p-4 shadow-card">
-                                <div className="flex flex-col sm:flex-row justify-between items-start">
+                                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                     <div className="mb-2 sm:mb-0">
                                         <h4 className="font-semibold text-lg">{contractor.companyName}</h4>
                                         <p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p>
                                         <p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p>
                                     </div>
-                                    <div className="flex w-full flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:flex-nowrap shrink-0">
+                                    <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                                         <Button variant="outline" size="sm" onClick={() => setViewingContractor(contractor)}><Eye className="mr-1 h-3 w-3" /> View</Button>
                                         <Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditContractor(contractor.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
@@ -526,7 +526,7 @@ export default function ContractorSafetyPage() {
                   <div className="space-y-3">
                       {filteredJobCards.map(jc => (
                           <Card key={jc.id} className="p-4 shadow-card">
-                              <div className="flex flex-col sm:flex-row justify-between items-start">
+                              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                   <div className="mb-2 sm:mb-0">
                                       <h4 className="font-semibold text-lg">Job Card #: {jc.jobCardNumber}</h4>
                                       <p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p>
@@ -618,7 +618,7 @@ export default function ContractorSafetyPage() {
                           const supervisionCount = ptwSupervisionRecords.filter(sr => sr.ptwId === ptw.id).length;
                           return (
                             <Card key={ptw.id} className="p-4 shadow-card">
-                                <div className="flex flex-col sm:flex-row justify-between items-start">
+                                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                     <div className="mb-2 sm:mb-0">
                                         <h4 className="font-semibold text-lg">PTW #: {ptw.ptwNumber}</h4>
                                         <p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p>
