@@ -37,7 +37,7 @@ test("representatives can report but are not directed to manage the risk registe
 
 test("every role and key route has actionable detail and a verification check", () => {
   for (const role of roles) {
-    for (const path of ["/dashboard", "/risk-management", "/sheq-audit", "/ppe-management", ...createRoutes]) {
+    for (const path of ["/dashboard", "/risk-management", "/sheq-audit", "/ppe-management", "/she-meetings", "/training-competence", "/emergency-preparedness", "/contractor-safety", "/health-monitoring", ...createRoutes]) {
       const guide = guideForPath(path, role);
       assert.ok(guide.intro.length > 20);
       assert.ok(guide.steps.length >= 2);
@@ -48,4 +48,10 @@ test("every role and key route has actionable detail and a verification check", 
       }
     }
   }
+});
+
+test("representatives receive meeting and training guidance without management claims", () => {
+  assert.match(guideForPath("/she-meetings", "she_rep").steps[2].title, /Pass on follow-up/);
+  assert.match(guideForPath("/training-competence", "she_rep").steps[1].title, /Record evidence/);
+  assert.match(guideForPath("/contractor-safety", "she_rep").intro, /does not include creating/);
 });
