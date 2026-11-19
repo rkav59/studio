@@ -669,7 +669,7 @@ export default function TrainingCompetencePage() {
                   return (
                     <Card key={record.id} className="p-4 shadow-card border">
                       <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="mb-2 sm:mb-0">
+                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                           <h4 className="font-semibold text-lg">{record.employeeName}</h4>
                           <p className="text-sm text-primary">{getCourseName(record.courseId)}</p>
                         </div>
