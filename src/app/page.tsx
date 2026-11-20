@@ -4,7 +4,7 @@
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
-import { SheiqproLogo } from '@/components/icons/sheiqpro-logo';
+import { TwinOrbit } from '@/components/ui/twin-orbit';
 
 export default function HomePage() {
   const { user, isAuthenticating } = useAuth();
@@ -24,7 +24,7 @@ export default function HomePage() {
   if (isAuthenticating) {
     return (
       <div className="flex flex-col items-center justify-center min-h-screen bg-background">
-        <SheiqproLogo className="h-24 w-24 text-primary animate-pulse" />
+        <TwinOrbit className="h-8 w-8 text-primary" />
         <p className="mt-4 text-muted-foreground">Authenticating...</p>
       </div>
     );
