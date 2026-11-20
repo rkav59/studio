@@ -1,4 +1,5 @@
 import type { Incident } from "../types";
+import { spillResponsesMatch } from "../spill-response";
 
 export type PendingIncident = {
   id: string;
@@ -40,7 +41,8 @@ export async function syncIncidentItems(
         const existing = await adapter.read(item);
         if (!existing || existing.type !== item.payload.type ||
             existing.timestamp !== item.payload.timestamp ||
-            existing.description !== item.payload.description) throw cause;
+            existing.description !== item.payload.description ||
+            !spillResponsesMatch(existing.spillResponse, item.payload.spillResponse)) throw cause;
       }
       await adapter.remove(item.id);
     } catch (cause) {

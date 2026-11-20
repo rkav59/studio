@@ -1,5 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { z } from "zod";
+import { emptySpillResponse, spillResponseSchema, validateSpillClosure } from "../src/lib/spill-response";
 import { syncIncidentItems, type PendingIncident, type SyncAdapter } from "../src/lib/offline/incident-sync";
 
 const item: PendingIncident = {
@@ -63,4 +65,35 @@ test("server rejection retains the report for retry", async () => {
   });
   await syncIncidentItems([item], "alice", "org-1", value);
   assert.deepEqual(events, ["error:Permission denied"]);
+});
+
+test("spill reports can be logged early and need completed recovery before closure", () => {
+  const fields = z.object({
+    isEnvironmentalSpill: z.boolean(), status: z.string(), spillResponse: spillResponseSchema,
+  }).superRefine(validateSpillClosure);
+  const open = { isEnvironmentalSpill: true, status: "Open", spillResponse: emptySpillResponse };
+  assert.equal(fields.safeParse(open).success, true);
+  assert.equal(fields.safeParse({ ...open, isEnvironmentalSpill: false, status: "Closed" }).success, true);
+  const closed = fields.safeParse({ ...open, status: "Closed" });
+  assert.equal(closed.success, false);
+  if (!closed.success) assert.deepEqual(closed.error.issues.map(issue => issue.path), [
+    ["spillResponse", "stage"], ["spillResponse", "recovery"],
+  ]);
+  const completed = { ...open, status: "Closed", spillResponse: { ...emptySpillResponse, stage: "complete", recovery: "  Cleanup checked. " } };
+  assert.equal(fields.parse(completed).spillResponse.recovery, "Cleanup checked.");
+});
+
+test("a retried spill report preserves its response details when resolving a duplicate", async () => {
+  const spill = { ...emptySpillResponse, material: "Hydraulic oil" };
+  const queued = { ...item, payload: { ...item.payload, spillResponse: spill } };
+  const conflict = async () => { throw new Error("Record state conflict"); };
+  const same = adapter({
+    create: conflict,
+    read: async () => ({ ...item.payload, spillResponse: { ...spill, material: "Hydraulic oil" } }),
+  });
+  const incomplete = adapter({ create: conflict, read: async () => item.payload });
+  await syncIncidentItems([queued], "alice", "org-1", same.value);
+  await syncIncidentItems([queued], "alice", "org-1", incomplete.value);
+  assert.deepEqual(same.events, ["remove:record-1"]);
+  assert.deepEqual(incomplete.events, ["error:Record state conflict"]);
 });

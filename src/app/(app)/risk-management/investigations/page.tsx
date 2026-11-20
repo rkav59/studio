@@ -93,7 +93,7 @@ function InvestigationList({ source }: { source: string }) {
                   <select key={incidents.isSuccess ? "ready" : "loading"} id="incident" name="incident" className={selectStyle}
                     defaultValue={incidents.data?.some(incident => incident.id === source) ? source : ""} required>
                     <option value="" disabled>Select an incident</option>
-                    {incidents.data?.map(incident => <option key={incident.id} value={incident.id}>{incident.type} · {incident.description.slice(0, 80)}</option>)}
+                    {incidents.data?.map(incident => <option key={incident.id} value={incident.id}>{incident.spillResponse ? "Environmental spill" : incident.type} · {incident.description.slice(0, 80)}</option>)}
                   </select>
                 </div>
                 <div className="space-y-2">

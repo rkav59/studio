@@ -38,6 +38,7 @@ export default function NewIncidentPage() {
       region: data.region,
       reportedBy: data.reportedBy,
       classification: data.classification,
+      spillResponse: data.isEnvironmentalSpill ? data.spillResponse : undefined,
       isRecordable: data.isRecordable,
       lostWorkDays: data.lostWorkDays,
       isFatality: data.isFatality,

@@ -514,12 +514,13 @@ export default function RiskManagementPage() {
                                             Date: {format(parseISO(incident.timestamp), "PPPp")} | Location: {incident.location}
                                         </p>
                                         <p className={`text-xs font-semibold ${getIncidentStatusColor(incident.status)}`}>Status: {incident.status || 'Open'}</p>
+                                        {incident.spillResponse && <p className="text-xs font-semibold text-primary">Environmental spill response</p>}
                                     </div>
-                                    <div className="flex gap-1">
+                                    <div className="flex flex-wrap items-center gap-1">
                                         <Button variant="outline" size="sm" onClick={() => setViewingIncident(incident)}><Eye className="mr-1 h-3 w-3"/>View</Button>
                                         {canCreate && (
                                           <Button asChild variant="outline" className="min-h-11">
-                                            <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>Investigate</Link>
+                                            <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>{incident.spillResponse ? "Investigate spill" : "Investigate"}</Link>
                                           </Button>
                                         )}
                                         <Button variant="secondary" size="sm" onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
@@ -543,7 +544,7 @@ export default function RiskManagementPage() {
             )}
         </CardContent>
     </Card>
-    {viewingIncident && <IncidentDetailsDialog incident={viewingIncident} onClose={() => setViewingIncident(null)} />}
+    {viewingIncident && <IncidentDetailsDialog incident={viewingIncident} canInvestigate={!!canCreate} onClose={() => setViewingIncident(null)} />}
     <Separator/>
     
     {/* Manual Hazard Log Section */}

@@ -61,6 +61,7 @@ export default function EditIncidentPage() {
         region: updatedIncidentData.region,
         reportedBy: updatedIncidentData.reportedBy,
         classification: updatedIncidentData.classification,
+        spillResponse: updatedIncidentData.isEnvironmentalSpill ? updatedIncidentData.spillResponse : incidentToEdit.spillResponse ? null : undefined,
         isRecordable: updatedIncidentData.isRecordable,
         lostWorkDays: updatedIncidentData.lostWorkDays,
         isFatality: updatedIncidentData.isFatality,

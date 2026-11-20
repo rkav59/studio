@@ -34,6 +34,7 @@ import type { Incident, Severity } from "@/lib/types";
 import { format, parseISO, isValid, set } from 'date-fns';
 import { Separator } from "../ui/separator";
 import { severityOptions } from "@/lib/risk-assessment-config"; // Changed import
+import { emptySpillResponse, spillPathways, spillResponseSchema, spillStages, validateSpillClosure } from "@/lib/spill-response";
 
 const incidentClassifications = ['First Aid', 'Recordable', 'Lost Time', 'Fatality MVA', 'Non-Fatality MVA', 'Property Damage MVA', 'Environmental', 'Security', 'Other'] as const;
 const incidentTypes = ['Incident', 'Near Miss', 'Hazard'] as const;
@@ -56,7 +57,9 @@ const incidentFormSchema = z.object({
   severityLevel: z.enum(severityOptions.map(s => s.value) as [Severity, ...Severity[]]).optional(), // Use severityOptions for enum
   rootCauseAnalyzed: z.boolean().optional().default(false),
   status: z.enum(incidentStatuses).optional().default('Open'),
-});
+  isEnvironmentalSpill: z.boolean(),
+  spillResponse: spillResponseSchema,
+}).superRefine(validateSpillClosure);
 
 export type IncidentFormValues = z.infer<typeof incidentFormSchema>;
 
@@ -84,8 +87,11 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
       severityLevel: initialData?.severityLevel || undefined,
       rootCauseAnalyzed: initialData?.rootCauseAnalyzed || false,
       status: initialData?.status || 'Open',
+      isEnvironmentalSpill: !!initialData?.spillResponse,
+      spillResponse: initialData?.spillResponse ?? emptySpillResponse,
     },
   });
+  const isEnvironmentalSpill = form.watch("isEnvironmentalSpill");
 
   const onSubmit = (data: IncidentFormValues) => {
     onSave(data);
@@ -163,6 +169,61 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
                 <FormItem><FormLabel className="flex items-center gap-1"><User className="h-4 w-4"/>Reported By</FormLabel><FormControl><Input placeholder="Name of person reporting" {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
             
+            <FormField control={form.control} name="isEnvironmentalSpill" render={({ field }) => (
+              <FormItem className="flex min-h-11 flex-wrap items-center gap-3 space-y-0 rounded-md border p-3">
+                <FormControl><Checkbox checked={field.value} onCheckedChange={checked => field.onChange(checked === true)} /></FormControl>
+                <FormLabel className="cursor-pointer">Environmental spill or release</FormLabel>
+                {initialData?.spillResponse && !field.value && <FormDescription className="w-full">Saving with this unchecked removes the spill response from the incident.</FormDescription>}
+              </FormItem>
+            )}/>
+            {isEnvironmentalSpill && (
+              <section aria-labelledby="spill-response-heading" className="min-w-0 space-y-4 rounded-lg border p-3 sm:p-4">
+                <div className="space-y-1">
+                  <h3 id="spill-response-heading" className="text-lg font-semibold">Environmental spill response</h3>
+                  <p className="text-sm text-muted-foreground">Follow your site spill response plan. Record what is known now and update the incident as the response progresses.</p>
+                </div>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {([
+                    ["spillResponse.material", "Material or substance", 160, "Leave blank if unknown"],
+                    ["spillResponse.quantity", "Estimated quantity and unit", 80, "e.g. approximately 10 L"],
+                  ] as const).map(([name, label, maxLength, placeholder]) => (
+                    <FormField key={name} control={form.control} name={name} render={({ field }) => (
+                      <FormItem className="min-w-0"><FormLabel>{label}</FormLabel>
+                        <FormControl><Input className="h-11 text-base" maxLength={maxLength} placeholder={placeholder} {...field} /></FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}/>
+                  ))}
+                  {([
+                    ["spillResponse.pathway", "Affected pathway", spillPathways],
+                    ["spillResponse.stage", "Spill response status", spillStages],
+                  ] as const).map(([name, label, options]) => (
+                    <FormField key={name} control={form.control} name={name} render={({ field }) => (
+                      <FormItem className="min-w-0"><FormLabel>{label}</FormLabel>
+                        <FormControl>
+                          <select className="h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...field}>
+                            {Object.entries(options).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
+                          </select>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}/>
+                  ))}
+                </div>
+                {([
+                  ["spillResponse.immediateActions", "Immediate actions", "Record isolation, containment and other actions taken.", 2000],
+                  ["spillResponse.notifications", "Notifications", "Record who was notified, when, and any reference number.", 1500],
+                  ["spillResponse.recovery", "Recovery and follow-up", "Record cleanup, waste handling, verification and any remaining actions.", 2000],
+                ] as const).map(([name, label, placeholder, maxLength]) => (
+                  <FormField key={name} control={form.control} name={name} render={({ field }) => (
+                    <FormItem><FormLabel>{label}</FormLabel>
+                      <FormControl><Textarea rows={3} maxLength={maxLength} placeholder={placeholder} className="text-base" {...field} /></FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}/>
+                ))}
+              </section>
+            )}
             <Separator className="my-6" />
             <h3 className="text-lg font-medium text-muted-foreground">Classification & Impact</h3>
 

@@ -1,5 +1,7 @@
 
 
+import type { SpillResponse } from "./spill-response";
+
 // --- User Profile & Auth Types ---
 export type UserRole = 'admin' | 'she_officer' | 'authorizer' | 'she_rep' | 'visitor';
 export type PlanId = 'free' | 'trial' | 'pro' | 'premium' | 'enterprise';
@@ -29,6 +31,7 @@ export interface UserProfile {
 
 export interface Incident {
   id: string;
+  spillResponse?: SpillResponse | null;
   userId?: string; // Added for data ownership
   organizationId?: string; // For data scoping
   type: 'Incident' | 'Near Miss' | 'Hazard';
