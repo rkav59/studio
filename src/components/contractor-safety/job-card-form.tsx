@@ -31,6 +31,9 @@ import type { JobCard, Contractor, JobCardStatus, JobCardCheck } from "@/lib/typ
 import { format, parseISO, isValid } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/auth-context";
+import { loadMaintenanceAssets, maintenanceKinds, uuidPattern } from "@/lib/supabase/maintenance";
 
 const jobCardCheckSchema = z.object({
   id: z.string(),
@@ -50,6 +53,12 @@ const jobCardFormSchema = z.object({
   supervisorSignOffName: z.string().max(100).optional(),
   clientSignOffName: z.string().max(100).optional(),
   notes: z.string().max(2000).optional(),
+  assetId: z.string().refine(value => value === "" || uuidPattern.test(value), "Select a valid asset."),
+  maintenanceType: z.enum(['', 'preventive', 'corrective', 'inspection']),
+}).superRefine((data, context) => {
+  if (data.assetId && !data.maintenanceType) {
+    context.addIssue({ code: "custom", path: ["maintenanceType"], message: "Select a maintenance type." });
+  }
 });
 
 export type JobCardFormValues = z.infer<typeof jobCardFormSchema>;
@@ -58,6 +67,7 @@ export type JobCardFormValues = z.infer<typeof jobCardFormSchema>;
 interface JobCardFormProps {
   contractors: Contractor[];
   initialData?: JobCard | null;
+  initialAssetId?: string;
   onSave: (data: Omit<JobCard, 'id' | 'userId'>) => void;
   onCancel: () => void;
   isSubmitting?: boolean;
@@ -71,8 +81,14 @@ const defaultSafetyChecks: Omit<JobCardCheck, 'id' | 'isChecked'>[] = [
   { text: "Required permits (if any) are in place." },
 ];
 
-export function JobCardForm({ contractors, initialData, onSave, onCancel, isSubmitting }: JobCardFormProps) {
+export function JobCardForm({ contractors, initialData, initialAssetId, onSave, onCancel, isSubmitting }: JobCardFormProps) {
   const isEditing = !!initialData?.id;
+  const { userProfile: profile } = useAuth();
+  const assets = useQuery({
+    queryKey: ["maintenance-assets", profile?.organizationId, profile?.id, profile?.role],
+    queryFn: () => loadMaintenanceAssets(profile!.organizationId),
+    enabled: !!profile,
+  });
 
   const form = useForm<JobCardFormValues>({
     resolver: zodResolver(jobCardFormSchema),
@@ -88,6 +104,8 @@ export function JobCardForm({ contractors, initialData, onSave, onCancel, isSubm
       supervisorSignOffName: initialData?.supervisorSignOffName || "",
       clientSignOffName: initialData?.clientSignOffName || "",
       notes: initialData?.notes || "",
+      assetId: initialData?.assetId || initialAssetId || "",
+      maintenanceType: initialData?.maintenanceType || "",
     },
   });
   
@@ -101,9 +119,15 @@ export function JobCardForm({ contractors, initialData, onSave, onCancel, isSubm
     const dataToSave = {
         ...data,
         workDate: data.workDate.toISOString(),
+        assetId: data.assetId || null,
+        maintenanceType: data.assetId ? data.maintenanceType || null : null,
     };
     onSave(dataToSave);
   };
+
+  const selectedAsset = form.watch("assetId");
+  const lockedAsset = !!initialData?.assetId && initialData.status === "Completed";
+  const selectableAssets = assets.data?.filter(asset => asset.status !== "retired" || asset.id === initialData?.assetId);
 
   return (
     <Card className="flex-1 flex flex-col min-h-0 shadow-card">
@@ -132,6 +156,37 @@ export function JobCardForm({ contractors, initialData, onSave, onCancel, isSubm
                     <SelectContent>{contractors.map(c => <SelectItem key={c.id} value={c.id}>{c.companyName}</SelectItem>)}</SelectContent>
                 </Select><FormMessage /></FormItem>
             )}/>
+            <div className="grid gap-4 md:grid-cols-2">
+              <FormField control={form.control} name="assetId" render={({ field }) => (
+                <FormItem className="min-w-0">
+                  <FormLabel>Maintenance asset (optional)</FormLabel>
+                  <FormControl>
+                    <select {...field} disabled={lockedAsset || !assets.isSuccess}
+                      className="h-11 w-full rounded-md border border-input bg-background px-3 text-base">
+                      <option value="">No asset</option>
+                      {selectedAsset && !selectableAssets?.some(asset => asset.id === selectedAsset) && (
+                        <option value={selectedAsset}>Selected asset unavailable</option>
+                      )}
+                      {selectableAssets?.map(asset => <option key={asset.id} value={asset.id}>{asset.asset_tag} · {asset.name}</option>)}
+                    </select>
+                  </FormControl>
+                  <FormMessage />
+                  {assets.isError && <p role="alert" className="text-sm text-destructive">Asset list unavailable. <button type="button" className="underline" onClick={() => void assets.refetch()}>Retry</button></p>}
+                </FormItem>
+              )}/>
+              {selectedAsset && <FormField control={form.control} name="maintenanceType" render={({ field }) => (
+                <FormItem className="min-w-0">
+                  <FormLabel>Maintenance type</FormLabel>
+                  <FormControl>
+                    <select {...field} className="h-11 w-full rounded-md border border-input bg-background px-3 text-base">
+                      <option value="">Select a type</option>
+                      {Object.entries(maintenanceKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}/>}
+            </div>
 
              <FormField control={form.control} name="workDate" render={({ field }) => (
                 <FormItem className="flex flex-col"><FormLabel>Work Date</FormLabel>

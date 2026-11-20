@@ -1,0 +1,252 @@
+"use client";
+
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { format } from "date-fns";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/auth-context";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { db } from "@/lib/supabase/client";
+import {
+  monitoringCategories, monitoringCsv, monitoringStatuses, readingInput, readingStatus,
+  type EnvironmentalReading,
+} from "@/lib/environmental-monitoring";
+
+const table = "environmental_readings";
+const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const actionClass = "min-h-11 w-full whitespace-normal sm:w-auto";
+
+async function loadReadings(organizationId: string) {
+  const readings: EnvironmentalReading[] = [];
+  for (let offset = 0; ; offset += 250) {
+    const { data, error } = await db.client.from(table).select("*").eq("organization_id", organizationId)
+      .order("updated_at", { ascending: false }).order("id").range(offset, offset + 249);
+    if (error) throw error;
+    readings.push(...data as EnvironmentalReading[]);
+    if (data.length < 250) return readings;
+  }
+}
+
+function describeError(error: unknown) {
+  if (typeof error === "object" && error !== null && "message" in error && typeof error.message === "string") return error.message;
+  return "The request failed. Try again.";
+}
+
+const fields = [
+  { name: "site", label: "Site", limit: 160 },
+  { name: "monitoring_point", label: "Monitoring point", limit: 160 },
+  { name: "parameter", label: "Parameter", limit: 160 },
+  { name: "unit", label: "Unit", limit: 40 },
+  { name: "due_on", label: "Sampling due date", type: "date" },
+  { name: "sampled_on", label: "Date sampled", type: "date" },
+  { name: "result", label: "Measured result", type: "number" },
+  { name: "lower_limit", label: "Lower limit", type: "number" },
+  { name: "upper_limit", label: "Upper limit", type: "number" },
+  { name: "limit_reference", label: "Limit reference", limit: 300, optional: true },
+  { name: "method", label: "Sampling method or lab reference", limit: 300, optional: true },
+] as const;
+
+export default function EnvironmentalMonitoringPage() {
+  const { userProfile } = useAuth();
+  if (!userProfile) return <p role="status">Loading your workspace…</p>;
+  return <MonitoringRegister key={`${userProfile.organizationId}/${userProfile.id}/${userProfile.role}`} profile={userProfile} />;
+}
+
+function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeof useAuth>["userProfile"]> }) {
+  const cache = useQueryClient();
+  const queryKey = [table, profile.organizationId, profile.id, profile.role];
+  const readings = useQuery({ queryKey, queryFn: () => loadReadings(profile.organizationId) });
+  const [edit, setEdit] = useState<EnvironmentalReading | "new" | null>(null);
+  const [search, setSearch] = useState("");
+  const [category, setCategory] = useState("");
+  const [status, setStatus] = useState("");
+  const [page, setPage] = useState(0);
+  const [notice, setNotice] = useState("");
+  const formHeading = useRef<HTMLHeadingElement>(null);
+  const formTrigger = useRef<HTMLButtonElement | null>(null);
+  const addButton = useRef<HTMLButtonElement>(null);
+  const manager = ["admin", "she_officer"].includes(profile.role);
+  const writer = manager || profile.role === "she_rep";
+  const today = format(new Date(), "yyyy-MM-dd");
+  const record = edit && edit !== "new" ? edit : null;
+  useEffect(() => {
+    if (edit) formHeading.current?.focus();
+    else if (formTrigger.current) {
+      const trigger = formTrigger.current.isConnected ? formTrigger.current : addButton.current;
+      trigger?.focus();
+      formTrigger.current = null;
+    }
+  }, [edit]);
+
+  const save = useMutation({
+    mutationFn: async (form: FormData) => {
+      const input = readingInput(form);
+      const source = db.client.from(table);
+      const request = record
+        ? source.update(input).eq("id", record.id).eq("organization_id", profile.organizationId).eq("version", record.version)
+        : source.insert(input);
+      const { data, error } = await request.select("id").maybeSingle();
+      if (error) throw error;
+      if (!data) throw new Error("This record changed or is no longer editable. Close the form and reopen it to use the latest version.");
+    },
+    onSuccess: () => {
+      setEdit(null);
+      setNotice("Monitoring record saved.");
+    },
+    onSettled: () => cache.invalidateQueries({ queryKey }),
+  });
+
+  function openForm(value: typeof edit, trigger?: HTMLButtonElement) {
+    if (trigger) formTrigger.current = trigger;
+    save.reset();
+    setNotice("");
+    setEdit(value);
+  }
+
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    save.mutate(new FormData(event.currentTarget));
+  }
+
+  const all = readings.data ?? [];
+  const term = search.trim().toLowerCase();
+  const filtered = all.filter(row =>
+    (!category || row.category === category) && (!status || readingStatus(row, today) === status)
+    && (!term || [row.site, row.monitoring_point, row.parameter].some(value => value.toLowerCase().includes(term))));
+  const visiblePage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 20) - 1));
+  const counts = [
+    { label: "Scheduled or overdue", value: all.filter(row => row.status === "scheduled").length },
+    { label: "Overdue", value: all.filter(row => readingStatus(row, today) === "overdue").length },
+    { label: "Outside limits", value: all.filter(row => row.status === "outside_limit").length },
+  ];
+
+  function exportResults() {
+    const url = URL.createObjectURL(new Blob(["\uFEFF", monitoringCsv(filtered, today)], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `environmental-monitoring-${today}.csv`;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  return (
+    <div className="min-w-0 space-y-6">
+      <header className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold tracking-tight">Environmental monitoring</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Schedule sampling, record measurements and track results against site-specific limits.</p>
+        </div>
+        {writer && !edit && <Button ref={addButton} className={actionClass} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button>}
+      </header>
+      {notice && <p role="status" className="text-sm">{notice}</p>}
+      {readings.isSuccess && <dl className="grid gap-3 sm:grid-cols-3">
+        {counts.map(count => <Card key={count.label} className="p-4">
+          <dt className="text-sm text-muted-foreground">{count.label}</dt>
+          <dd className="mt-1 text-2xl font-semibold">{count.value}</dd>
+        </Card>)}
+      </dl>}
+      {edit && (
+        <Card>
+          <CardHeader><h2 id="monitoring-form-heading" tabIndex={-1} ref={formHeading} className="text-lg font-semibold">
+            {record ? "Edit monitoring record" : "Add monitoring record"}
+          </h2></CardHeader>
+          <CardContent>
+            <form key={record?.id ?? "new"} aria-labelledby="monitoring-form-heading" className="space-y-4" onSubmit={submit}>
+              <p className="text-sm text-muted-foreground">Enter a due date to schedule a sample. Enter the sampling date and result when you have a measurement. Limits and results use the same unit.</p>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="reading-category">Category</Label>
+                  <select className={selectClass} id="reading-category" name="category" defaultValue={record?.category ?? ""} required>
+                    <option value="">Select a category</option>
+                    {Object.entries(monitoringCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                  </select>
+                </div>
+                {fields.map(field => (
+                  <div key={field.name} className="min-w-0 space-y-2">
+                    <Label htmlFor={field.name}>{field.label}</Label>
+                    <Input id={field.name} name={field.name} className="h-11 text-base" type={"type" in field ? field.type : "text"}
+                      step={"type" in field && field.type === "number" ? "any" : undefined}
+                      maxLength={"limit" in field ? field.limit : undefined} defaultValue={record?.[field.name] ?? ""}
+                      required={!("type" in field) && !("optional" in field)} />
+                  </div>
+                ))}
+              </div>
+              <div className="grid gap-4 md:grid-cols-2">
+                <div className="space-y-2"><Label htmlFor="notes">Notes</Label><Textarea id="notes" name="notes" className="text-base" defaultValue={record?.notes} maxLength={4000} /></div>
+                <div className="space-y-2"><Label htmlFor="follow_up">Follow-up actions</Label><Textarea id="follow_up" name="follow_up" className="text-base" defaultValue={record?.follow_up} maxLength={4000} /></div>
+              </div>
+              {save.isError && <p role="alert" className="break-words text-sm text-destructive">{describeError(save.error)}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" className={actionClass} disabled={save.isPending}>{save.isPending ? "Saving…" : "Save monitoring record"}</Button>
+                <Button type="button" variant="outline" className={actionClass} disabled={save.isPending} onClick={() => openForm(null)}>Cancel</Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      )}
+      <section aria-labelledby="monitoring-register" className="space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <h2 id="monitoring-register" className="text-lg font-semibold">Monitoring register</h2>
+          <Button variant="outline" className={actionClass} disabled={!filtered.length} onClick={exportResults}>Export filtered records</Button>
+        </div>
+        <div className="grid gap-3 md:grid-cols-3">
+          <div className="space-y-2">
+            <Label htmlFor="monitoring-search">Search site, point or parameter</Label>
+            <Input className="h-11 text-base" id="monitoring-search" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="monitoring-category-filter">Category</Label>
+            <select className={selectClass} id="monitoring-category-filter" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
+              <option value="">All categories</option>
+              {Object.entries(monitoringCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="monitoring-status-filter">Status</Label>
+            <select className={selectClass} id="monitoring-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+              <option value="">All statuses</option>
+              {Object.entries(monitoringStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          </div>
+        </div>
+        {readings.isPending && <p role="status">Loading monitoring records…</p>}
+        {readings.isError && <div role="alert" className="space-y-2"><p>Could not load the monitoring register.</p><Button variant="outline" onClick={() => void readings.refetch()}>Retry</Button></div>}
+        {readings.isSuccess && <p role="status" className="text-sm text-muted-foreground">{filtered.length ? `${filtered.length} matching records` : "No monitoring records match these filters."}</p>}
+        {filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
+          const current = readingStatus(row, today);
+          const editable = manager || (profile.role === "she_rep" && row.created_by === profile.id);
+          return <Card key={row.id} className="space-y-3 p-4 [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="text-sm text-muted-foreground">{monitoringCategories[row.category]} · {row.site} · {row.monitoring_point}</p>
+                <h3 className="font-semibold">{row.parameter}</h3>
+              </div>
+              <Badge variant={["outside_limit", "overdue"].includes(current) ? "destructive" : "secondary"}>{monitoringStatuses[current]}</Badge>
+            </div>
+            <p className="text-sm">{row.result !== null ? `${row.result} ${row.unit} · Sampled ${row.sampled_on}` : `Sampling due ${row.due_on}`}</p>
+            <details>
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Record details</summary>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                <div><dt className="font-medium">Limits ({row.unit})</dt><dd>Lower {row.lower_limit ?? "—"} · Upper {row.upper_limit ?? "—"}</dd></div>
+                <div><dt className="font-medium">Limit reference</dt><dd>{row.limit_reference || "—"}</dd></div>
+                <div><dt className="font-medium">Method</dt><dd>{row.method || "—"}</dd></div>
+                <div><dt className="font-medium">Scheduled date</dt><dd>{row.due_on || "—"}</dd></div>
+                <div><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap">{row.notes || "—"}</dd></div>
+                <div><dt className="font-medium">Follow-up actions</dt><dd className="whitespace-pre-wrap">{row.follow_up || "—"}</dd></div>
+              </dl>
+            </details>
+            {editable && <Button variant="outline" className={actionClass} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)}>Edit record</Button>}
+          </Card>;
+        })}
+        {filtered.length > 20 && <div className="flex flex-wrap gap-2">
+          <Button className="min-h-11" variant="outline" disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>Previous</Button>
+          <Button className="min-h-11" variant="outline" disabled={(visiblePage + 1) * 20 >= filtered.length} onClick={() => setPage(visiblePage + 1)}>Next</Button>
+        </div>}
+      </section>
+    </div>
+  );
+}

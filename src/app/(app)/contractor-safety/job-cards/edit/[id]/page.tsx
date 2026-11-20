@@ -15,6 +15,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { parseISO } from 'date-fns';
 import type { JobCard, Contractor } from '@/lib/types';
 import { ArrowLeft, ClipboardCheck, Loader2 } from 'lucide-react';
+import { maintenanceError } from '@/lib/supabase/maintenance';
 
 const JOB_CARDS_COLLECTION = 'jobCards';
 const CONTRACTORS_COLLECTION = 'contractors';
@@ -72,11 +73,12 @@ export default function EditJobCardPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [JOB_CARDS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [JOB_CARDS_COLLECTION, jobCardId, user?.uid] });
+      queryClient.invalidateQueries({ queryKey: ["maintenance-work"] });
       toast({ title: "Job Card Updated", description: `Job Card "${jobCardToEdit?.jobCardNumber || ''}" has been successfully updated.` });
       router.push('/contractor-safety');
     },
     onError: (error: Error) => {
-      toast({ title: "Error Updating Job Card", description: "An unexpected error occurred.", variant: "destructive" });
+      toast({ title: "Error Updating Job Card", description: maintenanceError(error, "Please try again."), variant: "destructive" });
     },
   });
 

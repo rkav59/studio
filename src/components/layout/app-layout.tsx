@@ -14,8 +14,10 @@ import {
   FavoriteBorderRounded, GroupsOutlined, HealthAndSafetyOutlined, LibraryBooksOutlined,
   LogoutRounded, MenuRounded, NotificationsNoneRounded, SearchRounded,
   ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded, MenuBookRounded,
+  BuildOutlined,
 } from "@mui/icons-material";
 import type { SvgIconComponent } from "@mui/icons-material";
+import NatureOutlined from "@mui/icons-material/NatureOutlined";
 import type { UserProfile } from "@/lib/types";
 import { SheiqproLogo } from "@/components/icons/sheiqpro-logo";
 import { GenerateReportButton } from "@/components/layout/generate-report-button";
@@ -46,7 +48,9 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
     { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
     { href: "/contractor-safety", label: "Contractor Safety", icon: ChecklistRtlOutlined },
+    { href: "/maintenance", label: "Asset Maintenance", icon: BuildOutlined },
     { href: "/health-monitoring", label: "Health Monitoring", icon: FavoriteBorderRounded },
+    { href: "/environmental-monitoring", label: "Environmental Monitoring", icon: NatureOutlined },
   ] },
   { label: "MANAGE", items: [
     { href: "/settings", label: "Settings", icon: SettingsOutlined },

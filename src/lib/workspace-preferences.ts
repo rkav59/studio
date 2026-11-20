@@ -5,6 +5,7 @@ export const workspacePages = [
   ["/she-meetings", "SHE meetings and programmes"], ["/sheq-audit", "SHEQ audits"],
   ["/training-competence", "Training and competence"], ["/emergency-preparedness", "Emergency preparedness"],
   ["/ppe-management", "PPE management"], ["/contractor-safety", "Contractor safety"],
+  ["/maintenance", "Asset maintenance"],
   ["/health-monitoring", "Health monitoring"], ["/checklist-templates", "Checklist templates"],
   ["/ai-recommendations", "AI Safety Hub"],
 ] as const;

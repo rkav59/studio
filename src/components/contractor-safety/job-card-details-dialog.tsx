@@ -1,6 +1,7 @@
 
 "use client";
 
+import Link from "next/link";
 import {
   Dialog,
   DialogContent,
@@ -16,6 +17,7 @@ import { Separator } from "@/components/ui/separator";
 import type { JobCard } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
 import { ClipboardCheck, User, MapPin, CalendarDays, HardHat, CheckSquare, Square, StickyNote } from "lucide-react";
+import { assetHref, maintenanceKinds } from "@/lib/supabase/maintenance";
 
 interface JobCardDetailsDialogProps {
   jobCard: JobCard;
@@ -57,6 +59,12 @@ export function JobCardDetailsDialog({ jobCard, contractorName, onClose }: JobCa
                         <p><strong>Contractor:</strong> {contractorName}</p>
                         <p className="md:col-span-2"><strong>Job Description:</strong> {jobCard.jobDescription}</p>
                         <p><strong>Location:</strong> {jobCard.location}</p>
+                        {jobCard.assetId && (
+                            <p className="md:col-span-2">
+                                <Link className="inline-flex min-h-11 items-center text-primary underline" href={assetHref(jobCard.assetId)}>Open maintenance asset</Link>
+                                {jobCard.maintenanceType && <span> · {maintenanceKinds[jobCard.maintenanceType]}</span>}
+                            </p>
+                        )}
                          <p><strong>Status:</strong> <span className={`font-semibold ${getStatusColor(jobCard.status)}`}>{jobCard.status}</span></p>
                         <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground"/><strong>Work Date:</strong> {format(parseISO(jobCard.workDate), "PPP")}</p>
                     </div>

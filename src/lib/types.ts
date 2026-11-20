@@ -523,6 +523,8 @@ export interface JobCardCheck {
 
 export interface JobCard {
   id: string;
+  assetId?: string | null;
+  maintenanceType?: 'preventive' | 'corrective' | 'inspection' | null;
   userId?: string;
   organizationId?: string; // For data scoping
   jobCardNumber: string;

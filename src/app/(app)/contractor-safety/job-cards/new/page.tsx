@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useRouter } from 'next/navigation';
+import { Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { JobCardForm, type JobCardFormValues } from "@/components/contractor-safety/job-card-form";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
@@ -14,12 +15,19 @@ import type { JobCard, Contractor } from '@/lib/types';
 import { ArrowLeft, ClipboardCheck, Loader2 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { parseISO } from 'date-fns';
+import { assetHref, maintenanceError, uuidPattern } from '@/lib/supabase/maintenance';
 
 const JOB_CARDS_COLLECTION = 'jobCards';
 const CONTRACTORS_COLLECTION = 'contractors';
 
 export default function NewJobCardPage() {
+  return <Suspense fallback={<p role="status">Loading Job Card…</p>}><NewJobCard /></Suspense>;
+}
+
+function NewJobCard() {
   const router = useRouter();
+  const assetParameter = useSearchParams().get("asset") ?? "";
+  const assetId = uuidPattern.test(assetParameter) ? assetParameter : undefined;
   const { toast } = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
@@ -45,12 +53,13 @@ export default function NewJobCardPage() {
       };
       return addDoc(collection(db, JOB_CARDS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (_record, saved) => {
       queryClient.invalidateQueries({ queryKey: [JOB_CARDS_COLLECTION, user?.uid] });
+      queryClient.invalidateQueries({ queryKey: ["maintenance-work"] });
       toast({ title: "Job Card Created", description: "The new job card has been successfully created." });
-      router.push('/contractor-safety');
+      router.push(assetId && saved.assetId ? assetHref(saved.assetId) : '/contractor-safety');
     },
-    onError: (e: Error) => toast({ title: "Error Creating Job Card", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
+    onError: error => toast({ title: "Error Creating Job Card", description: maintenanceError(error, "Please try again."), variant: "destructive" }),
   });
 
   const handleSaveJobCard = (data: Omit<JobCard, 'id' | 'userId'>) => {
@@ -58,7 +67,7 @@ export default function NewJobCardPage() {
   };
 
   const handleCancel = () => {
-    router.push('/contractor-safety');
+    router.push(assetId ? assetHref(assetId) : '/contractor-safety');
   };
   
   if (isLoadingContractors) {
@@ -97,7 +106,8 @@ export default function NewJobCardPage() {
             </h1>
         </div>
       <JobCardForm 
-        contractors={contractors} 
+        contractors={contractors}
+        initialAssetId={assetId}
         onSave={handleSaveJobCard} 
         onCancel={handleCancel}
         isSubmitting={addJobCardMutation.isPending}

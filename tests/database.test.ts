@@ -360,3 +360,98 @@ test("investigations isolate tenants and enforce assignment, evidence and approv
     await assert.rejects(change(11, "overview"), /unavailable/);
   });
 });
+
+test("environmental monitoring isolates organisations, validates limits and protects record ownership", async () => {
+  const manager = "94444444-4444-4444-8444-444444444444";
+  const representative = "95555555-5555-4555-8555-555555555555";
+  const visitor = "96666666-6666-4666-8666-666666666666";
+  const outsider = "97777777-7777-4777-8777-777777777777";
+  await db.query("insert into auth.users(id,email) values($1,'manager@example.com'),($2,'rep@example.com'),($3,'visitor@example.com'),($4,'other@example.com')", [manager, representative, visitor, outsider]);
+  await db.query(`update public.profiles set organization_id=(select organization_id from public.profiles where id=$1),
+    role=case when id=$2 then 'she_rep' else 'visitor' end where id in ($2,$3)`, [manager, representative, visitor]);
+  const schedule = () => scalar(`insert into public.environmental_readings(category,site,monitoring_point,parameter,unit,due_on,lower_limit,upper_limit,limit_reference)
+    values('water','Plant','Outlet','pH','pH units','2026-12-01',6,9,'Site permit') returning id as value`);
+  const count = () => scalar("select count(*)::int as value from public.environmental_readings");
+  await asUser(visitor, () => assert.rejects(schedule(), /row-level security/));
+  const row = await asUser(representative, schedule);
+  const other = await asUser(manager, schedule);
+  const edit = (id: string, result: number, version: number) => scalar(`update public.environmental_readings
+    set result=$2,sampled_on='2026-11-25' where id=$1 and version=$3 returning status as value`, [id, result, version]);
+  await asUser(representative, async () => {
+    assert.equal(await count(), 2);
+    assert.equal(await edit(other, 7, 1), undefined);
+    assert.equal(await edit(row, 10, 1), "outside_limit");
+    assert.equal(await edit(row, 9, 1), undefined);
+    assert.equal(await edit(row, 9, 2), "within_limits");
+    assert.equal(await edit(row, 5, 3), "outside_limit");
+    await assert.rejects(db.query("update public.environmental_readings set lower_limit=11 where id=$1", [row]), /check constraint/);
+    await assert.rejects(db.query("update public.environmental_readings set limit_reference='' where id=$1", [row]), /check constraint/);
+    await assert.rejects(db.query("update public.environmental_readings set created_by=$1 where id=$2", [manager, row]), /permission denied/);
+    await assert.rejects(db.query("delete from public.environmental_readings where id=$1", [row]), /permission denied/);
+  });
+  await asUser(visitor, async () => {
+    assert.equal(await count(), 2);
+    assert.equal(await edit(row, 7, 4), undefined);
+  });
+  await asUser(outsider, async () => {
+    assert.equal(await count(), 0);
+    assert.equal(await edit(row, 7, 4), undefined);
+  });
+  await asUser(manager, async () => assert.equal(await edit(row, 6, 4), "within_limits"));
+});
+
+test("maintenance links preserve Job Card access and keep asset history in sync", async () => {
+  const owner = "a4444444-4444-4444-8444-444444444444";
+  const colleague = "a5555555-5555-4555-8555-555555555555";
+  const outsider = "a6666666-6666-4666-8666-666666666666";
+  await db.query("insert into auth.users(id,email) values($1,'owner@example.com'),($2,'colleague@example.com'),($3,'outside@example.com')", [owner, colleague, outsider]);
+  await db.query("update public.profiles set organization_id=(select organization_id from public.profiles where id=$1), role='visitor' where id=$2", [owner, colleague]);
+  const makeAsset = () => scalar(`insert into public.maintenance_assets(asset_tag,name,category,location)
+    values('PUMP-01','Feed pump','Pump','Plant') returning id as value`);
+  const asset = await asUser(owner, makeAsset);
+  const externalAsset = await asUser(outsider, makeAsset);
+  const card = 'maintenance-card-test';
+  const change = (id: string, value: object, mode: 'create' | 'update' = 'create') =>
+    db.query("select public.write_record('jobCards',$1,$2,$3)", [id, JSON.stringify(value), mode]);
+  const payload = { jobCardNumber: "JC-18", workDate: { __sheiq_timestamp: "2026-11-25T10:00:00Z" },
+    status: "Draft", jobDescription: "Private contractor scope", assetId: asset, maintenanceType: "preventive" };
+  const count = (table: "maintenance_assets" | "maintenance_work_history") =>
+    scalar(`select count(*)::int as value from public.${table}`);
+  await asUser(owner, async () => {
+    await assert.rejects(makeAsset(), /unique/);
+    await assert.rejects(change(card, { ...payload, assetId: externalAsset }), /Asset unavailable/);
+    await assert.rejects(change(card, { ...payload, maintenanceType: null }), /maintenance type/);
+    await change('legacy-job-card-test', { jobCardNumber: "JC-17", status: "Draft" });
+    assert.equal(await count("maintenance_work_history"), 0);
+    await change(card, payload);
+    assert.equal(await count("maintenance_work_history"), 1);
+    await change(card, { assetId: null, maintenanceType: null }, 'update');
+    assert.equal(await count("maintenance_work_history"), 0);
+    await change(card, { assetId: asset, maintenanceType: "inspection", status: "Completed" }, 'update');
+    await assert.rejects(change(card, { assetId: null, maintenanceType: null }, 'update'), /retain its asset/);
+    const result = await scalar("select status as value from public.maintenance_work_history where job_card_id=$1", [card]);
+    assert.equal(result, "Completed");
+    await db.query("update public.maintenance_assets set status='retired' where id=$1", [asset]);
+    assert.equal(await scalar("select version as value from public.maintenance_assets where id=$1", [asset]), 2);
+    await change(card, { notes: "Sign-off notes" }, 'update');
+    await assert.rejects(change("new-on-retired", payload), /Asset unavailable/);
+  });
+  await asUser(colleague, async () => {
+    assert.equal(await count("maintenance_assets"), 1);
+    const summary = await scalar("select to_jsonb(h) as value from public.maintenance_work_history h where job_card_id=$1", [card]);
+    assert.equal(summary.kind, "inspection");
+    assert.equal(summary.jobDescription, undefined);
+    assert.equal(await scalar("select public.read_record('jobCards',$1) as value", [card]), null);
+    await assert.rejects(makeAsset(), /row-level security/);
+    await assert.rejects(db.query("update public.maintenance_work_history set status='Cancelled'"), /permission denied/);
+  });
+  await asUser(outsider, async () => {
+    assert.equal(await count("maintenance_assets"), 1);
+    assert.equal(await count("maintenance_work_history"), 0);
+  });
+  await asUser(owner, async () => {
+    await db.query("select public.delete_record('jobCards',$1)", [card]);
+    assert.equal(await scalar("select removed_at is not null as value from public.maintenance_work_history where job_card_id=$1", [card]), true);
+    assert.equal(await scalar("select public.read_record('jobCards',$1) as value", [card]), null);
+  });
+});

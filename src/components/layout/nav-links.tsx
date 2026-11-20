@@ -13,6 +13,8 @@ import {
   Siren,
   HardHat,
   HeartPulse,
+  Leaf,
+  Wrench,
   Library,
   AlertTriangle,
   CalendarRange,
@@ -48,7 +50,9 @@ const navGroups = [
       { href: '/emergency-preparedness', label: 'Emergency Preparedness', icon: Siren },
       { href: '/ppe-management', label: 'PPE Management', icon: HardHat },
       { href: '/contractor-safety', label: 'Contractor Safety', icon: ListChecks },
+      { href: '/maintenance', label: 'Asset Maintenance', icon: Wrench },
       { href: '/health-monitoring', label: 'Health Monitoring', icon: HeartPulse },
+      { href: '/environmental-monitoring', label: 'Environmental Monitoring', icon: Leaf },
     ],
   },
   {

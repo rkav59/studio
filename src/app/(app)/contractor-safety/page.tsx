@@ -224,6 +224,7 @@ export default function ContractorSafetyPage() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [JOB_CARDS_COLLECTION, user?.uid] });
+      queryClient.invalidateQueries({ queryKey: ["maintenance-work"] });
       toast({ title: "Job Card Deleted" });
     },
     onError: (e: Error) => {
