@@ -13,7 +13,7 @@ async function loadNews(): Promise<NewsFeed> {
 }
 
 function NewsList({ items, failed }: { items: NewsItem[]; failed: boolean }) {
-  if (!items.length) return <Typography variant="body2" color="text.secondary">{failed ? "This feed is temporarily unavailable." : "No matching reports in the past seven days."}</Typography>;
+  if (!items.length) return <Typography variant="body2" color="text.secondary">{failed ? "This feed is temporarily unavailable." : "No matching reports were returned."}</Typography>;
   return <Stack component="ul" spacing={1.5} sx={{ listStyle: "none", p: 0, m: 0 }}>
     {items.map(item => <Box component="li" key={item.url} sx={{ borderBottom: "1px solid #EEF1F5", pb: 1.5, minWidth: 0 }}>
       <Typography component="a" href={item.url} target="_blank" rel="noopener noreferrer" sx={{ display: "block", color: "text.primary", fontWeight: 650, fontSize: 14, lineHeight: 1.4, textDecoration: "none", overflowWrap: "anywhere", '&:hover': { color: "primary.main", textDecoration: "underline" }, '&:focus-visible': { outline: "2px solid", outlineColor: "primary.main" } }}>{item.title}</Typography>
