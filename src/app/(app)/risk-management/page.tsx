@@ -452,6 +452,11 @@ export default function RiskManagementPage() {
           <Button asChild variant="outline" size="sm">
             <Link href="#incident-log">Incident Log</Link>
           </Button>
+          {userProfile && userProfile.role !== "visitor" && (
+            <Button asChild variant="outline" className="min-h-11">
+              <Link href="/risk-management/investigations">Incident investigations</Link>
+            </Button>
+          )}
           <Button asChild variant="outline" size="sm">
             <Link href="#manual-hazard-log">Hazard Log</Link>
           </Button>
@@ -512,6 +517,11 @@ export default function RiskManagementPage() {
                                     </div>
                                     <div className="flex gap-1">
                                         <Button variant="outline" size="sm" onClick={() => setViewingIncident(incident)}><Eye className="mr-1 h-3 w-3"/>View</Button>
+                                        {canCreate && (
+                                          <Button asChild variant="outline" className="min-h-11">
+                                            <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>Investigate</Link>
+                                          </Button>
+                                        )}
                                         <Button variant="secondary" size="sm" onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
