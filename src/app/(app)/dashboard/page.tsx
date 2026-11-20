@@ -27,6 +27,7 @@ import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiTh
 import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/lib/kpi-metrics";
 
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
+import { SheNews } from "@/components/dashboard/she-news";
 
 type DashboardData = {
   incidents: Incident[];
@@ -336,6 +337,7 @@ export default function DashboardPage() {
       </Grid>
       {preferences.dashboardSections.includes("performance") && <PerformanceTable rows={model.rows} />}
     </>}
+    <Box sx={{ mt: 2.5 }}><SheNews /></Box>
   </Box>;
 }
 
