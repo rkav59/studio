@@ -3,6 +3,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Card headings use typography alone; controls in headers retain their icons. */
+.ui-card-header svg:not(:is(button svg, a svg)),
+.MuiCardHeader-root svg:not(:is(button svg, a svg)),
+.MuiCardHeader-avatar {
+  display: none;
+}
+
+
 @keyframes workspace-view-enter {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
