@@ -43,6 +43,8 @@ export async function GET() {
     fetchNews(topics),
     fetchNews(`Zimbabwe ${topics}`),
   ]);
+  if (global.status === "rejected") console.error("Global SHE news fetch failed", global.reason);
+  if (local.status === "rejected") console.error("Zimbabwe SHE news fetch failed", local.reason);
   const available = global.status === "fulfilled" || local.status === "fulfilled";
   return NextResponse.json({
     global: global.status === "fulfilled" ? global.value : [],
