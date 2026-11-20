@@ -2,12 +2,12 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2 } from "lucide-react";
+import { TwinOrbit } from "@/components/ui/twin-orbit";
 import { getSupabase } from "@/lib/supabase/client";
 import { callbackError, postSignInPath } from "@/lib/auth/google-oauth";
 
 export default function CallbackPage() {
-  const [message, setMessage] = useState("Completing your sign-in…");
+  const [message, setMessage] = useState("Completing your sign-in.");
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
@@ -42,7 +42,7 @@ export default function CallbackPage() {
 
   return (
     <div className="flex min-h-40 flex-col items-center justify-center gap-4 text-center" role="status">
-      {!failed && <Loader2 className="h-7 w-7 animate-spin text-primary" aria-hidden="true" />}
+      {!failed && <TwinOrbit className="h-6 w-6 text-primary" aria-hidden="true" />}
       <p className={failed ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>{message}</p>
       {failed && (
         <Link href="/sign-in" className="text-sm font-semibold text-primary hover:underline">
