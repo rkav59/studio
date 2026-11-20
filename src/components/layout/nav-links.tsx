@@ -18,6 +18,7 @@ import {
   Library,
   AlertTriangle,
   CalendarRange,
+  Bell,
   CreditCard,
   Users,
 } from 'lucide-react';
@@ -40,6 +41,7 @@ const navGroups = [
       { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
       { href: '/risk-management', label: 'Risk Management', icon: AlertTriangle },
       { href: '/she-meetings', label: 'SHE Meetings & Programs', icon: CalendarRange },
+      { href: '/she-notifications', label: 'SHE Notifications', icon: Bell },
       { href: '/sheq-audit', label: 'SHEQ Audit', icon: FileCheck2 },
     ],
   },

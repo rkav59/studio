@@ -3,6 +3,7 @@ import { z } from "zod";
 export const workspacePages = [
   ["/dashboard", "Dashboard"], ["/risk-management", "Risk management"],
   ["/she-meetings", "SHE meetings and programmes"], ["/sheq-audit", "SHEQ audits"],
+  ["/she-notifications", "SHE notifications"],
   ["/training-competence", "Training and competence"], ["/emergency-preparedness", "Emergency preparedness"],
   ["/ppe-management", "PPE management"], ["/contractor-safety", "Contractor safety"],
   ["/maintenance", "Asset maintenance"],

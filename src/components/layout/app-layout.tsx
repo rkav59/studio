@@ -41,6 +41,7 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/dashboard", label: "Dashboard", icon: DashboardRounded },
     { href: "/risk-management", label: "Risk Management", icon: ShieldOutlined },
     { href: "/she-meetings", label: "SHE Meetings & Programs", icon: CalendarMonthOutlined },
+    { href: "/she-notifications", label: "SHE Notifications", icon: NotificationsNoneRounded },
     { href: "/sheq-audit", label: "SHEQ Audits", icon: FactCheckOutlined },
   ] },
   { label: "OPERATIONS", items: [

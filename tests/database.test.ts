@@ -455,3 +455,46 @@ test("maintenance links preserve Job Card access and keep asset history in sync"
     assert.equal(await scalar("select public.read_record('jobCards',$1) as value", [card]), null);
   });
 });
+test("SHE notices stay within their organisation and follow publishing and archive permissions", async () => {
+  const manager = "b4444444-4444-4444-8444-444444444444";
+  const author = "b5555555-5555-4555-8555-555555555555";
+  const visitor = "b6666666-6666-4666-8666-666666666666";
+  const outsider = "b7777777-7777-4777-8777-777777777777";
+  const otherRep = "b8888888-8888-4888-8888-888888888888";
+  await db.query("insert into auth.users(id,email) values($1,'notice-manager@example.com'),($2,'notice-author@example.com'),($3,'notice-reader@example.com'),($4,'notice-outsider@example.com'),($5,'notice-rep@example.com')", [manager, author, visitor, outsider, otherRep]);
+  await db.query(`update public.profiles set organization_id=(select organization_id from public.profiles where id=$1),
+    role=case when id=$3 then 'visitor' else 'she_rep' end where id in ($2,$3,$4)`, [manager, author, visitor, otherRep]);
+  const publish = (category: string, title = "Workshop safety briefing") =>
+    scalar("insert into public.she_notices(category,title,message) values($1,$2,'Use the designated work area.') returning id as value", [category, title]);
+  const read = (id: string) => scalar("select category as value from public.she_notices where id=$1", [id]);
+  const archive = (id: string) => scalar("update public.she_notices set archived=true where id=$1 and not archived returning archived as value", [id]);
+  await asUser(visitor, () => assert.rejects(publish("incident"), /row-level security/));
+  const incident = await asUser(author, () => publish("incident"));
+  const toolbox = await asUser(author, () => publish("toolbox_talk"));
+  const lototo = await asUser(manager, () => publish("lototo"));
+  await asUser(outsider, async () => {
+    assert.equal(await read(incident), undefined);
+    assert.equal(await archive(incident), undefined);
+  });
+  await asUser(visitor, async () => {
+    assert.equal(await read(incident), "incident");
+    assert.equal(await read(toolbox), "toolbox_talk");
+    assert.equal(await read(lototo), "lototo");
+    assert.equal(await archive(incident), undefined);
+  });
+  await asUser(otherRep, async () => assert.equal(await archive(incident), undefined));
+  await asUser(author, async () => {
+    await assert.rejects(publish("invalid"), /check constraint/);
+    await assert.rejects(publish("safety", "  "), /check constraint/);
+    await assert.rejects(db.query("update public.she_notices set title='Edited' where id=$1", [incident]), /permission denied/);
+    assert.equal(await archive(lototo), undefined);
+    assert.equal(await archive(incident), true);
+    await assert.rejects(db.query("delete from public.she_notices where id=$1", [toolbox]), /permission denied/);
+  });
+  await asUser(manager, async () => assert.equal(await archive(toolbox), true));
+  await asUser(visitor, async () => {
+    assert.equal(await read(incident), undefined);
+    assert.equal(await read(toolbox), undefined);
+    assert.equal(await read(lototo), "lototo");
+  });
+});
