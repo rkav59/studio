@@ -17,7 +17,7 @@ function NewsList({ items, failed }: { items: NewsItem[]; failed: boolean }) {
   return <Stack component="ul" spacing={1.5} sx={{ listStyle: "none", p: 0, m: 0 }}>
     {items.map(item => <Box component="li" key={item.url} sx={{ borderBottom: "1px solid #EEF1F5", pb: 1.5, minWidth: 0 }}>
       <Typography component="a" href={item.url} target="_blank" rel="noopener noreferrer" sx={{ display: "block", color: "text.primary", fontWeight: 650, fontSize: 14, lineHeight: 1.4, textDecoration: "none", overflowWrap: "anywhere", '&:hover': { color: "primary.main", textDecoration: "underline" }, '&:focus-visible': { outline: "2px solid", outlineColor: "primary.main" } }}>{item.title}</Typography>
-      <Typography variant="caption" color="text.secondary">{item.source} � {new Date(item.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</Typography>
+      <Typography variant="caption" color="text.secondary">{item.source} � Indexed {new Date(item.date).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" })}</Typography>
     </Box>)}
   </Stack>;
 }
