@@ -9,11 +9,10 @@ import {
   Tooltip, Typography,
 } from "@mui/material";
 import {
-  ArrowForwardRounded, AssignmentTurnedInOutlined, CalendarMonthRounded,
-  ErrorOutlineRounded, EventAvailableRounded, HealthAndSafetyOutlined,
-  RefreshRounded, WarningAmberRounded,
+  ArrowForwardRounded, CalendarMonthRounded,
+  EventAvailableRounded, HealthAndSafetyOutlined,
+  RefreshRounded,
 } from "@mui/icons-material";
-import type { SvgIconComponent } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
 import {
   Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip as ChartTooltip,
@@ -97,8 +96,8 @@ function SurfaceHeading({ title, subtitle, action }: { title: string; subtitle?:
     {action}
   </Stack>;
 }
-function MetricCard({ label, value, detail, trend, icon: Icon, tint }: {
-  label: string; value: string; detail: string; trend?: string; icon: SvgIconComponent; tint: string;
+function MetricCard({ label, value, detail, trend }: {
+  label: string; value: string; detail: string; trend?: string;
 }) {
   return <Card sx={cardSx}><CardContent sx={{ p: 2.75, "&:last-child": { pb: 2.75 } }}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
@@ -106,7 +105,6 @@ function MetricCard({ label, value, detail, trend, icon: Icon, tint }: {
         <Typography sx={{ fontSize: 12.5, fontWeight: 650, color: c.muted }}>{label}</Typography>
         <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
       </Box>
-      <Avatar variant="rounded" sx={{ bgcolor: tint, color: c.primary, borderRadius: 2.5, width: 45, height: 45 }}><Icon /></Avatar>
     </Stack>
     <Typography variant="caption" color="text.secondary" sx={{ display: "block", minHeight: 20 }}>{detail}</Typography>
     {trend && <Typography sx={{ mt: 1, fontSize: 11, color: "#64748B", fontWeight: 600 }}>{trend}</Typography>}
@@ -173,7 +171,7 @@ function EventsPanel({ events }: { events: EventItem[] }) {
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography fontSize={13} fontWeight={700} noWrap>{event.title}</Typography>
-          <Typography fontSize={11.5} color="text.secondary">{shortDate.format(event.date)} · {event.type}</Typography>
+          <Typography fontSize={11.5} color="text.secondary">{shortDate.format(event.date)} � {event.type}</Typography>
         </Box>
         <IconButton component={Link} href={event.href} aria-label={"Open " + event.title} size="small"><ArrowForwardRounded sx={{ fontSize: 16 }} /></IconButton>
       </Stack>)}
@@ -195,7 +193,7 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
         <CircularProgress variant="determinate" value={100} size={102} thickness={5} sx={{ color: "#EAF1FA" }} />
         <CircularProgress variant="determinate" value={percent ?? 0} size={102} thickness={5} sx={{ color: c.primary, position: "absolute", left: 0, "& .MuiCircularProgress-circle": { strokeLinecap: "round" } }} />
         <Box sx={{ inset: 0, position: "absolute", display: "grid", placeItems: "center" }}>
-          <Typography fontSize={24} fontWeight={800}>{percent === null ? "—" : percent + "%"}</Typography>
+          <Typography fontSize={24} fontWeight={800}>{percent === null ? "-" : percent + "%"}</Typography>
         </Box>
       </Box>
       <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -276,7 +274,7 @@ export default function DashboardPage() {
       return {
         name,
         kpiKey: definitionKey,
-        value: value === null ? "—" : String(value) + (unit === "%" ? "%" : unit ? " " + unit : ""),
+        value: value === null ? "-" : String(value) + (unit === "%" ? "%" : unit ? " " + unit : ""),
         target: configured?.value ?? null,
         unit: unit === "%" ? "%" : unit ? " " + unit : "",
         status: result(value, configured?.value ?? null, configured?.targetDirection ?? definition?.defaultTargetDirection ?? "below"),
@@ -329,7 +327,7 @@ export default function DashboardPage() {
     </Stack> : <>
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
         {preferences.dashboardMetrics.map(key => <Grid item xs={12} sm={preferences.dashboardMetrics.length === 1 ? 12 : 6} lg={preferences.dashboardMetrics.length >= 4 ? 3 : preferences.dashboardMetrics.length === 3 ? 4 : preferences.dashboardMetrics.length === 2 ? 6 : 12} key={key}>
-          {({ incidents: <MetricCard label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} icon={ErrorOutlineRounded} tint="#EAF3FF" />, lostDays: <MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} icon={HealthAndSafetyOutlined} tint="#E9F7F2" />, nearMisses: <MetricCard label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} icon={WarningAmberRounded} tint="#FFF4E5" />, audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "—" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} icon={AssignmentTurnedInOutlined} tint="#F0EDFF" /> })[key]}
+          {({ incidents: <MetricCard label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} /> })[key]}
         </Grid>)}
       </Grid>
       <Grid container spacing={2.5} alignItems="stretch" sx={{ mb: 2.5 }}>
@@ -340,4 +338,5 @@ export default function DashboardPage() {
     </>}
   </Box>;
 }
+
 
