@@ -35,7 +35,7 @@ async function fetchNews(query: string, local: boolean, key: string) {
 
 export async function GET() {
   const key = process.env.GNEWS_API_KEY;
-  if (!key) return NextResponse.json({ global: [], local: [], globalError: true, localError: true, updatedAt: new Date().toISOString() }, { status: 503 });
+  if (!key) return NextResponse.json({ global: [], local: [], globalError: true, localError: true, reason: "configuration_missing", updatedAt: new Date().toISOString() }, { status: 503 });
   const [global, local] = await Promise.allSettled([
     fetchNews(topics, false, key),
     fetchNews(`(Zimbabwe OR Harare) AND ${localTopics}`, true, key),
@@ -48,6 +48,7 @@ export async function GET() {
     local: local.status === "fulfilled" ? local.value : [],
     globalError: global.status === "rejected",
     localError: local.status === "rejected",
+    reason: available ? undefined : "upstream_unavailable",
     updatedAt: new Date().toISOString(),
   }, { status: available ? 200 : 503, headers: { "Cache-Control": "public, s-maxage=3600, stale-while-revalidate=3600" } });
 }
