@@ -25,11 +25,13 @@ before(async () => {
  create table auth.users(id uuid primary key,email text,raw_user_meta_data jsonb default '{}',email_confirmed_at timestamptz);
  create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
  grant usage on schema auth,storage to authenticated;grant execute on function auth.uid() to authenticated;
- create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint);
+ create table storage.buckets(id text primary key,name text,public boolean,file_size_limit bigint,allowed_mime_types text[]);
  create table storage.objects(id uuid default gen_random_uuid(),bucket_id text,name text);
  alter table storage.objects enable row level security;
  grant select,insert,delete on storage.objects to authenticated;
- create function storage.foldername(name text) returns text[] language sql immutable as $$select string_to_array(name,'/')$$;`);
+ create function storage.foldername(name text) returns text[] language sql immutable as $$
+   select parts[:cardinality(parts)-1] from (select string_to_array(name,'/') as parts) s
+ $$;`);
   for (const migration of readdirSync("supabase/migrations").filter(name => name.endsWith(".sql")).sort()) {
     await db.exec(readFileSync(`supabase/migrations/${migration}`, "utf8"));
   }
@@ -52,6 +54,8 @@ test("unauthenticated RPC and table access are denied", async () => {
       db.query("select public.read_record('incidents','a')"),
     );
     await assert.rejects(db.query("select * from public.app_records"));
+    await assert.rejects(db.query("select * from public.incident_investigations"), /permission denied/);
+    await assert.rejects(db.query("select public.start_incident_investigation('a','Case')"), /permission denied/);
   } finally {
     await db.exec("reset role");
   }
@@ -266,5 +270,93 @@ test("storage access is restricted to the owner and approved upload path", async
       (await db.query("select * from storage.objects")).rows.length,
       0,
     );
+  });
+});
+test("investigations isolate tenants and enforce assignment, evidence and approval workflows", async () => {
+  const lead = "44444444-4444-4444-8444-444444444444";
+  const reviewer = "55555555-5555-4555-8555-555555555555";
+  const observer = "66666666-6666-4666-8666-666666666666";
+  const actionOwner = "77777777-7777-4777-8777-777777777777";
+  const outsider = "88888888-8888-4888-8888-888888888888";
+  await db.query("insert into auth.users(id,email) values($1,'lead@example.com'),($2,'reviewer@example.com'),($3,'visitor@example.com'),($4,'owner@example.com'),($5,'outsider@example.com')", [lead, reviewer, observer, actionOwner, outsider]);
+  await db.query(`update public.profiles set organization_id=(select organization_id from public.profiles where id=$1),
+    role=case when id=$3 then 'authorizer' when id=$4 then 'visitor' else 'she_rep' end
+    where id in ($2,$3,$4,$5)`, [alice, lead, reviewer, observer, actionOwner]);
+  const source = "investigation-test-incident";
+  const read = (id: string) => scalar("select id as value from public.incident_investigations where id=$1", [id]);
+  const start = () => scalar("select public.start_incident_investigation($1, 'Investigate near miss') as value", [source]);
+  await asUser(alice, () => db.query("select public.write_record('incidents',$1,$2,'create')", [
+    source, JSON.stringify({ type: "Near Miss", location: "Warehouse", timestamp: { __sheiq_timestamp: "2026-11-19T12:00:00Z" }, privateNotes: "Do not disclose" }),
+  ]));
+  await asUser(outsider, () => assert.rejects(start(), /Incident unavailable/));
+  await asUser(lead, () => assert.rejects(start(), /Incident unavailable/));
+  await asUser(observer, () => assert.rejects(start(), /cannot start/));
+  const id = await asUser(alice, start);
+  assert.ok(id);
+  assert.equal(await asUser(alice, start), id);
+  const change = (version: number, command: string, payload: object = {}) =>
+    db.query("select public.change_incident_investigation($1,$2,$3,$4)", [id, version, command, JSON.stringify(payload)]);
+  const file = `${id}/${lead}/sample`;
+  const unregistered = `${id}/${lead}/unregistered`;
+  const upload = (path: string) => db.query("insert into storage.objects(bucket_id,name) values('investigation-evidence',$1)", [path]);
+  const findFile = (name: string) => scalar("select name as value from storage.objects where name=$1", [name]);
+  await asUser(alice, async () => {
+    const snapshot = await scalar("select incident as value from public.incident_investigations where id=$1", [id]);
+    assert.equal(snapshot.timestamp, "2026-11-19T12:00:00Z");
+    assert.equal(snapshot.privateNotes, undefined);
+    await assert.rejects(change(1, "overview", { title: "Cross tenant", lead_id: outsider }), /active investigator/);
+    await assert.rejects(change(1, "overview", { title: "Self review", lead_id: lead, reviewer_id: alice }), /independent reviewer/);
+    await change(1, "overview", { title: "Near miss", details: "Inspection process failed", lead_id: lead, reviewer_id: reviewer });
+    await assert.rejects(change(1, "submit"), /changed/);
+    await assert.rejects(change(2, "submit"), /root cause/);
+    await assert.rejects(db.query("update public.incident_investigations set status='approved'"), /permission denied/);
+    await assert.rejects(db.query("delete from public.investigation_audit"), /permission denied/);
+  });
+  for (const user of [outsider, observer, actionOwner]) await asUser(user, async () => {
+    assert.equal(await read(id), undefined);
+    assert.equal(await scalar("select count(*)::int as value from public.investigation_audit where investigation_id=$1", [id]), 0);
+    await assert.rejects(change(2, "add", { kind: "why" }), /unavailable/);
+    await assert.rejects(upload(file));
+  });
+  await asUser(lead, async () => {
+    assert.equal(await read(id), id);
+    assert.equal(await scalar("select public.read_record('incidents',$1) as value", [source]), null);
+    await assert.rejects(change(2, "overview", { title: "Reassignment", lead_id: alice }), /Only managers/);
+    await change(2, "add", { kind: "why", title: "Why was the guard missing?", details: "Missed inspection", position: 1 });
+    await assert.rejects(change(3, "add", { kind: "why", title: "Duplicate", details: "Duplicate", position: 1 }), /unique/);
+    await assert.rejects(change(3, "add", { kind: "evidence", title: "Photo", object_path: file }), /upload unavailable/);
+    await upload(file);
+    await upload(unregistered);
+    await change(3, "add", { kind: "evidence", title: "Photo", object_path: file });
+    const deletion = await db.query("delete from storage.objects where name=$1 returning name", [file]);
+    assert.equal(deletion.rows.length, 0);
+    assert.equal(await findFile(unregistered), unregistered);
+    await change(4, "add", { kind: "preventive", title: "Update checklist", assignee_id: actionOwner, due_date: "2026-12-01" });
+    await change(5, "submit");
+    await assert.rejects(change(6, "add", { kind: "witness" }), /unavailable/);
+    await assert.rejects(change(6, "approve", { note: "Self approval" }), /unavailable/);
+    await assert.rejects(upload(`${id}/${lead}/late`));
+  });
+  await asUser(outsider, async () => assert.equal(await findFile(file), undefined));
+  await asUser(reviewer, async () => {
+    assert.equal(await findFile(file), file);
+    assert.equal(await findFile(unregistered), undefined);
+    await assert.rejects(change(6, "approve"), /decision notes/);
+    await change(6, "return", { note: "Check process findings" });
+  });
+  await asUser(lead, () => change(7, "submit"));
+  await asUser(reviewer, () => change(8, "approve", { note: "Findings reviewed" }));
+  await asUser(lead, () => assert.rejects(change(9, "close"), /Complete all/));
+  await asUser(actionOwner, async () => {
+    assert.equal(await read(id), id);
+    const entry = await scalar("select id as value from public.investigation_entries where investigation_id=$1 and kind='preventive'", [id]);
+    await assert.rejects(change(9, "complete", { entry_id: entry }), /verification notes/);
+    await change(9, "complete", { entry_id: entry, note: "Updated checklist verified on site" });
+  });
+  await asUser(lead, async () => {
+    await change(10, "close");
+    assert.equal(await scalar("select status as value from public.incident_investigations where id=$1", [id]), "closed");
+    assert.equal(await scalar("select actor_id as value from public.investigation_audit where investigation_id=$1 and event='Approved'", [id]), reviewer);
+    await assert.rejects(change(11, "overview"), /unavailable/);
   });
 });
