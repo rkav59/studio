@@ -3,6 +3,21 @@
 @tailwind components;
 @tailwind utilities;
 
+@keyframes workspace-view-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.workspace-view-transition {
+  animation: workspace-view-enter 220ms ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .workspace-view-transition { animation: none; }
+}
+
+html[data-workspace-motion="reduced"] .workspace-view-transition { animation: none; }
+
 html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper, .MuiPopover-paper, .MuiAutocomplete-popper) :is(p, label, input, textarea, select, button, td, th, .MuiTypography-body1, .MuiTypography-body2, .MuiTypography-caption, .MuiListItemText-primary, .MuiChip-label, .MuiSelect-select, .MuiMenuItem-root, .MuiAutocomplete-option) {
   font-size: 18px !important;
   line-height: 1.5 !important;
@@ -292,3 +307,4 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     page-break-after: avoid;
   }
 }
+
