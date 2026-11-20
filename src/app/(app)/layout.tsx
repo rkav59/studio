@@ -8,7 +8,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { BillingGate } from '@/components/billing/billing-gate';
 import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
 import AppLayoutInternal from '@/components/layout/app-layout'; // Renamed original
-import { Skeleton } from '@/components/ui/skeleton';
+import { TwinOrbit } from '@/components/ui/twin-orbit';
 import { useToast } from '@/hooks/use-toast';
 import type { UserProfile } from '@/lib/types';
 
@@ -35,17 +35,10 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
 
 
   if (isLoading || (!user && pathname !== '/welcome')) {
-    // Show a loading state or a more sophisticated skeleton for the app layout
     return (
-      <div className="flex min-h-screen">
-        <Skeleton className="hidden md:block w-16 md:w-64 bg-sidebar" /> {/* Sidebar skeleton */}
-        <div className="flex-1 flex flex-col">
-          <Skeleton className="h-14 border-b bg-background/80" /> {/* Header skeleton */}
-          <main className="flex-1 p-4 md:p-6 lg:p-8">
-            <Skeleton className="h-32 w-full mb-6" />
-            <Skeleton className="h-64 w-full" />
-          </main>
-        </div>
+      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background">
+        <TwinOrbit className="h-8 w-8 text-primary" />
+        <p className="text-sm text-muted-foreground">Loading workspace...</p>
       </div>
     );
   }
