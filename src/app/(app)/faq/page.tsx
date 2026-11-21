@@ -53,15 +53,15 @@ export default function FaqPage() {
     },
     {
       question: "Can I customize the dashboard KPIs?",
-      answer: "Yes, you can configure KPI thresholds and visibility from the 'Dashboard' by clicking 'Configure KPI Settings'. You can also suggest new KPIs using the form on the dashboard page.",
+      answer: "Yes. Open Configure KPI Settings from the dashboard to set thresholds and choose which indicators are visible.",
     },
     {
-      question: "Is there a mobile app available?",
-      answer: "Currently, SHEiQpro is a web-based application accessible on all devices through a web browser. We are considering a dedicated mobile app for future development.",
+      question: "Can I use SHEiQpro on my phone?",
+      answer: "Yes. Open SHEiQpro in your phone or tablet’s web browser.",
     },
     {
       question: "How do I get support if I encounter an issue?",
-      answer: "Please use the 'Contact Support' link in your User Profile page, or email us directly at support@sheild-example.com (this is a placeholder email).",
+      answer: "Open Contact Support from your User Profile to find the support email address.",
     }
   ];
 

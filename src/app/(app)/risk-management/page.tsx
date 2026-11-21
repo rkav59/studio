@@ -8,7 +8,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, ListChecks, Activity, Settings, PlusCircle, Eye, Edit2, Trash2, FileSignature, Target, Loader2, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
+import { AlertTriangle, ListChecks, Activity, PlusCircle, Eye, Edit2, Trash2, FileSignature, Target, Loader2, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy, updateDoc } from '@/lib/supabase/records';
@@ -823,28 +823,28 @@ export default function RiskManagementPage() {
                 <CardDescription>Utilize AI for deeper insights and access relevant legal information (ISO 31000: Risk Analysis &amp; Evaluation Support, Establishing Context).</CardDescription>
             </CardHeader>
             <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button onClick={() => router.push('/risk-management/ai-hazard-identification')} variant="outline" className="justify-start text-left h-auto py-3">
+                <Button onClick={() => router.push('/risk-management/ai-hazard-identification')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
                     <AlertTriangle className="h-5 w-5 mr-3 text-orange-500"/>
                     <div>
                         <span className="font-semibold">AI Hazard Identification</span>
                         <p className="text-xs text-muted-foreground">Describe activity for hazard suggestions.</p>
                     </div>
                 </Button>
-                <Button onClick={() => router.push('/risk-management/ai-risk-assessment-suggestion')} variant="outline" className="justify-start text-left h-auto py-3">
+                <Button onClick={() => router.push('/risk-management/ai-risk-assessment-suggestion')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
                     <ShieldQuestion className="h-5 w-5 mr-3 text-blue-500"/>
                      <div>
                         <span className="font-semibold">AI Risk Assessment Assist</span>
                         <p className="text-xs text-muted-foreground">Get suggestions for controls &amp; methods.</p>
                     </div>
                 </Button>
-                 <Button onClick={() => router.push('/risk-management/ai-root-cause-suggestion')} variant="outline" className="justify-start text-left h-auto py-3">
+                 <Button onClick={() => router.push('/risk-management/ai-root-cause-suggestion')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
                     <Brain className="h-5 w-5 mr-3 text-purple-500"/>
                      <div>
                         <span className="font-semibold">AI Root Cause Suggestions</span>
                         <p className="text-xs text-muted-foreground">Explore potential root causes.</p>
                     </div>
                 </Button>
-                 <Button onClick={() => router.push('/risk-management/legal-register')} variant="outline" className="justify-start text-left h-auto py-3">
+                 <Button onClick={() => router.push('/risk-management/legal-register')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
                     <Landmark className="h-5 w-5 mr-3 text-green-600"/>
                      <div>
                         <span className="font-semibold">SHEQ Legal Register</span>
@@ -859,17 +859,6 @@ export default function RiskManagementPage() {
         incidents={incidents}
       />
 
-       <Card className="mt-8">
-        <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Settings className="h-6 w-6 text-muted-foreground" />Module Configuration &amp; Continual Improvement (Future Development)</CardTitle>
-        </CardHeader>
-        <CardContent>
-             <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 mt-2">
-                    <li>Future: Customize risk matrices (likelihood, severity, risk levels), define risk appetite, and integrate with other modules for a holistic approach to continuous improvement (ISO 31000: Framework - Integration, Design, Implementation, Evaluation, Improvement).</li>
-                    <li>More granular action tracking within Risk Register entries.</li>
-                </ul>
-        </CardContent>
-      </Card>
     </div>
     </TooltipProvider>
   );

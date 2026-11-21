@@ -10,7 +10,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, Eye, CalendarRange, Users, ListChecks, Activity, Settings, Loader2, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
+import { PlusCircle, Edit2, Trash2, Eye, CalendarRange, Users, ListChecks, Activity, Loader2, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
 import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
@@ -721,18 +721,6 @@ export default function SheMeetingsPage() {
       </Card>
       {viewingMeeting && <SheMeetingDetailsDialog meeting={viewingMeeting} onClose={() => setViewingMeeting(null)} />}
 
-      <Card className="mt-8">
-        <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Settings className="h-6 w-6 text-muted-foreground" />Future Enhancements</CardTitle>
-        </CardHeader>
-        <CardContent>
-             <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 mt-2">
-                <li>Meeting effectiveness scoring and participation statistics.</li>
-                <li>Automated reminders for meeting action item due dates (requires backend setup).</li>
-                <li>Integration with other modules (e.g., link incidents to meeting discussions).</li>
-            </ul>
-        </CardContent>
-      </Card>
     </div>
     </TooltipProvider>
   );

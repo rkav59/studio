@@ -9,7 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
 import type { SheqAudit, ChecklistItemTemplate, ChecklistTemplate } from "@/lib/types";
-import { PlusCircle, CalendarDays, ListChecks, PlayCircle, Edit2, BookOpenCheck, Search } from "lucide-react"; // Added Search
+import { PlusCircle, CalendarDays, ListChecks, PlayCircle, BookOpenCheck, Search } from "lucide-react"; // Added Search
 import {
   Dialog,
   DialogContent,
@@ -220,18 +220,6 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                   <p className={`text-xs font-medium ${getStatusColor(audit.status)}`}>Status: {audit.status}</p>
                 </div>
                 <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                  <TooltipProvider>
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <div tabIndex={0} className={cn(!canSchedule && "cursor-not-allowed")}>
-                          <Button variant="outline" size="sm" onClick={() => canSchedule && toast({ title: "Edit Audit", description: "Full audit editing (including checklist modification before start) will be available in a future update." })} disabled={!canSchedule}>
-                            <Edit2 className="h-3 w-3 mr-1" /> Edit
-                          </Button>
-                        </div>
-                      </TooltipTrigger>
-                      {!canSchedule && <TooltipContent><p>You do not have permission to edit audits.</p></TooltipContent>}
-                    </Tooltip>
-                  </TooltipProvider>
                   {audit.status === 'Planned' && (
                     <TooltipProvider>
                        <Tooltip>

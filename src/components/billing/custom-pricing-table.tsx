@@ -8,11 +8,11 @@ export function CustomPricingTable() {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>Billing Not Configured</CardTitle>
+                <CardTitle>Workspace access</CardTitle>
             </CardHeader>
             <CardContent>
                 <CardDescription>
-                    This application is currently not configured for payment processing. All features are enabled.
+                    Your account and role determine which workspace features you can use.
                 </CardDescription>
             </CardContent>
         </Card>

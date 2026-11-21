@@ -15,7 +15,7 @@ export async function POST(request: NextRequest) {
     const key = process.env.DODO_PAYMENTS_API_KEY;
     const product = process.env.DODO_SUBSCRIPTION_PRODUCT_ID;
     const origin = process.env.NEXT_PUBLIC_APP_URL;
-    if (!key || !product || !origin) return NextResponse.json({ error: "Checkout is not configured yet" }, { status: 503 });
+    if (!key || !product || !origin) return NextResponse.json({ error: "Checkout is unavailable" }, { status: 503 });
     const { data: existing } = await billingDb().from("organization_subscriptions").select("status").eq("organization_id", identity.organizationId).maybeSingle();
     if (existing?.status === "active") return NextResponse.json({ error: "Organisation already subscribed" }, { status: 409 });
     const endpoint = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode" ? "https://live.dodopayments.com" : "https://test.dodopayments.com";

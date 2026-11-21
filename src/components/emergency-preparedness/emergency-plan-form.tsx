@@ -12,7 +12,6 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
-  FormDescription, // Added missing import
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -199,7 +198,6 @@ export function EmergencyPlanForm({ initialData, onSave, onCancel, isSubmitting 
                     <FormControl>
                       <Textarea placeholder="Describe primary and secondary evacuation routes, assembly points." rows={3} {...field} />
                     </FormControl>
-                    <FormDescription>Future updates may allow map uploads.</FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -12,7 +12,7 @@ import type { SheqAudit, AuditChecklistItem, ChecklistItemTemplate, NonConforman
 import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { Separator } from '@/components/ui/separator';
 import { format, isValid, parseISO, isBefore } from 'date-fns';
-import { ChevronLeft, Eye, ListChecks, CheckSquare, BrainCircuit, Sparkles, Loader2, LinkIcon, Filter, BookCheck, SearchCheck, FileCheck2, Download, Archive, ArchiveRestore, Search } from "lucide-react";
+import { ChevronLeft, Eye, ListChecks, CheckSquare, BrainCircuit, Sparkles, Loader2, Filter, BookCheck, SearchCheck, FileCheck2, Download, Archive, ArchiveRestore, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -780,21 +780,8 @@ export default function SheqAuditPage() {
                                             </p>
                                         )}
                                         {nc.relatedIncidentId && (
-                                            <p className="text-xs text-muted-foreground flex items-center gap-1">
-                                                Related Incident ID: 
-                                                <Button
-                                                    variant="link"
-                                                    className="h-auto p-0 text-xs text-blue-600 dark:text-blue-400 hover:underline"
-                                                    onClick={() => toast({
-                                                        title: "Feature: Navigate to Incident",
-                                                        description: `Navigating to Incident ID '${nc.relatedIncidentId}' is a planned feature.`,
-                                                        variant: "default",
-                                                        duration: 5000,
-                                                    })}
-                                                >
-                                                    <LinkIcon className="h-3 w-3 mr-1" />
-                                                    {nc.relatedIncidentId}
-                                                </Button>
+                                            <p className="break-all text-xs text-muted-foreground">
+                                                Related incident ID {nc.relatedIncidentId}
                                             </p>
                                         )}
                                         <Separator className="my-2 bg-destructive/30"/>

@@ -9,13 +9,12 @@ import { Button } from "@/components/ui/button";
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
@@ -67,7 +66,7 @@ export function SuggestIndicatorForm() {
       });
       toast({
         title: "Suggestion Submitted!",
-        description: "Thank you for your feedback. We'll review your suggestion.",
+        description: "Your feedback has been saved.",
       });
       form.reset();
     } catch (error) {
@@ -86,10 +85,10 @@ export function SuggestIndicatorForm() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          Suggest Additional Indicators
+          Dashboard KPI feedback
         </CardTitle>
         <CardDescription>
-          Want to track other specific SHEQ indicators on your dashboard? Let us know!
+          Share feedback on the indicators you use to track SHEQ performance.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -103,7 +102,7 @@ export function SuggestIndicatorForm() {
                   <FormLabel className="sr-only">Your Suggestion</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="e.g., Training Completion Rate (%), Waste Recycled (kg), Near Miss Reporting Frequency..."
+                      placeholder="Describe the indicator and your feedback"
                       rows={3}
                       {...field}
                       disabled={isLoading}
@@ -122,11 +121,6 @@ export function SuggestIndicatorForm() {
           </form>
         </Form>
       </CardContent>
-      <CardFooter>
-        <p className="text-xs text-muted-foreground">
-          Your suggestions help us improve SHEild. Approved indicators may be added in future updates.
-        </p>
-      </CardFooter>
     </Card>
   );
 }

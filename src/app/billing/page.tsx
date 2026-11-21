@@ -15,11 +15,7 @@ export default function BillingPage() {
       </div>
       <h1 className="text-3xl font-semibold tracking-tight">SHEiQpro is free to use</h1>
       <p className="text-muted-foreground">
-        Subscription payments are temporarily paused. Your organisation can access
-        the platform without paying, subject to the usual account and role permissions.
-      </p>
-      <p className="text-sm text-muted-foreground">
-        No subscription or checkout is required at this time.
+        Access to your organisation’s workspace depends on your account and role permissions.
       </p>
       {!isAuthenticating && (
         <Button asChild>
