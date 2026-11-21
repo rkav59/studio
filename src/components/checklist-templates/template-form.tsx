@@ -17,13 +17,15 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle, Save, Trash2, XCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
-import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
+import type { ChecklistTemplate } from "@/lib/types";
+import { requiredEvidenceFor } from "@/lib/checklist-evidence";
 import { ScrollArea } from "../ui/scroll-area";
 
 const checklistItemTemplateSchema = z.object({
   id: z.string(),
   text: z.string().min(1, "Item text cannot be empty.").max(500, "Item text is too long."),
   auditCriteriaReference: z.string().max(250, "Audit criteria reference is too long.").optional(),
+  requiredObjectiveEvidence: z.string().trim().min(1, "Enter the required objective evidence for this question.").max(2000, "Required objective evidence must be 2,000 characters or fewer."),
   evidenceGatheringPrompt: z.string().max(500, "Evidence gathering prompt is too long.").optional(),
   observationPrompt: z.string().max(500, "Observation prompt is too long.").optional(),
   defaultResponsiblePerson: z.string().max(100, "Responsible person name is too long.").optional(),
@@ -37,6 +39,19 @@ const templateFormSchema = z.object({
 
 type TemplateFormValues = z.infer<typeof templateFormSchema>;
 
+function createQuestion(): TemplateFormValues["items"][number] {
+  return {
+    id: crypto.randomUUID(),
+    text: "",
+    auditCriteriaReference: "",
+    requiredObjectiveEvidence: "",
+    evidenceGatheringPrompt: "",
+    observationPrompt: "",
+    defaultResponsiblePerson: "",
+    defaultComments: "",
+  };
+}
+
 interface TemplateFormProps {
   initialData?: Partial<ChecklistTemplate> | null;
   onSave: (data: TemplateFormValues) => void;
@@ -49,22 +64,15 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
     resolver: zodResolver(templateFormSchema),
     defaultValues: {
       name: initialData?.name || "",
-      items: initialData?.items?.map(item => ({ 
+      items: initialData?.items?.length ? initialData.items.map(item => ({
         ...item,
         auditCriteriaReference: item.auditCriteriaReference || "",
+        requiredObjectiveEvidence: requiredEvidenceFor(item),
         evidenceGatheringPrompt: item.evidenceGatheringPrompt || "",
         observationPrompt: item.observationPrompt || "",
         defaultResponsiblePerson: item.defaultResponsiblePerson || "",
         defaultComments: item.defaultComments || "",
-      })) || [{ 
-          id: crypto.randomUUID(), 
-          text: "", 
-          auditCriteriaReference: "",
-          evidenceGatheringPrompt: "",
-          observationPrompt: "", 
-          defaultResponsiblePerson: "", 
-          defaultComments: "" 
-      }],
+      })) : [createQuestion()],
     },
   });
 
@@ -84,7 +92,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
           <CardHeader>
             <CardTitle>{isEditing ? "Edit Checklist Template" : "Create New Checklist Template"}</CardTitle>
             <CardDescription>
-              {isEditing ? "Modify the template name and its checklist items below." : "Define a name and add items for your new reusable checklist template. You can add optional audit criteria, evidence prompts, observation prompts, responsible persons, and comments for each item."}
+              Add each question and specify the evidence the auditor should check.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -103,8 +111,8 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
             />
 
             <div className="space-y-3">
-              <FormLabel>Checklist Items</FormLabel>
-              <ScrollArea className="h-[400px] pr-3 border rounded-md">
+              <h2 className="text-sm font-medium">Checklist Questions</h2>
+              <ScrollArea className="h-[min(400px,55dvh)] rounded-md border pr-3">
                 <div className="space-y-3 p-3">
                 {fields.map((item, index) => (
                   <Card key={item.id} className="p-3 bg-secondary/30 shadow-card space-y-3">
@@ -113,7 +121,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                         control={form.control}
                         name={`items.${index}.text`}
                         render={({ field }) => (
-                          <FormItem className="flex-grow">
+                          <FormItem className="min-w-0 flex-1">
                             <FormLabel className="text-sm font-medium">Item {index + 1} Text / Question</FormLabel>
                             <FormControl>
                               <Textarea
@@ -132,12 +140,32 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                         variant="ghost"
                         size="icon"
                         onClick={() => remove(index)}
-                        className="text-destructive hover:bg-destructive/10 mt-6 shrink-0" 
+                        className="mt-6 h-11 w-11 shrink-0 text-destructive hover:bg-destructive/10"
                       >
                         <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove Item</span>
+                        <span className="sr-only">Remove question {index + 1}</span>
                       </Button>
                     </div>
+
+                    <FormField
+                      control={form.control}
+                      name={`items.${index}.requiredObjectiveEvidence`}
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Required Objective Evidence</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              {...field}
+                              aria-required="true"
+                              rows={3}
+                              className="bg-background"
+                              placeholder="List the records, observations or other verifiable evidence needed to answer this question."
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
 
                     <FormField
                         control={form.control}
@@ -152,7 +180,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                               <Input
                                 placeholder="e.g., ISO 9001 Cl. 7.2, Procedure XYZ Rev.2"
                                 {...field}
-                                className="bg-background text-sm"
+                                className="bg-background text-base sm:text-sm"
                               />
                             </FormControl>
                             <FormMessage />
@@ -173,7 +201,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                                 placeholder="e.g., Review training records; Observe process; Interview staff"
                                 {...field}
                                 rows={1}
-                                className="bg-background text-sm"
+                                className="bg-background text-base sm:text-sm"
                               />
                             </FormControl>
                             <FormMessage />
@@ -194,7 +222,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                                 placeholder="e.g., Check for oil leaks under the machine. Ensure safety guard is in place."
                                 {...field}
                                 rows={1}
-                                className="bg-background text-sm"
+                                className="bg-background text-base sm:text-sm"
                               />
                             </FormControl>
                             <FormMessage />
@@ -214,7 +242,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                               <Input
                                 placeholder="e.g., Area Supervisor"
                                 {...field}
-                                className="bg-background text-sm"
+                                className="bg-background text-base sm:text-sm"
                               />
                             </FormControl>
                             <FormMessage />
@@ -235,7 +263,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                                 placeholder="e.g., Refer to procedure XYZ for details."
                                 {...field}
                                 rows={1}
-                                className="bg-background text-sm"
+                                className="bg-background text-base sm:text-sm"
                               />
                             </FormControl>
                             <FormMessage />
@@ -250,28 +278,21 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
                 type="button"
                 variant="outline"
                 size="sm"
-                onClick={() => append({ 
-                    id: crypto.randomUUID(), 
-                    text: "", 
-                    auditCriteriaReference: "", 
-                    evidenceGatheringPrompt: "", 
-                    observationPrompt: "", 
-                    defaultResponsiblePerson: "", 
-                    defaultComments: "" 
-                })}
+                className="min-h-11 w-full sm:w-auto"
+                onClick={() => append(createQuestion())}
               >
-                <PlusCircle className="mr-2 h-4 w-4" /> Add Item
+                <PlusCircle className="mr-2 h-4 w-4" /> Add Question
               </Button>
                <FormField name="items" control={form.control} render={() => <FormMessage />} />
             </div>
           </CardContent>
         </Card>
 
-        <div className="flex gap-2 pt-4 border-t">
-          <Button type="submit" className="bg-primary hover:bg-primary/90">
+        <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row">
+          <Button type="submit" className="min-h-11 bg-primary hover:bg-primary/90">
             <Save className="mr-2 h-4 w-4" /> {isEditing ? "Save Changes" : "Create Template"}
           </Button>
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" className="min-h-11" onClick={onCancel}>
             <XCircle className="mr-2 h-4 w-4" /> Cancel
           </Button>
         </div>
@@ -279,5 +300,3 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
     </Form>
   );
 }
-
-    

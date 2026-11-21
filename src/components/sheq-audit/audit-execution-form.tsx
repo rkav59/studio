@@ -35,6 +35,7 @@ import type { SheqAudit, AuditChecklistItem, NonConformance, AuditObservationEnt
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { cn } from "@/lib/utils";
+import { requiredEvidenceFor } from "@/lib/checklist-evidence";
 
 const auditObservationEntrySchema = z.object({
     id: z.string(),
@@ -47,6 +48,7 @@ const auditChecklistItemSchema = z.object({
   text: z.string().min(1, "Checklist item text cannot be empty.").max(1000, "Text too long"),
   status: z.enum(['Compliant', 'Non-Compliant', 'Not Applicable', 'Pending']),
   auditCriteriaReference: z.string().max(250).optional(),
+  requiredObjectiveEvidence: z.string().max(2000).optional(),
   evidenceGatheringPrompt: z.string().max(500).optional(),
   evidenceNotes: z.string().max(2000, "Evidence notes too long.").optional(),
   responsiblePerson: z.string().max(100, "Responsible person name too long.").optional(),
@@ -115,6 +117,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
         id: item.id || crypto.randomUUID(),
         templateItemId: item.templateItemId || '',
         auditCriteriaReference: item.auditCriteriaReference || '',
+        requiredObjectiveEvidence: item.requiredObjectiveEvidence || undefined,
         evidenceGatheringPrompt: item.evidenceGatheringPrompt || '',
         evidenceNotes: item.evidenceNotes || '',
         responsiblePerson: item.responsiblePerson || "",
@@ -167,7 +170,6 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
       text: "New custom checklist item (edit me)",
       status: 'Pending',
       auditCriteriaReference: 'N/A - Custom Item',
-      evidenceGatheringPrompt: 'Describe evidence to be gathered for this custom item.',
       evidenceNotes: '',
       responsiblePerson: '',
       observations: [],
@@ -525,6 +527,8 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
  removeChecklistItem:(index:number)=>void;
 }) {
  const {fields:observationFields,append:appendObservation,remove:removeObservation}=useFieldArray({control:form.control,name:`checklist.${checklistIndex}.observations`});
+ const requiredObjectiveEvidence = requiredEvidenceFor(item);
+ const evidenceGatheringPrompt = item.evidenceGatheringPrompt?.trim();
  return (
               <Card className="p-4 bg-secondary/40 space-y-3">
                 <div className="flex justify-between items-start mb-2">
@@ -563,7 +567,7 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                 {item.auditCriteriaReference && (
                     <p className="text-xs text-muted-foreground italic flex items-center gap-1">
                         <BookCheck className="h-3 w-3"/>
-                        <strong>Criteria:</strong> {item.auditCriteriaReference}
+                        <strong>Criteria</strong> {item.auditCriteriaReference}
                     </p>
                 )}
 
@@ -612,7 +616,15 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="flex items-center gap-1"><SearchCheck className="h-4 w-4 text-muted-foreground"/>Evidence Notes</FormLabel>
-                      {item.evidenceGatheringPrompt && <FormDescription className="text-xs italic mb-1">{item.evidenceGatheringPrompt}</FormDescription>}
+                      <FormDescription className="space-y-2 break-words">
+                        <span className="block">
+                          <strong className="block font-medium text-foreground">Required Objective Evidence</strong>
+                          <span className="whitespace-pre-wrap">{requiredObjectiveEvidence}</span>
+                        </span>
+                        {evidenceGatheringPrompt && evidenceGatheringPrompt !== requiredObjectiveEvidence && (
+                          <span className="block whitespace-pre-wrap">{evidenceGatheringPrompt}</span>
+                        )}
+                      </FormDescription>
                       <FormControl>
                         <Textarea placeholder="Record objective evidence found..." rows={2} {...field} />
                       </FormControl>

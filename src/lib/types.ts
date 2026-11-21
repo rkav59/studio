@@ -226,6 +226,7 @@ export interface AuditChecklistItem {
   text: string;
   status: 'Compliant' | 'Non-Compliant' | 'Not Applicable' | 'Pending';
   auditCriteriaReference?: string;
+  requiredObjectiveEvidence?: string;
   evidenceGatheringPrompt?: string;
   evidenceNotes?: string;
   responsiblePerson?: string;
@@ -252,6 +253,7 @@ export interface ChecklistItemTemplate {
   id: string; // Unique ID for the template item
   text: string;
   auditCriteriaReference?: string;
+  requiredObjectiveEvidence?: string;
   evidenceGatheringPrompt?: string;
   observationPrompt?: string;
   defaultResponsiblePerson?: string;

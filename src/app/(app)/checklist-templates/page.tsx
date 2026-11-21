@@ -1,12 +1,13 @@
 
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { PlusCircle, Edit2, Trash2, Copy, Eye, Library, Lock, Loader2, Download } from "lucide-react";
 import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
 import { TemplateForm } from "@/components/checklist-templates/template-form";
+import { ChecklistDocumentPreview } from "@/components/checklist-templates/checklist-document-preview";
 import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { useToast } from '@/hooks/use-toast';
 import {
@@ -24,7 +25,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
-import { collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc, Timestamp } from '@/lib/supabase/records';
+import { collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 const USER_TEMPLATES_COLLECTION = 'userChecklistTemplates';
@@ -38,6 +39,7 @@ export default function ChecklistTemplatesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [templateToCopy, setTemplateToCopy] = useState<ChecklistTemplate | null>(null);
   const [viewingTemplate, setViewingTemplate] = useState<ChecklistTemplate | null>(null);
+  const previewTrigger = useRef<HTMLButtonElement | null>(null);
 
   const { data: userTemplates = [], isLoading: isLoadingTemplates, error: templatesError } = useQuery<ChecklistTemplate[]>({
     queryKey: [USER_TEMPLATES_COLLECTION, user?.uid],
@@ -165,7 +167,8 @@ export default function ChecklistTemplatesPage() {
     setTemplateToCopy(null);
   };
   
-  const handleViewTemplate = (template: ChecklistTemplate) => {
+  const handleViewTemplate = (template: ChecklistTemplate, trigger: HTMLButtonElement) => {
+    previewTrigger.current = trigger;
     setViewingTemplate(template);
   };
 
@@ -201,11 +204,11 @@ export default function ChecklistTemplatesPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-            <Library className="h-8 w-8" /> Checklist Template Library
+          <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight font-headline">
+            <Library className="h-8 w-8 shrink-0" aria-hidden="true" /> Checklist Template Library
           </h1>
         </div>
-        <Button onClick={handleCreateNew} className="bg-primary hover:bg-primary/90">
+        <Button onClick={handleCreateNew} className="min-h-11 w-full sm:w-auto">
           <PlusCircle className="mr-2 h-4 w-4" /> Create New Template
         </Button>
       </div>
@@ -239,13 +242,13 @@ export default function ChecklistTemplatesPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {allTemplates.map(template => (
-            <Card key={template.id} className="shadow-card flex flex-col">
+            <Card key={template.id} className="shadow-card flex min-w-0 flex-col">
               <CardHeader>
                 <CardTitle className="flex flex-wrap items-center justify-between gap-3">
-                  <span className="truncate mr-2">{template.name}</span>
+                  <span className="min-w-0 [overflow-wrap:anywhere]">{template.name}</span>
                   {template.isSystemDefault && <Lock className="h-4 w-4 text-muted-foreground shrink-0" aria-label="System Default Template (Read-Only)" />}
                 </CardTitle>
-                <CardDescription>{template.items.length} item(s)</CardDescription>
+                <CardDescription>{template.items.length} {template.items.length === 1 ? "question" : "questions"}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow">
                  <ScrollArea className="h-[100px] text-xs text-muted-foreground border rounded-md p-2 bg-secondary/30">
@@ -257,21 +260,21 @@ export default function ChecklistTemplatesPage() {
                     </ul>
                  </ScrollArea>
               </CardContent>
-              <CardContent className="pt-0 flex flex-wrap gap-2 justify-start border-t mt-auto pt-4">
-                <Button variant="outline" size="sm" onClick={() => handleViewTemplate(template)}>
+              <CardContent className="mt-auto flex flex-wrap justify-start gap-2 border-t pt-4">
+                <Button variant="outline" size="sm" className="min-h-11" onClick={event => handleViewTemplate(template, event.currentTarget)}>
                   <Eye className="mr-1 h-3 w-3" /> View
                 </Button>
-                <Button variant="outline" size="sm" onClick={() => handleCopy(template)}>
+                <Button variant="outline" size="sm" className="min-h-11" onClick={() => handleCopy(template)}>
                   <Copy className="mr-1 h-3 w-3" /> Copy
                 </Button>
                 {!template.isSystemDefault && (
                   <>
-                    <Button variant="secondary" size="sm" onClick={() => handleEdit(template)}>
+                    <Button variant="secondary" size="sm" className="min-h-11" onClick={() => handleEdit(template)}>
                       <Edit2 className="mr-1 h-3 w-3" /> Edit
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm" disabled={deleteTemplateMutation.isPending}>
+                        <Button variant="destructive" size="sm" className="min-h-11" disabled={deleteTemplateMutation.isPending}>
                           {deleteTemplateMutation.isPending ? <Loader2 className="mr-1 h-3 w-3 animate-spin"/> : <Trash2 className="mr-1 h-3 w-3" />} Delete
                         </Button>
                       </AlertDialogTrigger>
@@ -298,33 +301,16 @@ export default function ChecklistTemplatesPage() {
         </div>
       )}
 
-    {viewingTemplate && (
-        <AlertDialog open={!!viewingTemplate} onOpenChange={() => setViewingTemplate(null)}>
-          <AlertDialogContent className="sm:max-w-lg">
-            <AlertDialogHeader>
-              <AlertDialogTitle className="flex items-center gap-2">
-                {viewingTemplate.isSystemDefault && <Lock className="h-5 w-5 text-muted-foreground" />}
-                {viewingTemplate.name}
-              </AlertDialogTitle>
-              <AlertDialogDescription>
-                {viewingTemplate.items.length} item(s). {viewingTemplate.isSystemDefault ? "(System Default Template)" : "(Custom Template)"}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <ScrollArea className="max-h-[60vh] my-4 pr-3">
-              <ul className="list-decimal list-inside space-y-1 text-sm text-muted-foreground">
-                {viewingTemplate.items.map(item => (
-                  <li key={item.id}>{item.text}</li>
-                ))}
-              </ul>
-            </ScrollArea>
-            <AlertDialogFooter>
-              <AlertDialogCancel onClick={() => setViewingTemplate(null)}>Close</AlertDialogCancel>
-               <Button onClick={() => { handleCopy(viewingTemplate); setViewingTemplate(null); }}>
-                  <Copy className="mr-2 h-4 w-4" /> Copy as New Template
-                </Button>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+      {viewingTemplate && (
+        <ChecklistDocumentPreview
+          template={viewingTemplate}
+          returnFocusTo={previewTrigger.current}
+          onClose={() => setViewingTemplate(null)}
+          onCopy={() => {
+            handleCopy(viewingTemplate);
+            setViewingTemplate(null);
+          }}
+        />
       )}
     </div>
   );

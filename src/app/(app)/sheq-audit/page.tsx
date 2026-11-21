@@ -10,6 +10,7 @@ import { AuditScheduler } from '@/components/sheq-audit/audit-scheduler';
 import { AuditExecutionForm } from '@/components/sheq-audit/audit-execution-form';
 import type { SheqAudit, AuditChecklistItem, ChecklistItemTemplate, NonConformance, AnalyzeAuditDataInput, AnalyzeAuditDataOutput, ChecklistTemplate, AuditObservationEntry } from "@/lib/types";
 import { defaultChecklistTemplates } from '@/lib/checklist-templates';
+import { requiredEvidenceFor } from '@/lib/checklist-evidence';
 import { Separator } from '@/components/ui/separator';
 import { format, isValid, parseISO, isBefore } from 'date-fns';
 import { ChevronLeft, Eye, ListChecks, CheckSquare, BrainCircuit, Sparkles, Loader2, Filter, BookCheck, SearchCheck, FileCheck2, Download, Archive, ArchiveRestore, Search } from "lucide-react";
@@ -139,6 +140,7 @@ export default function SheqAuditPage() {
           text: templateItem.text,
           status: 'Pending',
           auditCriteriaReference: templateItem.auditCriteriaReference || '', 
+          requiredObjectiveEvidence: requiredEvidenceFor(templateItem),
           evidenceGatheringPrompt: templateItem.evidenceGatheringPrompt || '', 
           evidenceNotes: '', 
           responsiblePerson: templateItem.defaultResponsiblePerson || '',
@@ -409,26 +411,28 @@ export default function SheqAuditPage() {
   }, [archivedAudits, archivedSearchTerm]);
 
   const handleDownloadAuditReport = (audit: SheqAudit) => {
-    const formatIso = (dateString?: string) => dateString ? format(parseISO(dateString), 'PPP') : 'N/A';
+    const formatIso = (dateString?: string) => dateString && isValid(parseISO(dateString)) ? format(parseISO(dateString), 'PPP') : 'N/A';
+    const entities: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+    const escapeHtml = (value?: string) => (value ?? "").replace(/[&<>"']/g, char => entities[char]);
 
     const checklistHtml = audit.checklist?.map((item, index) => `
       <tr>
         <td style="border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top;">${index + 1}</td>
-        <td style="border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top;">${item.text || ''}</td>
-        <td style="border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top;">${item.status || 'Pending'}</td>
-        <td style="border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top;">${item.evidenceNotes || ''}<br/><strong>Comments:</strong> ${item.comments || ''}</td>
+        <td>${escapeHtml(item.text)}<br/><strong>Required Objective Evidence</strong><br/>${escapeHtml(requiredEvidenceFor(item))}</td>
+        <td>${escapeHtml(item.status || 'Pending')}</td>
+        <td>${escapeHtml(item.evidenceNotes)}<br/><strong>Comments</strong><br/>${escapeHtml(item.comments)}</td>
       </tr>
     `).join('') || '<tr><td colspan="4">No checklist items found.</td></tr>';
 
     const nonConformancesHtml = audit.nonConformances?.map((nc, index) => `
       <div style="margin-bottom: 15px; page-break-inside: avoid;">
-        <h4>Non-Conformance #${index + 1}: ${nc.description}</h4>
-        <p><strong>Severity:</strong> ${nc.severity}</p>
-        <p><strong>Proposed Corrective Action:</strong> ${nc.correctiveActionsProposed || 'N/A'}</p>
-        <p><strong>Proposed Preventive Action:</strong> ${nc.preventiveActionsProposed || 'N/A'}</p>
-        <p><strong>Assigned To:</strong> ${nc.actionAssignedTo || 'N/A'}</p>
+        <h4>Non-Conformance #${index + 1}: ${escapeHtml(nc.description)}</h4>
+        <p><strong>Severity:</strong> ${escapeHtml(nc.severity)}</p>
+        <p><strong>Proposed Corrective Action:</strong> ${escapeHtml(nc.correctiveActionsProposed || 'N/A')}</p>
+        <p><strong>Proposed Preventive Action:</strong> ${escapeHtml(nc.preventiveActionsProposed || 'N/A')}</p>
+        <p><strong>Assigned To:</strong> ${escapeHtml(nc.actionAssignedTo || 'N/A')}</p>
         <p><strong>Due Date:</strong> ${formatIso(nc.actionDueDate)}</p>
-        <p><strong>Status:</strong> ${nc.actionStatus || 'Open'}</p>
+        <p><strong>Status:</strong> ${escapeHtml(nc.actionStatus || 'Open')}</p>
       </div>
     `).join('') || '<p>No non-conformances recorded.</p>';
 
@@ -437,7 +441,7 @@ export default function SheqAuditPage() {
       <html lang="en">
       <head>
           <meta charset="UTF-8">
-          <title>Audit Report: ${audit.auditName}</title>
+          <title>Audit Report: ${escapeHtml(audit.auditName)}</title>
           <style>
               body { font-family: Arial, sans-serif; margin: 20px; line-height: 1.4; color: #333; }
               h1, h2, h3, h4 { color: #2c3e50; }
@@ -447,7 +451,7 @@ export default function SheqAuditPage() {
               h4 { font-size: 14px; margin-top: 15px; }
               table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 10pt; page-break-inside: auto; }
               tr { page-break-inside: avoid; page-break-after: auto; }
-              th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; }
+              th, td { border: 1px solid #ddd; padding: 8px; text-align: left; vertical-align: top; overflow-wrap: anywhere; white-space: pre-wrap; }
               th { background-color: #f0f0f0; font-weight: bold; }
               .section { margin-bottom: 25px; page-break-inside: avoid; }
               .summary-box { background-color: #f9f9f9; border: 1px dashed #ccc; padding: 15px; margin-top: 10px; }
@@ -457,22 +461,22 @@ export default function SheqAuditPage() {
           <h1>Audit Report</h1>
           <div class="section">
               <h2>Audit Details</h2>
-              <p><strong>Audit Title:</strong> ${audit.auditName}</p>
-              <p><strong>Audit Type:</strong> ${audit.auditType}</p>
-              <p><strong>Scope:</strong> ${audit.scope}</p>
+              <p><strong>Audit Title:</strong> ${escapeHtml(audit.auditName)}</p>
+              <p><strong>Audit Type:</strong> ${escapeHtml(audit.auditType)}</p>
+              <p><strong>Scope:</strong> ${escapeHtml(audit.scope)}</p>
               <p><strong>Date:</strong> ${formatIso(audit.auditDate)}</p>
-              <p><strong>Auditor(s):</strong> ${audit.auditor}</p>
-              <p><strong>Status:</strong> ${audit.status}</p>
+              <p><strong>Auditor(s):</strong> ${escapeHtml(audit.auditor)}</p>
+              <p><strong>Status:</strong> ${escapeHtml(audit.status)}</p>
           </div>
 
           <div class="section">
             <h2>Overall Summary</h2>
             <div class="summary-box">
               <h3>Overall Findings</h3>
-              <p>${audit.overallFindings || 'No overall findings recorded.'}</p>
+              <p>${escapeHtml(audit.overallFindings || 'No overall findings recorded.')}</p>
               <br/>
               <h3>Recommendations</h3>
-              <p>${audit.recommendations || 'No recommendations recorded.'}</p>
+              <p>${escapeHtml(audit.recommendations || 'No recommendations recorded.')}</p>
             </div>
           </div>
           
@@ -743,6 +747,10 @@ export default function SheqAuditPage() {
                                         <p className="font-medium">Item {index + 1}: {item.text}</p>
                                         <p>Status: <span className={`font-semibold ${getChecklistItemStatusColor(item.status)}`}>{item.status}</span></p>
                                         {item.auditCriteriaReference && <p className="text-xs"><strong className="text-muted-foreground flex items-center gap-1"><BookCheck className="h-3 w-3"/>Criteria Ref:</strong> {item.auditCriteriaReference}</p>}
+                                        <div className="space-y-1 text-sm [overflow-wrap:anywhere]">
+                                          <p className="font-semibold">Required Objective Evidence</p>
+                                          <p className="whitespace-pre-wrap">{requiredEvidenceFor(item)}</p>
+                                        </div>
                                         {item.evidenceNotes && <p className="text-xs whitespace-pre-wrap"><strong className="text-muted-foreground flex items-center gap-1"><SearchCheck className="h-3 w-3"/>Evidence Notes:</strong> {item.evidenceNotes}</p>}
                                         {item.responsiblePerson && <p className="text-xs"><strong className="text-muted-foreground">Responsible:</strong> {item.responsiblePerson}</p>}
                                         

@@ -158,7 +158,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                             <SelectTrigger className="col-span-3">
                               <SelectValue placeholder="Select audit type" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="z-[1402]">
                               {auditTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}
                             </SelectContent>
                           </Select>
@@ -181,7 +181,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                             <SelectTrigger className="col-span-3">
                               <SelectValue placeholder="Select checklist template" />
                             </SelectTrigger>
-                            <SelectContent>
+                            <SelectContent className="z-[1402]">
                               {allChecklistTemplates.map(template => (
                                 <SelectItem key={template.id} value={template.id}>{template.name} {template.isSystemDefault ? "(System)" : "(Custom)"}</SelectItem>
                               ))}
