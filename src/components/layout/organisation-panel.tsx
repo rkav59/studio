@@ -19,8 +19,7 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnType<typeof useWorkspacePresence>; onNavigate?: () => void }) {
-  const { user, userProfile } = useAuth();
-  const orgId = userProfile?.organizationId;
+  const { user } = useAuth();
   const [filter, setFilter] = useState("");
   const { preferences } = useWorkspacePreferences();
   const organization = useOrganisationBranding();
@@ -45,8 +44,6 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
       {organization.isPending ? <Skeleton height={48} /> : organization.isError ? <Alert severity="warning">Organisation details unavailable.</Alert> : <>
         <Stack direction="row" spacing={1.5} alignItems="center">{organization.data?.logo_data_uri && <Avatar variant="rounded" src={organization.data.logo_data_uri} alt="Organisation logo" sx={{ flexShrink: 0, "& img": { objectFit: "contain" } }} />}<Typography fontWeight={750}>{organization.data?.name}</Typography></Stack>
         {organization.data?.tagline && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{organization.data.tagline}</Typography>}
-        <Typography variant="caption" color="text.secondary" component="p">Organisation ID: {orgId}</Typography>
-        <Typography variant="caption" color="text.secondary">Your role: {userProfile?.role.replaceAll("_", " ")}</Typography>
       </>}
     </Box>
     {preferences.hub.actions && <><Divider />
