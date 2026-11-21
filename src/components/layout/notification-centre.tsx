@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Alert, Badge, Button, Dialog, DialogContent, DialogTitle, IconButton, Stack, Typography } from "@mui/material";
-import { CloseRounded, NotificationsNoneRounded } from "@mui/icons-material";
+import { CloseRounded, NotificationsActiveRounded, NotificationsNoneRounded } from "@mui/icons-material";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useWorkspaceAgenda } from "@/hooks/use-workspace-agenda";
 import { eventReminders } from "@/lib/event-reminders";
@@ -10,6 +10,11 @@ import { isQuietTime } from "@/lib/workspace-preferences";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { noticeCategories, noticePriorities, recentNotices, sheNoticePath } from "@/lib/supabase/she-notices";
+import { mergeSeenNoticeIds, noticeSeenStorageKey, parseSeenNoticeIds, unreadNoticeCount } from "@/lib/notification-read-state";
+
+function storedSeenNoticeIds(key: string) {
+  try { return parseSeenNoticeIds(window.localStorage.getItem(key)); } catch { return []; }
+}
 
 export function NotificationCentre() {
   const { userProfile: profile } = useAuth();
@@ -22,11 +27,69 @@ export function NotificationCentre() {
   const notices = useQuery({
     queryKey: ["she-notices", profile?.organizationId, profile?.id, profile?.role, "recent"],
     queryFn: () => recentNotices(profile!.organizationId),
-    enabled: open && !!profile,
+    enabled: !!profile,
+    staleTime: 30_000,
+    refetchInterval: 60_000,
   });
+  const seenStorageKey = profile ? noticeSeenStorageKey(profile.organizationId, profile.id) : null;
+  const [seenState, setSeenState] = useState<{ key: string | null; ids: string[] }>({ key: null, ids: [] });
+
+  useEffect(() => {
+    if (!seenStorageKey) {
+      setSeenState({ key: null, ids: [] });
+      return;
+    }
+    setSeenState({ key: seenStorageKey, ids: storedSeenNoticeIds(seenStorageKey) });
+  }, [seenStorageKey]);
+
+  useEffect(() => {
+    if (!seenStorageKey) return;
+    const syncSeenNotices = (event: StorageEvent) => {
+      if (event.key === seenStorageKey) setSeenState({ key: seenStorageKey, ids: parseSeenNoticeIds(event.newValue) });
+    };
+    window.addEventListener("storage", syncSeenNotices);
+    return () => window.removeEventListener("storage", syncSeenNotices);
+  }, [seenStorageKey]);
+
+  const markLoadedNoticesSeen = useCallback(() => {
+    if (!seenStorageKey || !notices.data?.length) return;
+    setSeenState(current => {
+      const currentIds = current.key === seenStorageKey
+        ? current.ids
+        : storedSeenNoticeIds(seenStorageKey);
+      const ids = mergeSeenNoticeIds(currentIds, notices.data);
+      try { window.localStorage.setItem(seenStorageKey, JSON.stringify(ids)); } catch { /* Keep session state if storage is unavailable. */ }
+      return { key: seenStorageKey, ids };
+    });
+  }, [notices.data, seenStorageKey]);
+
+  useEffect(() => {
+    if (open) markLoadedNoticesSeen();
+  }, [markLoadedNoticesSeen, open]);
+
+  const unreadNotices = useMemo(
+    () => seenStorageKey && seenState.key === seenStorageKey ? unreadNoticeCount(notices.data, seenState.ids) : 0,
+    [notices.data, seenState, seenStorageKey],
+  );
+  const eventCount = error || quiet ? 0 : events.length;
+  const notificationCount = unreadNotices + eventCount;
+  const hasUnread = notificationCount > 0;
+
   return <>
-    <IconButton aria-label="Open notifications" aria-haspopup="dialog" onClick={() => { setNow(new Date()); setOpen(true); }}>
-      <Badge badgeContent={error || quiet ? 0 : events.length} color="primary" max={99}><NotificationsNoneRounded /></Badge>
+    <IconButton
+      aria-label={hasUnread ? `Open notifications, ${notificationCount} unread` : "Open notifications"}
+      aria-haspopup="dialog"
+      onClick={() => { setNow(new Date()); setOpen(true); }}
+      sx={hasUnread ? {
+        color: "primary.main",
+        bgcolor: "rgba(0, 117, 255, 0.12)",
+        boxShadow: "0 0 0 3px rgba(0, 117, 255, 0.08)",
+        "&:hover": { bgcolor: "rgba(0, 117, 255, 0.18)" },
+      } : undefined}
+    >
+      <Badge badgeContent={notificationCount} color="error" max={99}>
+        {hasUnread ? <NotificationsActiveRounded /> : <NotificationsNoneRounded />}
+      </Badge>
     </IconButton>
     <Dialog open={open} onClose={() => setOpen(false)} fullWidth maxWidth="sm" aria-labelledby="notification-centre-title">
       <DialogTitle id="notification-centre-title" sx={{ pr: 8 }}>Notifications</DialogTitle>
