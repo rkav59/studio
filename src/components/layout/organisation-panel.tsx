@@ -5,6 +5,8 @@ import { useState } from "react";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { useWorkspaceAgenda } from "@/hooks/use-workspace-agenda";
+import { useWorkspaceActions } from "@/hooks/use-workspace-actions";
+import { HubActionQueue } from "@/components/layout/hub-action-queue";
 import { Alert, Avatar, Box, Button, Chip, Divider, Skeleton, Stack, TextField, Typography } from "@mui/material";
 import { BusinessOutlined, CalendarMonthOutlined, GroupsOutlined } from "@mui/icons-material";
 import { useAuth } from "@/contexts/auth-context";
@@ -22,6 +24,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
   const [filter, setFilter] = useState("");
   const { preferences } = useWorkspacePreferences();
   const organization = useOrganisationBranding();
+  const actions = useWorkspaceActions(preferences.hub.actions);
   const agenda = useWorkspaceAgenda(preferences.hub.programmes);
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const programs = (agenda.data?.programs ?? []).filter(p => ["Planned", "Ongoing"].includes(p.status))
@@ -34,6 +37,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
   };
   const members = (presence.data ?? []).filter(m => m.display_name.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => Number(b.online) - Number(a.online) || a.display_name.localeCompare(b.display_name));
+  const actionItems = actions.data?.items ?? [];
 
   return <Stack spacing={2.5} sx={{ p: 2.5, minWidth: 0, ...wrap }}>
     <Box>
@@ -45,6 +49,9 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
         <Typography variant="caption" color="text.secondary">Your role: {userProfile?.role.replaceAll("_", " ")}</Typography>
       </>}
     </Box>
+    {preferences.hub.actions && <><Divider />
+    <HubActionQueue items={actionItems} isPending={actions.isPending} isError={actions.isError}
+      warningCount={actions.data?.warningCount} onRetry={() => { void actions.refetch(); }} onNavigate={onNavigate} /></>}
     {preferences.hub.programmes && <><Divider />
     <Box component="section" aria-label="Programmes and events">
       <SectionTitle><CalendarMonthOutlined sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />Programmes & events</SectionTitle>

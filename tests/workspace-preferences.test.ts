@@ -12,6 +12,8 @@ test("workspace choices reject external redirects, duplicates and an empty dashb
   assert.equal(preferenceSchema.safeParse({ favourites: Array(7).fill("/dashboard") }).success, false);
   assert.equal(preferenceSchema.safeParse({ hub: { width: 1000 } }).success, false);
   assert.deepEqual(preferenceSchema.parse({}), defaultPreferences);
+  assert.equal(defaultPreferences.hub.actions, true);
+  assert.equal(preferenceSchema.parse({ hub: { actions: false } }).hub.actions, false);
 });
 test("quiet hours handle overnight shifts and exact boundaries", () => {
   const prefs = { ...defaultPreferences.notifications, quietHours: true, quietStart: "20:00", quietEnd: "07:00" };

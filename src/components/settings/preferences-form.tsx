@@ -66,6 +66,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
           <Stack spacing={2}>
             <FormControlLabel label="Keep the hub pinned on desktop" control={<Switch checked={draft.hub.pinned} onChange={(_, pinned) => patch({ hub: { ...draft.hub, pinned } })} />} />
             <TextField select fullWidth label="Hub width" value={draft.hub.width} onChange={e => patch({ hub: { ...draft.hub, width: Number(e.target.value) as 280 | 320 | 360 } })}>{[[280,"Narrow"],[320,"Standard"],[360,"Wide"]].map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}</TextField>
+            <FormControlLabel label="Show items requiring my action or approval" control={<Switch checked={draft.hub.actions} onChange={(_, actions) => patch({ hub: { ...draft.hub, actions } })} />} />
             <FormControlLabel label="Show programmes and events" control={<Switch checked={draft.hub.programmes} onChange={(_, programmes) => patch({ hub: { ...draft.hub, programmes } })} />} />
             <FormControlLabel label="Show organisation users" control={<Switch checked={draft.hub.users} onChange={(_, users) => patch({ hub: { ...draft.hub, users } })} />} />
           </Stack>
