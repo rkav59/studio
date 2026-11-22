@@ -4,7 +4,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import {
   Form,
@@ -32,7 +31,6 @@ import { cn } from "@/lib/utils";
 import { CalendarIcon, Save, XCircle, ShieldCheck, Users, AlignLeft, Activity, Link2, Briefcase, AlertTriangle } from "lucide-react";
 import type { MedicalTestRecord, MedicalTestRecordType, SimilarExposureGroup, MedicalScreeningPurpose, MedicalTestPrefillData } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
-import { followUpKeywords } from "@/lib/health-config";
 
 
 const medicalTestTypes = ['Audiometry', 'Spirometry (Lung Function)', 'Vision Test', 'Blood Test', 'Urine Test', 'Biological Monitoring', 'X-Ray', 'Musculoskeletal Assessment', 'Fitness to Work Assessment', 'Other'] as const;
@@ -88,20 +86,6 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
       segId: initialData?.segId || NO_SELECTION_VALUE,
     },
   });
-
-  const watchedTestType = form.watch("testType");
-  const watchedResultSummary = form.watch("resultSummary");
-
-  useEffect(() => {
-    if (watchedResultSummary) {
-      const summaryLowerCase = watchedResultSummary.toLowerCase();
-      const requiresFollowUp = followUpKeywords.some(keyword => summaryLowerCase.includes(keyword));
-      if (requiresFollowUp && !form.getValues("followUpRequired")) {
-        form.setValue("followUpRequired", true);
-      }
-    }
-  }, [watchedResultSummary, form]);
-
 
   const onSubmit = (data: MedicalTestFormValues) => {
      const testToSave = {
