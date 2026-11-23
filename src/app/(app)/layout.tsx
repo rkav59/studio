@@ -1,4 +1,6 @@
-" // Make this a client component to use hooks
+"use client"; // Make this a client component to use hooks
+
+import { Skeleton } from "@/components/ui/skeleton";
 
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
@@ -70,6 +72,3 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
     </AppLayoutInternal>
   );
 }
-
-import { Skeleton } from "@/components/ui/skeleton";
-undefined
