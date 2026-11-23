@@ -1,5 +1,6 @@
-" // Required for using hooks like useAuth
+"use client"; // Required for using hooks like useAuth
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts/auth-context';
 import { useRouter } from 'next/navigation';
@@ -31,6 +32,3 @@ export default function HomePage() {
 
   return null; // Or a more sophisticated loading component
 }
-
-import { Skeleton } from "@/components/ui/skeleton";
-undefined
