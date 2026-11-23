@@ -20,9 +20,8 @@ export type NoticeInput = {
   priority: keyof typeof noticePriorities;
 };
 
-export type NoticeSummary = Omit<NoticeInput, "message"> & { id: string; published_at: string };
+export type NoticeSummary = NoticeInput & { id: string; published_at: string };
 export type Notice = NoticeSummary & {
-  message: string;
   author_id: string;
   author: { display_name: string } | null;
 };
@@ -33,7 +32,7 @@ export const canPublishNotices = (role: UserRole) => canManageNotices(role) || r
 const notices = () => db.client.from("she_notices");
 
 export async function recentNotices(organizationId: string) {
-  const { data, error } = await notices().select("id,title,category,priority,published_at")
+  const { data, error } = await notices().select("id,title,message,category,priority,published_at")
     .eq("organization_id", organizationId).eq("archived", false)
     .order("published_at", { ascending: false }).order("id").limit(3);
   if (error) throw error;
