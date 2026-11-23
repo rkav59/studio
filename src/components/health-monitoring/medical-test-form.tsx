@@ -87,6 +87,8 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
     },
   });
 
+  const watchedTestType = form.watch("testType");
+
   const onSubmit = (data: MedicalTestFormValues) => {
      const testToSave = {
         ...data,
