@@ -176,7 +176,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
-            <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "#9AA6B8" } }}>
+            <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "text.secondary" } }}>
               <Typography>Workspace</Typography><Typography>{title}</Typography>
             </Breadcrumbs>
             <Typography fontWeight={750} fontSize={{ xs: 14, sm: 17 }} noWrap>{title}</Typography>
@@ -196,7 +196,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           <NotificationCentre />
           {!fixedHub && <Tooltip title="Organisation hub"><IconButton aria-label="Open organisation hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => { if (desktopHub && preferences.hub.pinned) setHubCollapsed(false); else setHubOpen(true); }} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>}
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
-            <Avatar sx={{ bgcolor: "#E5F0FF", color: visionColors.primary, height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
+            <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
             </Avatar>
           </IconButton></Tooltip>

@@ -41,6 +41,10 @@ export default {
           DEFAULT: 'hsl(var(--destructive))',
           foreground: 'hsl(var(--destructive-foreground))'
         },
+        success: { DEFAULT: 'hsl(var(--success))', foreground: 'hsl(var(--success-foreground))', background: 'hsl(var(--success-background))' },
+        warning: { DEFAULT: 'hsl(var(--warning))', foreground: 'hsl(var(--warning-foreground))', background: 'hsl(var(--warning-background))' },
+        critical: { DEFAULT: 'hsl(var(--critical))', foreground: 'hsl(var(--critical-foreground))', background: 'hsl(var(--critical-background))' },
+        info: { DEFAULT: 'hsl(var(--info))', foreground: 'hsl(var(--info-foreground))', background: 'hsl(var(--info-background))' },
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',
         ring: 'hsl(var(--ring))',

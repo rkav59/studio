@@ -140,16 +140,16 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 12, right: 8, bottom: 0, left: -22 }}>
           <defs>
-            <linearGradient id="incidentArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#0075FF" stopOpacity={0.22} /><stop offset="100%" stopColor="#0075FF" stopOpacity={0} /></linearGradient>
-            <linearGradient id="nearArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#22B8A8" stopOpacity={0.12} /><stop offset="100%" stopColor="#22B8A8" stopOpacity={0} /></linearGradient>
+            <linearGradient id="incidentArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="{c.secondary}" stopOpacity={0.22} /><stop offset="100%" stopColor="{c.secondary}" stopOpacity={0} /></linearGradient>
+            <linearGradient id="nearArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="{c.primary}" stopOpacity={0.12} /><stop offset="100%" stopColor="{c.primary}" stopOpacity={0} /></linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="#EEF1F6" strokeDasharray="4 4" />
+          <CartesianGrid vertical={false} stroke="{c.border}" strokeDasharray="4 4" />
           <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#91A0B3", fontSize: 11 }} />
           <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#91A0B3", fontSize: 11 }} />
           <ChartTooltip contentStyle={{ border: "1px solid #EEF1F5", borderRadius: 12, boxShadow: "0 8px 20px #00000010" }} />
           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke="#0075FF" strokeWidth={2.6} fill="url(#incidentArea)" />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke="#22B8A8" strokeWidth={2.4} fill="url(#nearArea)" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke="{c.secondary}" strokeWidth={2.6} fill="url(#incidentArea)" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke="{c.primary}" strokeWidth={2.4} fill="url(#nearArea)" />
           <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="hazards" name="Hazards" stroke="#F5AB45" strokeWidth={2.2} fill="none" />
         </AreaChart>
       </ResponsiveContainer>
@@ -166,7 +166,7 @@ function EventsPanel({ events }: { events: EventItem[] }) {
     } />
     {events.length ? <Stack spacing={1.8}>
       {events.slice(0, 4).map(event => <Stack key={event.id} direction="row" spacing={1.5} alignItems="center">
-        <Avatar variant="rounded" sx={{ borderRadius: 2.5, width: 42, height: 42, bgcolor: event.type === "Meeting" ? "#EAF3FF" : "#E9FBF6", color: event.type === "Meeting" ? "#0075FF" : "#1DAF75" }}>
+        <Avatar variant="rounded" sx={{ borderRadius: 2.5, width: 42, height: 42, bgcolor: event.type === "Meeting" ? "#EAF3FF" : "#E9FBF6", color: event.type === "Meeting" ? "{c.secondary}" : "#1DAF75" }}>
           {event.type === "Meeting" ? <CalendarMonthRounded fontSize="small" /> : <EventAvailableRounded fontSize="small" />}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -190,7 +190,7 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
     <SurfaceHeading title="Audit progress" subtitle="Completion across recorded audits" />
     <Stack direction={{ xs: "row", lg: "row" }} spacing={2.5} alignItems="center">
       <Box sx={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
-        <CircularProgress variant="determinate" value={100} size={102} thickness={5} sx={{ color: "#EAF1FA" }} />
+        <CircularProgress variant="determinate" value={100} size={102} thickness={5} sx={{ color: "{c.border}" }} />
         <CircularProgress variant="determinate" value={percent ?? 0} size={102} thickness={5} sx={{ color: c.primary, position: "absolute", left: 0, "& .MuiCircularProgress-circle": { strokeLinecap: "round" } }} />
         <Box sx={{ inset: 0, position: "absolute", display: "grid", placeItems: "center" }}>
           <Typography fontSize={24} fontWeight={800}>{percent === null ? "-" : percent + "%"}</Typography>
@@ -212,7 +212,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
   return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2.5, sm: 3 }, "&:last-child": { pb: 2 } }}>
     <SurfaceHeading title="SHEQ performance overview" subtitle="Operational KPIs based on your recorded data and configured targets"
       action={<Button component={Link} href="/dashboard/kpi-settings" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>KPI targets</Button>} />
-    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "2px solid #0075FF", outlineOffset: 2 } }}>
+    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "2px solid {c.secondary}", outlineOffset: 2 } }}>
       <Table size="small" sx={{ minWidth: 560 }} aria-label="SHEQ KPI performance table">
         <TableHead><TableRow sx={{ bgcolor: "#FAFBFD" }}>{["INDICATOR", "CURRENT VALUE", "TARGET", "STATUS"].map(h => <TableCell key={h} sx={{ fontSize: 10, letterSpacing: 0.6, fontWeight: 800, color: "#9AA6B8", py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
         <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>
