@@ -18,6 +18,27 @@ type Constraint =
   | { kind: "where"; field: string; op: string; value: any }
   | { kind: "order"; field: string; direction: "asc" | "desc" };
 type Query = Collection & { constraints: Constraint[] };
+ 
+// Share identical concurrent reads even when UI callers use different query keys.
+// Completed requests are removed immediately so freshness and RLS remain unchanged.
+const inFlightReads = new Map<string, Promise<unknown>>();
+function dedupeRead<T>(key: string, load: () => Promise<T>): Promise<T> {
+  const existing = inFlightReads.get(key) as Promise<T> | undefined;
+  if (existing) return existing;
+  const request = load();
+  inFlightReads.set(key, request);
+  void request.finally(() => {
+    if (inFlightReads.get(key) === request) inFlightReads.delete(key);
+  }).catch(() => {});
+  return request;
+}
+const clientIds = new WeakMap<object, number>();
+let nextClientId = 0;
+function readScope(reference: Collection) {
+  let id = clientIds.get(reference.database.client);
+  if (!id) { id = ++nextClientId; clientIds.set(reference.database.client, id); }
+  return `${id}:${reference.name}`;
+}
 export const collection = (database: Database, name: string): Collection => ({
   database,
   name,
@@ -58,41 +79,44 @@ function snapshot(reference: Document, data: any) {
   };
 }
 export async function getDoc(reference: Document) {
-  const { data, error } = await reference.database.client.rpc("read_record", {
-    collection_name: reference.name,
-    record_id: reference.id,
-  });
+  const { data, error } = await dedupeRead(
+    `doc:${readScope(reference)}:${reference.id}`,
+    async () => await reference.database.client.rpc("read_record", {
+      collection_name: reference.name,
+      record_id: reference.id,
+    }),
+  );
   if (error) throw error;
   return snapshot(reference, data);
 }
 export async function getDocs(reference: Collection | Query) {
   const constraints = "constraints" in reference ? reference.constraints : [];
-  const docs: ReturnType<typeof snapshot>[] = [];
-  // Page explicitly: the hosted API's default row cap must not truncate dashboards.
-  for (let offset = 0; ; offset += 500) {
-    const { data, error } = await reference.database.client.rpc(
-      "list_records",
-      {
+  const filters = encode(constraints.filter((c) => c.kind === "where"));
+  const ordering = constraints.filter((c) => c.kind === "order");
+  const key = `list:${readScope(reference)}:${JSON.stringify({ filters, ordering })}`;
+  return dedupeRead(key, async () => {
+    const docs: ReturnType<typeof snapshot>[] = [];
+    // Page explicitly: the hosted API's default row cap must not truncate dashboards.
+    for (let offset = 0; ; offset += 500) {
+      const { data, error } = await reference.database.client.rpc("list_records", {
         collection_name: reference.name,
-        filters: encode(constraints.filter((c) => c.kind === "where")),
-        ordering: constraints.filter((c) => c.kind === "order"),
+        filters,
+        ordering,
         page_offset: offset,
         page_size: 500,
-      },
-    );
-    if (error) throw error;
-    const rows = data as { id: string; data: any }[];
-    docs.push(
-      ...rows.map((row) => snapshot({ ...reference, id: row.id }, row.data)),
-    );
-    if (rows.length < 500) break;
-  }
-  return {
-    docs,
-    size: docs.length,
-    empty: docs.length === 0,
-    forEach: (fn: (d: ReturnType<typeof snapshot>) => void) => docs.forEach(fn),
-  };
+      });
+      if (error) throw error;
+      const rows = data as { id: string; data: any }[];
+      docs.push(...rows.map((row) => snapshot({ ...reference, id: row.id }, row.data)));
+      if (rows.length < 500) break;
+    }
+    return {
+      docs,
+      size: docs.length,
+      empty: docs.length === 0,
+      forEach: (fn: (d: ReturnType<typeof snapshot>) => void) => docs.forEach(fn),
+    };
+  });
 }
 async function write(
   reference: Document,

@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Sparkles } from "lucide-react";
+import { ThinkingBar } from "@/components/ui/thinking-bar";
 import { useToast } from "@/hooks/use-toast";
 import { generateSafetyRecommendation, type SafetyRecommendationInput, type SafetyRecommendationOutput } from "@/ai/client";
 
@@ -195,6 +196,7 @@ export function RecommendationGenerator() {
             )}
             Generate Recommendations
           </Button>
+          {isLoading && <ThinkingBar className="max-w-lg" label="Reviewing your safety data and preparing recommendations…" />}
           {geminiReady !== true && (
             <p role="status" className="text-sm text-muted-foreground">
               {geminiReady === null

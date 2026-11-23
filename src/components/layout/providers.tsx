@@ -31,7 +31,18 @@ function DashboardDataSync() {
 export function Providers({ children }: { children: React.ReactNode }) {
   // useState ensures QueryClient is only created once per client session,
   // preventing re-creation on every render, which is good for performance and stability.
-  const [queryClient] = useState(() => new QueryClient());
+  const [queryClient] = useState(() => new QueryClient({
+    defaultOptions: {
+      queries: {
+        refetchInterval: 60_000,
+        refetchIntervalInBackground: false,
+        refetchOnWindowFocus: true,
+        refetchOnReconnect: true,
+        retry: 2,
+        retryDelay: (attempt) => Math.min(1_000 * 2 ** attempt, 30_000),
+      },
+    },
+  }));
 
   return (
     <ThemeProvider

@@ -39,31 +39,34 @@ type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?
 const groups: { label: string; items: NavItem[] }[] = [
   { label: "OVERVIEW", items: [
     { href: "/dashboard", label: "Dashboard", icon: DashboardRounded },
-    { href: "/risk-management", label: "Risk Management", icon: ShieldOutlined },
-    { href: "/she-meetings", label: "SHE Meetings & Programs", icon: CalendarMonthOutlined },
     { href: "/she-notifications", label: "SHE Notifications", icon: NotificationsNoneRounded },
     { href: "/sheq-audit", label: "SHEQ Audits", icon: FactCheckOutlined },
   ] },
+  { label: "PLAN & IMPROVE", items: [
+    { href: "/risk-management", label: "Risk Management", icon: ShieldOutlined },
+    { href: "/she-meetings", label: "SHE Meetings & Programs", icon: CalendarMonthOutlined },
+    { href: "/ai-recommendations", label: "AI Safety Hub", icon: AutoAwesomeOutlined },
+  ] },
   { label: "OPERATIONS", items: [
-    { href: "/training-competence", label: "Training & Competence", icon: LibraryBooksOutlined },
-    { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
-    { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
     { href: "/contractor-safety", label: "Contractor Safety", icon: ChecklistRtlOutlined },
     { href: "/maintenance", label: "Asset Maintenance", icon: BuildOutlined },
-    { href: "/health-monitoring", label: "Health Monitoring", icon: FavoriteBorderRounded },
+    { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
+    { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
     { href: "/environmental-monitoring", label: "Environmental Monitoring", icon: NatureOutlined },
-  ] },
-  { label: "MANAGE", items: [
-    { href: "/settings", label: "Settings", icon: SettingsOutlined },
+    { href: "/health-monitoring", label: "Health Monitoring", icon: FavoriteBorderRounded },
+    { href: "/training-competence", label: "Training & Competence", icon: LibraryBooksOutlined },
     { href: "/checklist-templates", label: "Checklist Templates", icon: LibraryBooksOutlined },
-    { href: "/ai-recommendations", label: "AI Safety Hub", icon: AutoAwesomeOutlined },
+  ] },
+  { label: "ADMINISTRATION", items: [
     { href: "/user-management", label: "User Management", icon: GroupsOutlined, adminOnly: true },
+    { href: "/settings", label: "Settings", icon: SettingsOutlined },
     ...(BILLING_ENABLED ? [{ href: "/billing", label: "Subscription", icon: AdminPanelSettingsOutlined, adminOnly: true }] : []),
   ] },
 ];
 
-function SideNav({ currentPath, userProfile, close, signOut }: {
-  currentPath: string; userProfile: UserProfile | null; close: () => void; signOut: () => void;
+function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabled, toggleGuide, close, signOut }: {
+  currentPath: string; userProfile: UserProfile | null; userName: string; guideEnabled: boolean;
+  guideDisabled: boolean; toggleGuide: () => void; close: () => void; signOut: () => void;
 }) {
   const { preferences } = useWorkspacePreferences();
   const branding = useOrganisationBranding();
@@ -98,6 +101,25 @@ function SideNav({ currentPath, userProfile, close, signOut }: {
     </Box>
     <Box sx={{ flexShrink: 0, mt: "auto", pt: 1, bgcolor: "#FFFFFF" }}>
       <Divider sx={{ mb: 1 }} />
+      <Box sx={{ px: 0.5, mb: 0.75 }}>
+        <Button type="button" fullWidth size="small" variant={guideEnabled ? "contained" : "outlined"}
+          startIcon={<MenuBookRounded />} aria-label="Toggle Guide Mode" aria-pressed={guideEnabled}
+          onClick={toggleGuide} disabled={guideDisabled} sx={{ minHeight: 44, whiteSpace: "nowrap" }}>
+          Guide Mode
+        </Button>
+      </Box>
+      <Box component={Link} href="/user-profile" onClick={close}
+        sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1.25, py: 0.75, mb: 0.5, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "#F3F7FC" } }}>
+        <Avatar sx={{ bgcolor: "#E5F0FF", color: visionColors.primary, width: 34, height: 34, fontSize: 13, fontWeight: 800 }}>
+          {userName.charAt(0).toUpperCase()}
+        </Avatar>
+        <Box sx={{ minWidth: 0, flex: 1 }}>
+          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>{userName}</Typography>
+          <Typography noWrap sx={{ fontSize: 10.5, color: "text.secondary" }}>
+            {branding.data?.name || "Workspace"}
+          </Typography>
+        </Box>
+      </Box>
       <ListItemButton onClick={signOut} sx={{ borderRadius: 2.5, minHeight: 40, px: 1.25, color: "#64748B" }}>
         <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><LogoutRounded sx={{ fontSize: 19 }} /></ListItemIcon>
         <ListItemText primary="Sign out" primaryTypographyProps={{ fontSize: 12.75, fontWeight: 650 }} />
@@ -131,7 +153,11 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     try { await signOutUser(); router.replace("/sign-in"); }
     catch (error) { toast({ title: "Unable to sign out", description: (error as Error).message, variant: "destructive" }); }
   }
-  const contents = (close: () => void) => <SideNav currentPath={pathname} userProfile={userProfile} close={close} signOut={logout} />;
+  const userName = userProfile?.displayName || user?.displayName || user?.email || "User";
+  const contents = (close: () => void) => <SideNav currentPath={pathname} userProfile={userProfile}
+    userName={userName} guideEnabled={preferences.guide.enabled}
+    guideDisabled={isSaving || isLoading || !!preferencesError} toggleGuide={() => void toggleGuide()}
+    close={close} signOut={logout} />;
 
   return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: visionColors.background, color: "text.primary" }}>
     <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: width }, flexShrink: { md: 0 } }}>
@@ -167,9 +193,6 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           />
           <IconButton aria-label="Search navigation" onClick={() => setSearchOpen(true)} sx={{ display: { sm: "none" } }}><SearchRounded /></IconButton>
           <Box sx={{ display: "block" }}><GenerateReportButton /></Box>
-          <Button type="button" size="small" variant={preferences.guide.enabled ? "contained" : "outlined"} startIcon={<MenuBookRounded />}
-            aria-pressed={preferences.guide.enabled} onClick={() => void toggleGuide()} disabled={isSaving || isLoading || !!preferencesError}
-            sx={{ minHeight: 44, whiteSpace: "nowrap" }}>Guide</Button>
           <NotificationCentre />
           {!fixedHub && <Tooltip title="Organisation hub"><IconButton aria-label="Open organisation hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => { if (desktopHub && preferences.hub.pinned) setHubCollapsed(false); else setHubOpen(true); }} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>}
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
