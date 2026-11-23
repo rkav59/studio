@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CardContent } from "@/components/ui/card";
 
 import { useRouter } from 'next/navigation';
@@ -13,8 +14,7 @@ import { collection, addDoc, Timestamp, query, where, getDocs } from '@/lib/supa
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { parseISO } from 'date-fns';
 import type { PermitToWork, Contractor } from '@/lib/types';
-import { ArrowLeft, FileText, Loader2 } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ArrowLeft, FileText } from "lucide-react";
 
 const PTWS_COLLECTION = 'permitsToWork';
 const CONTRACTORS_COLLECTION = 'contractors';

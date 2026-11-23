@@ -1,9 +1,10 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
-import { ArrowLeft, ArrowRight, Loader2, MailCheck } from "lucide-react";
+import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +64,7 @@ export default function ForgotPasswordPage() {
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {notice && <p role="status" className="text-sm text-emerald-600">{notice}</p>}
         <Button type="submit" disabled={busy} className="h-12 w-full text-base">
-          {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <>Send reset link <MailCheck className="ml-2 h-4 w-4" /></>}
+          {busy ? <Skeleton className="h-5 w-5 rounded-sm" aria-hidden="true" /> : <>Send reset link <MailCheck className="ml-2 h-4 w-4" /></>}
         </Button>
       </form>
 

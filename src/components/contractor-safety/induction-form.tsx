@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller } from "react-hook-form";
@@ -25,7 +26,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Loader2, AlertTriangle, HelpCircle } from "lucide-react";
+import { AlertTriangle, HelpCircle } from "lucide-react";
 import type { Contractor, InductionRecord, InductionQuestion } from "@/lib/types";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from '@/contexts/auth-context';
@@ -165,7 +166,7 @@ export function InductionForm({ contractors }: InductionFormProps) {
     };
 
     if (isLoadingQuestions) {
-        return <div className="p-6 flex justify-center"><Loader2 className="h-6 w-6 animate-spin"/></div>
+        return <div className="p-6 flex justify-center"><Skeleton className="h-6 w-6 rounded-sm" aria-hidden="true" /></div>
     }
 
     return (
@@ -244,7 +245,7 @@ export function InductionForm({ contractors }: InductionFormProps) {
                             </Card>
 
                             <Button type="submit" className="w-full" disabled={recordInductionMutation.isPending}>
-                                {recordInductionMutation.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin"/> : null}
+                                {recordInductionMutation.isPending ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : null}
                                 Submit Quiz & Complete Induction
                             </Button>
                         </form>

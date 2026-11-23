@@ -1,11 +1,12 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Lightbulb, Loader2 } from "lucide-react";
+import { AlertTriangle, Lightbulb } from "lucide-react";
 import { identifyHazards, type IdentifyHazardsInput, type IdentifyHazardsOutput } from "@/ai/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -63,7 +64,7 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
                     <Button type="submit" disabled={isLoading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                         {isLoading ? (
                             <>
-                                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                                <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
                                 Generating Suggestions...
                             </>
                         ) : (

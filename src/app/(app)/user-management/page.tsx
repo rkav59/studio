@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getSupabase } from "@/lib/supabase/client";
 
 import { useState, useMemo } from "react";
@@ -12,9 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { Loader2, UserPlus, Users, Crown, AlertTriangle, Search, Mail, KeyRound, MoreHorizontal } from "lucide-react";
+import { UserPlus, Users, Crown, AlertTriangle, Search, Mail, KeyRound, MoreHorizontal } from "lucide-react";
 import { UserProfile, UserRole } from "@/lib/types";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -174,7 +174,7 @@ export default function UserManagementPage() {
                                         </Select>
                                     </div>
                                 </div>
-                                <DialogFooter><DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose><Button onClick={handleSendInvite} disabled={isInviting}>{isInviting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}Send Invite</Button></DialogFooter>
+                                <DialogFooter><DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose><Button onClick={handleSendInvite} disabled={isInviting}>{isInviting && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}Send Invite</Button></DialogFooter>
                             </DialogContent>
                         </Dialog>
                     </div>
@@ -204,7 +204,7 @@ export default function UserManagementPage() {
                                                                 <AlertDialogHeader><AlertDialogTitle>Are you sure?</AlertDialogTitle><AlertDialogDescription>This action will permanently remove {orgUser.displayName} from the organization, revoking their access. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
                                                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>
                                                                     <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={() => removeUserMutation.mutate(orgUser.id)} disabled={removeUserMutation.isPending}>
-                                                                        {removeUserMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>} Remove User
+                                                                        {removeUserMutation.isPending && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />} Remove User
                                                                     </AlertDialogAction>
                                                                 </AlertDialogFooter>
                                                             </AlertDialogContent>
@@ -238,7 +238,7 @@ export default function UserManagementPage() {
                         <DialogFooter>
                             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
                             <Button onClick={handleRoleUpdate} disabled={updateUserRoleMutation.isPending}>
-                                {updateUserRoleMutation.isPending && <Loader2 className="mr-2 h-4 w-4 animate-spin"/>}
+                                {updateUserRoleMutation.isPending && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
                                 Save Changes
                             </Button>
                         </DialogFooter>

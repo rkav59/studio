@@ -1,5 +1,6 @@
 
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { cn } from "@/lib/utils";
 
 import { useState } from 'react';
@@ -12,7 +13,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { InductionQuestion } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2, PlusCircle, ArrowLeft, Settings, Edit, Trash, HelpCircle } from 'lucide-react';
+import { PlusCircle, ArrowLeft, Settings, Edit, Trash, HelpCircle } from "lucide-react";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { InductionQuestionForm } from '@/components/contractor-safety/induction-question-form';
 
@@ -83,7 +84,7 @@ export default function InductionSettingsPage() {
         }
     };
 
-    if (isLoading) return <div className="flex justify-center"><Loader2 className="h-8 w-8 animate-spin" /></div>;
+    if (isLoading) return <div className="flex justify-center"><PageLoadingSkeleton /></div>;
     if (error) return <div className="text-red-500">Error loading questions: {error.message}</div>;
 
     if (isFormOpen) {

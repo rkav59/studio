@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -25,7 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Lightbulb, ShieldQuestion } from "lucide-react";
+import { Lightbulb, ShieldQuestion } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateRiskAssessmentSuggestion, type RiskAssessmentSuggestionInput, type RiskAssessmentSuggestionOutput } from "@/ai/client";
 import { riskAssessmentMethodsList } from "@/lib/risk-assessment-config";
@@ -164,7 +165,7 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
             
             <Button type="submit" disabled={isLoading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
               {isLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
               ) : (
                 <Lightbulb className="mr-2 h-4 w-4" />
               )}

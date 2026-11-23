@@ -1,6 +1,8 @@
 
 
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -13,7 +15,7 @@ import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { requiredEvidenceFor } from '@/lib/checklist-evidence';
 import { Separator } from '@/components/ui/separator';
 import { format, isValid, parseISO, isBefore } from 'date-fns';
-import { ChevronLeft, Eye, ListChecks, CheckSquare, BrainCircuit, Sparkles, Loader2, Filter, BookCheck, SearchCheck, FileCheck2, Download, Archive, ArchiveRestore, Search } from "lucide-react";
+import { ChevronLeft, Eye, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Download, Archive, ArchiveRestore, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -521,7 +523,7 @@ export default function SheqAuditPage() {
   if (isLoadingAudits || isLoadingUserTemplates) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <PageLoadingSkeleton />
         <p className="ml-3 text-lg text-muted-foreground">Loading SHEQ Audit data...</p>
       </div>
     );
@@ -541,7 +543,7 @@ export default function SheqAuditPage() {
                   <FileCheck2 className="h-8 w-8"/> SHEQ Audits
               </h1>
               <Button onClick={handleGenerateAiInsights} disabled={isAiInsightsLoading || audits.length === 0} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
-                  {isAiInsightsLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                  {isAiInsightsLoading ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : <Sparkles className="mr-2 h-4 w-4" />}
                   AI Audit Insights
               </Button>
             </div>

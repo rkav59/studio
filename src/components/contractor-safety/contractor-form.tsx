@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { DocumentLink } from "@/components/storage/document-link";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,7 +31,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardDescription as UiCardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, PlusCircle, Trash2, FileText, UploadCloud, Sparkles, Loader2 } from "lucide-react";
+import { CalendarIcon, Save, XCircle, PlusCircle, Trash2, FileText, UploadCloud, Sparkles } from "lucide-react";
 import type { Contractor, ContractorDocument, ContractorVettingStatus, PermitToWork, PtwSupervisionRecord, JobCard } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import React, { useState } from "react";
@@ -327,7 +328,7 @@ ${result.recommendationReasoning}
                                     disabled={!initialData?.id || isAiVettingLoading}
                                     className="text-primary border-primary/30 hover:bg-accent/10 h-8"
                                 >
-                                    {isAiVettingLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}
+                                    {isAiVettingLoading ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : <Sparkles className="mr-2 h-4 w-4" />}
                                     AI Vetting Suggestion
                                 </Button>
                             </div>

@@ -1,12 +1,12 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useRouter, useParams } from 'next/navigation';
 import { PermitToWorkForm } from "@/components/contractor-safety/permit-to-work-form";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -14,7 +14,7 @@ import { doc, getDoc, updateDoc, Timestamp, collection, query, where, getDocs } 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { parseISO, format } from 'date-fns';
 import type { PermitToWork, Contractor } from '@/lib/types';
-import { ArrowLeft, FileText, Loader2 } from 'lucide-react';
+import { ArrowLeft, FileText } from "lucide-react";
 
 const PTWS_COLLECTION = 'permitsToWork';
 const CONTRACTORS_COLLECTION = 'contractors';

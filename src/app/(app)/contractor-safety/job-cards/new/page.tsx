@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -12,8 +13,7 @@ import { db } from '@/lib/supabase/client';
 import { collection, addDoc, Timestamp, query, where, getDocs } from '@/lib/supabase/records';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { JobCard, Contractor } from '@/lib/types';
-import { ArrowLeft, ClipboardCheck, Loader2 } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+import { ArrowLeft, ClipboardCheck } from "lucide-react";
 import { parseISO } from 'date-fns';
 import { assetHref, maintenanceError, uuidPattern } from '@/lib/supabase/maintenance';
 

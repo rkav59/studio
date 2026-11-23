@@ -1,5 +1,7 @@
 
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -7,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription as UiAlertDescription, AlertTitle as UiAlertTitle } from "@/components/ui/alert";
-import { Loader2, ArrowLeft, AlertCircle, FileText, Landmark, Tag, BookOpen, Search, ShieldAlert } from "lucide-react";
+import { ArrowLeft, AlertCircle, FileText, Landmark, Tag, BookOpen, Search, ShieldAlert } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { doc, getDoc } from "@/lib/supabase/records";
@@ -219,7 +221,7 @@ export default function LegalRegisterPage() {
   if (isLoadingProfile) {
     return (
       <div className="flex flex-col items-center justify-center h-64">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <PageLoadingSkeleton />
         <p className="mt-4 text-muted-foreground">Loading user profile...</p>
       </div>
     );
@@ -257,7 +259,7 @@ export default function LegalRegisterPage() {
 
           {isLoadingRegister && (
             <div className="flex flex-col items-center justify-center py-8">
-              <Loader2 className="h-10 w-10 animate-spin text-primary" />
+              <PageLoadingSkeleton />
               <p className="mt-3 text-muted-foreground">Generating legal register for {userProfile?.country}... This may take a moment.</p>
             </div>
           )}
@@ -294,7 +296,7 @@ export default function LegalRegisterPage() {
               </ScrollArea>
               <div className="mt-4 text-center print-hide">
                 <Button onClick={fetchLegalRegister} disabled={isLoadingRegister || !userProfile?.country} variant="default">
-                  {isLoadingRegister && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  {isLoadingRegister && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
                   {legalRegister.legalItems.length > 0 ? 'Refresh Register' : 'Generate Register'}
                 </Button>
               </div>

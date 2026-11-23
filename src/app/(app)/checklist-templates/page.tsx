@@ -1,10 +1,12 @@
 
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState, useRef, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Edit2, Trash2, Copy, Eye, Library, Lock, Loader2, Download } from "lucide-react";
+import { PlusCircle, Edit2, Trash2, Copy, Eye, Library, Lock, Download } from "lucide-react";
 import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
 import { TemplateForm } from "@/components/checklist-templates/template-form";
 import { ChecklistDocumentPreview } from "@/components/checklist-templates/checklist-document-preview";
@@ -175,7 +177,7 @@ export default function ChecklistTemplatesPage() {
   if (isLoadingTemplates) {
     return (
       <div className="flex justify-center items-center h-64">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <PageLoadingSkeleton />
         <p className="ml-2 text-muted-foreground">Loading templates...</p>
       </div>
     );
@@ -275,7 +277,7 @@ export default function ChecklistTemplatesPage() {
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
                         <Button variant="destructive" size="sm" className="min-h-11" disabled={deleteTemplateMutation.isPending}>
-                          {deleteTemplateMutation.isPending ? <Loader2 className="mr-1 h-3 w-3 animate-spin"/> : <Trash2 className="mr-1 h-3 w-3" />} Delete
+                          {deleteTemplateMutation.isPending ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
                         </Button>
                       </AlertDialogTrigger>
                       <AlertDialogContent>

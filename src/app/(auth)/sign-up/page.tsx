@@ -1,8 +1,9 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff, Loader2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
 import { z } from "zod";
 import { useAuth } from "@/contexts/auth-context";
 import { PasswordStrength } from "@/components/auth/password-strength";
@@ -46,7 +47,7 @@ export default function SignUpPage() {
         <div className="space-y-2"><label htmlFor="confirmPassword" className="text-sm font-medium">Confirm password</label><Input id="confirmPassword" type={show ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="h-12" required />{confirmPassword && <p className={`text-xs ${password === confirmPassword ? "text-emerald-600" : "text-destructive"}`}>{password === confirmPassword ? "Passwords match" : "Passwords do not match"}</p>}</div>
       </>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      <div className="flex gap-3">{step === 2 && <Button type="button" variant="outline" onClick={() => { setStep(1); setError(""); }} className="h-12"><ArrowLeft className="h-4 w-4" /><span className="sr-only">Back</span></Button>}<Button type="submit" disabled={busy || (step === 1 ? !validDetails : !validPassword)} className="h-12 flex-1">{busy ? <Loader2 className="h-5 w-5 animate-spin" /> : <>{step === 1 ? "Continue" : "Create account"}<ArrowRight className="ml-2 h-4 w-4" /></>}</Button></div>
+      <div className="flex gap-3">{step === 2 && <Button type="button" variant="outline" onClick={() => { setStep(1); setError(""); }} className="h-12"><ArrowLeft className="h-4 w-4" /><span className="sr-only">Back</span></Button>}<Button type="submit" disabled={busy || (step === 1 ? !validDetails : !validPassword)} aria-label={busy ? "Creating account" : undefined} className="h-12 flex-1">{busy ? <Skeleton className="h-5 w-5 rounded-sm" aria-hidden="true" /> : <>{step === 1 ? "Continue" : "Create account"}<ArrowRight className="ml-2 h-4 w-4" /></>}</Button></div>
     </form>}
     {step === 1 && !notice && <><div className="flex items-center gap-4 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or sign up with<span className="h-px flex-1 bg-border" /></div><SocialButtons isSignUp /></>}
     <p className="text-center text-sm text-muted-foreground">Already have an account? <Link href="/sign-in" className="font-semibold text-primary hover:underline">Sign in</Link></p>

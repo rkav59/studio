@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useRouter } from 'next/navigation';
@@ -11,9 +12,8 @@ import { db } from '@/lib/supabase/client';
 import { collection, addDoc, Timestamp, query, where, getDocs } from '@/lib/supabase/records';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { RiskRegisterEntry, SheqAudit } from '@/lib/types';
-import { ArrowLeft, BookOpen, Loader2 } from 'lucide-react';
+import { ArrowLeft, BookOpen } from "lucide-react";
 import { parseISO } from 'date-fns';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const RISK_REGISTER_ENTRIES_COLLECTION = 'riskRegisterEntries';
 const SHEQ_AUDITS_COLLECTION = 'sheqAudits';

@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -26,7 +27,7 @@ import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 // Removed Dialog imports
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Activity, PlusCircle, Trash2, ClipboardCheck, AlertTriangle, CheckCircle, ListChecksIcon, Sparkles, Loader2 } from "lucide-react";
+import { CalendarIcon, Save, XCircle, Activity, PlusCircle, Trash2, ClipboardCheck, AlertTriangle, CheckCircle, ListChecksIcon, Sparkles } from "lucide-react";
 import type { MockDrill, DrillActionItem, EmergencyPlan, DrillActionStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { ScrollArea } from "../ui/scroll-area";
@@ -248,7 +249,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
                           className="text-primary border-primary/30 hover:bg-accent/10"
                         >
                           {isScenarioLoading ? (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                            <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
                           ) : (
                             <Sparkles className="mr-2 h-4 w-4" />
                           )}

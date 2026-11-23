@@ -1,8 +1,8 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { TwinOrbit } from "@/components/ui/twin-orbit";
 import { getSupabase } from "@/lib/supabase/client";
 import { callbackError, postSignInPath } from "@/lib/auth/google-oauth";
 
@@ -42,7 +42,7 @@ export default function CallbackPage() {
 
   return (
     <div className="flex min-h-40 flex-col items-center justify-center gap-4 text-center" role="status">
-      {!failed && <TwinOrbit className="h-6 w-6 text-primary" aria-hidden="true" />}
+      {!failed && <Skeleton className="h-6 w-40 rounded-md" aria-hidden="true" />}
       <p className={failed ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>{message}</p>
       {failed && (
         <Link href="/sign-in" className="text-sm font-semibold text-primary hover:underline">

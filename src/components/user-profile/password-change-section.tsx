@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState } from 'react';
 import { useAuth } from '@/contexts/auth-context';
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Send } from 'lucide-react';
+import { Send } from "lucide-react";
 
 interface PasswordChangeSectionProps {
     currentEmail: string;
@@ -43,7 +44,7 @@ export function PasswordChangeSection({ currentEmail }: PasswordChangeSectionPro
         </p>
       </div>
       <Button onClick={handlePasswordReset} disabled={isLoading} className="w-full sm:w-auto">
-        {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+        {isLoading && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
         <Send className="mr-2 h-4 w-4" /> Send Password Reset Email
       </Button>
     </div>

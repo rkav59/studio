@@ -1,6 +1,8 @@
 
 
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -10,7 +12,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, Eye, CalendarRange, Users, ListChecks, Activity, Loader2, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
+import { PlusCircle, Edit2, Trash2, Eye, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
 import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
@@ -389,7 +391,7 @@ export default function SheMeetingsPage() {
   if (isLoading) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <PageLoadingSkeleton />
         <p className="ml-3 text-lg text-muted-foreground">Loading SHE Meetings & Programs data...</p>
       </div>
     );
@@ -428,7 +430,7 @@ export default function SheMeetingsPage() {
           <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="flex items-center gap-2">Upcoming Meetings (Next {UPCOMING_MEETING_DAYS_THRESHOLD} Days)</CardTitle>
             <Button variant="ghost" size="icon" onClick={handleRefreshUpcomingMeetings} disabled={isRefreshingUpcomingMeetings} title="Refresh Upcoming Meetings">
-                {isRefreshingUpcomingMeetings ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                {isRefreshingUpcomingMeetings ? <Skeleton className="h-4 w-4 rounded-sm" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" />}
             </Button>
           </CardHeader>
           <CardContent>
@@ -469,7 +471,7 @@ export default function SheMeetingsPage() {
                       disabled={!canManage || sendRemindersMutation.isPending || pendingActionItems.length === 0}
                     >
                       {sendRemindersMutation.isPending ? (
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
                       ) : (
                         <Mail className="mr-2 h-4 w-4" />
                       )}

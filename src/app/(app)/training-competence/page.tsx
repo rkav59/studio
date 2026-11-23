@@ -1,6 +1,8 @@
 
 
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -8,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 // Removed Dialog import as forms are now on separate pages
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, BookOpen, UserCheck, CalendarClock, AlertTriangle, CheckCircle2, Loader2, BookUser, Search, XCircle, Briefcase } from "lucide-react"; // Added Briefcase
+import { PlusCircle, Edit2, Trash2, BookOpen, UserCheck, CalendarClock, AlertTriangle, CheckCircle2, BookUser, Search, XCircle, Briefcase } from "lucide-react"; // Added Briefcase
 import type { TrainingCourse, TrainingRecord, TrainingRecordStatus, TrainingJobRoleMatrixEntry } from "@/lib/types"; // Added TrainingJobRoleMatrixEntry
 // Removed CourseForm and TrainingRecordForm imports
 import { useToast } from '@/hooks/use-toast';
@@ -315,7 +317,7 @@ export default function TrainingCompetencePage() {
   if (isLoadingCourses || isLoadingRecords || isLoadingJobRoleMatrix) {
     return (
       <div className="flex justify-center items-center h-screen">
-        <Loader2 className="h-12 w-12 animate-spin text-primary" />
+        <PageLoadingSkeleton />
         <p className="ml-3 text-lg text-muted-foreground">Loading training data...</p>
       </div>
     );
@@ -607,7 +609,7 @@ export default function TrainingCompetencePage() {
                                 <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
                                     <AlertDialogTrigger asChild>
                                         <Button variant="destructive" size="sm" onClick={(e) => !canManageCourses && e.preventDefault()} disabled={!canManageCourses || (deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id)}>
-                                            {deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id ? <Loader2 className="mr-1 h-3 w-3 animate-spin"/> : <Trash2 className="mr-1 h-3 w-3" />} Delete
+                                            {deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
                                         </Button>
                                     </AlertDialogTrigger>
                                 </div>
@@ -690,7 +692,7 @@ export default function TrainingCompetencePage() {
                                   <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
                                     <AlertDialogTrigger asChild>
                                       <Button variant="destructive" size="sm" disabled={!canManageRecords || (deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id)}>
-                                        {deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id ? <Loader2 className="mr-1 h-3 w-3 animate-spin"/> : <Trash2 className="mr-1 h-3 w-3" />} Delete
+                                        {deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
                                       </Button>
                                     </AlertDialogTrigger>
                                   </div>

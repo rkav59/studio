@@ -1,3 +1,4 @@
+import { Skeleton } from "@/components/ui/skeleton";
 
 "use client"; // Make this a client component to use hooks
 
@@ -8,7 +9,6 @@ import { useRouter, usePathname } from 'next/navigation';
 import { BillingGate } from '@/components/billing/billing-gate';
 import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
 import AppLayoutInternal from '@/components/layout/app-layout'; // Renamed original
-import { TwinOrbit } from '@/components/ui/twin-orbit';
 import { useToast } from '@/hooks/use-toast';
 import type { UserProfile } from '@/lib/types';
 
@@ -36,9 +36,23 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
 
   if (isLoading || (!user && pathname !== '/welcome')) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-5 bg-background">
-        <TwinOrbit className="h-8 w-8 text-primary" />
-        <p className="text-sm text-muted-foreground">Loading workspace...</p>
+      <div className="flex min-h-screen bg-background" role="status" aria-label="Loading workspace">
+        <aside className="hidden w-64 shrink-0 space-y-5 border-r bg-white p-5 md:block">
+          <Skeleton className="h-10 w-full rounded-md" aria-hidden="true" />
+          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
+          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
+          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
+          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
+        </aside>
+        <main className="min-w-0 flex-1 space-y-5 p-5 md:p-8">
+          <Skeleton className="h-12 w-full rounded-xl" aria-hidden="true" />
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <Skeleton className="h-24 w-full rounded-xl" aria-hidden="true" />
+            <Skeleton className="h-24 w-full rounded-xl" aria-hidden="true" />
+            <Skeleton className="h-24 w-full rounded-xl" aria-hidden="true" />
+          </div>
+          <Skeleton className="h-64 w-full rounded-xl" aria-hidden="true" />
+        </main>
       </div>
     );
   }

@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { SummaryDocumentUpload } from "./summary-document-upload";
 
@@ -21,8 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Sparkles } from "lucide-react";
-import { ThinkingBar } from "@/components/ui/thinking-bar";
+import { Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { generateSafetyRecommendation, type SafetyRecommendationInput, type SafetyRecommendationOutput } from "@/ai/client";
 
@@ -190,13 +190,16 @@ export function RecommendationGenerator() {
           
           <Button type="submit" disabled={isLoading || isReading || geminiReady !== true} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
             {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
             Generate Recommendations
           </Button>
-          {isLoading && <ThinkingBar className="max-w-lg" label="Reviewing your safety data and preparing recommendations…" />}
+          {isLoading && <div className="max-w-lg space-y-2" role="status" aria-label="Reviewing your safety data and preparing recommendations">
+            <Skeleton className="h-4 w-64" aria-hidden="true" />
+            <Skeleton className="h-2 w-full" aria-hidden="true" />
+          </div>}
           {geminiReady !== true && (
             <p role="status" className="text-sm text-muted-foreground">
               {geminiReady === null

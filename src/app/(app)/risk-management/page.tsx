@@ -1,6 +1,8 @@
 
 
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useMemo } from "react";
@@ -8,7 +10,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, ListChecks, Activity, PlusCircle, Eye, Edit2, Trash2, FileSignature, Target, Loader2, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
+import { AlertTriangle, ListChecks, Activity, PlusCircle, Eye, Edit2, Trash2, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy, updateDoc } from '@/lib/supabase/records';
@@ -425,7 +427,7 @@ export default function RiskManagementPage() {
   if (isLoadingHazards || isLoadingAssessments || isLoadingRiskRegister || isLoadingIncidents) {
     return (
         <div className="flex justify-center items-center h-screen">
-            <Loader2 className="h-12 w-12 animate-spin text-primary" />
+            <PageLoadingSkeleton />
             <p className="ml-3 text-lg text-muted-foreground">Loading risk management data...</p>
         </div>
     );
@@ -527,7 +529,7 @@ export default function RiskManagementPage() {
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
                                                 <Button variant="destructive" size="sm" disabled={deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id}>
-                                                    {deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id ? <Loader2 className="h-3 w-3 animate-spin"/> : <Trash2 className="h-3 w-3"/>}
+                                                    {deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id ? <Skeleton className="h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="h-3 w-3"/>}
                                                 </Button>
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
@@ -680,7 +682,7 @@ export default function RiskManagementPage() {
             </div>
             <div className="flex flex-col sm:flex-row gap-2 self-end">
                 <Button onClick={handleRefreshRiskRegister} variant="outline" disabled={isRefreshingRegister}>
-                    {isRefreshingRegister ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                    {isRefreshingRegister ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : <RefreshCw className="mr-2 h-4 w-4" />}
                     Refresh
                 </Button>
                 <Button onClick={handleDownloadRiskRegister} variant="outline">

@@ -1,4 +1,5 @@
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
@@ -442,7 +443,7 @@ export default function KpiSettingsPage() {
                 ))}
               </div>
               <div className="flex justify-end">
-                <Button type="button" onClick={() => void saveSettings()} disabled={isSaving}>{isSaving ? <><span className="mr-2 h-4 w-4 animate-spin">◌</span>Saving…</> : <><Save className="mr-2 h-4 w-4" />Save KPI settings</>}</Button>
+                <Button type="button" onClick={() => void saveSettings()} disabled={isSaving}>{isSaving ? <><Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />Saving…</> : <><Save className="mr-2 h-4 w-4" />Save KPI settings</>}</Button>
               </div>
             </CardContent>
           </Card>

@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -18,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2, Brain, Search } from "lucide-react";
+import { Brain, Search } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { suggestRootCause, type SuggestRootCauseInput, type SuggestRootCauseOutput } from "@/ai/client";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -131,7 +132,7 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
             
             <Button type="submit" disabled={isLoading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
               {isLoading ? (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
               ) : (
                 <Search className="mr-2 h-4 w-4" />
               )}

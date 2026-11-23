@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState } from 'react';
@@ -7,7 +8,6 @@ import { useRouter, useParams } from 'next/navigation';
 import { ContractorForm, type ContractorFormDataWithFiles } from "@/components/contractor-safety/contractor-form";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
 import { db, storage } from '@/lib/supabase/client';
@@ -16,7 +16,7 @@ import { uploadContractorDocument, ref as storageRef, deleteObject } from "@/lib
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { parseISO, format } from 'date-fns';
 import type { Contractor, ContractorDocument } from '@/lib/types';
-import { ArrowLeft, ClipboardList, Loader2 } from 'lucide-react';
+import { ArrowLeft, ClipboardList } from "lucide-react";
 
 const CONTRACTORS_COLLECTION = 'contractors';
 

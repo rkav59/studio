@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -14,7 +15,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { Loader2, User as UserIcon, Globe, Save } from "lucide-react";
+import { User as UserIcon, Globe, Save } from "lucide-react";
 import { Combobox } from "@/components/ui/combobox";
 import { countries } from "@/lib/countries";
 
@@ -87,7 +88,7 @@ export function ProfileUpdateForm({ initialDisplayName, initialCountry, onUpdate
           )}
         />
         <Button type="submit" disabled={isSubmitting || !isChanged} className="w-full sm:w-auto">
-          {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+          {isSubmitting && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
           <Save className="mr-2 h-4 w-4" /> Save Changes
         </Button>
       </form>

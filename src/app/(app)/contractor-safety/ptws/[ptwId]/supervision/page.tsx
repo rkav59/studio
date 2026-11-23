@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 import { getDoc } from "@/lib/supabase/records";
 
@@ -7,7 +8,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, Eye, FileText, ArrowLeft, Search, Loader2 } from "lucide-react";
+import { PlusCircle, Edit2, Trash2, Eye, FileText, ArrowLeft, Search } from "lucide-react";
 import type { PtwSupervisionRecord, PermitToWork, Contractor } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO } from 'date-fns';
@@ -27,7 +28,6 @@ import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Skeleton } from '@/components/ui/skeleton';
 
 const PTW_SUPERVISION_RECORDS_COLLECTION = 'ptwSupervisionRecords';
 const PTWS_COLLECTION = 'permitsToWork';
@@ -200,7 +200,7 @@ export default function PtwSupervisionListPage() {
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
                             <Button variant="destructive" size="sm" disabled={deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id}>
-                              {deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id ? <Loader2 className="h-3 w-3 animate-spin mr-1"/> : <Trash2 className="mr-1 h-3 w-3" />} Delete
+                              {deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id ? <Skeleton className="h-3 w-3  mr-1 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
                             </Button>
                           </AlertDialogTrigger>
                           <AlertDialogContent>

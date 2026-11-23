@@ -1,5 +1,6 @@
 
 "use client";
+import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useRouter } from 'next/navigation';
@@ -9,10 +10,9 @@ import { collection, query, where, getDocs, Timestamp } from '@/lib/supabase/rec
 import { useQuery } from '@tanstack/react-query';
 import type { Contractor } from '@/lib/types';
 import { InductionForm } from '@/components/contractor-safety/induction-form';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, BookOpen, Loader2 } from 'lucide-react';
+import { ArrowLeft, BookOpen } from "lucide-react";
 
 const CONTRACTORS_COLLECTION = 'contractors';
 
@@ -43,7 +43,7 @@ export default function OnlineInductionPage() {
         return (
             <div className="space-y-6">
                 <Skeleton className="h-10 w-64" />
-                <Card><CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader><CardContent><div className="flex justify-center items-center h-48"><Loader2 className="h-8 w-8 animate-spin"/></div></CardContent></Card>
+                <Card><CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader><CardContent><div className="flex justify-center items-center h-48"><Skeleton className="h-36 w-full rounded-md" aria-hidden="true" /></div></CardContent></Card>
             </div>
         );
     }
