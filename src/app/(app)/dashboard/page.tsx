@@ -48,7 +48,7 @@ type PerformanceRow = {
   status: "On target" | "Below target" | "Above target" | "No target" | "Not available";
   kpiKey?: string;
 };
-const cardSx = { height: "100%", borderRadius: "16px", bgcolor: c.paper, boxShadow: "0 7px 32px rgba(37,64,97,0.055)" };
+const cardSx = { height: "100%", borderRadius: "12px", bgcolor: c.paper, border: "1px solid " + c.border, boxShadow: "0 1px 2px 0 rgb(15 23 42 / 0.05)" };
 const shortDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 const monthName = new Intl.DateTimeFormat("en", { month: "short" });
 
@@ -140,17 +140,17 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 12, right: 8, bottom: 0, left: -22 }}>
           <defs>
-            <linearGradient id="incidentArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="{c.secondary}" stopOpacity={0.22} /><stop offset="100%" stopColor="{c.secondary}" stopOpacity={0} /></linearGradient>
-            <linearGradient id="nearArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="{c.primary}" stopOpacity={0.12} /><stop offset="100%" stopColor="{c.primary}" stopOpacity={0} /></linearGradient>
+            <linearGradient id="incidentArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={c.secondary} stopOpacity={0.22} /><stop offset="100%" stopColor={c.secondary} stopOpacity={0} /></linearGradient>
+            <linearGradient id="nearArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={c.primary} stopOpacity={0.12} /><stop offset="100%" stopColor={c.primary} stopOpacity={0} /></linearGradient>
           </defs>
-          <CartesianGrid vertical={false} stroke="{c.border}" strokeDasharray="4 4" />
-          <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#91A0B3", fontSize: 11 }} />
-          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: "#91A0B3", fontSize: 11 }} />
-          <ChartTooltip contentStyle={{ border: "1px solid #EEF1F5", borderRadius: 12, boxShadow: "0 8px 20px #00000010" }} />
+          <CartesianGrid vertical={false} stroke={c.border} strokeDasharray="4 4" />
+          <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
+          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
+          <ChartTooltip contentStyle={{ border: "1px solid #EEF1F5", borderRadius: 12, boxShadow: "0 8px 20px rgb(15 23 42 / 0.12)" }} />
           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke="{c.secondary}" strokeWidth={2.6} fill="url(#incidentArea)" />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke="{c.primary}" strokeWidth={2.4} fill="url(#nearArea)" />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="hazards" name="Hazards" stroke="#F5AB45" strokeWidth={2.2} fill="none" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke={c.secondary} strokeWidth={2.6} fill="url(#incidentArea)" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke={c.primary} strokeWidth={2.4} fill="url(#nearArea)" />
+          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="hazards" name="Hazards" stroke=c.warning strokeWidth={2.2} fill="none" />
         </AreaChart>
       </ResponsiveContainer>
     </Box> : <Stack alignItems="center" justifyContent="center" sx={{ height: 310, color: c.subtle }}>
@@ -166,7 +166,7 @@ function EventsPanel({ events }: { events: EventItem[] }) {
     } />
     {events.length ? <Stack spacing={1.8}>
       {events.slice(0, 4).map(event => <Stack key={event.id} direction="row" spacing={1.5} alignItems="center">
-        <Avatar variant="rounded" sx={{ borderRadius: 2.5, width: 42, height: 42, bgcolor: event.type === "Meeting" ? "#EAF3FF" : "#E9FBF6", color: event.type === "Meeting" ? "{c.secondary}" : "#1DAF75" }}>
+        <Avatar variant="rounded" sx={{ borderRadius: 2.5, width: 42, height: 42, bgcolor: event.type === "Meeting" ? "#EFF6FF" : "#DCFCE7", color: event.type === "Meeting" ? c.secondary : c.positive }}>
           {event.type === "Meeting" ? <CalendarMonthRounded fontSize="small" /> : <EventAvailableRounded fontSize="small" />}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -176,7 +176,7 @@ function EventsPanel({ events }: { events: EventItem[] }) {
         <IconButton component={Link} href={event.href} aria-label={"Open " + event.title} size="small"><ArrowForwardRounded sx={{ fontSize: 16 }} /></IconButton>
       </Stack>)}
     </Stack> : <Stack alignItems="center" justifyContent="center" sx={{ py: 3, textAlign: "center" }}>
-      <CalendarMonthRounded sx={{ color: "#A0AEC0", mb: 1 }} />
+      <CalendarMonthRounded sx={{ color: c.subtle, mb: 1 }} />
       <Typography fontSize={13} fontWeight={650}>Nothing scheduled yet</Typography>
       <Typography fontSize={12} color="text.secondary" sx={{ mb: 1.5 }}>Schedule meetings and programmes to see them here.</Typography>
       <Button component={Link} href="/she-meetings" size="small">Schedule an event</Button>
@@ -190,7 +190,7 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
     <SurfaceHeading title="Audit progress" subtitle="Completion across recorded audits" />
     <Stack direction={{ xs: "row", lg: "row" }} spacing={2.5} alignItems="center">
       <Box sx={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
-        <CircularProgress variant="determinate" value={100} size={102} thickness={5} sx={{ color: "{c.border}" }} />
+        <CircularProgress variant="determinate" value={100} size={102} thickness={5} sx={{ color: c.border }} />
         <CircularProgress variant="determinate" value={percent ?? 0} size={102} thickness={5} sx={{ color: c.primary, position: "absolute", left: 0, "& .MuiCircularProgress-circle": { strokeLinecap: "round" } }} />
         <Box sx={{ inset: 0, position: "absolute", display: "grid", placeItems: "center" }}>
           <Typography fontSize={24} fontWeight={800}>{percent === null ? "-" : percent + "%"}</Typography>
@@ -206,15 +206,15 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
 }
 function StatusChip({ status }: { status: "On target" | "Below target" | "Above target" | "No target" | "Not available" }) {
   const color = status === "On target" ? "success" : status === "No target" || status === "Not available" ? "default" : "warning";
-  return <Chip label={status} color={color} size="small" sx={{ bgcolor: color === "default" ? "#F0F3F8" : undefined, fontSize: 11 }} />;
+  return <Chip label={status} color={color} size="small" sx={{ bgcolor: color === "default" ? "#F1F5F9" : undefined, fontSize: 11 }} />;
 }
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
   return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2.5, sm: 3 }, "&:last-child": { pb: 2 } }}>
     <SurfaceHeading title="SHEQ performance overview" subtitle="Operational KPIs based on your recorded data and configured targets"
       action={<Button component={Link} href="/dashboard/kpi-settings" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>KPI targets</Button>} />
-    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "2px solid {c.secondary}", outlineOffset: 2 } }}>
+    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "2px solid " + c.secondary, outlineOffset: 2 } }}>
       <Table size="small" sx={{ minWidth: 560 }} aria-label="SHEQ KPI performance table">
-        <TableHead><TableRow sx={{ bgcolor: "#FAFBFD" }}>{["INDICATOR", "CURRENT VALUE", "TARGET", "STATUS"].map(h => <TableCell key={h} sx={{ fontSize: 10, letterSpacing: 0.6, fontWeight: 800, color: "#9AA6B8", py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
+        <TableHead><TableRow sx={{ bgcolor: c.background }}>{["INDICATOR", "CURRENT VALUE", "TARGET", "STATUS"].map(h => <TableCell key={h} sx={{ fontSize: 10, letterSpacing: 0.6, fontWeight: 800, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
         <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>
           <TableCell sx={{ fontSize: 13, fontWeight: 700, py: 2 }}>{row.name}</TableCell>
           <TableCell sx={{ fontSize: 13, fontWeight: 750 }}>{row.value}</TableCell>
@@ -311,7 +311,7 @@ export default function DashboardPage() {
       <Box><Typography variant="h4">Safety at a glance</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.7 }}>Safety performance and upcoming activities from records available to your account.</Typography></Box>
       <Stack direction="row" alignItems="center" gap={1.5}>
         <Select size="small" value={months} onChange={event => setMonths(Number(event.target.value))} aria-label="Dashboard reporting period"
-          sx={{ bgcolor: "#fff", borderRadius: 2.5, minWidth: 138, fontSize: 13, "& fieldset": { borderColor: "#EEF1F5" } }}>
+          sx={{ bgcolor: "#fff", borderRadius: 2.5, minWidth: 138, fontSize: 13, "& fieldset": { borderColor: c.border } }}>
           <MenuItem value={6}>Last 6 months</MenuItem><MenuItem value={12}>Last 12 months</MenuItem>
         </Select>
         <Tooltip title="Refresh dashboard"><span><IconButton aria-label="Refresh dashboard" disabled={isFetching} onClick={() => { setNow(Date.now()); refetch(); }}
