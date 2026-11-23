@@ -73,7 +73,7 @@ export default {
         body: ['var(--font-app)'],
         headline: ['var(--font-app)'],
       },
-      boxShadow: { card: "0 7px 32px rgba(37, 64, 97, 0.055)" },
+      boxShadow: { card: "0 1px 2px 0 rgb(15 23 42 / 0.05)" },
       keyframes: {
         'accordion-down': {
           from: {

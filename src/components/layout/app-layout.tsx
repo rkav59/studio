@@ -23,7 +23,7 @@ import { SheiqproLogo } from "@/components/icons/sheiqpro-logo";
 import { GenerateReportButton } from "@/components/layout/generate-report-button";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
-import { VisionThemeProvider, visionColors } from "@/components/dashboard/vision-theme";
+
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 import { OrganisationPanel } from "@/components/layout/organisation-panel";
 import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
@@ -72,25 +72,25 @@ function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabl
   const branding = useOrganisationBranding();
   const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
   const navGroups = favourites.length ? [{ label: "FAVOURITES", items: favourites }, ...groups] : groups;
-  return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "#FFFFFF", px: 1.5, pt: 2, pb: 1.5 }}>
+  return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
-      <SheiqproLogo className="h-9 w-9 text-[#0075FF]" />
+      <SheiqproLogo className="h-9 w-9 text-primary" />
       <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{branding.data?.name || "Safety intelligence"}</Typography></Box>
     </Box>
-    <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #0075FF", outlineOffset: -2, borderRadius: 2 } }}>
+    <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
         const items = group.items.filter(i => !i.adminOnly || userProfile?.role === "admin");
         if (!items.length) return null;
         return <Box key={group.label} sx={{ mb: 1.5, "@media (max-height: 720px)": { mb: 0.5 } }}>
-          <Typography sx={{ px: 1.5, mb: 0.5, color: "#9AA6B8", fontSize: 10, fontWeight: 800, letterSpacing: 1.1, "@media (max-height: 660px)": { mb: 0.15, fontSize: 9 } }}>{group.label}</Typography>
+          <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: 10, fontWeight: 800, letterSpacing: 1.1, "@media (max-height: 660px)": { mb: 0.15, fontSize: 9 } }}>{group.label}</Typography>
           <List disablePadding sx={{ display: "grid", gap: 0.15 }}>
             {items.map(item => {
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
               const Icon = item.icon;
               return <ListItemButton key={item.href} component={Link} href={item.href} onClick={close} selected={active}
-                sx={{ borderRadius: 2.5, px: 1.25, py: 0.35, minHeight: 44, color: active ? visionColors.primary : "#64748B", "@media (max-height: 720px)": { minHeight: 44, py: 0.1 },
-                  "&.Mui-selected": { bgcolor: "#EAF3FF", color: visionColors.primary },
-                  "&.Mui-selected:hover": { bgcolor: "#DDEEFF" }, "&:hover": { bgcolor: "#F3F7FC" } }}>
+                sx={{ borderRadius: 2.5, px: 1.25, py: 0.35, minHeight: 44, color: theme => active ? theme.palette.primary.main : theme.palette.text.secondary, "@media (max-height: 720px)": { minHeight: 44, py: 0.1 },
+                  "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
+                  "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
                 <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
                 <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 12.75, fontWeight: active ? 750 : 550, noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
               </ListItemButton>;
@@ -99,7 +99,7 @@ function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabl
         </Box>;
       })}
     </Box>
-    <Box sx={{ flexShrink: 0, mt: "auto", pt: 1, bgcolor: "#FFFFFF" }}>
+    <Box sx={{ flexShrink: 0, mt: "auto", pt: 1, bgcolor: "background.paper" }}>
       <Divider sx={{ mb: 1 }} />
       <Box sx={{ px: 0.5, mb: 0.75 }}>
         <Button type="button" fullWidth size="small" variant={guideEnabled ? "contained" : "outlined"}
@@ -109,8 +109,8 @@ function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabl
         </Button>
       </Box>
       <Box component={Link} href="/user-profile" onClick={close}
-        sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1.25, py: 0.75, mb: 0.5, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "#F3F7FC" } }}>
-        <Avatar sx={{ bgcolor: "#E5F0FF", color: visionColors.primary, width: 34, height: 34, fontSize: 13, fontWeight: 800 }}>
+        sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1.25, py: 0.75, mb: 0.5, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "action.hover" } }}>
+        <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 13, fontWeight: 800 }}>
           {userName.charAt(0).toUpperCase()}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
@@ -120,7 +120,7 @@ function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabl
           </Typography>
         </Box>
       </Box>
-      <ListItemButton onClick={signOut} sx={{ borderRadius: 2.5, minHeight: 40, px: 1.25, color: "#64748B" }}>
+      <ListItemButton onClick={signOut} sx={{ borderRadius: 2.5, minHeight: 40, px: 1.25, color: "text.secondary" }}>
         <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><LogoutRounded sx={{ fontSize: 19 }} /></ListItemIcon>
         <ListItemText primary="Sign out" primaryTypographyProps={{ fontSize: 12.75, fontWeight: 650 }} />
       </ListItemButton>
@@ -159,7 +159,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     guideDisabled={isSaving || isLoading || !!preferencesError} toggleGuide={() => void toggleGuide()}
     close={close} signOut={logout} />;
 
-  return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: visionColors.background, color: "text.primary" }}>
+  return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: "background.default", color: "text.primary" }}>
     <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: width }, flexShrink: { md: 0 } }}>
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
         sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0 } }}>
@@ -172,7 +172,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
       </Drawer>
     </Box>
     <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "@media (min-width:1440px)": { mr: fixedHub ? `${preferences.hub.width}px` : 0 } }}>
-      <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "rgba(248,249,250,0.94)", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: "1px solid #EEF1F5" }}>
+      <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
@@ -189,7 +189,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
             onChange={(_, option) => { if (option) router.push(option.href); }}
             sx={{ display: { xs: "none", sm: "block" }, width: { sm: 195, lg: 260 }, "& .MuiOutlinedInput-root": { bgcolor: "#fff", borderRadius: 2.5 } }}
             renderInput={params => <TextField {...params} placeholder="Find a page" inputProps={{ ...params.inputProps, "aria-label": "Find a page" }}
-              InputProps={{ ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "#A0AEC0", fontSize: 20 }} /></InputAdornment> }} />}
+              InputProps={{ ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment> }} />}
           />
           <IconButton aria-label="Search navigation" onClick={() => setSearchOpen(true)} sx={{ display: { sm: "none" } }}><SearchRounded /></IconButton>
           <Box sx={{ display: "block" }}><GenerateReportButton /></Box>
@@ -228,7 +228,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
 }
 
 export default function AppLayoutInternal({ children, userProfile }: { children: ReactNode; userProfile: UserProfile | null }) {
-  return <VisionThemeProvider><Shell userProfile={userProfile}>{children}</Shell></VisionThemeProvider>;
+  return <Shell userProfile={userProfile}>{children}</Shell>;
 }
 
 

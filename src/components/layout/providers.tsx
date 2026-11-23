@@ -6,6 +6,7 @@ import { ThemeProvider } from "next-themes";
 import { AuthProvider } from "@/contexts/auth-context";
 import { WorkspacePreferencesProvider } from "@/contexts/workspace-preferences-context";
 import { Toaster } from "@/components/ui/toaster";
+import { VisionThemeProvider } from "@/components/dashboard/vision-theme";
 import { RECORD_MUTATION_EVENT } from "@/lib/supabase/records";
 import React, { useEffect, useState } from "react";
 
@@ -51,6 +52,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       enableSystem
       disableTransitionOnChange
     >
+      <VisionThemeProvider>
       <QueryClientProvider client={queryClient}>
         <DashboardDataSync />
         <AuthProvider>
@@ -58,6 +60,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
         </AuthProvider>
         <Toaster />
       </QueryClientProvider>
+      </VisionThemeProvider>
     </ThemeProvider>
   );
 }
