@@ -79,10 +79,10 @@ export function NotificationCentre() {
       aria-haspopup="dialog"
       onClick={() => { setNow(new Date()); setOpen(true); }}
       sx={hasUnread ? {
-        color: "primary.main",
-        bgcolor: "rgba(0, 117, 255, 0.12)",
-        boxShadow: "0 0 0 3px rgba(0, 117, 255, 0.08)",
-        "&:hover": { bgcolor: "rgba(0, 117, 255, 0.18)" },
+        color: "#0D9488",
+        bgcolor: "#CCFBF1",
+        boxShadow: "0 0 0 3px rgba(13, 148, 136, 0.12)",
+        "&:hover": { bgcolor: "#99F6E4" },
       } : undefined}
     >
       <Badge badgeContent={notificationCount} color="error" max={99}>
@@ -95,16 +95,16 @@ export function NotificationCentre() {
       fullWidth
       maxWidth="md"
       aria-labelledby="notification-centre-title"
-      PaperProps={{ sx: { height: "calc(100dvh - 2rem)", maxHeight: "52rem", display: "flex", flexDirection: "column", overflow: "hidden" } }}
+      PaperProps={{ sx: { height: "calc(100dvh - 2rem)", maxHeight: "52rem", display: "flex", flexDirection: "column", overflow: "hidden", bgcolor: "#FFFFFF", color: "#0F172A", border: "1px solid #E2E8F0", boxShadow: "0 20px 40px rgb(15 23 42 / 0.16)" } }}
     >
-      <DialogTitle id="notification-centre-title" sx={{ flexShrink: 0, borderBottom: 1, borderColor: "divider", px: { xs: 2, sm: 3 }, py: 2, pr: 7 }}>
+      <DialogTitle id="notification-centre-title" sx={{ flexShrink: 0, borderBottom: "1px solid #E2E8F0", bgcolor: "#FFFFFF", color: "#0F172A", px: { xs: 2, sm: 3 }, py: 2, pr: 7 }}>
         <Typography component="div" variant="h6" fontWeight={700}>Notifications</Typography>
-        <Typography component="div" variant="body2" color="text.secondary">Read recent SHE notices and event reminders here.</Typography>
+        <Typography component="div" variant="body2" sx={{ color: "#475569" }}>Read recent SHE notices and event reminders here.</Typography>
       </DialogTitle>
       <IconButton aria-label="Close notifications" onClick={() => setOpen(false)} sx={{ position: "absolute", right: 8, top: 8, zIndex: 1 }}>
         <CloseRounded />
       </IconButton>
-      <DialogContent dividers sx={{ minHeight: 0, flex: 1, overflowY: "auto", bgcolor: "action.hover", p: { xs: 1.5, sm: 3 } }}>
+      <DialogContent dividers sx={{ minHeight: 0, flex: 1, overflowY: "auto", bgcolor: "#F8FAFC", color: "#0F172A", p: { xs: 1.5, sm: 3 } }}>
         <Stack spacing={2}>
           <Box component="section" aria-labelledby="she-notices-heading">
             <Typography id="she-notices-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>SHE notices</Typography>
@@ -113,22 +113,22 @@ export function NotificationCentre() {
                 : notices.isError ? <Alert severity="warning">Recent SHE notices could not be loaded.</Alert>
                 : notices.data?.length ? notices.data.map(notice => (
                   <Box key={notice.id} component="article" aria-label={notice.title} sx={{
-                    p: { xs: 1.5, sm: 2 }, bgcolor: "background.paper", border: 1, borderColor: "divider",
-                    borderTop: 4, borderTopColor: notice.priority === "urgent" ? "error.main" : "primary.main",
-                    borderRadius: 2, overflowWrap: "anywhere",
+                    p: { xs: 1.5, sm: 2 }, bgcolor: "#FFFFFF", border: "1px solid #E2E8F0",
+                    borderTop: "4px solid " + (notice.priority === "urgent" ? "#DC2626" : notice.priority === "important" ? "#D97706" : "#0284C7"),
+                    borderRadius: 2, overflowWrap: "anywhere", color: "#0F172A", boxShadow: "0 1px 2px 0 rgb(15 23 42 / 0.05)",
                   }}>
                     <Stack spacing={1.25}>
                       <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ sm: "center" }} justifyContent="space-between">
                         <Typography component="h4" variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>{notice.title}</Typography>
-                        <Chip size="small" color={notice.priority === "urgent" ? "error" : notice.priority === "important" ? "warning" : "default"} label={noticePriorities[notice.priority]} />
+                        <Chip size="small" label={noticePriorities[notice.priority]} sx={notice.priority === "urgent" ? { color: "#DC2626", bgcolor: "#FEE2E2", border: "1px solid #FECACA", fontWeight: 600 } : notice.priority === "important" ? { color: "#D97706", bgcolor: "#FEF3C7", border: "1px solid #FDE68A", fontWeight: 600 } : { color: "#0284C7", bgcolor: "#E0F2FE", border: "1px solid #BAE6FD", fontWeight: 600 }} />
                       </Stack>
                       <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
-                        <Typography variant="body2" color="text.secondary">{noticeCategories[notice.category]}</Typography>
-                        <Typography aria-hidden="true" variant="body2" color="text.disabled">·</Typography>
-                        <Typography variant="body2" color="text.secondary">{new Date(notice.published_at).toLocaleString()}</Typography>
+                        <Typography variant="body2" sx={{ color: "#475569" }}>{noticeCategories[notice.category]}</Typography>
+                        <Typography aria-hidden="true" variant="body2" sx={{ color: "#475569" }}>·</Typography>
+                        <Typography variant="body2" sx={{ color: "#475569" }}>{new Date(notice.published_at).toLocaleString()}</Typography>
                       </Stack>
                       <Divider />
-                      <Typography component="p" sx={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.65 }}>
+                      <Typography component="p" sx={{ color: "#0F172A", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.65 }}>
                         {notice.message}
                       </Typography>
                     </Stack>
@@ -147,11 +147,11 @@ export function NotificationCentre() {
                   {agenda.isLoading ? <Typography role="status">Loading reminders…</Typography>
                     : agenda.isError ? <Alert severity="warning">Your upcoming events could not be loaded.</Alert>
                     : events.length ? events.map(event => (
-                      <Box key={event.id} component="article" sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "background.paper", border: 1, borderColor: "divider", borderTop: 4, borderTopColor: "primary.main", borderRadius: 2, overflowWrap: "anywhere" }}>
+                      <Box key={event.id} component="article" sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FFFFFF", border: "1px solid #BAE6FD", borderTop: "4px solid #0284C7", borderRadius: 2, overflowWrap: "anywhere", color: "#0F172A", boxShadow: "0 1px 2px 0 rgb(15 23 42 / 0.05)" }}>
                         <Stack spacing={1}>
                           <Typography component="h4" variant="h6" fontWeight={700}>{event.title}</Typography>
                           <Typography color="text.secondary" variant="body2">{event.kind} · {new Date(event.date).toLocaleDateString()}</Typography>
-                          <Button component={Link} href="/she-meetings" onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start" }}>View programmes and events</Button>
+                          <Button component={Link} href="/she-meetings" onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#0D9488", fontWeight: 600, "&:hover": { color: "#0F766E", bgcolor: "#F0FDFA" } }}>View programmes and events</Button>
                         </Stack>
                       </Box>
                     )) : <Typography color="text.secondary">No reminders in your selected time window.</Typography>}
@@ -160,9 +160,9 @@ export function NotificationCentre() {
           </Box>
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ flexShrink: 0, justifyContent: "space-between", gap: 1, borderTop: 1, borderColor: "divider", p: { xs: 1.5, sm: 2 } }}>
-        <Button component={Link} href={sheNoticePath} onClick={() => setOpen(false)} variant="outlined">All SHE notifications</Button>
-        <Button component={Link} href="/settings#notifications" onClick={() => setOpen(false)} variant="text">Notification settings</Button>
+      <DialogActions sx={{ flexShrink: 0, justifyContent: "space-between", gap: 1, borderTop: "1px solid #E2E8F0", bgcolor: "#FFFFFF", p: { xs: 1.5, sm: 2 } }}>
+        <Button component={Link} href={sheNoticePath} onClick={() => setOpen(false)} variant="outlined" sx={{ color: "#2563EB", borderColor: "#2563EB", "&:hover": { color: "#1D4ED8", borderColor: "#1D4ED8", bgcolor: "#EFF6FF" } }}>All SHE notifications</Button>
+        <Button component={Link} href="/settings#notifications" onClick={() => setOpen(false)} variant="text" sx={{ color: "#2563EB", "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>Notification settings</Button>
       </DialogActions>
     </Dialog>
   </>;
