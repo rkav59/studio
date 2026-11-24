@@ -15,14 +15,12 @@ export async function billingIdentity(authorization: string | null) {
   const db = billingDb();
   const { data: { user }, error } = await db.auth.getUser(token);
   if (error || !user) return null;
-  const { data: profile, error: profileError } = await db.from("profiles").select("organization_id,role,active").eq("id", user.id).single();
+  const { data: profile, error: profileError } = await db.from("profiles")
+    .select("organization_id,role,active")
+    .eq("id", user.id)
+    .single();
   if (profileError || !profile?.organization_id || profile.active !== true) return null;
-  // Grant the entire verified, active developer organisation a billing exemption.
-  // Authorisation and record-level tenant isolation remain enforced separately.
-  const developerOrganizationExempt = isDeveloperOrganizationMember(
-    profile,
-    Boolean(user.email_confirmed_at),
-  );
+  const developerOrganizationExempt = isDeveloperOrganizationMember(profile, Boolean(user.email_confirmed_at));
   return {
     user,
     organizationId: profile.organization_id as string,
@@ -31,7 +29,12 @@ export async function billingIdentity(authorization: string | null) {
   };
 }
 
-export function isEntitled(subscription: { status: string; current_period_end: string | null } | null) {
-  return !!subscription && (subscription.status === "active" || subscription.status === "on_hold") &&
-    (!subscription.current_period_end || Date.parse(subscription.current_period_end) > Date.now());
+export function isEntitled(subscription: {
+  status: string;
+  current_period_end: string | null;
+  cancel_at_period_end?: boolean | null;
+} | null) {
+  if (!subscription) return false;
+  const inPaidPeriod = !subscription.current_period_end || Date.parse(subscription.current_period_end) > Date.now();
+  return inPaidPeriod && ["active", "on_hold", "cancelled"].includes(subscription.status);
 }
