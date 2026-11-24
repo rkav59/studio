@@ -177,7 +177,7 @@ begin
     return case when tg_op = 'DELETE' then old else new end;
   end if;
   -- The scheduled purge function runs as its database owner and must delete retained files.
-  if current_user = 'postgres' then
+  if current_setting('request.jwt.claim.role', true) = 'service_role' then
     return case when tg_op = 'DELETE' then old else new end;
   end if;
 
