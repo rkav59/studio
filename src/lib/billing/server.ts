@@ -35,6 +35,9 @@ export function isEntitled(subscription: {
   cancel_at_period_end?: boolean | null;
 } | null) {
   if (!subscription) return false;
-  const inPaidPeriod = !subscription.current_period_end || Date.parse(subscription.current_period_end) > Date.now();
-  return inPaidPeriod && ["active", "on_hold", "cancelled"].includes(subscription.status);
+  const periodIsOpen = !subscription.current_period_end || Date.parse(subscription.current_period_end) > Date.now();
+  if (subscription.status === "cancelled") {
+    return Boolean(subscription.current_period_end && periodIsOpen);
+  }
+  return periodIsOpen && ["active", "on_hold"].includes(subscription.status);
 }
