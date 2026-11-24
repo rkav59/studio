@@ -8,7 +8,10 @@ alter table public.organization_subscriptions
   add column if not exists cancel_at_period_end boolean not null default false,
   add column if not exists cancelled_at timestamptz,
   add column if not exists retain_until timestamptz,
-  add column if not exists purged_at timestamptz,\n  add column if not exists trial_reminder_7d_sent_at timestamptz,\n  add column if not exists trial_reminder_1d_sent_at timestamptz,\n  add column if not exists trial_ended_notice_sent_at timestamptz;
+  add column if not exists purged_at timestamptz,
+  add column if not exists trial_reminder_7d_sent_at timestamptz,
+  add column if not exists trial_reminder_1d_sent_at timestamptz,
+  add column if not exists trial_ended_notice_sent_at timestamptz;
 
 alter table public.organization_subscriptions
   drop constraint if exists valid_billing_status;
@@ -114,7 +117,8 @@ set search_path = public, storage
 as $$
 declare
   subscription_row record;
-  removed_count integer := 0;\n  rows_deleted integer := 0;
+  removed_count integer := 0;
+  rows_deleted integer := 0;
 begin
   for subscription_row in
     select organization_id
@@ -126,7 +130,8 @@ begin
   loop
     delete from public.app_records
       where organization_id::text = subscription_row.organization_id;
-    get diagnostics rows_deleted = row_count;\n    removed_count := removed_count + rows_deleted;
+    get diagnostics rows_deleted = row_count;
+    removed_count := removed_count + rows_deleted;
 
     delete from storage.objects
       where bucket_id = 'contractor-documents'
