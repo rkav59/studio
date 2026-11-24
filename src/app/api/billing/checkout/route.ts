@@ -8,18 +8,9 @@ type PlanId = "individual_starter" | "individual_professional" | "organization";
 type Interval = "monthly" | "annual";
 
 const productEnv: Record<PlanId, Record<Interval, string>> = {
-  individual_starter: {
-    monthly: "DODO_PRODUCT_INDIVIDUAL_STARTER_MONTHLY",
-    annual: "DODO_PRODUCT_INDIVIDUAL_STARTER_ANNUAL",
-  },
-  individual_professional: {
-    monthly: "DODO_PRODUCT_INDIVIDUAL_PROFESSIONAL_MONTHLY",
-    annual: "DODO_PRODUCT_INDIVIDUAL_PROFESSIONAL_ANNUAL",
-  },
-  organization: {
-    monthly: "DODO_PRODUCT_ORGANIZATION_MONTHLY",
-    annual: "DODO_PRODUCT_ORGANIZATION_ANNUAL",
-  },
+  individual_starter: { monthly: "DODO_PRODUCT_INDIVIDUAL_STARTER_MONTHLY", annual: "DODO_PRODUCT_INDIVIDUAL_STARTER_ANNUAL" },
+  individual_professional: { monthly: "DODO_PRODUCT_INDIVIDUAL_PROFESSIONAL_MONTHLY", annual: "DODO_PRODUCT_INDIVIDUAL_PROFESSIONAL_ANNUAL" },
+  organization: { monthly: "DODO_PRODUCT_ORGANIZATION_MONTHLY", annual: "DODO_PRODUCT_ORGANIZATION_ANNUAL" },
 };
 
 export async function POST(request: NextRequest) {
@@ -27,8 +18,10 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: "Subscriptions are not enabled yet." }, { status: 503 });
   }
 
+  let reservedClaim = false;
+  let identity: Awaited<ReturnType<typeof billingIdentity>> = null;
   try {
-    const identity = await billingIdentity(request.headers.get("authorization"));
+    identity = await billingIdentity(request.headers.get("authorization"));
     if (!identity) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     if (identity.developerOrganizationExempt) {
       return NextResponse.json({ error: "This developer organisation has subscription-free access." }, { status: 409 });
@@ -47,7 +40,7 @@ export async function POST(request: NextRequest) {
     const db = billingDb();
     const [{ count: seatCountResult, error: profileError }, { data: existing, error: subscriptionError }] = await Promise.all([
       db.from("profiles").select("id", { count: "exact", head: true }).eq("organization_id", identity.organizationId).eq("active", true),
-      db.from("organization_subscriptions").select("status,dodo_subscription_id").eq("organization_id", identity.organizationId).maybeSingle(),
+      db.from("organization_subscriptions").select("status,dodo_subscription_id,current_period_end").eq("organization_id", identity.organizationId).maybeSingle(),
     ]);
     if (profileError || subscriptionError) throw profileError ?? subscriptionError;
     const seatCount = seatCountResult ?? 0;
@@ -57,7 +50,12 @@ export async function POST(request: NextRequest) {
     if (planId === "organization" && seatCount < 2) {
       return NextResponse.json({ error: "Organization plans require at least two active seats." }, { status: 409 });
     }
-    if (existing?.dodo_subscription_id && ["active", "on_hold", "pending"].includes(existing.status)) {
+
+    const stillInPaidPeriod = existing?.current_period_end && Date.parse(existing.current_period_end) > Date.now();
+    if (existing?.dodo_subscription_id && (
+      ["active", "on_hold", "pending", "past_due", "paused"].includes(existing.status) ||
+      (existing.status === "cancelled" && stillInPaidPeriod)
+    )) {
       return NextResponse.json({ error: "A subscription already exists for this workspace. Manage it from Billing." }, { status: 409 });
     }
 
@@ -68,38 +66,53 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: "Billing is not fully configured. Contact support." }, { status: 503 });
     }
 
-    // Reserve one trial for this person and organisation. Abandoned checkouts can retry after an hour.
+    // Expire only abandoned trial reservations; a reservation linked to a Dodo subscription is permanent.
     await db.from("subscription_trial_claims").delete()
       .or(`user_id.eq.${identity.user.id},organization_id.eq.${identity.organizationId}`)
       .is("subscription_id", null)
       .lt("claimed_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
 
-    const claim = await db.from("subscription_trial_claims").insert({
-      user_id: identity.user.id,
-      organization_id: identity.organizationId,
-      claimed_at: new Date().toISOString(),
-    });
-    if (claim.error) {
-      return NextResponse.json({ error: "A free trial has already been used by this person or organisation." }, { status: 409 });
+    const { data: priorClaims, error: claimLookupError } = await db.from("subscription_trial_claims")
+      .select("id")
+      .or(`user_id.eq.${identity.user.id},organization_id.eq.${identity.organizationId}`)
+      .limit(1);
+    if (claimLookupError) throw claimLookupError;
+
+    let trialAvailable = (priorClaims?.length ?? 0) === 0;
+    if (trialAvailable) {
+      const claim = await db.from("subscription_trial_claims").insert({
+        user_id: identity.user.id,
+        organization_id: identity.organizationId,
+        claimed_at: new Date().toISOString(),
+      });
+      if (claim.error?.code === "23505") {
+        // Another request won the race; proceed without a trial and never grant a duplicate.
+        trialAvailable = false;
+      } else if (claim.error) {
+        throw claim.error;
+      } else {
+        reservedClaim = true;
+      }
     }
 
     const endpoint = process.env.DODO_PAYMENTS_ENVIRONMENT === "live_mode"
       ? "https://live.dodopayments.com"
       : "https://test.dodopayments.com";
+    const trialStartedAt = trialAvailable ? new Date().toISOString() : undefined;
     const checkoutResponse = await fetch(endpoint + "/checkouts", {
       method: "POST",
       headers: { Authorization: "Bearer " + key, "Content-Type": "application/json" },
       body: JSON.stringify({
         product_cart: [{ product_id: product, quantity: planId === "organization" ? seatCount : 1 }],
         customer: { email: identity.user.email },
-        subscription_data: { trial_period_days: 30 },
+        ...(trialAvailable ? { subscription_data: { trial_period_days: 30 } } : {}),
         metadata: {
           organization_id: identity.organizationId,
           user_id: identity.user.id,
           plan_id: planId,
           billing_interval: interval,
           seat_count: String(seatCount),
-          trial_started_at: new Date().toISOString(),
+          ...(trialStartedAt ? { trial_started_at: trialStartedAt } : {}),
         },
         return_url: new URL("/billing?checkout=returned", origin).toString(),
         cancel_url: new URL("/billing?checkout=cancelled", origin).toString(),
@@ -108,16 +121,24 @@ export async function POST(request: NextRequest) {
     });
 
     if (!checkoutResponse.ok) {
-      await db.from("subscription_trial_claims").delete().eq("user_id", identity.user.id).eq("organization_id", identity.organizationId).is("subscription_id", null);
+      if (reservedClaim) {
+        await db.from("subscription_trial_claims").delete().eq("user_id", identity.user.id).eq("organization_id", identity.organizationId).is("subscription_id", null);
+      }
       return NextResponse.json({ error: "Checkout could not be created. Please try again." }, { status: 502 });
     }
     const result = await checkoutResponse.json();
     if (typeof result.checkout_url !== "string" || !result.checkout_url.startsWith("https://")) {
-      await db.from("subscription_trial_claims").delete().eq("user_id", identity.user.id).eq("organization_id", identity.organizationId).is("subscription_id", null);
+      if (reservedClaim) {
+        await db.from("subscription_trial_claims").delete().eq("user_id", identity.user.id).eq("organization_id", identity.organizationId).is("subscription_id", null);
+      }
       return NextResponse.json({ error: "The payment provider returned an invalid checkout link." }, { status: 502 });
     }
-    return NextResponse.json({ checkoutUrl: result.checkout_url });
+    return NextResponse.json({ checkoutUrl: result.checkout_url, trialAvailable });
   } catch {
+    if (reservedClaim && identity) {
+      await billingDb().from("subscription_trial_claims").delete()
+        .eq("user_id", identity.user.id).eq("organization_id", identity.organizationId).is("subscription_id", null);
+    }
     return NextResponse.json({ error: "Checkout is temporarily unavailable." }, { status: 503 });
   }
 }
