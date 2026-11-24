@@ -52,7 +52,9 @@ export async function POST(request: NextRequest) {
     }
 
     const periodEnd = subscription.next_billing_date ?? subscription.current_period_end ?? null;
-    const trialStartedAt = metadata.trial_started_at\n      ? (subscription.created_at ?? subscription.start_date ?? metadata.trial_started_at)\n      : null;
+    const trialStartedAt = metadata.trial_started_at
+      ? (subscription.created_at ?? subscription.start_date ?? metadata.trial_started_at)
+      : null;
     const trialEndsAt = trialStartedAt
       ? new Date(Date.parse(trialStartedAt) + 30 * 24 * 60 * 60 * 1000).toISOString()
       : null;
