@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     await db.from("subscription_trial_claims").delete()
       .or(`user_id.eq.${identity.user.id},organization_id.eq.${identity.organizationId}`)
       .is("subscription_id", null)
-      .lt("claimed_at", new Date(Date.now() - 60 * 60 * 1000).toISOString());
+      .lt("claimed_at", new Date(Date.now() - 25 * 60 * 60 * 1000).toISOString());
 
     const { data: priorClaims, error: claimLookupError } = await db.from("subscription_trial_claims")
       .select("id")
