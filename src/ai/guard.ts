@@ -3,6 +3,9 @@ import { createClient } from '@supabase/supabase-js';
 import { verifiedClient } from '@/lib/supabase/server';
 import { geminiConfigured } from './model-config';
 import { validateAiInput } from './input-policy';
+import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
+import { isEntitled } from '@/lib/billing/server';
+import { isDeveloperOrganizationMember } from '@/lib/billing/developer-organization';
 
 /** Every public AI action must enter here before calling a model. Fail closed. */
 export async function runGuardedAi<T>(token: string, input: unknown, generate: () => Promise<T>): Promise<T> {
@@ -15,9 +18,22 @@ export async function runGuardedAi<T>(token: string, input: unknown, generate: (
   }
   if (!geminiConfigured()) throw new Error('AI is not ready. Ask an administrator to complete the paid API setup.');
   validateAiInput(input);
+
   const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+
+  if (BILLING_ENABLED && !isDeveloperOrganizationMember(profile, Boolean(user.email_confirmed_at))) {
+    const { data: subscription, error: subscriptionError } = await admin.from('organization_subscriptions')
+      .select('plan_id,status,current_period_end')
+      .eq('organization_id', profile.organization_id).maybeSingle();
+    if (subscriptionError) throw new Error('Subscription access could not be verified.');
+    if (!isEntitled(subscription)) throw new Error('An active SHEiQpro subscription is required to use AI features.');
+    if (subscription?.plan_id === 'individual_starter') {
+      throw new Error('AI features are available on Professional and Organization plans.');
+    }
+  }
+
   const { data: reservation, error: quotaError } = await admin.rpc('reserve_ai_request', {
     member_id: user.id, tenant_id: profile.organization_id,
   });
