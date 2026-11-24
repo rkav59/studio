@@ -34,7 +34,11 @@ begin
   end if;
 
   foreach org_id in array target_orgs loop
-    if org_id is null or org_id = '8c393d9b-dc40-4d29-ac89-125854d5e95f' then
+    if org_id is null then
+      raise exception 'Workspace data must belong to an organisation.'
+        using errcode = '42501';
+    end if;
+    if org_id = '8c393d9b-dc40-4d29-ac89-125854d5e95f' then
       continue;
     end if;
 
