@@ -154,3 +154,67 @@ $$;
 -- Schedule public.purge_expired_subscription_data() daily with Supabase Cron after reviewing
 -- the active project’s backup retention settings. Supabase backups may persist for up to 30
 -- additional days after application-level deletion.
+
+
+-- Protect private contractor-document uploads from writes after access expires.
+-- The file storage RLS remains responsible for ownership and read access.
+create or replace function public.enforce_subscription_storage_writes()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, storage
+as $$
+declare
+  enforcement_enabled boolean;
+  owner_user text;
+  target_org text;
+  subscription_status text;
+  subscription_end timestamptz;
+  retention_end timestamptz;
+begin
+  if coalesce(tg_op = 'DELETE' and old.bucket_id = 'contractor-documents', false) = false
+     and coalesce(new.bucket_id = 'contractor-documents', false) = false then
+    return case when tg_op = 'DELETE' then old else new end;
+  end if;
+  -- The scheduled purge function runs as its database owner and must delete retained files.
+  if current_user = 'postgres' then
+    return case when tg_op = 'DELETE' then old else new end;
+  end if;
+
+  select enabled into enforcement_enabled
+    from public.subscription_billing_control where id = true;
+  if coalesce(enforcement_enabled, false) = false then
+    return case when tg_op = 'DELETE' then old else new end;
+  end if;
+
+  owner_user := case when tg_op = 'DELETE' then old.owner_id::text else new.owner_id::text end;
+  select organization_id::text into target_org
+    from public.profiles where id::text = owner_user and active = true;
+  if target_org = '8c393d9b-dc40-4d29-ac89-125854d5e95f' then
+    return case when tg_op = 'DELETE' then old else new end;
+  end if;
+
+  select status, current_period_end, retain_until
+    into subscription_status, subscription_end, retention_end
+    from public.organization_subscriptions where organization_id = target_org;
+
+  if subscription_status in ('active','on_hold','cancelled')
+     and (subscription_end is null or subscription_end > now()) then
+    return case when tg_op = 'DELETE' then old else new end;
+  end if;
+  if retention_end is not null and retention_end > now() then
+    raise exception 'Workspace files are read-only after subscription cancellation.'
+      using errcode = '42501';
+  end if;
+  raise exception 'An active SHEiQpro subscription is required to change workspace files.'
+    using errcode = '42501';
+end;
+$$;
+
+drop trigger if exists subscription_storage_write_guard on storage.objects;
+create trigger subscription_storage_write_guard
+before insert or update or delete on storage.objects
+for each row execute function public.enforce_subscription_storage_writes();
+
+revoke execute on function public.purge_expired_subscription_data() from public, anon, authenticated;
+grant execute on function public.purge_expired_subscription_data() to service_role;
