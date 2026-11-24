@@ -174,7 +174,7 @@ export default function BillingPage() {
             <li>One individual seat</li>
             <li>Online access</li>
           </ul>
-          <Button onClick={() => void startCheckout("individual_professional")} disabled={busy || !billingAvailable}>{billingAvailable ? "Start 30-day trial" : "Checkout unavailable"}</Button>
+          <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
         </article>
 
         <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
