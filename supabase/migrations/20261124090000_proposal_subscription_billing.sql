@@ -221,7 +221,7 @@ begin
       new_file_bytes := case
         when (new.metadata->>'size') ~ '^[0-9]+$' then (new.metadata->>'size')::bigint
         else 0 end;
-      if current_file_bytes + new_file_bytes > 250 * 1024 * 1024 then
+      if current_file_bytes + new_file_bytes > 250 * 1000 * 1000 then
         raise exception 'The Starter plan includes 250 MB of document storage per seat.'
           using errcode = '54000';
       end if;
