@@ -88,7 +88,7 @@ begin
   end if;
 
   -- A cancelled workspace remains writable through the end of its already-paid period.
-  if subscription_status in ('cancelled','expired')
+  if subscription_status = 'cancelled'
      and subscription_end is not null and subscription_end > now() then
     if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
