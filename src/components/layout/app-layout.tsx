@@ -10,7 +10,7 @@ import {
 } from "@mui/material";
 import {
   AdminPanelSettingsOutlined, AutoAwesomeOutlined,
-  CalendarMonthOutlined, ChecklistRtlOutlined, DashboardRounded, FactCheckOutlined,
+  CalendarMonthOutlined, ChecklistRtlOutlined, DashboardRounded, FactCheckOutlined, CreditCardOutlined,
   FavoriteBorderRounded, GroupsOutlined, HealthAndSafetyOutlined, LibraryBooksOutlined,
   LogoutRounded, MenuRounded, NotificationsNoneRounded, SearchRounded,
   ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded, MenuBookRounded,
@@ -24,7 +24,6 @@ import { GenerateReportButton } from "@/components/layout/generate-report-button
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 
-import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 import { OrganisationPanel } from "@/components/layout/organisation-panel";
 import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 
@@ -60,7 +59,6 @@ const groups: { label: string; items: NavItem[] }[] = [
   { label: "ADMINISTRATION", items: [
     { href: "/user-management", label: "User Management", icon: GroupsOutlined, adminOnly: true },
     { href: "/settings", label: "Settings", icon: SettingsOutlined },
-    ...(BILLING_ENABLED ? [{ href: "/billing", label: "Subscription", icon: AdminPanelSettingsOutlined, adminOnly: true }] : []),
   ] },
 ];
 
@@ -120,6 +118,12 @@ function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabl
           </Typography>
         </Box>
       </Box>
+      <ListItemButton component={Link} href="/billing" onClick={close} selected={currentPath === "/billing" || currentPath.startsWith("/billing/")}
+        sx={{ borderRadius: 2.5, minHeight: 44, px: 1.25, mb: 0.5, color: theme => currentPath === "/billing" || currentPath.startsWith("/billing/") ? theme.palette.primary.main : theme.palette.text.secondary,
+          "&.Mui-selected": { bgcolor: "action.selected" }, "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
+        <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><CreditCardOutlined sx={{ fontSize: 19 }} /></ListItemIcon>
+        <ListItemText primary="Billing" primaryTypographyProps={{ fontSize: 12.75, fontWeight: 650 }} />
+      </ListItemButton>
       <ListItemButton onClick={signOut} sx={{ borderRadius: 2.5, minHeight: 40, px: 1.25, color: "text.secondary" }}>
         <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><LogoutRounded sx={{ fontSize: 19 }} /></ListItemIcon>
         <ListItemText primary="Sign out" primaryTypographyProps={{ fontSize: 12.75, fontWeight: 650 }} />
