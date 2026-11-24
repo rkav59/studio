@@ -93,6 +93,7 @@ export default function BillingPage() {
 
   const annual = interval === "annual";
   const billingAvailable = process.env.NEXT_PUBLIC_BILLING_ENABLED === "true";
+  const checkoutDisabled = busy || !billingAvailable || billing?.active === true;
   const price = (monthly: number) => annual
     ? `$${(monthly * 12 * 0.85).toFixed(2)} / seat / year`
     : `$${monthly.toFixed(2)} / seat / month`;
@@ -112,6 +113,11 @@ export default function BillingPage() {
           <Skeleton className="h-24 w-full rounded-xl" />
           <Skeleton className="h-9 w-56 rounded-lg" />
           <Skeleton className="h-64 w-full rounded-xl" />
+        </section>
+      ) : billing?.status === "developer_organization" ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-900">Developer workspace access</h2>
+          <p className="mt-1 text-slate-600">This verified developer organisation is exempt from subscription billing.</p>
         </section>
       ) : billing && billing.status !== "billing_setup" && (billing.active || billing.readOnly) ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -156,7 +162,7 @@ export default function BillingPage() {
             <li>250 MB storage per seat</li>
             <li>Excludes AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile</li>
           </ul>
-          <Button onClick={() => void startCheckout("individual_starter")} disabled={busy || !billingAvailable}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
+          <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
         </article>
 
         <article className="flex flex-col rounded-2xl border-2 border-teal-600 bg-white p-6 shadow-sm">
@@ -180,7 +186,7 @@ export default function BillingPage() {
             <li>All features for every seat</li>
             <li>Mobile app access and offline capabilities for every seat</li>
           </ul>
-          <Button onClick={() => void startCheckout("organization")} disabled={busy || !billingAvailable}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start organization trial"}</Button>
+          <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start organization trial"}</Button>
         </article>
       </section>
 
