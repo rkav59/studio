@@ -27,8 +27,9 @@ export async function GET(request: NextRequest) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.EMAIL_FROM;
+  const templateId = process.env.RESEND_BILLING_TRIAL_TEMPLATE_ID;
   const appUrl = process.env.NEXT_PUBLIC_APP_URL;
-  if (!apiKey || !from || !appUrl) {
+  if (!apiKey || !from || !templateId || !appUrl) {
     return NextResponse.json({ error: "Trial reminder email is not configured." }, { status: 503 });
   }
 
@@ -79,25 +80,41 @@ export async function GET(request: NextRequest) {
       const message = window.kind === "trial_ended"
         ? "Your 30-day trial period has ended. Review your current subscription status and next billing date in Billing, and cancel there at any time if you do not want to continue."
         : "No subscription payment is taken before the trial ends. Your selected plan will then renew automatically unless you cancel.";
-      const html = `<div style="font-family:Arial,sans-serif;color:#0F172A;max-width:600px;margin:auto">
-        <h1>${heading}</h1>
-        <p>${message}</p>
-        <p><strong>Trial end:</strong> ${escapeHtml(trialEnd)}<br/>
-        <strong>Plan:</strong> ${escapeHtml(planName)}<br/>
-        <strong>Next recurring amount:</strong> $${total} USD per ${interval}${subscription.plan_id === "organization" ? ` for ${seatCount} seats` : ""}, plus applicable taxes.</p>
-        <p>To continue, open Billing to review your subscription. You can cancel at any time from Manage or cancel; cancel before the trial ends to prevent the first charge.</p>
-        <p><a href="${escapeHtml(new URL("/billing", appUrl).toString())}" style="color:#0D9488">Review billing and manage your subscription</a></p>
-        <p style="color:#475569;font-size:12px">SHEiQpro · Safety intelligence for your organisation</p>
-      </div>`;
+      const billingUrl = new URL("/billing", appUrl).toString();
+      const idempotencyKey = `billing-trial-${subscription.organization_id}-${window.kind}-${new Date(subscription.trial_ends_at).getTime()}`;
 
       if (recipients.length) {
-        const mail = await fetch("https://api.resend.com/emails", {
-          method: "POST",
-          headers: { Authorization: "Bearer " + apiKey, "Content-Type": "application/json" },
-          body: JSON.stringify({ from, to: recipients, subject, html }),
-          cache: "no-store",
-        });
-        if (!mail.ok) { failures.push(subscription.organization_id); continue; }
+        try {
+          const mail = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: "Bearer " + apiKey,
+              "Content-Type": "application/json",
+              "Idempotency-Key": idempotencyKey,
+            },
+            body: JSON.stringify({
+              from,
+              to: recipients,
+              subject,
+              template: {
+                id: templateId,
+                variables: {
+                  HEADING: escapeHtml(heading),
+                  MESSAGE: escapeHtml(message),
+                  TRIAL_END: escapeHtml(trialEnd),
+                  PLAN: escapeHtml(planName),
+                  PRICE_DETAILS: escapeHtml(`$${total} USD per ${interval}${subscription.plan_id === "organization" ? ` for ${seatCount} seats` : ""}, plus applicable taxes.`),
+                  BILLING_URL: escapeHtml(billingUrl),
+                },
+              },
+            }),
+            cache: "no-store",
+          });
+          if (!mail.ok) { failures.push(subscription.organization_id); continue; }
+        } catch {
+          failures.push(subscription.organization_id);
+          continue;
+        }
       }
       const { error: markError } = await db.from("organization_subscriptions")
         .update({ [field]: new Date().toISOString() })
