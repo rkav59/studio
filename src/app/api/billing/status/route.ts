@@ -10,12 +10,12 @@ export async function GET(request: NextRequest) {
     if (!identity) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
     if (!BILLING_ENABLED) {
-      return NextResponse.json({ active: true, readOnly: false, status: "billing_setup", plan: null, exemption: true }, {
+      return NextResponse.json({ active: true, readOnly: false, status: "billing_setup", plan: null, trialAvailable: true, exemption: true }, {
         headers: { "Cache-Control": "private, no-store" },
       });
     }
     if (identity.developerOrganizationExempt) {
-      return NextResponse.json({ active: true, readOnly: false, status: "developer_organization", plan: "developer_organization", exemption: true }, {
+      return NextResponse.json({ active: true, readOnly: false, status: "developer_organization", plan: "developer_organization", trialAvailable: false, exemption: true }, {
         headers: { "Cache-Control": "private, no-store" },
       });
     }
@@ -25,10 +25,16 @@ export async function GET(request: NextRequest) {
       .eq("organization_id", identity.organizationId)
       .maybeSingle();
     if (error) throw error;
+    const { data: trialClaims, error: claimError } = await billingDb().from("subscription_trial_claims")
+      .select("id")
+      .or(`user_id.eq.${identity.user.id},organization_id.eq.${identity.organizationId}`)
+      .limit(1);
+    if (claimError) throw claimError;
+    const trialAvailable = (trialClaims?.length ?? 0) === 0;
     const active = isEntitled(data);
     const readOnly = !active && Boolean(data?.retain_until && Date.parse(data.retain_until) > Date.now());
     return NextResponse.json({
-      active, readOnly, status: data?.status ?? "inactive", plan: data?.plan_id ?? null,
+      active, readOnly, status: data?.status ?? "inactive", plan: data?.plan_id ?? null, trialAvailable,
       interval: data?.billing_interval ?? null, seatCount: data?.seat_count ?? null,
       currentPeriodEnd: data?.current_period_end ?? null, trialStartedAt: data?.trial_started_at ?? null,
       trialEndsAt: data?.trial_ends_at ?? null, cancelAtPeriodEnd: data?.cancel_at_period_end ?? false,
