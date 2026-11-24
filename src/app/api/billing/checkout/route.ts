@@ -45,12 +45,12 @@ export async function POST(request: NextRequest) {
     }
 
     const db = billingDb();
-    const [{ data: profiles, error: profileError }, { data: existing, error: subscriptionError }] = await Promise.all([
-      db.from("profiles").select("id", { count: "exact" }).eq("organization_id", identity.organizationId).eq("active", true),
+    const [{ count: seatCountResult, error: profileError }, { data: existing, error: subscriptionError }] = await Promise.all([
+      db.from("profiles").select("id", { count: "exact", head: true }).eq("organization_id", identity.organizationId).eq("active", true),
       db.from("organization_subscriptions").select("status,dodo_subscription_id").eq("organization_id", identity.organizationId).maybeSingle(),
     ]);
     if (profileError || subscriptionError) throw profileError ?? subscriptionError;
-    const seatCount = profiles?.length ?? 0;
+    const seatCount = seatCountResult ?? 0;
     if (planId.startsWith("individual_") && seatCount !== 1) {
       return NextResponse.json({ error: "Individual plans are available only to a one-seat workspace." }, { status: 409 });
     }
