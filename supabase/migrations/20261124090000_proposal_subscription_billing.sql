@@ -65,7 +65,7 @@ declare
   subscription_end timestamptz;
   retention_end timestamptz;
 begin
-  if current_setting('request.jwt.claim.role', true) = 'service_role' then
+  if current_setting('app.subscription_retention_purge', true) = 'true' then
     if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
@@ -124,6 +124,7 @@ declare
   removed_count integer := 0;
   rows_deleted integer := 0;
 begin
+  perform set_config('app.subscription_retention_purge', 'true', true);
   for subscription_row in
     select organization_id
     from public.organization_subscriptions
@@ -184,7 +185,7 @@ begin
     if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
   -- The scheduled purge uses the service-role JWT and may remove retained files.
-  if current_setting('request.jwt.claim.role', true) = 'service_role' then
+  if current_setting('app.subscription_retention_purge', true) = 'true' then
     if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
