@@ -18,7 +18,7 @@ type BillingStatus = {
   trialStartedAt: string | null;
   trialEndsAt: string | null;
   cancelAtPeriodEnd: boolean;
-  retainUntil: string | null;
+  retainUntil: string | null;\n  trialAvailable: boolean;
 };
 
 const fmtDate = (value: string | null) => value
@@ -101,7 +101,7 @@ export default function BillingPage() {
       <header className="space-y-2">
         <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">SHEiQpro billing</p>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">Plans for safer, smarter work</h1>
-        <p className="max-w-3xl text-slate-600">Select a plan and billing period. Every plan begins with one 30-day trial per person or organisation.</p>
+        <p className="max-w-3xl text-slate-600">Choose a plan and billing period. Eligible new customers receive one 30-day trial per person or organisation.</p>
       </header>
 
       {!loading && !billingAvailable && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Subscription checkout is not enabled yet. Your current workspace access is unchanged.</p>}
@@ -140,6 +140,8 @@ export default function BillingPage() {
         <Button type="button" variant={annual ? "default" : "outline"} onClick={() => setInterval("annual")} aria-pressed={annual}>Annual · save 15%</Button>
       </div>
 
+      {billingAvailable && billing?.trialAvailable === false && !billing.active && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">This person or organisation has already used its free trial. Your selected plan will be charged when checkout completes; review the first charge amount before confirming.</p>}
+
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
       <section className="grid gap-5 lg:grid-cols-3" aria-label="Subscription plans">
@@ -153,7 +155,7 @@ export default function BillingPage() {
             <li>250 MB storage per seat</li>
             <li>Excludes AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile</li>
           </ul>
-          <Button onClick={() => void startCheckout("individual_starter")} disabled={busy || !billingAvailable}>{billingAvailable ? "Start 30-day trial" : "Checkout unavailable"}</Button>
+          <Button onClick={() => void startCheckout("individual_starter")} disabled={busy || !billingAvailable}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
         </article>
 
         <article className="flex flex-col rounded-2xl border-2 border-teal-600 bg-white p-6 shadow-sm">
@@ -177,7 +179,7 @@ export default function BillingPage() {
             <li>All features for every seat</li>
             <li>Mobile app access and offline capabilities for every seat</li>
           </ul>
-          <Button onClick={() => void startCheckout("organization")} disabled={busy || !billingAvailable}>{billingAvailable ? "Start organization trial" : "Checkout unavailable"}</Button>
+          <Button onClick={() => void startCheckout("organization")} disabled={busy || !billingAvailable}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start organization trial"}</Button>
         </article>
       </section>
 
