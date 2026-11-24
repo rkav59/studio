@@ -69,12 +69,12 @@ begin
   from public.subscription_billing_control where id = true;
 
   if coalesce(enforcement_enabled, false) = false then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   target_org := case when tg_op = 'DELETE' then old.organization_id::text else new.organization_id::text end;
   if target_org = '8c393d9b-dc40-4d29-ac89-125854d5e95f' then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   select status, current_period_end, retain_until
@@ -84,13 +84,13 @@ begin
 
   if subscription_status in ('active','on_hold')
      and (subscription_end is null or subscription_end > now()) then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   -- A cancelled workspace remains writable through the end of its already-paid period.
   if subscription_status in ('cancelled','expired')
      and subscription_end is not null and subscription_end > now() then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   -- During the 90-day retention window data remains readable/exportable, but not mutable.
