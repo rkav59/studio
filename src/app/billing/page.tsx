@@ -18,7 +18,8 @@ type BillingStatus = {
   trialStartedAt: string | null;
   trialEndsAt: string | null;
   cancelAtPeriodEnd: boolean;
-  retainUntil: string | null;\n  trialAvailable: boolean;
+  retainUntil: string | null;
+  trialAvailable: boolean;
 };
 
 const fmtDate = (value: string | null) => value
