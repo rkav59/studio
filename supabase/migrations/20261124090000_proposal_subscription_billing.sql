@@ -8,7 +8,7 @@ alter table public.organization_subscriptions
   add column if not exists cancel_at_period_end boolean not null default false,
   add column if not exists cancelled_at timestamptz,
   add column if not exists retain_until timestamptz,
-  add column if not exists purged_at timestamptz;
+  add column if not exists purged_at timestamptz,\n  add column if not exists trial_reminder_7d_sent_at timestamptz,\n  add column if not exists trial_reminder_1d_sent_at timestamptz,\n  add column if not exists trial_ended_notice_sent_at timestamptz;
 
 alter table public.organization_subscriptions
   drop constraint if exists valid_billing_status;
