@@ -112,7 +112,7 @@ export default function BillingPage() {
           <Skeleton className="h-9 w-56 rounded-lg" />
           <Skeleton className="h-64 w-full rounded-xl" />
         </section>
-      ) : billing && (billing.active || billing.readOnly) ? (
+      ) : billing && billing.status !== "billing_setup" && (billing.active || billing.readOnly) ? (
         <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
@@ -165,7 +165,7 @@ export default function BillingPage() {
             <li>One individual seat</li>
             <li>Online access</li>
           </ul>
-          <Button onClick={() => void startCheckout("individual_professional")} disabled={busy}>Start 30-day trial</Button>
+          <Button onClick={() => void startCheckout("individual_professional")} disabled={busy || !billingAvailable}>{billingAvailable ? "Start 30-day trial" : "Checkout unavailable"}</Button>
         </article>
 
         <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
