@@ -65,6 +65,10 @@ declare
   subscription_end timestamptz;
   retention_end timestamptz;
 begin
+  if current_setting('request.jwt.claim.role', true) = 'service_role' then
+    if tg_op = 'DELETE' then return old; else return new; end if;
+  end if;
+
   select enabled into enforcement_enabled
   from public.subscription_billing_control where id = true;
 
@@ -201,8 +205,8 @@ begin
     into subscription_status, subscription_end, retention_end, subscription_plan
     from public.organization_subscriptions where organization_id = target_org;
 
-  if subscription_status in ('active','on_hold','cancelled')
-     and (subscription_end is null or subscription_end > now()) then
+  if (subscription_status in ('active','on_hold') and (subscription_end is null or subscription_end > now()))
+     or (subscription_status = 'cancelled' and subscription_end is not null and subscription_end > now()) then
     if subscription_plan = 'individual_starter' and tg_op <> 'DELETE' then
       select coalesce(sum(
         case when (metadata->>'size') ~ '^[0-9]+$' then (metadata->>'size')::bigint else 0 end
