@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
+import { useBillingPlan } from "@/lib/billing/use-billing-plan";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -57,6 +58,7 @@ export default function EnvironmentalMonitoringPage() {
 }
 
 function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeof useAuth>["userProfile"]> }) {
+  const { blocksStarterBulkExport } = useBillingPlan();
   const cache = useQueryClient();
   const queryKey = [table, profile.organizationId, profile.id, profile.role];
   const readings = useQuery({ queryKey, queryFn: () => loadReadings(profile.organizationId) });
@@ -191,7 +193,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
       <section aria-labelledby="monitoring-register" className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <h2 id="monitoring-register" className="text-lg font-semibold">Monitoring register</h2>
-          <Button variant="outline" className={actionClass} disabled={!filtered.length} onClick={exportResults}>Export filtered records</Button>
+          <Button variant="outline" className={actionClass} disabled={!filtered.length || blocksStarterBulkExport} title={blocksStarterBulkExport ? "Bulk CSV export is available on Professional and Organization plans." : undefined} onClick={exportResults}>Export filtered records</Button>
         </div>
         <div className="grid gap-3 md:grid-cols-3">
           <div className="space-y-2">
