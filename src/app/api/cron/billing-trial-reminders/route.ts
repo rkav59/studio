@@ -77,7 +77,7 @@ export async function GET(request: NextRequest) {
         : window.kind === "one_day" ? "Your trial ends tomorrow"
         : "Your trial ends in 7 days";
       const message = window.kind === "trial_ended"
-        ? "Your first subscription payment is due now. Review your billing status or cancel if you do not want to continue."
+        ? "Your 30-day trial period has ended. Review your current subscription status and next billing date in Billing, and cancel there at any time if you do not want to continue."
         : "No subscription payment is taken before the trial ends. Your selected plan will then renew automatically unless you cancel.";
       const html = `<div style="font-family:Arial,sans-serif;color:#0F172A;max-width:600px;margin:auto">
         <h1>${heading}</h1>
