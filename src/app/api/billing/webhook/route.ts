@@ -42,6 +42,15 @@ export async function POST(request: NextRequest) {
     if (!allowed.includes(status)) return NextResponse.json({ received: true });
 
     const db = billingDb();
+    const webhookId = request.headers.get("webhook-id");
+    if (!webhookId) return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+    const { data: processedEvent, error: processedLookupError } = await db.from("billing_webhook_events")
+      .select("webhook_id")
+      .eq("webhook_id", webhookId)
+      .maybeSingle();
+    if (processedLookupError) throw processedLookupError;
+    if (processedEvent) return NextResponse.json({ received: true });
+
     const { data: current, error: lookupError } = await db.from("organization_subscriptions")
       .select("dodo_subscription_id")
       .eq("organization_id", org)
@@ -82,10 +91,17 @@ export async function POST(request: NextRequest) {
     }, { onConflict: "organization_id" });
     if (error) throw error;
 
-    await db.from("subscription_trial_claims")
+    const { error: claimLinkError } = await db.from("subscription_trial_claims")
       .update({ subscription_id: subscriptionId })
       .eq("organization_id", org)
       .is("subscription_id", null);
+    if (claimLinkError) throw claimLinkError;
+
+    const { error: eventLogError } = await db.from("billing_webhook_events").insert({
+      webhook_id: webhookId,
+      event_type: event,
+    });
+    if (eventLogError && eventLogError.code !== "23505") throw eventLogError;
     return NextResponse.json({ received: true });
   } catch {
     return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
