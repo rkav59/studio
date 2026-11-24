@@ -171,37 +171,59 @@ declare
   subscription_status text;
   subscription_end timestamptz;
   retention_end timestamptz;
+  subscription_plan text;
+  current_file_bytes bigint := 0;
+  new_file_bytes bigint := 0;
 begin
   if coalesce(tg_op = 'DELETE' and old.bucket_id = 'contractor-documents', false) = false
      and coalesce(new.bucket_id = 'contractor-documents', false) = false then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
-  -- The scheduled purge function runs as its database owner and must delete retained files.
+  -- The scheduled purge uses the service-role JWT and may remove retained files.
   if current_setting('request.jwt.claim.role', true) = 'service_role' then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   select enabled into enforcement_enabled
     from public.subscription_billing_control where id = true;
   if coalesce(enforcement_enabled, false) = false then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
   owner_user := case when tg_op = 'DELETE' then old.owner_id::text else new.owner_id::text end;
   select organization_id::text into target_org
     from public.profiles where id::text = owner_user and active = true;
   if target_org = '8c393d9b-dc40-4d29-ac89-125854d5e95f' then
-    return case when tg_op = 'DELETE' then old else new end;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
 
-  select status, current_period_end, retain_until
-    into subscription_status, subscription_end, retention_end
+  select status, current_period_end, retain_until, plan_id
+    into subscription_status, subscription_end, retention_end, subscription_plan
     from public.organization_subscriptions where organization_id = target_org;
 
   if subscription_status in ('active','on_hold','cancelled')
      and (subscription_end is null or subscription_end > now()) then
-    return case when tg_op = 'DELETE' then old else new end;
+    if subscription_plan = 'individual_starter' and tg_op <> 'DELETE' then
+      select coalesce(sum(
+        case when (metadata->>'size') ~ '^[0-9]+$' then (metadata->>'size')::bigint else 0 end
+      ), 0)
+      into current_file_bytes
+      from storage.objects
+      where bucket_id = 'contractor-documents'
+        and owner_id::text = owner_user
+        and (tg_op <> 'UPDATE' or id <> old.id);
+
+      new_file_bytes := case
+        when (new.metadata->>'size') ~ '^[0-9]+$' then (new.metadata->>'size')::bigint
+        else 0 end;
+      if current_file_bytes + new_file_bytes > 250 * 1024 * 1024 then
+        raise exception 'The Starter plan includes 250 MB of document storage per seat.'
+          using errcode = '54000';
+      end if;
+    end if;
+    if tg_op = 'DELETE' then return old; else return new; end if;
   end if;
+
   if retention_end is not null and retention_end > now() then
     raise exception 'Workspace files are read-only after subscription cancellation.'
       using errcode = '42501';
