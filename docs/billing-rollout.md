@@ -30,17 +30,17 @@ Set these as server-side secrets in the environments where billing is intended t
 - `DODO_PRODUCT_ORGANIZATION_MONTHLY`
 - `DODO_PRODUCT_ORGANIZATION_ANNUAL`
 - `SUPABASE_SERVICE_ROLE_KEY`
-- `RESEND_API_KEY`, `EMAIL_FROM`, and a strong `CRON_SECRET`
+- `RESEND_API_KEY`, `EMAIL_FROM`, `RESEND_BILLING_TRIAL_TEMPLATE_ID`, and a strong `CRON_SECRET`
 - `NEXT_PUBLIC_APP_URL` set to the canonical SHEiQpro origin
 
-Keep `NEXT_PUBLIC_BILLING_ENABLED=false` until rollout review is complete. Never expose the Dodo API key, webhook secret, service role key, or cron secret to the browser.
+Keep `NEXT_PUBLIC_BILLING_ENABLED=false` until rollout review is complete. Never expose the Dodo API key, webhook secret, service role key, Resend key, or cron secret to the browser.
 
 ## Provider and database setup
 
 1. Apply `supabase/migrations/20261124090000_proposal_subscription_billing.sql`.
 2. Add a Dodo webhook pointing to `/api/billing/webhook` and subscribe to all `subscription.*` events. Put its signing secret in `DODO_PAYMENTS_WEBHOOK_SECRET`.
 3. Verify trial checkout, first charge timing, renewal, period-end cancellation, and webhook delivery in Dodo test mode.
-4. Verify Vercel schedules invoke `/api/cron/billing-trial-reminders` and `/api/cron/billing-retention-purge` with the configured cron secret.
+4. Verify Vercel schedules invoke `/api/cron/billing-trial-reminders` and `/api/cron/billing-retention-purge` with the configured cron secret. The trial notice route sends the published Resend template identified by `RESEND_BILLING_TRIAL_TEMPLATE_ID`; it supplies all template variables and an idempotency key per organization, notice type, and trial end.
 5. Plan a cutover for existing free workspaces. The database write guard is controlled independently by `public.subscription_billing_control.enabled`; switching it on blocks writes for organizations without an entitled subscription. Do not enable that row until an existing-customer migration/grace plan is in place.
 6. After validation, enable the Supabase billing control and the Vercel `NEXT_PUBLIC_BILLING_ENABLED` flag together, then redeploy and check a live subscription from checkout through cancellation.
 
