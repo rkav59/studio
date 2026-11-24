@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { billingDb } from "@/lib/billing/server";
+
 export const runtime = "nodejs";
+
 function verify(body: string, request: NextRequest) {
   const secret = process.env.DODO_PAYMENTS_WEBHOOK_SECRET;
   const id = request.headers.get("webhook-id");
@@ -17,30 +19,73 @@ function verify(body: string, request: NextRequest) {
     return provided.length === expected.length && timingSafeEqual(provided, expected);
   });
 }
+
 export async function POST(request: NextRequest) {
   const raw = await request.text();
   if (!verify(raw, request)) return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
+
   try {
     const payload = JSON.parse(raw);
     const event = String(payload.type ?? "");
     if (!event.startsWith("subscription.")) return NextResponse.json({ received: true });
+
     const subscription = payload.data ?? {};
-    const org = subscription.metadata?.organization_id;
+    const metadata = subscription.metadata ?? {};
+    const org = metadata.organization_id;
     const subscriptionId = subscription.subscription_id;
-    if (typeof org !== "string" || typeof subscriptionId !== "string") return NextResponse.json({ received: true });
-    const db = billingDb();
-    const { data: current, error: lookupError } = await db.from("organization_subscriptions").select("dodo_subscription_id").eq("organization_id", org).maybeSingle();
-    if (lookupError) throw lookupError;
-    if (current?.dodo_subscription_id && current.dodo_subscription_id !== subscriptionId) return NextResponse.json({ received: true });
-    const allowed = ["active", "on_hold", "pending", "failed", "cancelled", "expired"];
+    if (typeof org !== "string" || typeof subscriptionId !== "string") {
+      return NextResponse.json({ received: true });
+    }
+
     const status = String(subscription.status ?? "pending").toLowerCase();
+    const allowed = ["active", "on_hold", "pending", "failed", "cancelled", "expired", "past_due", "paused"];
     if (!allowed.includes(status)) return NextResponse.json({ received: true });
+
+    const db = billingDb();
+    const { data: current, error: lookupError } = await db.from("organization_subscriptions")
+      .select("dodo_subscription_id")
+      .eq("organization_id", org)
+      .maybeSingle();
+    if (lookupError) throw lookupError;
+    if (current?.dodo_subscription_id && current.dodo_subscription_id !== subscriptionId) {
+      return NextResponse.json({ received: true });
+    }
+
     const periodEnd = subscription.next_billing_date ?? subscription.current_period_end ?? null;
+    const trialStartedAt = metadata.trial_started_at ?? null;
+    const trialEndsAt = trialStartedAt
+      ? new Date(Date.parse(trialStartedAt) + 30 * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+    const isEnded = status === "cancelled" || status === "expired";
+    const retentionBase = periodEnd && Date.parse(periodEnd) > Date.now() ? periodEnd : new Date().toISOString();
+    const retainUntil = isEnded
+      ? new Date(Date.parse(retentionBase) + 90 * 24 * 60 * 60 * 1000).toISOString()
+      : null;
+
     const { error } = await db.from("organization_subscriptions").upsert({
-      organization_id: org, dodo_subscription_id: subscriptionId, dodo_customer_id: subscription.customer?.customer_id ?? subscription.customer_id ?? null,
-      status, plan_id: "pro", current_period_end: periodEnd, updated_at: new Date().toISOString()
+      organization_id: org,
+      dodo_subscription_id: subscriptionId,
+      dodo_customer_id: subscription.customer?.customer_id ?? subscription.customer_id ?? null,
+      plan_id: metadata.plan_id ?? "individual_professional",
+      billing_interval: metadata.billing_interval ?? "monthly",
+      seat_count: Number(metadata.seat_count ?? 1),
+      status,
+      current_period_end: periodEnd,
+      trial_started_at: trialStartedAt,
+      trial_ends_at: trialEndsAt,
+      cancel_at_period_end: Boolean(subscription.cancel_at_next_billing_date),
+      cancelled_at: isEnded ? new Date().toISOString() : null,
+      retain_until: retainUntil,
+      updated_at: new Date().toISOString(),
     }, { onConflict: "organization_id" });
     if (error) throw error;
+
+    await db.from("subscription_trial_claims")
+      .update({ subscription_id: subscriptionId })
+      .eq("organization_id", org)
+      .is("subscription_id", null);
     return NextResponse.json({ received: true });
-  } catch { return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 }); }
+  } catch {
+    return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
+  }
 }
