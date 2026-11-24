@@ -91,6 +91,7 @@ export default function BillingPage() {
   }
 
   const annual = interval === "annual";
+  const billingAvailable = process.env.NEXT_PUBLIC_BILLING_ENABLED === "true";
   const price = (monthly: number) => annual
     ? `$${(monthly * 12 * 0.85).toFixed(2)} / seat / year`
     : `$${monthly.toFixed(2)} / seat / month`;
@@ -102,6 +103,8 @@ export default function BillingPage() {
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">Plans for safer, smarter work</h1>
         <p className="max-w-3xl text-slate-600">Select a plan and billing period. Every plan begins with one 30-day trial per person or organisation.</p>
       </header>
+
+      {!loading && !billingAvailable && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Subscription checkout is not enabled yet. Your current workspace access is unchanged.</p>}
 
       {loading ? (
         <section aria-label="Loading subscription details" className="space-y-3">
@@ -120,7 +123,7 @@ export default function BillingPage() {
               {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
               {billing.active && !billing.trialEndsAt && !billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-slate-700">Next billing date: {fmtDate(billing.currentPeriodEnd)}.</p>}
             </div>
-            <Button type="button" variant="outline" onClick={() => void openPortal()} disabled={busy}>
+            <Button type="button" variant="outline" onClick={() => void openPortal()} disabled={busy || !billingAvailable}>
               Manage or cancel
             </Button>
           </div>
@@ -150,7 +153,7 @@ export default function BillingPage() {
             <li>250 MB storage per seat</li>
             <li>Excludes AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile</li>
           </ul>
-          <Button onClick={() => void startCheckout("individual_starter")} disabled={busy}>Start 30-day trial</Button>
+          <Button onClick={() => void startCheckout("individual_starter")} disabled={busy || !billingAvailable}>{billingAvailable ? "Start 30-day trial" : "Checkout unavailable"}</Button>
         </article>
 
         <article className="flex flex-col rounded-2xl border-2 border-teal-600 bg-white p-6 shadow-sm">
@@ -174,7 +177,7 @@ export default function BillingPage() {
             <li>All features for every seat</li>
             <li>Mobile app access and offline capabilities for every seat</li>
           </ul>
-          <Button onClick={() => void startCheckout("organization")} disabled={busy}>Start organization trial</Button>
+          <Button onClick={() => void startCheckout("organization")} disabled={busy || !billingAvailable}>{billingAvailable ? "Start organization trial" : "Checkout unavailable"}</Button>
         </article>
       </section>
 
