@@ -1,29 +1,202 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuth } from "@/contexts/auth-context";
+import { getSupabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2 } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
+
+type BillingStatus = {
+  active: boolean;
+  readOnly: boolean;
+  status: string;
+  plan: string | null;
+  interval: "monthly" | "annual" | null;
+  seatCount: number | null;
+  currentPeriodEnd: string | null;
+  trialStartedAt: string | null;
+  trialEndsAt: string | null;
+  cancelAtPeriodEnd: boolean;
+  retainUntil: string | null;
+  trialAvailable: boolean;
+};
+
+const fmtDate = (value: string | null) => value
+  ? new Intl.DateTimeFormat(undefined, { dateStyle: "long" }).format(new Date(value))
+  : "Not available";
 
 export default function BillingPage() {
   const { user, isAuthenticating } = useAuth();
+  const [billing, setBilling] = useState<BillingStatus | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+
+  async function requestWithAuth(path: string, body?: unknown) {
+    const { data } = await getSupabase().auth.getSession();
+    if (!data.session) throw new Error("Sign in to manage your subscription.");
+    const response = await fetch(path, {
+      method: body === undefined ? "GET" : "POST",
+      headers: {
+        Authorization: "Bearer " + data.session.access_token,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      cache: "no-store",
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || "Billing request failed.");
+    return result;
+  }
+
+  async function refresh() {
+    setLoading(true);
+    try {
+      const result = await requestWithAuth("/api/billing/status");
+      setBilling(result);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!isAuthenticating) void refresh();
+  }, [isAuthenticating, user?.uid]);
+
+  async function startCheckout(planId: "individual_starter" | "individual_professional" | "organization") {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await requestWithAuth("/api/billing/checkout", { planId, interval });
+      window.location.assign(result.checkoutUrl);
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  async function openPortal() {
+    setBusy(true);
+    setError("");
+    try {
+      const result = await requestWithAuth("/api/billing/portal", {});
+      window.location.assign(result.url);
+    } catch (e) {
+      setError((e as Error).message);
+      setBusy(false);
+    }
+  }
+
+  const annual = interval === "annual";
+  const billingAvailable = process.env.NEXT_PUBLIC_BILLING_ENABLED === "true";
+  const checkoutDisabled = busy || !billingAvailable || billing?.active === true;
+  const price = (monthly: number) => annual
+    ? `$${(monthly * 12 * 0.85).toFixed(2)} / seat / year`
+    : `$${monthly.toFixed(2)} / seat / month`;
 
   return (
-    <main className="mx-auto flex min-h-svh max-w-xl flex-col justify-center gap-5 p-6">
-      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/10 text-emerald-600">
-        <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
-      </div>
-      <h1 className="text-3xl font-semibold tracking-tight">SHEiQpro is free to use</h1>
-      <p className="text-muted-foreground">
-        Access to your organisation’s workspace depends on your account and role permissions.
-      </p>
-      {!isAuthenticating && (
-        <Button asChild>
-          <Link href={user ? "/dashboard" : "/sign-in"}>
-            {user ? "Continue to dashboard" : "Sign in to continue"}
-          </Link>
-        </Button>
+    <main className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
+      <header className="space-y-2">
+        <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">SHEiQpro billing</p>
+        <h1 className="text-3xl font-bold tracking-tight text-slate-900">Plans for safer, smarter work</h1>
+        <p className="max-w-3xl text-slate-600">Choose a plan and billing period. Eligible new customers receive one 30-day trial per person or organisation.</p>
+      </header>
+
+      {!loading && !billingAvailable && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Subscription checkout is not enabled yet. Your current workspace access is unchanged.</p>}
+
+      {loading ? (
+        <section aria-label="Loading subscription details" className="space-y-3">
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-9 w-56 rounded-lg" />
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </section>
+      ) : billing?.status === "developer_organization" ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-900">Developer workspace access</h2>
+          <p className="mt-1 text-slate-600">This verified developer organisation is exempt from subscription billing.</p>
+        </section>
+      ) : billing && billing.status !== "billing_setup" && (billing.active || billing.readOnly) ? (
+        <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
+            <div>
+              <h2 className="text-xl font-semibold text-slate-900">Current subscription</h2>
+              <p className="mt-1 text-slate-600">{billing.plan?.replaceAll("_", " ") ?? "Workspace"} · {billing.interval ?? "monthly"} · {billing.seatCount ?? 1} seat(s)</p>
+              {billing.trialEndsAt && <p className="mt-2 text-sm text-slate-700">Trial ends {fmtDate(billing.trialEndsAt)}. The first payment is scheduled for that date.</p>}
+              {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-amber-800">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
+              {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
+              {billing.active && !billing.trialEndsAt && !billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-slate-700">Next billing date: {fmtDate(billing.currentPeriodEnd)}.</p>}
+            </div>
+            <Button type="button" variant="outline" onClick={() => void openPortal()} disabled={busy || !billingAvailable}>
+              Manage or cancel
+            </Button>
+          </div>
+        </section>
+      ) : (
+        <section className="rounded-xl border border-slate-200 bg-white p-4 text-sm text-slate-700">
+          No subscription is active for this workspace. Choose a plan below.
+        </section>
       )}
+
+      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Billing interval">
+        <span className="mr-2 text-sm font-medium text-slate-700">Billing period</span>
+        <Button type="button" variant={annual ? "outline" : "default"} onClick={() => setInterval("monthly")} aria-pressed={!annual}>Monthly</Button>
+        <Button type="button" variant={annual ? "default" : "outline"} onClick={() => setInterval("annual")} aria-pressed={annual}>Annual · save 15%</Button>
+      </div>
+
+      {billingAvailable && billing?.trialAvailable === false && !billing.active && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">This person or organisation has already used its free trial. Your selected plan will be charged when checkout completes; review the first charge amount before confirming.</p>}
+
+      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+
+      <section className="grid gap-5 lg:grid-cols-3" aria-label="Subscription plans">
+        <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div><h2 className="text-xl font-semibold text-slate-900">Individual Starter</h2><p className="mt-1 text-sm text-slate-600">Core SHE management for one seat.</p></div>
+          <p className="my-5 text-2xl font-bold text-slate-900">{price(9)}</p>
+          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$7.65 per seat/month, billed annually</p>}
+          <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-slate-700">
+            <li>Dashboard, risk, incidents, near misses, inspections and audits</li>
+            <li>Actions, training, PPE, contractor safety and standard reports</li>
+            <li>250 MB storage per seat</li>
+            <li>Excludes AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile</li>
+          </ul>
+          <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
+        </article>
+
+        <article className="flex flex-col rounded-2xl border-2 border-teal-600 bg-white p-6 shadow-sm">
+          <div><h2 className="text-xl font-semibold text-slate-900">Individual Professional</h2><p className="mt-1 text-sm text-slate-600">All SHEiQpro features for one seat.</p></div>
+          <p className="my-5 text-2xl font-bold text-slate-900">{price(19)}</p>
+          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$16.15 per seat/month, billed annually</p>}
+          <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-slate-700">
+            <li>All available web features, including AI and advanced reporting</li>
+            <li>One individual seat</li>
+            <li>Online access</li>
+          </ul>
+          <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
+        </article>
+
+        <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+          <div><h2 className="text-xl font-semibold text-slate-900">Organization</h2><p className="mt-1 text-sm text-slate-600">Full functionality for teams of two or more.</p></div>
+          <p className="my-5 text-2xl font-bold text-slate-900">{price(29)}</p>
+          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$24.65 per seat/month, billed annually</p>}
+          <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-slate-700">
+            <li>Minimum two seats; price is per active seat</li>
+            <li>All features for every seat</li>
+            <li>Mobile app access and offline capabilities for every seat</li>
+          </ul>
+          <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start organization trial"}</Button>
+        </article>
+      </section>
+
+      <section className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-slate-700">
+        <h2 className="font-semibold text-slate-900">Trial, payment and cancellation</h2>
+        <p className="mt-1">Checkout collects payment details to start the subscription. You will not be charged during the 30-day trial. At trial end, the selected subscription renews automatically at the displayed rate, plus any applicable taxes. Checkout shows the exact first charge date and amount before you confirm. Cancel at any time from Manage or cancel; cancel before the trial ends to avoid the first charge.</p>
+        <p className="mt-2">A free trial is limited to one per person and one per organisation. After cancellation or non-renewal, workspace data remains read-only for 90 days for review and export, then operational records and files are scheduled for deletion. Backups may persist for up to 30 additional days. Organisations remain responsible for retaining SHE records required by their applicable laws.</p>
+      </section>
+
+      <p className="text-sm text-slate-600">Need to return? <Link className="font-medium text-teal-700 underline" href="/dashboard">Go to dashboard</Link></p>
     </main>
   );
 }

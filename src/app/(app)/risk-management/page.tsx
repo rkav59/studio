@@ -38,6 +38,7 @@ import { cn } from "@/lib/utils";
 import { RiskReportingDashboard } from "@/components/risk-management/risk-reporting-dashboard";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Input } from '@/components/ui/input';
+import { useBillingPlan } from "@/lib/billing/use-billing-plan";
 
 
 const MANUAL_HAZARDS_COLLECTION = 'manualHazards';
@@ -57,6 +58,7 @@ interface ActiveControlAction extends RiskAssessmentControl {
 export default function RiskManagementPage() {
   const router = useRouter();
   const { user, userProfile } = useAuth(); // Get userProfile from context
+  const { blocksStarterBulkExport } = useBillingPlan();
   const { toast } = useToast(); 
   const queryClient = useQueryClient();
   const [viewingIncident, setViewingIncident] = useState<Incident | null>(null); 
@@ -685,7 +687,7 @@ export default function RiskManagementPage() {
                     {isRefreshingRegister ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : <RefreshCw className="mr-2 h-4 w-4" />}
                     Refresh
                 </Button>
-                <Button onClick={handleDownloadRiskRegister} variant="outline">
+                <Button onClick={handleDownloadRiskRegister} variant="outline" disabled={blocksStarterBulkExport} title={blocksStarterBulkExport ? "Bulk CSV export is available on Professional and Organization plans." : undefined}>
                     <Download className="mr-2 h-4 w-4" /> Download as CSV
                 </Button>
             </div>
