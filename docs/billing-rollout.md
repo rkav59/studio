@@ -12,7 +12,7 @@ Create six recurring USD products in Dodo. Annual amounts include the proposal's
 | Individual Professional | $19.00 | $193.80 |
 | Organization, per seat | $29.00 | $295.80 |
 
-Organization checkout multiplies the product quantity by active seats and rejects workspaces with fewer than two active seats. Individual plans require exactly one active seat. Use separate monthly and annual products and verify each recurring interval and amount in Dodo before setting product IDs.
+Organization checkout multiplies the product quantity by active seats and rejects workspaces with fewer than two active seats. Individual plans require exactly one active seat. Use separate monthly and annual products and verify each recurring interval and amount in Dodo before setting product IDs. Keep the products configured with no product-level trial: SHEiQpro supplies 30 trial days only to eligible first-time checkouts, and returning customers must be charged immediately.
 
 Enable Dodo's trial-misuse prevention for these products as an additional control. SHEiQpro also records one trial claim per authenticated user and organization. The checkout session requests a 30-day trial and collects payment details through Dodo's hosted checkout.
 
