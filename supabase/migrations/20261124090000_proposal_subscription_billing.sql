@@ -114,7 +114,7 @@ set search_path = public, storage
 as $$
 declare
   subscription_row record;
-  removed_count integer := 0;
+  removed_count integer := 0;\n  rows_deleted integer := 0;
 begin
   for subscription_row in
     select organization_id
@@ -126,7 +126,7 @@ begin
   loop
     delete from public.app_records
       where organization_id::text = subscription_row.organization_id;
-    get diagnostics removed_count = removed_count + row_count;
+    get diagnostics rows_deleted = row_count;\n    removed_count := removed_count + rows_deleted;
 
     delete from storage.objects
       where bucket_id = 'contractor-documents'
