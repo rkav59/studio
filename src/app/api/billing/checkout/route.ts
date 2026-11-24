@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     const input = await request.json();
     const planId = input?.planId as PlanId;
     const interval = input?.interval as Interval;
-    if (!(planId in productEnv) || !(interval === "monthly" || interval === "annual")) {
+    if (!Object.prototype.hasOwnProperty.call(productEnv, planId) || !(interval === "monthly" || interval === "annual")) {
       return NextResponse.json({ error: "Choose a valid plan and billing interval." }, { status: 400 });
     }
 
