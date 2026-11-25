@@ -68,15 +68,18 @@ for (const [path, names] of Object.entries(cases)) {
   });
 }
 test("desktop and mobile page searches preserve MUI input props and accessible names", () => {
-  const inputs = elements("src/components/layout/app-layout.tsx", "TextField");
-  assert.equal(inputs.length, 2);
+  const inputs = elements("src/components/layout/global-search.tsx", "TextField");
+  assert.equal(inputs.length, 1);
+  const shared = readFileSync("src/components/layout/global-search.tsx", "utf8");
+  assert.match(shared, /\{field\(\)\}/);
+  assert.match(shared, /\{field\(mobileOpen\)\}/);
   for (const input of inputs) {
     for (const value of ["", "risk"]) {
-      const params = { id: "page-search", inputProps: { value, role: "combobox", "aria-expanded": false, "aria-controls": "pages-list" } };
-      const element = evaluate(input.getText(), { React, TextField, InputAdornment, SearchRounded, params });
-      checkName(element, "Find a page", value, "combobox");
+      const params = { id: "page-search", inputProps: { value, role: "combobox", "aria-expanded": false, "aria-controls": "workspace-list" } };
+      const element = evaluate(input.getText(), { React, TextField, InputAdornment, SearchRounded, params, autoFocus: false });
+      checkName(element, "Search pages, functions and records", value, "combobox");
       const dom = new JSDOM(renderToStaticMarkup(element));
-      assert.equal(dom.window.document.querySelector("input")?.getAttribute("aria-controls"), "pages-list");
+      assert.equal(dom.window.document.querySelector("input")?.getAttribute("aria-controls"), "workspace-list");
       dom.window.close();
     }
   }

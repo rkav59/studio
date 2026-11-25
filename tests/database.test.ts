@@ -47,6 +47,32 @@ test("signup creates organisation/profile and ignores role metadata", async () =
   assert.equal(new Set(rows.rows.map((p) => p.organization_id)).size, 3);
   assert.equal(rows.rows.find((p) => p.id === alice)?.role, "admin");
 });
+test("workspace search finds accessible records and assets without leaking another organisation", async () => {
+  const owner = "a1111111-1111-4111-8111-111111111111";
+  const outsider = "a2222222-2222-4222-8222-222222222222";
+  const riskId = "workspace-search-risk";
+  await db.query("insert into auth.users(id,email) values ($1,'search-owner@example.com'),($2,'search-outsider@example.com')", [owner, outsider]);
+  await asUser(owner, async () => {
+    await db.query("select public.write_record('riskRegisterEntries',$1,$2,'create')", [riskId, JSON.stringify({ title: "Risk control review" })]);
+    await db.query("insert into public.maintenance_assets(asset_tag,name,category,location) values('SEARCH-RISK-01','Risk sensor','Sensor','Plant')");
+  });
+  await asUser(outsider, async () => {
+    await db.query("select public.write_record('riskRegisterEntries','other-private-risk',$1,'create')", [JSON.stringify({ title: "Private risk" })]);
+    const rows = await db.query<any>("select * from public.search_workspace('risk')");
+    assert.ok(rows.rows.some(row => row.id === "other-private-risk"));
+    assert.ok(!rows.rows.some(row => row.id === riskId || row.title === "Risk sensor"));
+  });
+  await asUser(owner, async () => {
+    const rows = await db.query<any>("select * from public.search_workspace('risk')");
+    assert.ok(rows.rows.some(row => row.id === riskId && row.category === "riskRegisterEntries"));
+    assert.ok(rows.rows.some(row => row.title === "Risk sensor" && row.category === "maintenance_assets"));
+    assert.ok(!rows.rows.some(row => row.id === "other-private-risk"));
+    assert.equal((await db.query("select * from public.search_workspace('r')")).rows.length, 0);
+  });
+  await db.exec("set role anon");
+  try { await assert.rejects(db.query("select * from public.search_workspace('risk')"), /permission denied/); }
+  finally { await db.exec("reset role"); }
+});
 test("unauthenticated RPC and table access are denied", async () => {
   await db.exec("set role anon");
   try {
