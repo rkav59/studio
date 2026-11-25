@@ -27,6 +27,8 @@ import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiTh
 import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/lib/kpi-metrics";
 
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
+import { useWorkspaceActions } from "@/hooks/use-workspace-actions";
+import { HubActionQueue } from "@/components/layout/hub-action-queue";
 
 type DashboardData = {
   incidents: Incident[];
@@ -209,11 +211,23 @@ function StatusChip({ status }: { status: "On target" | "Below target" | "Above 
   return <Chip label={status} color={color} size="small" sx={{ bgcolor: color === "default" ? "#F1F5F9" : undefined, fontSize: 11 }} />;
 }
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
-  return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2.5, sm: 3 }, "&:last-child": { pb: 2 } }}>
+  return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2, sm: 3 }, "&:last-child": { pb: 2 } }}>
     <SurfaceHeading title="SHEQ performance overview" subtitle="Operational KPIs based on your recorded data and configured targets"
       action={<Button component={Link} href="/dashboard/kpi-settings" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>KPI targets</Button>} />
-    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "2px solid " + c.secondary, outlineOffset: 2 } }}>
-      <Table size="small" sx={{ minWidth: 560 }} aria-label="SHEQ KPI performance table">
+    <Stack spacing={1} sx={{ display: { xs: "flex", sm: "none" } }} aria-label="SHEQ KPI performance cards">
+      {rows.map(row => <Box component="article" key={row.kpiKey ?? row.name} sx={{ border: "1px solid " + c.border, borderRadius: 2, p: 1.5, bgcolor: c.paper }}>
+        <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1} sx={{ mb: 1.25 }}>
+          <Typography component="h3" sx={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 700, overflowWrap: "anywhere" }}>{row.name}</Typography>
+          <StatusChip status={row.status} />
+        </Stack>
+        <Grid container spacing={1}>
+          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Current value</Typography><Typography sx={{ fontSize: 13, fontWeight: 750, overflowWrap: "anywhere" }}>{row.value}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Target</Typography><Typography sx={{ fontSize: 13, fontWeight: 650, overflowWrap: "anywhere" }}>{row.target === null ? "Not set" : row.target + row.unit}</Typography></Grid>
+        </Grid>
+      </Box>)}
+    </Stack>
+    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ display: { xs: "none", sm: "block" }, maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "3px solid rgba(37, 99, 235, 0.45)", outlineOffset: 2, borderRadius: 1 } }}>
+      <Table size="small" sx={{ minWidth: 520 }} aria-label="SHEQ KPI performance table">
         <TableHead><TableRow sx={{ bgcolor: c.background }}>{["INDICATOR", "CURRENT VALUE", "TARGET", "STATUS"].map(h => <TableCell key={h} sx={{ fontSize: 10, letterSpacing: 0.6, fontWeight: 800, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
         <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>
           <TableCell sx={{ fontSize: 13, fontWeight: 700, py: 2 }}>{row.name}</TableCell>
@@ -228,8 +242,9 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
 }
 
 export default function DashboardPage() {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const { preferences } = useWorkspacePreferences();
+  const workspaceActions = useWorkspaceActions(userProfile?.role !== "visitor");
   const [months, setMonths] = useState(6);
   const [now, setNow] = useState(() => Date.now());
   const { data, isLoading, isFetching, error, refetch } = useQuery({
@@ -303,7 +318,8 @@ export default function DashboardPage() {
     const visibleRows = rows.filter(row => row.kpiKey?.startsWith("Custom_")
       ? true
       : data.visibility[row.kpiKey ?? visibilityKey[row.name] ?? row.name] !== false);
-    return { inc, recordables, previousRecordables, nearMisses, previousNearMisses, lostDays, prevLostDays, auditPct, audits, events, rows: visibleRows };
+    const openIncidentCount = data.incidents.filter(incident => incident.status !== "Closed").length;
+    return { inc, recordables, previousRecordables, nearMisses, previousNearMisses, lostDays, prevLostDays, auditPct, audits, events, rows: visibleRows, openIncidentCount };
   }, [data, months, now]);
 
   return <Box sx={{ maxWidth: 1700, mx: "auto" }}>
@@ -325,17 +341,42 @@ export default function DashboardPage() {
       <Skeleton variant="rounded" height={360} sx={{ borderRadius: 4 }} />
       <Skeleton variant="rounded" height={260} sx={{ borderRadius: 4 }} />
     </Stack> : <>
+      {userProfile?.role !== "visitor" && <>
+        <Grid container spacing={1.5} sx={{ mb: 2 }}>
+          <Grid item xs={12} sm={4}><MetricCard label="Open incident reports" value={String(model.openIncidentCount)} detail="All reports not marked closed" /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Priority actions" value={String((workspaceActions.data?.items ?? []).filter(item => item.urgency === "critical" || item.urgency === "high").length)} detail="Critical or high-urgency items assigned to you" /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Deadlines in 7 days" value={String((workspaceActions.data?.items ?? []).filter(item => {
+            if (!item.dueDate) return false;
+            const due = new Date(item.dueDate.length === 10 ? item.dueDate + "T00:00:00" : item.dueDate);
+            const today = new Date(now); today.setHours(0, 0, 0, 0);
+            const limit = new Date(today); limit.setDate(limit.getDate() + 7);
+            return !Number.isNaN(due.getTime()) && due >= today && due <= limit;
+          }).length)} detail="Actions due today through the next 7 days" /></Grid>
+        </Grid>
+        <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
+          <Grid item xs={12} lg={preferences.dashboardSections.includes("events") ? 8 : 12}>
+            <HubActionQueue items={workspaceActions.data?.items ?? []} isPending={workspaceActions.isPending} isError={workspaceActions.isError}
+              warningCount={workspaceActions.data?.warningCount ?? 0} onRetry={() => { void workspaceActions.refetch(); }} />
+          </Grid>
+          {preferences.dashboardSections.includes("events") && <Grid item xs={12} lg={4}>
+            <EventsPanel events={model.events.filter(event => event.date <= now + 7 * 24 * 60 * 60 * 1000)} />
+          </Grid>}
+        </Grid>
+      </>}
+      {userProfile?.role === "visitor" && preferences.dashboardSections.includes("events") && <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
+        <Grid item xs={12}><EventsPanel events={model.events.filter(event => event.date <= now + 7 * 24 * 60 * 60 * 1000)} /></Grid>
+      </Grid>}
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
         {preferences.dashboardMetrics.map(key => <Grid item xs={12} sm={preferences.dashboardMetrics.length === 1 ? 12 : 6} lg={preferences.dashboardMetrics.length >= 4 ? 3 : preferences.dashboardMetrics.length === 3 ? 4 : preferences.dashboardMetrics.length === 2 ? 6 : 12} key={key}>
           {({ incidents: <MetricCard label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} /> })[key]}
         </Grid>)}
       </Grid>
       <Grid container spacing={2.5} alignItems="stretch" sx={{ mb: 2.5 }}>
-        {preferences.dashboardSections.includes("trends") && <Grid item xs={12} lg={preferences.dashboardSections.some(s => s === "events" || s === "auditProgress") ? 8 : 12}><ChartPanel incidents={data.incidents} months={months} now={now} /></Grid>}
-        {preferences.dashboardSections.some(s => s === "events" || s === "auditProgress") && <Grid item xs={12} lg={preferences.dashboardSections.includes("trends") ? 4 : 12}><Stack spacing={2.5} sx={{ height: "100%" }}>{preferences.dashboardSections.includes("events") && <EventsPanel events={model.events} />}{preferences.dashboardSections.includes("auditProgress") && <ProgressPanel audits={model.audits} />}</Stack></Grid>}
+        {preferences.dashboardSections.includes("trends") && <Grid item xs={12} lg={preferences.dashboardSections.includes("auditProgress") ? 8 : 12}><ChartPanel incidents={data.incidents} months={months} now={now} /></Grid>}
+        {preferences.dashboardSections.includes("auditProgress") && <Grid item xs={12} lg={preferences.dashboardSections.includes("trends") ? 4 : 12}><ProgressPanel audits={model.audits} /></Grid>}
       </Grid>
       {preferences.dashboardSections.includes("performance") && <PerformanceTable rows={model.rows} />}
-    </>}
+    </>}}
   </Box>;
 }
 
