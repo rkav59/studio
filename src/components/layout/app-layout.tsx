@@ -9,7 +9,7 @@ import {
   Typography, InputAdornment, useMediaQuery,
 } from "@mui/material";
 import {
-  AdminPanelSettingsOutlined, AutoAwesomeOutlined,
+  AutoAwesomeOutlined, ConstructionOutlined,
   CalendarMonthOutlined, ChecklistRtlOutlined, DashboardRounded, FactCheckOutlined, CreditCardOutlined,
   FavoriteBorderRounded, GroupsOutlined, HealthAndSafetyOutlined, LibraryBooksOutlined,
   LogoutRounded, MenuRounded, NotificationsNoneRounded, SearchRounded,
@@ -44,10 +44,10 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/risk-management", label: "Risk Management", icon: ShieldOutlined },
     { href: "/sheq-audit", label: "SHEQ Audits", icon: FactCheckOutlined },
     { href: "/she-meetings", label: "SHE Meetings & Programs", icon: CalendarMonthOutlined },
-    { href: "/checklist-templates", label: "Checklist Templates", icon: LibraryBooksOutlined },
+    { href: "/checklist-templates", label: "Checklist Templates", icon: ChecklistRtlOutlined },
   ] },
   { label: "OPERATIONS", items: [
-    { href: "/contractor-safety", label: "Contractor Safety", icon: ChecklistRtlOutlined },
+    { href: "/contractor-safety", label: "Contractor Safety", icon: ConstructionOutlined },
     { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
     { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
     { href: "/training-competence", label: "Training & Competence", icon: LibraryBooksOutlined },
