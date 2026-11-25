@@ -25,7 +25,7 @@ interface SheMeetingDetailsDialogProps {
 export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsDialogProps) {
 
   const getMeetingTypeColor = (type: SheMeeting['meetingType']) => ({
-    'Safety Committee': 'text-orange-500', 'Management Review': 'text-purple-500', 'Toolbox Talk': 'text-teal-500', 'Program Kick-off': 'text-blue-500', 'Program Review': 'text-indigo-500', 'Other': 'text-gray-500'
+    'Safety Committee': 'text-orange-500', 'Management Review': 'text-purple-500', 'Toolbox Talk': 'text-blue-500', 'Program Kick-off': 'text-blue-500', 'Program Review': 'text-indigo-500', 'Other': 'text-gray-500'
   }[type] || 'text-muted-foreground');
 
   const getActionItemStatusIcon = (status: MeetingActionItemStatus) => {

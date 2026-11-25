@@ -101,7 +101,7 @@ export default function BillingPage() {
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
       <header className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-wide text-teal-700">SHEiQpro billing</p>
+        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">SHEiQpro billing</p>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">Plans for safer, smarter work</h1>
         <p className="max-w-3xl text-slate-600">Choose a plan and billing period. Eligible new customers receive one 30-day trial per person or organisation.</p>
       </header>
@@ -165,7 +165,7 @@ export default function BillingPage() {
           <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
         </article>
 
-        <article className="flex flex-col rounded-2xl border-2 border-teal-600 bg-white p-6 shadow-sm">
+        <article className="flex flex-col rounded-2xl border-2 border-blue-600 bg-white p-6 shadow-sm">
           <div><h2 className="text-xl font-semibold text-slate-900">Individual Professional</h2><p className="mt-1 text-sm text-slate-600">All SHEiQpro features for one seat.</p></div>
           <p className="my-5 text-2xl font-bold text-slate-900">{price(19)}</p>
           {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$16.15 per seat/month, billed annually</p>}
@@ -196,7 +196,7 @@ export default function BillingPage() {
         <p className="mt-2">A free trial is limited to one per person and one per organisation. After cancellation or non-renewal, workspace data remains read-only for 90 days for review and export, then operational records and files are scheduled for deletion. Backups may persist for up to 30 additional days. Organisations remain responsible for retaining SHE records required by their applicable laws.</p>
       </section>
 
-      <p className="text-sm text-slate-600">Need to return? <Link className="font-medium text-teal-700 underline" href="/dashboard">Go to dashboard</Link></p>
+      <p className="text-sm text-slate-600">Need to return? <Link className="font-medium text-blue-700 underline" href="/dashboard">Go to dashboard</Link></p>
     </main>
   );
 }

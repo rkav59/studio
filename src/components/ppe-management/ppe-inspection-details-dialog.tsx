@@ -59,7 +59,7 @@ export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }:
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-teal-600">
+          <DialogTitle className="flex items-center gap-2 text-blue-600">
             <ShieldCheck className="h-6 w-6" /> PPE Inspection Details
           </DialogTitle>
           <DialogDescription>

@@ -146,7 +146,7 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
      <Card className="flex-1 flex flex-col min-h-0 shadow-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-            <ShieldCheck className="h-6 w-6 text-teal-600" />
+            <ShieldCheck className="h-6 w-6 text-blue-600" />
             {isEditing ? "Edit PPE Inspection Record" : "Log New PPE Inspection"}
         </CardTitle>
         <CardDescription>

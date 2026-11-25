@@ -543,7 +543,7 @@ export default function PpeManagementPage() {
       <Card id="inspection-log">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-teal-600" />PPE Inspection Log</CardTitle>
+            <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-blue-600" />PPE Inspection Log</CardTitle>
             <CardDescription>Record and track inspections of PPE items.</CardDescription>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">

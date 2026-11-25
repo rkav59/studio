@@ -79,10 +79,10 @@ export function NotificationCentre() {
       aria-haspopup="dialog"
       onClick={() => { setNow(new Date()); setOpen(true); }}
       sx={hasUnread ? {
-        color: "#0D9488",
-        bgcolor: "#CCFBF1",
-        boxShadow: "0 0 0 3px rgba(13, 148, 136, 0.12)",
-        "&:hover": { bgcolor: "#99F6E4" },
+        color: "#2563EB",
+        bgcolor: "#DBEAFE",
+        boxShadow: "0 0 0 3px rgba(37, 99, 235, 0.12)",
+        "&:hover": { bgcolor: "#BFDBFE" },
       } : undefined}
     >
       <Badge badgeContent={notificationCount} color="error" max={99}>
@@ -151,7 +151,7 @@ export function NotificationCentre() {
                         <Stack spacing={1}>
                           <Typography component="h4" variant="h6" fontWeight={700}>{event.title}</Typography>
                           <Typography color="text.secondary" variant="body2">{event.kind} · {new Date(event.date).toLocaleDateString()}</Typography>
-                          <Button component={Link} href="/she-meetings" onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#0D9488", fontWeight: 600, "&:hover": { color: "#0F766E", bgcolor: "#F0FDFA" } }}>View programmes and events</Button>
+                          <Button component={Link} href="/she-meetings" onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#2563EB", fontWeight: 600, "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>View programmes and events</Button>
                         </Stack>
                       </Box>
                     )) : <Typography color="text.secondary">No reminders in your selected time window.</Typography>}

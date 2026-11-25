@@ -71,7 +71,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-teal-500">
+          <DialogTitle className="flex items-center gap-2 text-blue-500">
             <Activity className="h-6 w-6" /> Mock Drill: {drill.drillName}
           </DialogTitle>
           <DialogDescription>
