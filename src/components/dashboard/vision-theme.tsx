@@ -76,6 +76,17 @@ function createAppTheme(mode: "light" | "dark") {
           containedSecondary: { color: "#FFFFFF", backgroundColor: colors.secondary, "&:hover": { backgroundColor: "#1D4ED8", boxShadow: "none" } },
         },
       },
+      MuiSkeleton: {
+        defaultProps: { animation: "wave" },
+        styleOverrides: {
+          root: {
+            backgroundColor: mode === "dark" ? "#334155" : "#E2E8F0",
+            "&::after": {
+              backgroundImage: `linear-gradient(90deg, transparent, ${mode === "dark" ? "rgba(248, 250, 252, 0.16)" : "rgba(255, 255, 255, 0.8)"}, transparent)`,
+            },
+          },
+        },
+      },
       MuiTextField: { defaultProps: { size: "small" } },
       MuiInputBase: { styleOverrides: { root: { minWidth: 0, fontSize: 16, "@media (min-width: 600px)": { fontSize: 14 } } } },
       MuiOutlinedInput: {

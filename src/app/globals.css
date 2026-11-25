@@ -2,6 +2,30 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+ 
+@keyframes skeleton-shimmer-left-to-right {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+
+.skeleton-shimmer {
+  background-color: #E2E8F0;
+  background-image: linear-gradient(90deg, #E2E8F0 0%, #F8FAFC 50%, #E2E8F0 100%);
+  background-size: 200% 100%;
+  animation: skeleton-shimmer-left-to-right 1.6s ease-in-out infinite;
+}
+
+.dark .skeleton-shimmer {
+  background-color: #334155;
+  background-image: linear-gradient(90deg, #334155 0%, #475569 50%, #334155 100%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer { animation: none; }
+}
+
+html[data-workspace-motion="reduced"] .skeleton-shimmer { animation: none; }
+
 
 /* Card headings use typography alone; controls in headers retain their icons. */
 .ui-card-header svg:not(:is(button svg, a svg)),
