@@ -39,22 +39,24 @@ const groups: { label: string; items: NavItem[] }[] = [
   { label: "OVERVIEW", items: [
     { href: "/dashboard", label: "Dashboard", icon: DashboardRounded },
     { href: "/she-notifications", label: "SHE Notifications", icon: NotificationsNoneRounded },
-    { href: "/sheq-audit", label: "SHEQ Audits", icon: FactCheckOutlined },
   ] },
-  { label: "PLAN & IMPROVE", items: [
+  { label: "PLAN & ASSURE", items: [
     { href: "/risk-management", label: "Risk Management", icon: ShieldOutlined },
+    { href: "/sheq-audit", label: "SHEQ Audits", icon: FactCheckOutlined },
     { href: "/she-meetings", label: "SHE Meetings & Programs", icon: CalendarMonthOutlined },
-    { href: "/ai-recommendations", label: "AI Safety Hub", icon: AutoAwesomeOutlined },
+    { href: "/checklist-templates", label: "Checklist Templates", icon: LibraryBooksOutlined },
   ] },
   { label: "OPERATIONS", items: [
     { href: "/contractor-safety", label: "Contractor Safety", icon: ChecklistRtlOutlined },
-    { href: "/maintenance", label: "Asset Maintenance", icon: BuildOutlined },
-    { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
     { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
-    { href: "/environmental-monitoring", label: "Environmental Monitoring", icon: NatureOutlined },
-    { href: "/health-monitoring", label: "Health Monitoring", icon: FavoriteBorderRounded },
+    { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
     { href: "/training-competence", label: "Training & Competence", icon: LibraryBooksOutlined },
-    { href: "/checklist-templates", label: "Checklist Templates", icon: LibraryBooksOutlined },
+    { href: "/maintenance", label: "Asset Maintenance", icon: BuildOutlined },
+    { href: "/health-monitoring", label: "Health Monitoring", icon: FavoriteBorderRounded },
+    { href: "/environmental-monitoring", label: "Environmental Monitoring", icon: NatureOutlined },
+  ] },
+  { label: "TOOLS & INSIGHTS", items: [
+    { href: "/ai-recommendations", label: "AI Safety Hub", icon: AutoAwesomeOutlined },
   ] },
   { label: "ADMINISTRATION", items: [
     { href: "/user-management", label: "User Management", icon: GroupsOutlined, adminOnly: true },
