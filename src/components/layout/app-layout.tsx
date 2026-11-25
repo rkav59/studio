@@ -14,7 +14,7 @@ import {
   FavoriteBorderRounded, GroupsOutlined, HealthAndSafetyOutlined, LibraryBooksOutlined,
   LogoutRounded, MenuRounded, NotificationsNoneRounded, SearchRounded,
   ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded, MenuBookRounded,
-  BuildOutlined,
+  BuildOutlined, DescriptionOutlined,
 } from "@mui/icons-material";
 import type { SvgIconComponent } from "@mui/icons-material";
 import NatureOutlined from "@mui/icons-material/NatureOutlined";
@@ -57,6 +57,7 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "TOOLS & INSIGHTS", items: [
     { href: "/ai-recommendations", label: "AI Safety Hub", icon: AutoAwesomeOutlined },
+    { href: "/document-ai", label: "Document AI", icon: DescriptionOutlined },
   ] },
   { label: "ADMINISTRATION", items: [
     { href: "/user-management", label: "User Management", icon: GroupsOutlined, adminOnly: true },
