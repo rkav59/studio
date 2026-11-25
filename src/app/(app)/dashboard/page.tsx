@@ -352,6 +352,17 @@ export default function DashboardPage() {
     return { inc, recordables, previousRecordables, nearMisses, previousNearMisses, lostDays, prevLostDays, auditPct, audits, events, rows: visibleRows, openIncidentCount };
   }, [data, months, now]);
 
+  const actionItems = workspaceActions.data?.items ?? [];
+  const actionCountsReady = !workspaceActions.isPending && !workspaceActions.isError;
+  const priorityActionCount = actionItems.filter(item => item.urgency === "critical" || item.urgency === "high").length;
+  const dueSoonCount = actionItems.filter(item => {
+    if (!item.dueDate) return false;
+    const due = new Date(item.dueDate.length === 10 ? item.dueDate + "T00:00:00" : item.dueDate);
+    const today = new Date(now); today.setHours(0, 0, 0, 0);
+    const limit = new Date(today); limit.setDate(limit.getDate() + 7);
+    return !Number.isNaN(due.getTime()) && due >= today && due <= limit;
+  }).length;
+
   return <Box sx={{ maxWidth: 1700, mx: "auto" }}>
     <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "flex-start", sm: "center" }} gap={2} sx={{ mb: 3 }}>
       <Box><Typography variant="h4">Safety at a glance</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.7 }}>Safety performance and upcoming activities from records available to your account.</Typography></Box>
@@ -373,15 +384,9 @@ export default function DashboardPage() {
     </Stack> : <>
       {userProfile?.role !== "visitor" && <>
         <Grid container spacing={1.5} sx={{ mb: 2 }}>
-          <Grid item xs={12} sm={4}><MetricCard label="Open incident reports" value={String(model.openIncidentCount)} detail="All reports not marked closed" /></Grid>
-          <Grid item xs={12} sm={4}><MetricCard label="Priority actions" value={String((workspaceActions.data?.items ?? []).filter(item => item.urgency === "critical" || item.urgency === "high").length)} detail="Critical or high-urgency items assigned to you" /></Grid>
-          <Grid item xs={12} sm={4}><MetricCard label="Deadlines in 7 days" value={String((workspaceActions.data?.items ?? []).filter(item => {
-            if (!item.dueDate) return false;
-            const due = new Date(item.dueDate.length === 10 ? item.dueDate + "T00:00:00" : item.dueDate);
-            const today = new Date(now); today.setHours(0, 0, 0, 0);
-            const limit = new Date(today); limit.setDate(limit.getDate() + 7);
-            return !Number.isNaN(due.getTime()) && due >= today && due <= limit;
-          }).length)} detail="Actions due today through the next 7 days" /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Open reports" value={String(model.openIncidentCount)} detail="Unresolved reports available in your workspace" /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Priority actions" value={actionCountsReady ? String(priorityActionCount) : "—"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Critical or high-urgency items assigned to you" : "Loading your assigned actions"} /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Deadlines in 7 days" value={actionCountsReady ? String(dueSoonCount) : "—"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Actions due today through the next 7 days" : "Loading your assigned actions"} /></Grid>
         </Grid>
         <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
           <Grid item xs={12} lg={6}>
