@@ -77,7 +77,15 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
 
 @layer base {
   :root {
-    --font-app: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-app: var(--font-geist), Arial, sans-serif;
+    --type-display-size: 1.875rem;
+    --type-display-weight: 750;
+    --type-title-size: 1.25rem;
+    --type-title-weight: 700;
+    --type-body-size: 1rem;
+    --type-body-weight: 400;
+    --type-label-size: 0.875rem;
+    --type-label-weight: 600;
     --background: 210 40% 98%;
     --foreground: 222 47% 11%;
     --card: 0 0% 100%;
@@ -182,9 +190,20 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-app);
+    font-size: var(--type-body-size);
+    font-weight: var(--type-body-weight);
     line-height: 1.5;
     min-width: 0;
   }
+}
+
+
+/* Four shared Geist text roles for Tailwind, plain HTML and MUI surfaces. */
+@layer components {
+  .type-display { font-family: var(--font-app); font-size: var(--type-display-size); font-weight: var(--type-display-weight); line-height: 1.2; letter-spacing: -0.035em; }
+  .type-title { font-family: var(--font-app); font-size: var(--type-title-size); font-weight: var(--type-title-weight); line-height: 1.35; letter-spacing: -0.025em; }
+  .type-body { font-family: var(--font-app); font-size: var(--type-body-size); font-weight: var(--type-body-weight); line-height: 1.5; letter-spacing: 0; }
+  .type-label { font-family: var(--font-app); font-size: var(--type-label-size); font-weight: var(--type-label-weight); line-height: 1.4; letter-spacing: 0; }
 }
 
 /* Shared workspace foundations cover legacy pages and the dashboard alike. */
@@ -193,8 +212,10 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     overflow-wrap: anywhere;
   }
   .workspace-content h1 {
-    @apply text-2xl font-bold leading-tight tracking-tight sm:text-3xl;
     font-family: var(--font-app);
+    font-size: var(--type-display-size);
+    font-weight: var(--type-display-weight);
+    line-height: 1.2;
     letter-spacing: -0.035em;
   }
   .workspace-content h1 svg {
