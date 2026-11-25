@@ -1,6 +1,6 @@
 # SHEiQpro interface standards
 
-- Use the dashboard as the visual reference for every page and form: Inter typography, shared colour tokens, rounded white cards, blue primary actions, and consistent spacing.
+- Use the dashboard as the visual reference for every page and form: Geist typography with the four shared display, title, body and label roles, shared colour tokens, rounded white cards, blue primary actions, and consistent spacing.
 - Reuse the shared UI components and dashboard theme. Do not introduce separate font families, local palettes or competing form-control styles.
 - Every new or changed page/form must work at 320, 360, 390, 768, 1024 and 1440 CSS pixels. Include a short-height/mobile-dialog check. Check long labels and validation messages.
 - Keep document-level horizontal overflow at zero. Wide tables may scroll inside their own labelled, keyboard-focusable region; do not hide overflowing content as a substitute for responsive layout.
