@@ -185,6 +185,32 @@ function EventsPanel({ events }: { events: EventItem[] }) {
     </Stack>}
   </CardContent></Card>;
 }
+function OpenReportsPanel({ incidents }: { incidents: Incident[] }) {
+  const openReports = incidents
+    .filter(incident => incident.status !== "Closed")
+    .sort((a, b) => ms(b.timestamp) - ms(a.timestamp))
+    .slice(0, 4);
+  return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2, sm: 2.75 }, "&:last-child": { pb: 2.75 } }}>
+    <SurfaceHeading title="Open reports" subtitle="Incidents, near misses and hazards awaiting closure" action={
+      <Button component={Link} href="/risk-management" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>Review reports</Button>
+    } />
+    {openReports.length ? <Stack spacing={1.5}>
+      {openReports.map(incident => <Box key={incident.id} sx={{ minWidth: 0, borderBottom: "1px solid " + c.border, pb: 1.25, "&:last-child": { borderBottom: 0, pb: 0 } }}>
+        <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1} sx={{ mb: 0.5 }}>
+          <Typography sx={{ fontSize: 13, fontWeight: 700, minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.4 }}>{incident.description}</Typography>
+          <Chip label={incident.type} size="small" variant="outlined" sx={{ flexShrink: 0, borderColor: c.border, color: c.muted, fontSize: 10 }} />
+        </Stack>
+        <Typography variant="caption" color="text.secondary" sx={{ display: "block", overflowWrap: "anywhere" }}>
+          {incident.location || "Location not recorded"} · {incident.status || "Open"}
+        </Typography>
+        <Typography variant="caption" color="text.secondary">
+          {Number.isFinite(ms(incident.timestamp)) ? shortDate.format(ms(incident.timestamp)) : "Date not recorded"}
+        </Typography>
+      </Box>)}
+    </Stack> : <Alert severity="success">There are no unresolved reports.</Alert>}
+  </CardContent></Card>;
+}
+
 function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
   const completed = audits.filter(a => a.status === "Completed" || a.status === "Closed").length;
   const percent = audits.length ? Math.round(completed / audits.length * 100) : null;
@@ -358,14 +384,15 @@ export default function DashboardPage() {
           }).length)} detail="Actions due today through the next 7 days" /></Grid>
         </Grid>
         <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-          <Grid item xs={12} lg={preferences.dashboardSections.includes("events") ? 8 : 12}>
+          <Grid item xs={12} lg={6}>
             <HubActionQueue items={workspaceActions.data?.items ?? []} isPending={workspaceActions.isPending} isError={workspaceActions.isError}
               warningCount={workspaceActions.data?.warningCount ?? 0} onRetry={() => { void workspaceActions.refetch(); }} />
           </Grid>
-          {preferences.dashboardSections.includes("events") && <Grid item xs={12} lg={4}>
-            <EventsPanel events={model.events.filter(event => event.date <= now + 7 * 24 * 60 * 60 * 1000)} />
-          </Grid>}
+          <Grid item xs={12} lg={6}><OpenReportsPanel incidents={data.incidents} /></Grid>
         </Grid>
+        {preferences.dashboardSections.includes("events") && <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
+          <Grid item xs={12}><EventsPanel events={model.events.filter(event => event.date <= now + 7 * 24 * 60 * 60 * 1000)} /></Grid>
+        </Grid>}
       </>}
       {userProfile?.role === "visitor" && preferences.dashboardSections.includes("events") && <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
         <Grid item xs={12}><EventsPanel events={model.events.filter(event => event.date <= now + 7 * 24 * 60 * 60 * 1000)} /></Grid>
