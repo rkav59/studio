@@ -407,7 +407,7 @@ export default function DashboardPage() {
         {preferences.dashboardSections.includes("auditProgress") && <Grid item xs={12} lg={preferences.dashboardSections.includes("trends") ? 4 : 12}><ProgressPanel audits={model.audits} /></Grid>}
       </Grid>
       {preferences.dashboardSections.includes("performance") && <PerformanceTable rows={model.rows} />}
-    </>}}
+    </>}
   </Box>;
 }
 
