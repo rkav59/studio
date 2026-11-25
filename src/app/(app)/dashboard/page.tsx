@@ -163,7 +163,7 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
 }
 function EventsPanel({ events }: { events: EventItem[] }) {
   return <Card sx={cardSx}><CardContent sx={{ p: 2.75, "&:last-child": { pb: 2.75 } }}>
-    <SurfaceHeading title="Upcoming SHE events" subtitle="Meetings and programmes" action={
+    <SurfaceHeading title="Upcoming SHE events" subtitle="Meetings and programmes due within 7 days" action={
       <Tooltip title="View SHE meetings and programmes"><IconButton component={Link} href="/she-meetings" aria-label="View all SHE events" size="small"><ArrowForwardRounded fontSize="small" /></IconButton></Tooltip>
     } />
     {events.length ? <Stack spacing={1.8}>
@@ -179,8 +179,8 @@ function EventsPanel({ events }: { events: EventItem[] }) {
       </Stack>)}
     </Stack> : <Stack alignItems="center" justifyContent="center" sx={{ py: 3, textAlign: "center" }}>
       <CalendarMonthRounded sx={{ color: c.subtle, mb: 1 }} />
-      <Typography fontSize={13} fontWeight={650}>Nothing scheduled yet</Typography>
-      <Typography fontSize={12} color="text.secondary" sx={{ mb: 1.5 }}>Schedule meetings and programmes to see them here.</Typography>
+      <Typography fontSize={13} fontWeight={650}>No events in the next 7 days</Typography>
+      <Typography fontSize={12} color="text.secondary" sx={{ mb: 1.5 }}>Upcoming meetings and programmes will appear here when scheduled.</Typography>
       <Button component={Link} href="/she-meetings" size="small">Schedule an event</Button>
     </Stack>}
   </CardContent></Card>;
@@ -207,8 +207,12 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
   </CardContent></Card>;
 }
 function StatusChip({ status }: { status: "On target" | "Below target" | "Above target" | "No target" | "Not available" }) {
-  const color = status === "On target" ? "success" : status === "No target" || status === "Not available" ? "default" : "warning";
-  return <Chip label={status} color={color} size="small" sx={{ bgcolor: color === "default" ? "#F1F5F9" : undefined, fontSize: 11 }} />;
+  const tone = status === "On target"
+    ? { color: "#14532D", backgroundColor: "#DCFCE7", borderColor: "#BBF7D0" }
+    : status === "No target" || status === "Not available"
+      ? { color: "#334155", backgroundColor: "#F1F5F9", borderColor: "#E2E8F0" }
+      : { color: "#92400E", backgroundColor: "#FEF3C7", borderColor: "#FDE68A" };
+  return <Chip label={status} size="small" variant="outlined" sx={{ ...tone, borderWidth: 1, fontSize: 11, fontWeight: 700 }} />;
 }
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
   return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2, sm: 3 }, "&:last-child": { pb: 2 } }}>
