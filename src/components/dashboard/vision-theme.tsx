@@ -71,8 +71,11 @@ function createAppTheme(mode: "light" | "dark") {
       },
       MuiButton: {
         styleOverrides: {
-          root: { borderRadius: 10, boxShadow: "none", minHeight: 44, fontWeight: 600 },
-          containedPrimary: { color: "#FFFFFF", backgroundColor: colors.primary, "&:hover": { backgroundColor: mode === "dark" ? "#1D4ED8" : "#1D4ED8", boxShadow: "none" } },
+          root: {
+            borderRadius: 10, boxShadow: "none", minHeight: 44, fontWeight: 600,
+            "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
+          },
+          containedPrimary: { color: "#FFFFFF", backgroundColor: colors.primary, "&:hover": { backgroundColor: "#1D4ED8", boxShadow: "none" } },
           containedSecondary: { color: "#FFFFFF", backgroundColor: colors.secondary, "&:hover": { backgroundColor: "#1D4ED8", boxShadow: "none" } },
         },
       },
@@ -92,7 +95,18 @@ function createAppTheme(mode: "light" | "dark") {
       MuiOutlinedInput: {
         styleOverrides: { root: { minHeight: 44, borderRadius: 10, backgroundColor: colors.paper, "& .MuiOutlinedInput-notchedOutline": { borderColor: colors.border }, "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary }, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary, borderWidth: 2 } } },
       },
-      MuiIconButton: { styleOverrides: { root: { minWidth: 44, minHeight: 44 } } },
+      MuiIconButton: { styleOverrides: { root: {
+        minWidth: 44, minHeight: 44,
+        "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
+      } } },
+      MuiListItemButton: { styleOverrides: { root: {
+        minHeight: 44,
+        "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
+      } } },
+      MuiMenuItem: { styleOverrides: { root: {
+        minHeight: 44,
+        "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
+      } } },
       MuiDialog: { styleOverrides: { paper: { margin: 16, maxWidth: "calc(100% - 32px)", maxHeight: "calc(100dvh - 32px)", backgroundColor: colors.paper, border: "1px solid " + colors.border } } },
       MuiChip: { styleOverrides: { root: { fontWeight: 600 } } },
       MuiTableCell: { styleOverrides: { root: { borderColor: colors.border, color: colors.muted } } },
