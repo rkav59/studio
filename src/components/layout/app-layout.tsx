@@ -72,10 +72,17 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
 }) {
   const { preferences } = useWorkspacePreferences();
   const branding = useOrganisationBranding();
-  const [operationsOpen, setOperationsOpen] = useState(() => groups.find(group => group.label === "OPERATIONS")!.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/")));
-  useEffect(() => { if (groups.find(group => group.label === "OPERATIONS")!.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/"))) setOperationsOpen(true); }, [currentPath]);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
+    Object.fromEntries(groups.map(group => [group.label,
+      group.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/"))]))
+  );
+  useEffect(() => {
+    const activeGroup = groups.find(group =>
+      group.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/")));
+    if (activeGroup) setOpenGroups(previous => ({ ...previous, [activeGroup.label]: true }));
+  }, [currentPath]);
   const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
-  const navGroups = favourites.length ? [{ label: "FAVOURITES", items: favourites }, ...groups] : groups;
+  const navGroups = [{ label: "FAVOURITES", items: favourites }, ...groups];
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
       <SheiqproLogo className="h-9 w-9 text-primary" />
@@ -84,17 +91,22 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
         const items = group.items.filter(i => !i.adminOnly || userProfile?.role === "admin");
-        if (!items.length) return null;
+        if (!items.length && group.label !== "FAVOURITES") return null;
+        const isFavourite = group.label === "FAVOURITES";
+        const expanded = isFavourite || !!openGroups[group.label];
+        const listId = `sidebar-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         return <Box key={group.label} sx={{ mb: 1.5, "@media (max-height: 720px)": { mb: 0.5 } }}>
-          {group.label === "OPERATIONS"
-            ? <ListItemButton onClick={() => setOperationsOpen(value => !value)} aria-expanded={operationsOpen} aria-controls="operations-navigation"
+          {isFavourite
+            ? <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: 10, fontWeight: 800, letterSpacing: 1.1 }}>{group.label}</Typography>
+            : <ListItemButton onClick={() => setOpenGroups(previous => ({ ...previous, [group.label]: !previous[group.label] }))}
+                aria-expanded={expanded} aria-controls={listId} aria-label={`${group.label} navigation`}
                 sx={{ borderRadius: 2, minHeight: 44, px: 1.5, color: "text.secondary" }}>
-                <ListItemText primary="OPERATIONS" primaryTypographyProps={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.1 }} />
-                {operationsOpen ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
-              </ListItemButton>
-            : <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: 10, fontWeight: 800, letterSpacing: 1.1, "@media (max-height: 660px)": { mb: 0.15, fontSize: 9 } }}>{group.label}</Typography>}
-          <Collapse in={group.label !== "OPERATIONS" || operationsOpen} unmountOnExit>
-          <List id={group.label === "OPERATIONS" ? "operations-navigation" : undefined} disablePadding sx={{ display: "grid", gap: 0.15 }}>
+                <ListItemText primary={group.label} primaryTypographyProps={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.1 }} />
+                {expanded ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
+              </ListItemButton>}
+          <Collapse in={expanded} unmountOnExit={!isFavourite}>
+          {isFavourite && !items.length && <Typography sx={{ px: 1.5, py: 0.5, color: "text.secondary", fontSize: 12 }}>No favourites yet</Typography>}
+          <List id={listId} disablePadding sx={{ display: "grid", gap: 0.15 }}>
             {items.map(item => {
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
               const Icon = item.icon;
