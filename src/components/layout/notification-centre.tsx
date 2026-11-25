@@ -1,7 +1,7 @@
 "use client";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Alert, Badge, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, IconButton, Stack, Typography } from "@mui/material";
+import { Alert, Badge, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, IconButton, Snackbar, Stack, Typography } from "@mui/material";
 import { CloseRounded, NotificationsActiveRounded, NotificationsNoneRounded } from "@mui/icons-material";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useWorkspaceAgenda } from "@/hooks/use-workspace-agenda";
@@ -20,6 +20,8 @@ export function NotificationCentre() {
   const { userProfile: profile } = useAuth();
   const { preferences, error } = useWorkspacePreferences();
   const [open, setOpen] = useState(false), [now, setNow] = useState(() => new Date());
+  const [popup, setPopup] = useState<{ id: string; title: string; href: string; urgent: boolean } | null>(null);
+  const shown = useRef<{ identity: string | null; ids: Set<string> }>({ identity: null, ids: new Set() });
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 60_000); return () => window.clearInterval(timer); }, []);
   const quiet = isQuietTime(preferences.notifications, now);
   const agenda = useWorkspaceAgenda(preferences.notifications.enabled && (!quiet || open));
@@ -65,6 +67,34 @@ export function NotificationCentre() {
     if (open) markLoadedNoticesSeen();
   }, [markLoadedNoticesSeen, open]);
 
+  useEffect(() => {
+    const identity = profile ? profile.organizationId + ":" + profile.id : null;
+    if (shown.current.identity !== identity) {
+      shown.current = { identity, ids: new Set() };
+      setPopup(null);
+    }
+    if (!identity || !preferences.notifications.popups || quiet || open || popup || !notices.data || seenState.key !== seenStorageKey) return;
+    const fresh = notices.data.find(notice => {
+      const id = "notice:" + notice.id;
+      if (shown.current.ids.has(id)) return false;
+      shown.current.ids.add(id);
+      return !seenState.ids.includes(notice.id) && Date.now() - new Date(notice.published_at).getTime() < 5 * 60_000;
+    });
+    if (fresh) {
+      setPopup({ id: "notice:" + fresh.id, title: fresh.title, href: sheNoticePath, urgent: fresh.priority === "urgent" });
+      return;
+    }
+    if (!agenda.isSuccess || error) return;
+    const upcoming = events.find(event => {
+      const id = "event:" + event.id;
+      if (shown.current.ids.has(id)) return false;
+      shown.current.ids.add(id);
+      const date = new Date(event.date).getTime();
+      return date >= Date.now() && date <= Date.now() + 24 * 60 * 60_000;
+    });
+    if (upcoming) setPopup({ id: "event:" + upcoming.id, title: upcoming.title, href: "/she-meetings", urgent: false });
+  }, [profile, preferences.notifications.popups, quiet, open, notices.data, seenState, seenStorageKey, agenda.isSuccess, events, error, popup]);
+
   const unreadNotices = useMemo(
     () => seenStorageKey && seenState.key === seenStorageKey ? unreadNoticeCount(notices.data, seenState.ids) : 0,
     [notices.data, seenState, seenStorageKey],
@@ -74,6 +104,12 @@ export function NotificationCentre() {
   const hasUnread = notificationCount > 0;
 
   return <>
+    <Snackbar open={!!popup} autoHideDuration={8000} onClose={(_, reason) => { if (reason !== "clickaway") setPopup(null); }} anchorOrigin={{ vertical: "top", horizontal: "right" }} sx={{ maxWidth: "calc(100vw - 32px)", mt: 7, zIndex: theme => theme.zIndex.snackbar }}>
+      <Alert severity={popup?.urgent ? "warning" : "info"} onClose={() => setPopup(null)} sx={{ width: "100%", boxShadow: 3 }} action={<Button component={Link} href={popup?.href ?? sheNoticePath} onClick={() => { setPopup(null); setOpen(true); }} size="small" color="inherit">View</Button>}>
+        <Typography fontWeight={700} variant="body2">New SHEiQpro notification</Typography>
+        <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{popup?.title}</Typography>
+      </Alert>
+    </Snackbar>
     <IconButton
       aria-label={hasUnread ? "Open notifications, " + notificationCount + " unread" : "Open notifications"}
       aria-haspopup="dialog"

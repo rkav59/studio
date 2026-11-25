@@ -23,7 +23,7 @@ export function GuideMode() {
   const step = guide.steps[index];
   const close = async () => {
     setError("");
-    try { await save({ ...preferences, guide: { enabled: false } }); }
+    try { await save({ ...preferences, guide: { ...preferences.guide, enabled: false } }); }
     catch { setError("Guide Mode could not be turned off. Try again."); }
   };
   return (

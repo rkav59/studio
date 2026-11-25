@@ -49,7 +49,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
           <Typography component="h3" fontWeight={700} fontSize={14}>Favourite pages (up to six)</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, mt: 1 }}>{workspacePages.map(([path, label]) => <FormControlLabel key={path} sx={{ minWidth: 0, "& .MuiFormControlLabel-label": { overflowWrap: "anywhere" } }} label={label} control={<Checkbox checked={draft.favourites.includes(path)} disabled={!draft.favourites.includes(path) && draft.favourites.length >= 6} onChange={() => patch({ favourites: toggle(draft.favourites, path) })} />} />)}</Box>
           <Divider sx={{ my: 2 }} /><Typography component="h3" fontWeight={700} fontSize={14}>Dashboard cards</Typography>
-          <Typography variant="body2" color="text.secondary">Keep at least one card. Use the arrows to arrange the selected cards.</Typography>
+          <Typography variant="body2" color="text.secondary">Keep at least one card. The first selected KPI is highlighted and given more space; use the arrows to set the priority.</Typography>
           <Stack>{metricOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardMetrics.includes(key)} disabled={draft.dashboardMetrics.length === 1 && draft.dashboardMetrics.includes(key)} onChange={() => patch({ dashboardMetrics: toggle(draft.dashboardMetrics, key) })} />} />)}</Stack>
           <Stack spacing={1} sx={{ mt: 1 }}>{draft.dashboardMetrics.map((key, index) => <Stack key={key} direction="row" spacing={0.5} alignItems="center" sx={{ p: 1, border: 1, borderColor: "divider", borderRadius: 2 }}>
             <Typography sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", fontSize: 14 }}>{index + 1}. {metricOptions.find(([id]) => id === key)?.[1]}</Typography>
@@ -59,8 +59,8 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
           <Typography component="h3" fontWeight={700} fontSize={14} sx={{ mt: 3 }}>Dashboard sections</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>{sectionOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardSections.includes(key)} onChange={() => patch({ dashboardSections: toggle(draft.dashboardSections, key) })} />} />)}</Box>
         </Section>
-        <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. You can also switch it on or off from the workspace header.">
-          <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { enabled } })} />} />
+        <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. After your first sign-in, turn Guide Mode on or off here.">
+          <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { ...draft.guide, enabled } })} />} />
         </Section>
         <Section id="hub" title="Organisation hub" description="Keep the right column visible on larger screens, or open it when needed.">
           <Stack spacing={2}>
@@ -73,6 +73,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
         </Section>
         <Section id="notifications" title="Notification preferences" description="Control the upcoming-event reminders in your notification centre. Quiet hours use the local time on this device.">
           <Stack spacing={2}>
+            <FormControlLabel label="Show pop-up notifications" control={<Switch checked={draft.notifications.popups} onChange={(_, popups) => patch({ notifications: { ...draft.notifications, popups } })} />} />
             <FormControlLabel label="Enable in-app event reminders" control={<Switch checked={draft.notifications.enabled} onChange={(_, enabled) => patch({ notifications: { ...draft.notifications, enabled } })} />} />
             <FormControlLabel label="Meeting reminders" control={<Switch checked={draft.notifications.meetings} onChange={(_, meetings) => patch({ notifications: { ...draft.notifications, meetings } })} />} />
             <FormControlLabel label="Programme reminders" control={<Switch checked={draft.notifications.programmes} onChange={(_, programmes) => patch({ notifications: { ...draft.notifications, programmes } })} />} />

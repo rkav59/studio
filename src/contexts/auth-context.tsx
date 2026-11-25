@@ -20,6 +20,7 @@ export type AppUser = {
   email: string | null;
   displayName: string | null;
   photoURL: string | null;
+  lastSignInAt: string | null;
 };
 const toAppUser = (u: User | null): AppUser | null =>
   u
@@ -29,6 +30,7 @@ const toAppUser = (u: User | null): AppUser | null =>
         displayName:
           u.user_metadata.displayName ?? u.user_metadata.full_name ?? null,
         photoURL: u.user_metadata.avatar_url ?? null,
+        lastSignInAt: u.last_sign_in_at ?? null,
       }
     : null;
 interface AuthContextType {

@@ -98,14 +98,15 @@ function SurfaceHeading({ title, subtitle, action }: { title: string; subtitle?:
     {action}
   </Stack>;
 }
-function MetricCard({ label, value, detail, trend }: {
-  label: string; value: string; detail: string; trend?: string;
+function MetricCard({ label, value, detail, trend, featured = false }: {
+  label: string; value: string; detail: string; trend?: string; featured?: boolean;
 }) {
-  return <Card sx={cardSx}><CardContent sx={{ p: 2.75, "&:last-child": { pb: 2.75 } }}>
+  return <Card sx={{ ...cardSx, ...(featured ? { bgcolor: "#EFF6FF", borderColor: "#93C5FD", borderLeft: "5px solid #2563EB" } : {}) }}><CardContent sx={{ p: featured ? { xs: 2.75, sm: 3.5 } : 2.75, "&:last-child": { pb: featured ? 3.5 : 2.75 } }}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
       <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: 12.5, fontWeight: 650, color: c.muted }}>{label}</Typography>
-        <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
+        {featured && <Typography sx={{ fontSize: 11, fontWeight: 800, color: c.primary, letterSpacing: 0.5, mb: 0.5 }}>PRIORITY KPI</Typography>}
+        <Typography sx={{ fontSize: featured ? 15 : 12.5, fontWeight: 650, color: c.muted }}>{label}</Typography>
+        <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
       </Box>
     </Stack>
     <Typography variant="caption" color="text.secondary" sx={{ display: "block", minHeight: 20 }}>{detail}</Typography>
@@ -403,8 +404,8 @@ export default function DashboardPage() {
         <Grid item xs={12}><EventsPanel events={model.events.filter(event => event.date <= now + 7 * 24 * 60 * 60 * 1000)} /></Grid>
       </Grid>}
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-        {preferences.dashboardMetrics.map(key => <Grid item xs={12} sm={preferences.dashboardMetrics.length === 1 ? 12 : 6} lg={preferences.dashboardMetrics.length >= 4 ? 3 : preferences.dashboardMetrics.length === 3 ? 4 : preferences.dashboardMetrics.length === 2 ? 6 : 12} key={key}>
-          {({ incidents: <MetricCard label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} /> })[key]}
+        {preferences.dashboardMetrics.map((key, index) => <Grid item xs={12} sm={index === 0 ? 12 : 6} lg={preferences.dashboardMetrics.length === 1 ? 12 : index === 0 ? (preferences.dashboardMetrics.length === 2 ? 8 : 6) : preferences.dashboardMetrics.length === 2 ? 4 : preferences.dashboardMetrics.length === 3 ? 3 : 2} key={key}>
+          {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} /> })[key]}
         </Grid>)}
       </Grid>
       <Grid container spacing={2.5} alignItems="stretch" sx={{ mb: 2.5 }}>

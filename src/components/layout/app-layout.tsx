@@ -1,19 +1,19 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  AppBar, Autocomplete, Avatar, Box, Breadcrumbs, Button, Dialog, DialogContent, DialogTitle, Divider, Drawer, IconButton,
-  List, ListItemButton, ListItemIcon, ListItemText, TextField, Toolbar, Tooltip,
-  Typography, InputAdornment, useMediaQuery,
+  AppBar, Avatar, Box, Breadcrumbs, Button, Collapse, Divider, Drawer, IconButton,
+  List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Tooltip,
+  Typography, useMediaQuery,
 } from "@mui/material";
 import {
   AutoAwesomeOutlined, ConstructionOutlined,
   CalendarMonthOutlined, ChecklistRtlOutlined, DashboardRounded, FactCheckOutlined, CreditCardOutlined,
   FavoriteBorderRounded, GroupsOutlined, HealthAndSafetyOutlined, LibraryBooksOutlined,
-  LogoutRounded, MenuRounded, NotificationsNoneRounded, SearchRounded,
-  ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded, MenuBookRounded,
+  LogoutRounded, MenuRounded, NotificationsNoneRounded,
+  ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded, ExpandLessRounded, ExpandMoreRounded,
   BuildOutlined, DescriptionOutlined,
 } from "@mui/icons-material";
 import type { SvgIconComponent } from "@mui/icons-material";
@@ -32,6 +32,7 @@ import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { NotificationCentre } from "@/components/layout/notification-centre";
 import { GuideMode } from "@/components/layout/guide-mode";
 import { OfflineIncidentStatus } from "@/components/layout/offline-incident-status";
+import { GlobalSearch } from "@/components/layout/global-search";
 
 const width = 264;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
@@ -65,12 +66,14 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
 ];
 
-function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabled, toggleGuide, close, signOut }: {
-  currentPath: string; userProfile: UserProfile | null; userName: string; guideEnabled: boolean;
+function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut }: {
+  currentPath: string; userProfile: UserProfile | null; userName: string; showGuideShortcut: boolean; guideEnabled: boolean;
   guideDisabled: boolean; toggleGuide: () => void; close: () => void; signOut: () => void;
 }) {
   const { preferences } = useWorkspacePreferences();
   const branding = useOrganisationBranding();
+  const [operationsOpen, setOperationsOpen] = useState(() => groups.find(group => group.label === "OPERATIONS")!.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/")));
+  useEffect(() => { if (groups.find(group => group.label === "OPERATIONS")!.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/"))) setOperationsOpen(true); }, [currentPath]);
   const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
   const navGroups = favourites.length ? [{ label: "FAVOURITES", items: favourites }, ...groups] : groups;
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
@@ -83,8 +86,15 @@ function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabl
         const items = group.items.filter(i => !i.adminOnly || userProfile?.role === "admin");
         if (!items.length) return null;
         return <Box key={group.label} sx={{ mb: 1.5, "@media (max-height: 720px)": { mb: 0.5 } }}>
-          <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: 10, fontWeight: 800, letterSpacing: 1.1, "@media (max-height: 660px)": { mb: 0.15, fontSize: 9 } }}>{group.label}</Typography>
-          <List disablePadding sx={{ display: "grid", gap: 0.15 }}>
+          {group.label === "OPERATIONS"
+            ? <ListItemButton onClick={() => setOperationsOpen(value => !value)} aria-expanded={operationsOpen} aria-controls="operations-navigation"
+                sx={{ borderRadius: 2, minHeight: 44, px: 1.5, color: "text.secondary" }}>
+                <ListItemText primary="OPERATIONS" primaryTypographyProps={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.1 }} />
+                {operationsOpen ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
+              </ListItemButton>
+            : <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: 10, fontWeight: 800, letterSpacing: 1.1, "@media (max-height: 660px)": { mb: 0.15, fontSize: 9 } }}>{group.label}</Typography>}
+          <Collapse in={group.label !== "OPERATIONS" || operationsOpen} unmountOnExit>
+          <List id={group.label === "OPERATIONS" ? "operations-navigation" : undefined} disablePadding sx={{ display: "grid", gap: 0.15 }}>
             {items.map(item => {
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
               const Icon = item.icon;
@@ -96,19 +106,21 @@ function SideNav({ currentPath, userProfile, userName, guideEnabled, guideDisabl
                 <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 12.75, fontWeight: active ? 750 : 550, noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
               </ListItemButton>;
             })}
+            {group.label === "ADMINISTRATION" && <GenerateReportButton onOpen={close} />}
           </List>
+          </Collapse>
         </Box>;
       })}
     </Box>
     <Box sx={{ flexShrink: 0, mt: "auto", pt: 1, bgcolor: "background.paper" }}>
       <Divider sx={{ mb: 1 }} />
-      <Box sx={{ px: 0.5, mb: 0.75 }}>
+      {showGuideShortcut && <Box sx={{ px: 0.5, mb: 0.75 }}>
         <Button type="button" fullWidth size="small" variant={guideEnabled ? "contained" : "outlined"}
-          startIcon={<MenuBookRounded />} aria-label="Toggle Guide Mode" aria-pressed={guideEnabled}
+          aria-label="Toggle Guide Mode" aria-pressed={guideEnabled}
           onClick={toggleGuide} disabled={guideDisabled} sx={{ minHeight: 44, whiteSpace: "nowrap" }}>
           Guide Mode
         </Button>
-      </Box>
+      </Box>}
       <Box component={Link} href="/user-profile" onClick={close}
         sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1.25, py: 0.75, mb: 0.5, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "action.hover" } }}>
         <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 13, fontWeight: 800 }}>
@@ -141,7 +153,6 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
   const presence = useWorkspacePresence(user?.uid, userProfile?.organizationId);
   const { preferences, save, isSaving, isLoading, error: preferencesError } = useWorkspacePreferences();
@@ -149,11 +160,18 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const [hubCollapsed, setHubCollapsed] = useState(false);
   const fixedHub = desktopHub && preferences.hub.pinned && !hubCollapsed;
   const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || userProfile?.role === "admin");
+  const guideStampRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (isLoading || preferencesError || !user?.lastSignInAt || preferences.guide.firstSignInAt || guideStampRef.current === user.lastSignInAt) return;
+    guideStampRef.current = user.lastSignInAt;
+    void save({ ...preferences, guide: { ...preferences.guide, firstSignInAt: user.lastSignInAt } }).catch(() => { guideStampRef.current = null; });
+  }, [isLoading, preferencesError, user?.lastSignInAt, preferences, save]);
+  const showGuideShortcut = !preferences.guide.firstSignInAt || preferences.guide.firstSignInAt === user?.lastSignInAt;
   const current = nav.find(n => pathname === n.href || pathname.startsWith(n.href + "/"));
   const title = current?.label ?? "Workspace";
   async function toggleGuide() {
     if (isLoading || preferencesError || isSaving) return;
-    try { await save({ ...preferences, guide: { enabled: !preferences.guide.enabled } }); }
+    try { await save({ ...preferences, guide: { ...preferences.guide, enabled: !preferences.guide.enabled } }); }
     catch { toast({ title: "Guide Mode unavailable", description: "Your preference could not be saved. Try again.", variant: "destructive" }); }
   }
   async function logout() {
@@ -162,7 +180,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   }
   const userName = userProfile?.displayName || user?.displayName || user?.email || "User";
   const contents = (close: () => void) => <SideNav currentPath={pathname} userProfile={userProfile}
-    userName={userName} guideEnabled={preferences.guide.enabled}
+    userName={userName} showGuideShortcut={showGuideShortcut} guideEnabled={preferences.guide.enabled}
     guideDisabled={isSaving || isLoading || !!preferencesError} toggleGuide={() => void toggleGuide()}
     close={close} signOut={logout} />;
 
@@ -188,18 +206,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
             </Breadcrumbs>
             <Typography fontWeight={750} fontSize={{ xs: 14, sm: 17 }} noWrap>{title}</Typography>
           </Box>
-          <Autocomplete
-            freeSolo={false}
-            disableClearable
-            options={nav}
-            getOptionLabel={option => option.label}
-            onChange={(_, option) => { if (option) router.push(option.href); }}
-            sx={{ display: { xs: "none", sm: "block" }, width: { sm: 195, lg: 260 }, "& .MuiOutlinedInput-root": { bgcolor: "#fff", borderRadius: 2.5 } }}
-            renderInput={params => <TextField {...params} placeholder="Find a page" inputProps={{ ...params.inputProps, "aria-label": "Find a page" }}
-              InputProps={{ ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment> }} />}
-          />
-          <IconButton aria-label="Search navigation" onClick={() => setSearchOpen(true)} sx={{ display: { sm: "none" } }}><SearchRounded /></IconButton>
-          <Box sx={{ display: "block" }}><GenerateReportButton /></Box>
+          <GlobalSearch pages={nav} />
           <NotificationCentre />
           {!fixedHub && <Tooltip title="Organisation hub"><IconButton aria-label="Open organisation hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => { if (desktopHub && preferences.hub.pinned) setHubCollapsed(false); else setHubOpen(true); }} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>}
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
@@ -209,12 +216,6 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           </IconButton></Tooltip>
         </Toolbar>
       </AppBar>
-      <Dialog open={searchOpen} onClose={() => setSearchOpen(false)} fullWidth maxWidth="xs">
-        <DialogTitle>Find a page</DialogTitle>
-        <DialogContent>
-          <Autocomplete options={nav} getOptionLabel={option => option.label} onChange={(_, option) => { if (option) { setSearchOpen(false); router.push(option.href); } }} renderInput={params => <TextField {...params} autoFocus inputProps={{ ...params.inputProps, "aria-label": "Find a page" }} sx={{ mt: 1 }} />} />
-        </DialogContent>
-      </Dialog>
       <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 3, lg: 4 }, pt: { xs: 3, md: 4 }, pb: 6 }}>
         <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}>
           <OfflineIncidentStatus />
