@@ -4,14 +4,11 @@ import Link from "next/link";
 import { useState } from "react";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
-import { useWorkspaceAgenda } from "@/hooks/use-workspace-agenda";
-import { useWorkspaceActions } from "@/hooks/use-workspace-actions";
-import { HubActionQueue } from "@/components/layout/hub-action-queue";
-import { Alert, Avatar, Box, Button, Chip, Divider, Skeleton, Stack, TextField, Typography } from "@mui/material";
-import { BusinessOutlined, CalendarMonthOutlined, GroupsOutlined } from "@mui/icons-material";
+import { Alert, Avatar, Box, Button, Divider, Skeleton, Stack, TextField, Typography } from "@mui/material";
+import { BusinessOutlined, GroupsOutlined, PersonOutline, StarBorderRounded } from "@mui/icons-material";
 import { useAuth } from "@/contexts/auth-context";
 import type { useWorkspacePresence } from "@/hooks/use-workspace-presence";
-import { toIso } from "@/lib/supabase/serialization";
+import { workspacePages } from "@/lib/workspace-preferences";
 
 const wrap = { overflowWrap: "anywhere" } as const;
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -19,24 +16,12 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 }
 
 export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnType<typeof useWorkspacePresence>; onNavigate?: () => void }) {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const [filter, setFilter] = useState("");
   const { preferences } = useWorkspacePreferences();
   const organization = useOrganisationBranding();
-  const actions = useWorkspaceActions(preferences.hub.actions);
-  const agenda = useWorkspaceAgenda(preferences.hub.programmes);
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const programs = (agenda.data?.programs ?? []).filter(p => ["Planned", "Ongoing"].includes(p.status))
-    .sort((a, b) => Date.parse(toIso(a.startDate)) - Date.parse(toIso(b.startDate))).slice(0, 3);
-  const meetings = (agenda.data?.meetings ?? []).filter(m => Date.parse(toIso(m.meetingDate)) >= today.getTime())
-    .sort((a, b) => Date.parse(toIso(a.meetingDate)) - Date.parse(toIso(b.meetingDate))).slice(0, 3);
-  const dateLabel = (value: string) => {
-    const date = new Date(toIso(value));
-    return Number.isNaN(date.getTime()) ? "Date unavailable" : date.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
-  };
   const members = (presence.data ?? []).filter(m => m.display_name.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => Number(b.online) - Number(a.online) || a.display_name.localeCompare(b.display_name));
-  const actionItems = actions.data?.items ?? [];
 
   return <Stack spacing={2.5} sx={{ p: 2.5, minWidth: 0, ...wrap }}>
     <Box>
@@ -46,27 +31,31 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
         {organization.data?.tagline && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{organization.data.tagline}</Typography>}
       </>}
     </Box>
-    {preferences.hub.actions && <><Divider />
-    <HubActionQueue items={actionItems} isPending={actions.isPending} isError={actions.isError}
-      warningCount={actions.data?.warningCount} onRetry={() => { void actions.refetch(); }} onNavigate={onNavigate} /></>}
-    {preferences.hub.programmes && <><Divider />
-    <Box component="section" aria-label="Programmes and events">
-      <SectionTitle><CalendarMonthOutlined sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />Programmes & events</SectionTitle>
-      {agenda.isPending ? <Skeleton height={110} /> : agenda.isError ? <Alert severity="warning">Programmes and events could not be loaded.</Alert> : <Stack spacing={1.25}>
-        {programs.map(p => <Box key={p.id} sx={{ p: 1.5, border: 1, borderColor: "divider", borderRadius: 2 }}>
-          <Typography fontWeight={650} fontSize={13}>{p.programName}</Typography>
-          <Typography variant="caption" color="text.secondary" component="p">{dateLabel(p.startDate)}</Typography>
-          <Chip size="small" label={p.status} color={p.status === "Ongoing" ? "success" : "primary"} variant="outlined" sx={{ mt: 1 }} />
-        </Box>)}
-        {meetings.map(m => <Box key={m.id} sx={{ p: 1.5, bgcolor: "action.hover", borderRadius: 2 }}>
-          <Typography fontWeight={650} fontSize={13}>{m.title}</Typography>
-          <Typography variant="caption" color="text.secondary" component="p">{dateLabel(m.meetingDate)} | {m.meetingType}</Typography>
-          <Typography variant="caption" color="text.secondary">{m.locationOrPlatform}</Typography>
-        </Box>)}
-        {!programs.length && !meetings.length && <Typography variant="body2" color="text.secondary">No active programmes or upcoming events available.</Typography>}
-      </Stack>}
-      <Typography variant="caption" color="text.secondary" component="p" sx={{ mt: 1 }}>Shows records you have permission to view.</Typography>
-      <Button component={Link} href="/she-meetings" onClick={onNavigate} fullWidth sx={{ minHeight: 44, mt: 1 }}>View programmes & events</Button>
+    {preferences.hub.workspace && <><Divider />
+    <Box component="section" aria-label="My workspace">
+      <SectionTitle><PersonOutline sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />My workspace</SectionTitle>
+      <Stack spacing={1.5}>
+        <Box sx={{ p: 1.5, border: 1, borderColor: "divider", borderRadius: 2 }}>
+          <Typography fontWeight={700} sx={{ overflowWrap: "anywhere" }}>{user?.displayName || user?.email || "Your account"}</Typography>
+          <Typography variant="body2" color="text.secondary">Role: {userProfile?.role?.replaceAll("_", " ") || "Loading"}</Typography>
+          <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>Organisation: {organization.data?.name || "Unavailable"}</Typography>
+        </Box>
+        <Box>
+          <Typography variant="caption" color="text.secondary">Your starting page</Typography>
+          <Button component={Link} href={preferences.landingPage} onClick={onNavigate} fullWidth variant="outlined" sx={{ justifyContent: "flex-start", minHeight: 44, mt: 0.5 }}>
+            {workspacePages.find(([path]) => path === preferences.landingPage)?.[1] || "Dashboard"}
+          </Button>
+        </Box>
+        <Box>
+          <Typography component="h4" variant="subtitle2" sx={{ mb: 0.5 }}><StarBorderRounded sx={{ fontSize: 17, verticalAlign: "middle", mr: 0.5 }} />Favourite pages</Typography>
+          {preferences.favourites.length ? <Stack spacing={0.5}>{preferences.favourites.map(path =>
+            <Button key={path} component={Link} href={path} onClick={onNavigate} fullWidth sx={{ justifyContent: "flex-start", minHeight: 44 }}>
+              {workspacePages.find(([page]) => page === path)?.[1] || path}
+            </Button>
+          )}</Stack> : <Typography variant="body2" color="text.secondary">Pin pages in Settings to access them here.</Typography>}
+        </Box>
+        <Button component={Link} href="/settings#workspace" onClick={onNavigate} size="small" sx={{ alignSelf: "flex-start", minHeight: 44 }}>Customize my workspace</Button>
+      </Stack>
     </Box></>}
     {preferences.hub.users && <><Divider />
     <Box component="section" aria-label="Organisation members">
