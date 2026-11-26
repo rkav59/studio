@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -96,13 +97,15 @@ export default function BillingPage() {
 
   const annual = interval === "annual";
   const billingAvailable = process.env.NEXT_PUBLIC_BILLING_ENABLED === "true";
-  const checkoutDisabled = busy || !billingAvailable || billing?.active === true;
-  const price = (monthly: number) => annual
-    ? `$${(monthly * 12 * 0.85).toFixed(2)} / seat / year`
-    : `$${monthly.toFixed(2)} / seat / month`;
+  const checkoutDisabled = busy || !billingAvailable;
+  const price = (monthly: number, perSeat = false) => annual
+    ? `$${(monthly * 12 * 0.85).toFixed(2)}${perSeat ? " / seat" : ""} / year`
+    : `$${monthly.toFixed(2)}${perSeat ? " / seat" : ""} / month`;
+  const planName = (id: string | null) => id === "individual_starter" ? "Starter" : id === "individual_professional" ? "Professional" : id === "organization" ? "Business" : id === "developer_organization" ? "Developer workspace" : "Workspace";
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
+      <Button asChild variant="outline" className="min-h-11"><Link href="/workspace"><ArrowLeft className="mr-2 h-4 w-4" />Back to workspace</Link></Button>
       <header className="space-y-2">
         <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">SHEiQpro billing</p>
         <h1 className="text-3xl font-bold tracking-tight text-slate-900">Plans for safer, smarter work</h1>
@@ -127,7 +130,7 @@ export default function BillingPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
               <h2 className="text-xl font-semibold text-slate-900">Current subscription</h2>
-              <p className="mt-1 text-slate-600">{billing.plan?.replaceAll("_", " ") ?? "Workspace"} · {billing.interval ?? "monthly"} · {billing.seatCount ?? 1} seat(s)</p>
+              <p className="mt-1 text-slate-600">{planName(billing.plan)} · {billing.interval ?? "monthly"}{billing.plan === "organization" ? ` · ${billing.seatCount ?? 2} seats` : " · 1 user"}</p>
               {billing.trialEndsAt && <p className="mt-2 text-sm text-slate-700">Trial ends {fmtDate(billing.trialEndsAt)}. The first payment is scheduled for that date.</p>}
               {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-amber-800">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
               {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
@@ -156,40 +159,50 @@ export default function BillingPage() {
 
       <section className="grid gap-5 lg:grid-cols-3" aria-label="Subscription plans">
         <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div><h2 className="text-xl font-semibold text-slate-900">Individual Starter</h2><p className="mt-1 text-sm text-slate-600">Core SHE management for one seat.</p></div>
+          <div><h2 className="text-xl font-semibold text-slate-900">Starter</h2><p className="mt-1 text-sm text-slate-600">Core SHE management for one seat.</p></div>
           <p className="my-5 text-2xl font-bold text-slate-900">{price(9)}</p>
-          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$7.65 per seat/month, billed annually</p>}
+          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$7.65 per month equivalent, billed annually</p>}
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-slate-700">
-            <li>Dashboard, risk, incidents, near misses, inspections and audits</li>
-            <li>Actions, training, PPE, contractor safety and standard reports</li>
-            <li>250 MB storage per seat</li>
-            <li>Excludes AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile</li>
-          </ul>
-          <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
+            <li>One user with online web access</li>
+            <li>Personal dashboard, KPIs and global record search</li>
+            <li>Risk register, hazards, assessments, incident and near-miss reporting</li>
+            <li>SHEQ audits, inspections and checklist templates</li>
+            <li>Training, PPE, contractor safety and permit records</li>
+            <li>Asset maintenance, emergency preparedness and environmental monitoring</li>
+            <li>SHE meetings, programmes, actions and in-app reminders</li>
+            <li>Standard reports and 250 MB document storage</li>
+            <li>AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile are not included</li>
+          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_starter" || busy} onClick={() => void openPortal()}>{billing.plan === "individual_starter" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
         </article>
 
         <article className="flex flex-col rounded-2xl border-2 border-blue-600 bg-white p-6 shadow-sm">
-          <div><h2 className="text-xl font-semibold text-slate-900">Individual Professional</h2><p className="mt-1 text-sm text-slate-600">All SHEiQpro features for one seat.</p></div>
+          <div><h2 className="text-xl font-semibold text-slate-900">Professional</h2><p className="mt-1 text-sm text-slate-600">All SHEiQpro features for one seat.</p></div>
           <p className="my-5 text-2xl font-bold text-slate-900">{price(19)}</p>
-          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$16.15 per seat/month, billed annually</p>}
+          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$16.15 per month equivalent, billed annually</p>}
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-slate-700">
-            <li>All available web features, including AI and advanced reporting</li>
-            <li>One individual seat</li>
-            <li>Online access</li>
-          </ul>
-          <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>
+            <li>One user with online web access</li>
+            <li>Everything in Starter: dashboard, risk, incident, audit, training, PPE, contractor and operational modules</li>
+            <li>AI Safety Hub, document AI and OCR processing where configured</li>
+            <li>Advanced and custom reporting with bulk exports</li>
+            <li>Starter's 250 MB document storage cap does not apply</li>
+            <li>Available integrations and API features</li>
+            <li>Personal settings, Quick Access, guide mode and notifications</li>
+          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_professional" || busy} onClick={() => void openPortal()}>{billing.plan === "individual_professional" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
         </article>
 
         <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <div><h2 className="text-xl font-semibold text-slate-900">Organization</h2><p className="mt-1 text-sm text-slate-600">Full functionality for teams of two or more.</p></div>
-          <p className="my-5 text-2xl font-bold text-slate-900">{price(29)}</p>
-          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$24.65 per seat/month, billed annually</p>}
+          <div><h2 className="text-xl font-semibold text-slate-900">Business</h2><p className="mt-1 text-sm text-slate-600">Full functionality for teams of two or more.</p></div>
+          <p className="my-5 text-2xl font-bold text-slate-900">{price(29, true)}</p>
+          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$24.65 per seat/month equivalent, billed annually</p>}
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-slate-700">
-            <li>Minimum two seats; price is per active seat</li>
-            <li>All features for every seat</li>
+            <li>At least two active users; billed per active seat</li>
+            <li>Everything in Professional for every seat, including AI, OCR and advanced reports</li>
+            <li>Shared organisation workspace with role-based access and user management</li>
+            <li>Organisation branding, team presence and collaborative records</li>
             <li>Mobile app access and offline capabilities for every seat</li>
-          </ul>
-          <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.active ? "Already subscribed" : billing?.trialAvailable === false ? "Subscribe now" : "Start organization trial"}</Button>
+            <li>Available integrations/API and bulk exports</li>
+            <li>Individual settings, Quick Access and notifications for each user</li>
+          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "organization" || busy} onClick={() => void openPortal()}>{billing.plan === "organization" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
         </article>
       </section>
 
@@ -199,7 +212,6 @@ export default function BillingPage() {
         <p className="mt-2">A free trial is limited to one per person and one per organisation. After cancellation or non-renewal, workspace data remains read-only for 90 days for review and export, then operational records and files are scheduled for deletion. Backups may persist for up to 30 additional days. Organisations remain responsible for retaining SHE records required by their applicable laws.</p>
       </section>
 
-      <p className="text-sm text-slate-600">Need to return? <Link className="font-medium text-blue-700 underline" href="/dashboard">Go to dashboard</Link></p>
     </main>
   );
 }
