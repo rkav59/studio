@@ -177,7 +177,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
             <input type="checkbox" className="h-4 w-4 accent-primary" checked={dueOnly} onChange={event => { setDueOnly(event.target.checked); setPage(0); }} />
             Service due only ({all.filter(due).length})
           </label>
-          <p role="status" className="text-sm text-muted-foreground">{filtered.length ? `${filtered.length} matching assets` : "No assets match these filters."}</p>
+          {filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching assets</p> : assets.isSuccess && <div className="flex flex-wrap items-center gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setStatus(""); setDueOnly(false); setPage(0); }}>Clear filters</Button> : manager ? <Button onClick={event => openForm("new", event.currentTarget)}>Add asset</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>}
           {filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(item => <Card key={item.id}>
             <Link href={assetHref(item.id)} className="grid gap-2 rounded-2xl p-4 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto]">
               <div className="min-w-0 [overflow-wrap:anywhere]">
