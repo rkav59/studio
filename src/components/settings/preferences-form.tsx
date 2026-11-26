@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Checkbox, Chip, Divider, FormControlLabel, IconButton, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { ArrowUpwardRounded, ArrowDownwardRounded, RestartAltRounded, SaveOutlined } from "@mui/icons-material";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
+import { isIndividualPlan, useBillingStatus } from "@/lib/billing/use-billing-status";
+import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 import { defaultPreferences, metricOptions, preferenceSchema, sectionOptions, workspacePages, type WorkspacePreferences } from "@/lib/workspace-preferences";
 
 function Section({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
@@ -12,6 +14,8 @@ function Section({ id, title, description, children }: { id: string; title: stri
 }
 export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) {
   const { save, isSaving } = useWorkspacePreferences();
+  const billing = useBillingStatus();
+  const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
   const [draft, setDraft] = useState(initial);
   const previousInitial = useRef(initial);
   useEffect(() => {
@@ -62,12 +66,11 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
         <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. After your first sign-in, turn Guide Mode on or off here.">
           <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { ...draft.guide, enabled } })} />} />
         </Section>
-        <Section id="hub" title="Organisation hub" description="Keep the right column visible on larger screens, or open it when needed.">
+        <Section id="hub" title="Workspace hub" description="Open the floating hub when you need your workspace shortcuts.">
           <Stack spacing={2}>
-            <FormControlLabel label="Keep the hub pinned on desktop" control={<Switch checked={draft.hub.pinned} onChange={(_, pinned) => patch({ hub: { ...draft.hub, pinned } })} />} />
             <TextField select fullWidth label="Hub width" value={draft.hub.width} onChange={e => patch({ hub: { ...draft.hub, width: Number(e.target.value) as 280 | 320 | 360 } })}>{[[280,"Narrow"],[320,"Standard"],[360,"Wide"]].map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}</TextField>
             <FormControlLabel label="Show My workspace" control={<Switch checked={draft.hub.workspace} onChange={(_, workspace) => patch({ hub: { ...draft.hub, workspace } })} />} />
-            <FormControlLabel label="Show organisation users" control={<Switch checked={draft.hub.users} onChange={(_, users) => patch({ hub: { ...draft.hub, users } })} />} />
+            {showOrganisation && <FormControlLabel label="Show organisation users" control={<Switch checked={draft.hub.users} onChange={(_, users) => patch({ hub: { ...draft.hub, users } })} />} />}
           </Stack>
         </Section>
         <Section id="notifications" title="Notification preferences" description="Control the upcoming-event reminders in your notification centre. Quiet hours use the local time on this device.">
