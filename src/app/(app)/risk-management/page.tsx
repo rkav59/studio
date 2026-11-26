@@ -568,7 +568,7 @@ export default function RiskManagementPage() {
       </CardHeader>
       <CardContent>
           {filteredHazards.length === 0 ? (
-              <p className="text-muted-foreground text-center py-4">{hazardSearchTerm ? "No matching hazards found." : "No hazards logged yet."}</p>
+              <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : <Button onClick={() => router.push("/risk-management/hazards/new")} disabled={!canCreate}>Log a hazard</Button>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">
                   <div className="space-y-3">
@@ -631,7 +631,7 @@ export default function RiskManagementPage() {
         </CardHeader>
         <CardContent>
             {filteredAssessments.length === 0 ? (
-                <p className="text-muted-foreground text-center py-4">{assessmentSearchTerm ? "No matching assessments found." : "No manual risk assessments conducted yet."}</p>
+                <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : <Button onClick={() => router.push("/risk-management/assessments/new")} disabled={!canCreate}>Create assessment</Button>}</div>
             ) : (
                 <ScrollArea className="max-h-[400px] pr-3">
                     <div className="space-y-3">
@@ -694,7 +694,7 @@ export default function RiskManagementPage() {
         </CardHeader>
         <CardContent>
             {riskRegisterEntries.length === 0 ? (
-                <p className="text-muted-foreground text-center py-4">No risks logged in the register yet.</p>
+                <div className="py-4 text-center"><Button onClick={() => router.push("/risk-management/assessments/new")} disabled={!canCreate}>Create a risk assessment</Button></div>
             ) : (
                 <ScrollArea className="max-h-[400px] pr-3">
                     <div className="space-y-3">
