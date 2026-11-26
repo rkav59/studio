@@ -517,9 +517,9 @@ export default function TrainingCompetencePage() {
           </div>
         </CardHeader>
         <CardContent>
-          {courses.length === 0 && <p className="text-center text-muted-foreground py-4">Please add courses to the catalog first to define job role requirements.</p>}
+          {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">(canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)</div>}
           {filteredJobRoleMatrix.length === 0 && courses.length > 0 && (
-            <p className="text-muted-foreground text-center py-4">{jobRoleSearchTerm ? "No matching job roles found." : "No job role requirements defined yet."}</p>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManageCourses ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
           {filteredJobRoleMatrix.length > 0 && (
             <ScrollArea className="max-h-[300px] pr-3">
@@ -581,7 +581,7 @@ export default function TrainingCompetencePage() {
         </CardHeader>
         <CardContent>
           {filteredCourses.length === 0 ? (
-            <p className="text-muted-foreground text-center py-4">{courseSearchTerm ? "No matching courses found." : "No courses defined yet."}</p>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{courseSearchTerm ? <Button variant="outline" onClick={() => setCourseSearchTerm("")}>Clear search</Button> : (canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           ) : (
             <ScrollArea className="max-h-[300px] pr-3">
               <ul className="space-y-3">
@@ -659,9 +659,9 @@ export default function TrainingCompetencePage() {
           </div>
         </CardHeader>
         <CardContent>
-          {courses.length === 0 && <p className="text-center text-muted-foreground py-4">Please add courses to the catalog first to log training records.</p>}
+          {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">(canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)</div>}
           {filteredTrainingRecords.length === 0 && courses.length > 0 && (
-            <p className="text-muted-foreground text-center py-4">{recordSearchTerm ? "No matching records found." : "No training records logged yet."}</p>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{recordSearchTerm ? <Button variant="outline" onClick={() => setRecordSearchTerm("")}>Clear search</Button> : (canManageRecords ? <Button onClick={() => handleOpenNewRecordForm()}>Log training</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
           {filteredTrainingRecords.length > 0 && (
             <ScrollArea className="max-h-[500px] pr-3">
