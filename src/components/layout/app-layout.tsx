@@ -51,6 +51,7 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/checklist-templates", label: "Checklist Templates", icon: ChecklistRtlOutlined },
   ] },
   { label: "OPERATIONS", items: [
+    { href: "/laboratory-safety", label: "Laboratory Safety", icon: HealthAndSafetyOutlined },
     { href: "/contractor-safety", label: "Contractor Safety", icon: ConstructionOutlined },
     { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
     { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
