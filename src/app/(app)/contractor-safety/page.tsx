@@ -437,7 +437,7 @@ export default function ContractorSafetyPage() {
         </CardHeader>
         <CardContent>
             {filteredContractors.length === 0 ? (
-                <p className="text-muted-foreground text-center py-4">{contractorSearchTerm ? "No matching contractors found." : "No contractors registered yet."}</p>
+                <div className="py-4 text-center">{contractorSearchTerm ? <Button variant="outline" onClick={() => setContractorSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor</Button>}</div>
             ) : (
                 <ScrollArea className="max-h-[400px] pr-3">
                     <div className="space-y-3">
@@ -519,9 +519,9 @@ export default function ContractorSafetyPage() {
             </div>
         </CardHeader>
         <CardContent>
-          {contractors.length === 0 && <p className="text-center text-muted-foreground py-4">Please add a contractor first to enable Job Card creation.</p>}
+          {contractors.length === 0 && <div className="py-4 text-center"><Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor first</Button></div>}
           {filteredJobCards.length === 0 && contractors.length > 0 && (
-              <p className="text-muted-foreground text-center py-4">{jobCardSearchTerm ? "No matching job cards found." : "No job cards logged yet."}</p>
+              <div className="py-4 text-center">{jobCardSearchTerm ? <Button variant="outline" onClick={() => setJobCardSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewJobCardForm} disabled={!canManage}>Create job card</Button>}</div>
           )}
           {filteredJobCards.length > 0 && (
               <ScrollArea className="max-h-[400px] pr-3">
@@ -609,9 +609,9 @@ export default function ContractorSafetyPage() {
             </div>
         </CardHeader>
         <CardContent>
-            {contractors.length === 0 && <p className="text-center text-muted-foreground py-4">Please add a contractor first to enable PTW creation.</p>}
+            {contractors.length === 0 && <div className="py-4 text-center"><Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor first</Button></div>}
             {filteredPtws.length === 0 && contractors.length > 0 && (
-                <p className="text-muted-foreground text-center py-4">{ptwSearchTerm ? "No matching PTWs found." : "No Permits to Work logged yet."}</p>
+                <div className="py-4 text-center">{ptwSearchTerm ? <Button variant="outline" onClick={() => setPtwSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewPtwForm} disabled={!canManage}>Create permit to work</Button>}</div>
             )}
             {filteredPtws.length > 0 && (
                 <ScrollArea className="max-h-[400px] pr-3">
