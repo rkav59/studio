@@ -52,6 +52,7 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "OPERATIONS", items: [
     { href: "/laboratory-safety", label: "Laboratory Safety", icon: HealthAndSafetyOutlined },
+    { href: "/crane-hoist-safety", label: "Crane and Hoist Safety", icon: BuildOutlined },
     { href: "/contractor-safety", label: "Contractor Safety", icon: ConstructionOutlined },
     { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
     { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
