@@ -217,7 +217,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         </div>
         {readings.isPending && <p role="status">Loading monitoring records…</p>}
         {readings.isError && <div role="alert" className="space-y-2"><p>Could not load the monitoring register.</p><Button variant="outline" onClick={() => void readings.refetch()}>Retry</Button></div>}
-        {readings.isSuccess && <p role="status" className="text-sm text-muted-foreground">{filtered.length ? `${filtered.length} matching records` : "No monitoring records match these filters."}</p>}
+        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Button variant="outline" onClick={() => window.location.assign("/settings#guide")}>Open guide</Button>}</div>)}
         {filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
           const current = readingStatus(row, today);
           const editable = manager || (profile.role === "she_rep" && row.created_by === profile.id);
