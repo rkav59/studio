@@ -568,7 +568,7 @@ export default function RiskManagementPage() {
       </CardHeader>
       <CardContent>
           {filteredHazards.length === 0 ? (
-              <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : <Button onClick={() => router.push("/risk-management/hazards/new")} disabled={!canCreate}>Log a hazard</Button>}</div>
+              <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">
                   <div className="space-y-3">
@@ -631,7 +631,7 @@ export default function RiskManagementPage() {
         </CardHeader>
         <CardContent>
             {filteredAssessments.length === 0 ? (
-                <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : <Button onClick={() => router.push("/risk-management/assessments/new")} disabled={!canCreate}>Create assessment</Button>}</div>
+                <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create assessment</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
             ) : (
                 <ScrollArea className="max-h-[400px] pr-3">
                     <div className="space-y-3">
@@ -694,7 +694,7 @@ export default function RiskManagementPage() {
         </CardHeader>
         <CardContent>
             {riskRegisterEntries.length === 0 ? (
-                <div className="py-4 text-center"><Button onClick={() => router.push("/risk-management/assessments/new")} disabled={!canCreate}>Create a risk assessment</Button></div>
+                <div className="py-4 text-center">{canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create a risk assessment</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
             ) : (
                 <ScrollArea className="max-h-[400px] pr-3">
                     <div className="space-y-3">
