@@ -618,15 +618,7 @@ export default function SheqAuditPage() {
               </CardHeader>
               <CardContent>
                 {filteredActiveCompletedAudits.length === 0 ? (
-                    <p className="text-muted-foreground text-center py-4">
-                        {activeSearchTerm 
-                            ? "No matching active audits found." 
-                            : completedAuditFilterType === 'All' 
-                                ? "No recent audits completed or closed." 
-                                : `No recent ${completedAuditFilterType} audits completed or closed.`
-                        }
-                    </p>
-                ) : (
+                    <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="#audit-program">Schedule an audit</Link></Button>}</div>             ) : (
                 <ul className="space-y-3">
                   {filteredActiveCompletedAudits.map(audit => (
                     <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between">
@@ -674,9 +666,7 @@ export default function SheqAuditPage() {
                         </div>
 
                         {filteredArchivedAudits.length === 0 ? (
-                            <p className="text-muted-foreground text-center py-4">
-                              {archivedSearchTerm ? "No matching archived audits found." : "No audits have been archived."}
-                            </p>
+                            <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="#audit-program">Open audit programme</Link></Button>}</div>
                         ) : (
                           <ScrollArea className="max-h-[60vh]">
                             <ul className="space-y-3 pr-4">
