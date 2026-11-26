@@ -226,9 +226,9 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
         </Box>
       </Box>
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography fontWeight={700} fontSize={14}>{audits.length ? completed + " of " + audits.length + " complete" : "No audits recorded"}</Typography>
+        <Typography fontWeight={700} fontSize={14}>{audits.length ? completed + " of " + audits.length + " complete" : "Start your audit programme"}</Typography>
         <Typography color="text.secondary" sx={{ fontSize: 12, mt: 0.75 }}>Track completion through your SHEQ audit workspace.</Typography>
-        <Button size="small" component={Link} href="/sheq-audit" endIcon={<ArrowForwardRounded />} sx={{ mt: 1.5, px: 0 }}>Open audits</Button>
+        <Button size="small" component={Link} href="/sheq-audit" endIcon={<ArrowForwardRounded />} sx={{ mt: 1.5, px: 0 }}>{audits.length ? "Open audits" : "Schedule an audit"}</Button>
       </Box>
     </Stack>
   </CardContent></Card>;
@@ -249,11 +249,11 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
       {rows.map(row => <Box component="article" key={row.kpiKey ?? row.name} sx={{ border: "1px solid " + c.border, borderRadius: 2, p: 1.5, bgcolor: c.paper }}>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1} sx={{ mb: 1.25 }}>
           <Typography component="h3" sx={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 700, overflowWrap: "anywhere" }}>{row.name}</Typography>
-          <StatusChip status={row.status} />
+          {row.status === "No target" ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.status === "Not available" ? <Button component={Link} href={row.name.includes("Audit") ? "/sheq-audit" : row.name.includes("Training") ? "/training-competence" : row.name.includes("Incident closure") ? "/risk-management" : "/dashboard/kpi-settings"} size="small">Add source data</Button> : <StatusChip status={row.status} />}
         </Stack>
         <Grid container spacing={1}>
           <Grid item xs={6}><Typography variant="caption" color="text.secondary">Current value</Typography><Typography sx={{ fontSize: 13, fontWeight: 750, overflowWrap: "anywhere" }}>{row.value}</Typography></Grid>
-          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Target</Typography><Typography sx={{ fontSize: 13, fontWeight: 650, overflowWrap: "anywhere" }}>{row.target === null ? "Not set" : row.target + row.unit}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Target</Typography><Typography sx={{ fontSize: 13, fontWeight: 650, overflowWrap: "anywhere" }}>{row.target === null ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.target + row.unit}</Typography></Grid>
         </Grid>
       </Box>)}
     </Stack>
@@ -330,7 +330,7 @@ export default function DashboardPage() {
       makeRow("Incident closure rate", "IncidentClosureRate", "incident_closure_rate"),
       makeRow("Total recordable incident rate", "TRIR", "trir"),
       makeRow("Injury severity rate", "SeverityRate", "severity_rate"),
-      { ...makeRow("Near-miss reports", "NMFR", "near_miss_count"), target: null, status: "No target" },
+      makeRow("Near-miss reports", "NMFR", "near_miss_count"),
       makeRow("Audit completion rate", "AuditCompletion", "audit_completion_rate"),
       makeRow("Audit checklist compliance rate", "AuditComplianceRate", "audit_compliance_rate"),
       makeRow("Training record completion rate", "TrainingCompletion", "training_completion_rate"),
@@ -405,7 +405,7 @@ export default function DashboardPage() {
       </Grid>}
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
         {preferences.dashboardMetrics.map((key, index) => <Grid item xs={12} sm={index === 0 ? 12 : 6} lg={preferences.dashboardMetrics.length === 1 ? 12 : index === 0 ? (preferences.dashboardMetrics.length === 2 ? 8 : 6) : preferences.dashboardMetrics.length === 2 ? 4 : preferences.dashboardMetrics.length === 3 ? 3 : 2} key={key}>
-          {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "No audits in this period"} /> })[key]}
+          {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "Schedule an audit to get started"} /> })[key]}
         </Grid>)}
       </Grid>
       <Grid container spacing={2.5} alignItems="stretch" sx={{ mb: 2.5 }}>
