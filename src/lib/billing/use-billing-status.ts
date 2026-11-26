@@ -34,5 +34,5 @@ export function useBillingStatus() {
 }
 
 export function isIndividualPlan(plan: string | null | undefined) {
-  return plan === "individual_starter" || plan === "individual_pro";
+  return plan === "individual_starter" || plan === "individual_professional";
 }
