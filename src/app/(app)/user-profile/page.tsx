@@ -19,11 +19,15 @@ import { PasswordChangeSection } from '@/components/user-profile/password-change
 import type { UserProfile } from '@/lib/types';
 import { Mail, User as UserIcon, Globe, Shield, HelpCircle, FileText as FileTextIcon, Phone, Fingerprint, Crown } from 'lucide-react';
 import Link from 'next/link';
+import { isIndividualPlan, useBillingStatus } from '@/lib/billing/use-billing-status';
+import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
 
 const USER_PROFILES_COLLECTION = 'userProfiles';
 
 export default function UserProfilePage() {
   const { user, updateUserDisplayName } = useAuth();
+  const billing = useBillingStatus();
+  const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
@@ -142,14 +146,14 @@ export default function UserProfilePage() {
       
       <Card className="shadow-card">
         <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Crown className="h-5 w-5 text-primary"/>Organization & Role</CardTitle>
-            <CardDescription>Your role and organization details.</CardDescription>
+            <CardTitle className="flex items-center gap-2"><Crown className="h-5 w-5 text-primary"/>{showOrganisation ? "Organization & Role" : "Your Role"}</CardTitle>
+            <CardDescription>{showOrganisation ? "Your role and organization details." : "Your account role."}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-            <div className="space-y-1">
+            {showOrganisation && <div className="space-y-1">
                 <Label htmlFor="orgId" className="flex items-center gap-1 text-sm text-muted-foreground"><Fingerprint className="h-4 w-4"/>Organization ID</Label>
                 <Input id="orgId" value={userProfile.organizationId} readOnly disabled className="bg-muted/50 font-mono text-xs"/>
-            </div>
+            </div>}
              <div className="space-y-1">
                 <Label htmlFor="role" className="flex items-center gap-1 text-sm text-muted-foreground"><UserIcon className="h-4 w-4"/>Your Role</Label>
                 <Input id="role" value={userProfile.role.charAt(0).toUpperCase() + userProfile.role.slice(1).replace('_', ' ')} readOnly disabled className="bg-muted/50"/>
