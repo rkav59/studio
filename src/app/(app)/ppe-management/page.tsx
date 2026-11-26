@@ -447,7 +447,7 @@ export default function PpeManagementPage() {
         </CardHeader>
         <CardContent>
           {filteredPpeItems.length === 0 ? (
-            <p className="text-muted-foreground text-center py-4">{inventorySearchTerm ? "No matching items found." : "No PPE items in inventory yet."}</p>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{inventorySearchTerm ? <Button variant="outline" onClick={() => setInventorySearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeItemForm()}>Add PPE item</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           ) : (
             <ScrollArea className="max-h-[400px] pr-3">
               <div className="space-y-3">
@@ -505,7 +505,7 @@ export default function PpeManagementPage() {
         <CardContent>
           {ppeItems.filter(i => (i.status || 'Available') === 'Available').length === 0 && ppeItems.length > 0 && <p className="text-center text-muted-foreground py-4">No PPE items currently marked 'Available' in inventory to log issuances.</p>}
           {filteredPpeIssuances.length === 0 && ppeItems.length > 0 && (
-            <p className="text-muted-foreground text-center py-4">{issuanceSearchTerm ? "No matching issuances found." : "No PPE issuances logged yet."}</p>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{issuanceSearchTerm ? <Button variant="outline" onClick={() => setIssuanceSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeIssuanceForm()}>Log issuance</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           )}
           {filteredPpeIssuances.length > 0 && (
             <ScrollArea className="max-h-[400px] pr-3">
@@ -552,9 +552,9 @@ export default function PpeManagementPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {ppeItems.length === 0 && <p className="text-center text-muted-foreground py-4">Add PPE items to inventory first to log inspections.</p>}
+          {ppeItems.length === 0 && <div className="py-4 text-center"><Button onClick={() => handleOpenNewPpeItemForm()} disabled={!canManage}>Add PPE item first</Button></div>}
           {filteredPpeInspections.length === 0 && ppeItems.length > 0 && (
-            <p className="text-muted-foreground text-center py-4">{inspectionSearchTerm ? "No matching inspections found." : "No PPE inspections logged yet."}</p>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{inspectionSearchTerm ? <Button variant="outline" onClick={() => setInspectionSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeInspectionForm()}>Log inspection</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           )}
           {filteredPpeInspections.length > 0 && (
             <ScrollArea className="max-h-[400px] pr-3">
@@ -608,9 +608,9 @@ export default function PpeManagementPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {ppeItems.length === 0 && <p className="text-center text-muted-foreground py-4">Add PPE items to inventory first to define job role requirements.</p>}
+          {ppeItems.length === 0 && <div className="py-4 text-center"><Button onClick={() => handleOpenNewPpeItemForm()} disabled={!canManage}>Add PPE item first</Button></div>}
           {filteredJobRoleMatrix.length === 0 && ppeItems.length > 0 && (
-            <p className="text-muted-foreground text-center py-4">{jobRoleSearchTerm ? "No matching job roles found." : "No job role PPE requirements defined yet."}</p>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           )}
           {filteredJobRoleMatrix.length > 0 && (
             <ScrollArea className="max-h-[400px] pr-3">
