@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useAuth } from "@/contexts/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
@@ -27,7 +28,8 @@ const fmtDate = (value: string | null) => value
   : "Not available";
 
 export default function BillingPage() {
-  const { user, isAuthenticating } = useAuth();
+  const { user, userProfile, isAuthenticating } = useAuth();
+  const queryClient = useQueryClient();
   const [billing, setBilling] = useState<BillingStatus | null>(null);
   const [loading, setLoading] = useState(true);
   const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
@@ -56,6 +58,7 @@ export default function BillingPage() {
     try {
       const result = await requestWithAuth("/api/billing/status");
       setBilling(result);
+      if (user?.uid && userProfile?.organizationId) queryClient.setQueryData(["billing-status", user.uid, userProfile.organizationId], result);
     } catch (e) {
       setError((e as Error).message);
     } finally {
