@@ -1,0 +1,71 @@
+"use client";
+
+import { useState, type FormEvent } from "react";
+import Link from "next/link";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/auth-context";
+import { db } from "@/lib/supabase/client";
+import { addDoc, collection, getDocs, query, where, Timestamp, updateDoc, doc } from "@/lib/supabase/records";
+
+const topics = {
+  "Chemical hazards": "Review labels, safety data sheets, storage compatibility and ventilation checks.",
+  "Biological exposure": "Review access, exposure reporting, sharps disposal and containment equipment inspection records.",
+  "Physical hazards": "Review noise, radiation, repetitive tasks and workstation layout.",
+  "Laboratory equipment": "Review inspection and maintenance records for centrifuges, sterilizers, gas cylinders and cryogenic equipment.",
+  "Fire and electrical safety": "Check emergency arrangements, energy isolation, electrical defects and escape routes.",
+  "Housekeeping": "Check walking surfaces, spill reporting and waste collection arrangements."
+};
+type Finding = { id: string; location: string; hazardDescription: string; labControl: string; labOwner: string; labDue: string; labEvidence?: string };
+const register = "manualHazards";
+const field = "block w-full rounded-md border bg-background p-2";
+export default function LaboratorySafety() {
+  const { user } = useAuth();
+  const cache = useQueryClient();
+  const key = ["laboratorySafety", user?.uid];
+  const [topic, setTopic] = useState<keyof typeof topics>("Chemical hazards");
+  const findings = useQuery({ queryKey: key, enabled: !!user, queryFn: async () => {
+    const snapshot = await getDocs(query(collection(db, register), where("userId", "==", user!.uid)));
+    return snapshot.docs.filter(row => row.data().module === "laboratory-safety").map(row => ({ ...row.data(), id: row.id } as Finding));
+  }});
+  const refresh = async () => {
+    await cache.invalidateQueries({queryKey:key});
+    await cache.invalidateQueries({queryKey:[register]});
+  };
+  const save = useMutation({ mutationFn: async (form: HTMLFormElement) => {
+    if (!user) throw new Error("Sign in to save a finding.");
+    const data = new FormData(form);
+    const value = (name:string) => String(data.get(name) ?? "").trim();
+    if (["location","finding","control","owner","due"].some(name => !value(name))) throw new Error("Complete the finding and corrective action.");
+    await addDoc(collection(db, register), { module:"laboratory-safety", userId:user.uid, activityDescription:"Laboratory inspection – " + topic, hazardDescription:value("finding"), location:value("location"), dateIdentified:Timestamp.fromDate(new Date()), identifiedBy:user.displayName || user.uid, labControl:value("level") + " – " + value("control"), labOwner:value("owner"), labDue:value("due"), localReference:value("reference") });
+    form.reset();
+  }, onSuccess:refresh });
+  const close = useMutation({mutationFn:async ({id,evidence}:{id:string;evidence:string}) => {
+    if (!evidence.trim()) throw new Error("Enter verification evidence.");
+    await updateDoc(doc(db,register,id),{labEvidence:evidence.trim()});
+  },onSuccess:refresh});
+  function submit(event:FormEvent<HTMLFormElement>) { event.preventDefault(); save.mutate(event.currentTarget); }
+  return <main className="mx-auto max-w-4xl space-y-6">
+    <h1 className="text-2xl font-semibold">Laboratory Safety</h1>
+    <form onSubmit={submit} className="grid gap-4 rounded-xl border bg-card p-5">
+      <h2 className="text-lg font-semibold">Record an inspection finding</h2>
+      <label>Hazard category<select className={field} value={topic} onChange={e=>setTopic(e.target.value as keyof typeof topics)}>{Object.keys(topics).map(t=><option key={t}>{t}</option>)}</select></label>
+      <p>{topics[topic]}</p>
+      <label>Laboratory or work area<input className={field} required name="location" maxLength={200}/></label>
+      <label>Observed hazard<textarea className={field} required name="finding" maxLength={1000}/></label>
+      <label>Control level<select className={field} name="level">{["Elimination","Substitution","Engineering controls","Administrative controls","Personal protective equipment"].map(l=><option key={l}>{l}</option>)}</select></label>
+      <label>Corrective action<textarea className={field} required name="control" maxLength={1000}/></label>
+      <label>Responsible person<input className={field} required name="owner"/></label>
+      <label>Due date<input className={field} type="date" required name="due"/></label>
+      <label>Applicable local requirement or site procedure (optional)<input className={field} name="reference"/></label>
+      <button className="rounded-md bg-blue-700 p-2 text-white" disabled={!user || save.isPending}>Save finding</button>
+      {save.isError && <p role="alert">{save.error.message}</p>}
+    </form>
+    <section className="space-y-3"><h2 className="text-lg font-semibold">My laboratory findings</h2>
+      {findings.isLoading && <p>Loading findings…</p>}{findings.isError && <button onClick={()=>findings.refetch()}>Retry loading findings</button>}
+      {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} · {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.hazardDescription}</p><p>{f.labControl}</p><p>{f.labOwner} · Due {f.labDue}</p>
+      {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><button className="p-2 text-blue-700" disabled={close.isPending}>Verify and close</button></form>}</article>)}
+      {close.isError && <p role="alert">{close.error.message}</p>}</section>
+    <Link className="text-blue-700" href="/risk-management/incidents/new">Report a laboratory incident</Link>
+    <p className="text-sm text-muted-foreground">Inspection topics adapted from OSHA Laboratory Safety Guidance (2011). Record the requirements applicable to your site.</p>
+  </main>;
+}
