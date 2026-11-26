@@ -435,7 +435,7 @@ export default function SheMeetingsPage() {
           </CardHeader>
           <CardContent>
             {upcomingMeetings.length === 0 ? (
-              <p className="text-muted-foreground text-center py-4">No meetings scheduled in the next {UPCOMING_MEETING_DAYS_THRESHOLD} days.</p>
+              <div className="py-4 text-center"><Button onClick={handleOpenNewMeetingForm} disabled={!canCreate}>Schedule a meeting</Button></div>
             ) : (
               <ScrollArea className="max-h-[300px] pr-3">
                 <ul className="space-y-3">
@@ -670,9 +670,7 @@ export default function SheMeetingsPage() {
         </CardHeader>
         <CardContent>
           {filteredMeetings.length === 0 ? (
-            <p className="text-muted-foreground text-center py-4">
-              {meetingSearchTerm ? "No matching meetings found." : "No SHE meetings logged yet."}
-            </p>
+            <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewMeetingForm} disabled={!canCreate}>Schedule a meeting</Button>}</div>
           ) : (
             <ScrollArea className="max-h-[400px] pr-3">
               <div className="space-y-3">
