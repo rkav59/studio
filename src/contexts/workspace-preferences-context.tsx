@@ -8,7 +8,7 @@ import { defaultPreferences, preferenceSchema, type WorkspacePreferences } from 
 
 type PreferencesContext = {
   preferences: WorkspacePreferences; isLoading: boolean; error: Error | null;
-  save: (value: WorkspacePreferences) => Promise<void>; isSaving: boolean; reload: () => void;
+  save: (value: WorkspacePreferences) => Promise<void>; isSaving: boolean; reload: () => void; needsWorkspaceSetup: boolean;
 };
 const Context = createContext<PreferencesContext | null>(null);
 export function WorkspacePreferencesProvider({ children }: { children: ReactNode }) {
@@ -21,7 +21,7 @@ export function WorkspacePreferencesProvider({ children }: { children: ReactNode
     queryFn: async () => {
       const { data, error } = await getSupabase().from("user_preferences").select("preferences").eq("user_id", user!.uid).eq("organization_id", organizationId!).maybeSingle();
       if (error) throw error;
-      return preferenceSchema.parse(data?.preferences ?? {});
+      return { preferences: preferenceSchema.parse(data?.preferences ?? {}), exists: !!data };
     },
   });
   const mutation = useMutation({
@@ -30,10 +30,10 @@ export function WorkspacePreferencesProvider({ children }: { children: ReactNode
       const preferences = preferenceSchema.parse(value);
       const { error } = await getSupabase().from("user_preferences").upsert({ user_id: user.uid, organization_id: organizationId, preferences }, { onConflict: "user_id,organization_id" });
       if (error) throw error;
-      client.setQueryData(key, preferences);
+      client.setQueryData(key, { preferences, exists: true });
     },
   });
-  const preferences = query.data ?? defaultPreferences;
+  const preferences = query.data?.preferences ?? defaultPreferences;
   useEffect(() => {
     if (!user) return;
     const root = document.documentElement;
@@ -42,7 +42,7 @@ export function WorkspacePreferencesProvider({ children }: { children: ReactNode
     root.dataset.workspaceMotion = preferences.display.reducedMotion ? "reduced" : "system";
     return () => { delete root.dataset.workspaceText; delete root.dataset.workspaceDensity; delete root.dataset.workspaceMotion; };
   }, [user, preferences.display.textSize, preferences.display.density, preferences.display.reducedMotion]);
-  return <Context.Provider value={{ preferences, isLoading: !!user && (isLoadingProfile || query.isLoading), error: query.error, save: mutation.mutateAsync, isSaving: mutation.isPending, reload: () => { void query.refetch(); } }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ preferences, isLoading: !!user && (isLoadingProfile || query.isLoading), error: query.error, save: mutation.mutateAsync, isSaving: mutation.isPending, reload: () => { void query.refetch(); }, needsWorkspaceSetup: query.data?.exists === false }}>{children}</Context.Provider>;
 }
 export function useWorkspacePreferences() {
   const value = useContext(Context);
