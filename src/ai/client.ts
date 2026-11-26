@@ -1,4 +1,5 @@
 "use client";
+import { askMimo as askMimoAction } from './flows/mimo';
 import { reviewAiDraft } from '@/components/ai-recommendations/draft-review';
 import { getSupabase } from "@/lib/supabase/client";
 import { analyzeSheqAuditData as analyzeSheqAuditDataAction } from './flows/analyze-audit-data-flow';
@@ -42,3 +43,5 @@ export const generateSheReport = (input: Parameters<typeof generateSheReportActi
 export const identifyHazards = (input: Parameters<typeof identifyHazardsAction>[0]) => draft(identifyHazardsAction, input);
 export const suggestRootCause = (input: Parameters<typeof suggestRootCauseAction>[0]) => draft(suggestRootCauseAction, input);
 export const vetContractor = (input: Parameters<typeof vetContractorAction>[0]) => draft(vetContractorAction, input);
+
+export const askMimo = (request: string) => draft(askMimoAction, { request });
