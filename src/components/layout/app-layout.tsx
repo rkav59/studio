@@ -86,7 +86,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
     if (activeGroup) setOpenGroups(previous => ({ ...previous, [activeGroup.label]: true }));
   }, [currentPath]);
   const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
-  const navGroups = [{ label: "FAVOURITES", items: favourites }, ...groups];
+  const navGroups = [{ label: "QUICK ACCESS", items: favourites }, ...groups];
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
       <SheiqproLogo className="h-9 w-9 text-primary" />
@@ -95,8 +95,8 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
         const items = group.items.filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
-        if (!items.length && group.label !== "FAVOURITES") return null;
-        const isFavourite = group.label === "FAVOURITES";
+        if (!items.length && group.label !== "QUICK ACCESS") return null;
+        const isFavourite = group.label === "QUICK ACCESS";
         const expanded = isFavourite || !!openGroups[group.label];
         const listId = `sidebar-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         return <Box key={group.label} sx={{ mb: 1.5, "@media (max-height: 720px)": { mb: 0.5 } }}>
@@ -109,7 +109,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
                 {expanded ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
               </ListItemButton>}
           <Collapse in={expanded} unmountOnExit={!isFavourite}>
-          {isFavourite && !items.length && <Typography sx={{ px: 1.5, py: 0.5, color: "text.secondary", fontSize: 12 }}>No favourites yet</Typography>}
+          {isFavourite && !items.length && <Typography sx={{ px: 1.5, py: 0.5, color: "text.secondary", fontSize: 12 }}>Add pages in Settings for quick access</Typography>}
           <List id={listId} disablePadding sx={{ display: "grid", gap: 0.15 }}>
             {items.map(item => {
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
