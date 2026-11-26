@@ -50,7 +50,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
       <Stack spacing={3}>
         <Section id="workspace" title="My workspace" description="Choose where you start and keep your most-used pages close.">
           <TextField select fullWidth label="Default landing page" value={draft.landingPage} onChange={e => patch({ landingPage: e.target.value })} sx={{ mb: 2 }}>{workspacePages.map(([path, label]) => <MenuItem key={path} value={path}>{label}</MenuItem>)}</TextField>
-          <Typography component="h3" fontWeight={700} fontSize={14}>Favourite pages (up to six)</Typography>
+          <Typography component="h3" fontWeight={700} fontSize={14}>Quick Access pages (up to six)</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, mt: 1 }}>{workspacePages.map(([path, label]) => <FormControlLabel key={path} sx={{ minWidth: 0, "& .MuiFormControlLabel-label": { overflowWrap: "anywhere" } }} label={label} control={<Checkbox checked={draft.favourites.includes(path)} disabled={!draft.favourites.includes(path) && draft.favourites.length >= 6} onChange={() => patch({ favourites: toggle(draft.favourites, path) })} />} />)}</Box>
           <Divider sx={{ my: 2 }} /><Typography component="h3" fontWeight={700} fontSize={14}>Dashboard cards</Typography>
           <Typography variant="body2" color="text.secondary">Keep at least one card. The first selected KPI is highlighted and given more space; use the arrows to set the priority.</Typography>
