@@ -68,7 +68,7 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
   // If authenticated and not on welcome page, render the actual app layout and children
   return (
     <AppLayoutInternal userProfile={userProfile}>
-      {BILLING_ENABLED ? <BillingGate>{children}</BillingGate> : children}
+      {BILLING_ENABLED && pathname !== "/workspace" && pathname !== "/settings" ? <BillingGate>{children}</BillingGate> : children}
     </AppLayoutInternal>
   );
 }
