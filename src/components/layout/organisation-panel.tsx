@@ -52,12 +52,12 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
           </Button>
         </Box>
         <Box>
-          <Typography component="h4" variant="subtitle2" sx={{ mb: 0.5 }}><StarBorderRounded sx={{ fontSize: 17, verticalAlign: "middle", mr: 0.5 }} />Favourite pages</Typography>
+          <Typography component="h4" variant="subtitle2" sx={{ mb: 0.5 }}><StarBorderRounded sx={{ fontSize: 17, verticalAlign: "middle", mr: 0.5 }} />Quick Access</Typography>
           {preferences.favourites.length ? <Stack spacing={0.5}>{preferences.favourites.map(path =>
             <Button key={path} component={Link} href={path} onClick={onNavigate} fullWidth sx={{ justifyContent: "flex-start", minHeight: 44 }}>
               {workspacePages.find(([page]) => page === path)?.[1] || path}
             </Button>
-          )}</Stack> : <Typography variant="body2" color="text.secondary">Pin pages in Settings to access them here.</Typography>}
+          )}</Stack> : <Typography variant="body2" color="text.secondary">Add pages in Settings for quick access.</Typography>}
         </Box>
         <Button component={Link} href="/settings#workspace" onClick={onNavigate} size="small" sx={{ alignSelf: "flex-start", minHeight: 44 }}>Customize my workspace</Button>
       </Stack>
