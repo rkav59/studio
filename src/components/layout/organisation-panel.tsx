@@ -9,6 +9,8 @@ import { BusinessOutlined, GroupsOutlined, PersonOutline, StarBorderRounded } fr
 import { useAuth } from "@/contexts/auth-context";
 import type { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 import { workspacePages } from "@/lib/workspace-preferences";
+import { isIndividualPlan, useBillingStatus } from "@/lib/billing/use-billing-status";
+import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 
 const wrap = { overflowWrap: "anywhere" } as const;
 function SectionTitle({ children }: { children: React.ReactNode }) {
@@ -19,17 +21,20 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
   const { user, userProfile } = useAuth();
   const [filter, setFilter] = useState("");
   const { preferences } = useWorkspacePreferences();
+  const billing = useBillingStatus();
+  const individual = isIndividualPlan(billing.data?.plan);
+  const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !individual);
   const organization = useOrganisationBranding();
   const members = (presence.data ?? []).filter(m => m.display_name.toLowerCase().includes(filter.toLowerCase()))
     .sort((a, b) => Number(b.online) - Number(a.online) || a.display_name.localeCompare(b.display_name));
 
   return <Stack spacing={2.5} sx={{ p: 2.5, minWidth: 0, ...wrap }}>
     <Box>
-      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}><BusinessOutlined color="primary" /><Typography component="h2" fontWeight={800} fontSize={17}>Organisation hub</Typography></Stack>
-      {organization.isPending ? <Skeleton height={48} /> : organization.isError ? <Alert severity="warning">Organisation details unavailable.</Alert> : <>
+      <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}><BusinessOutlined color="primary" /><Typography component="h2" fontWeight={800} fontSize={17}>{showOrganisation ? "Organisation hub" : "My hub"}</Typography></Stack>
+      {showOrganisation && (organization.isPending ? <Skeleton height={48} /> : organization.isError ? <Alert severity="warning">Organisation details unavailable.</Alert> : <>
         <Stack direction="row" spacing={1.5} alignItems="center">{organization.data?.logo_data_uri && <Avatar variant="rounded" src={organization.data.logo_data_uri} alt="Organisation logo" sx={{ flexShrink: 0, "& img": { objectFit: "contain" } }} />}<Typography fontWeight={750}>{organization.data?.name}</Typography></Stack>
         {organization.data?.tagline && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{organization.data.tagline}</Typography>}
-      </>}
+      </>)}
     </Box>
     {preferences.hub.workspace && <><Divider />
     <Box component="section" aria-label="My workspace">
@@ -38,7 +43,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
         <Box sx={{ p: 1.5, border: 1, borderColor: "divider", borderRadius: 2 }}>
           <Typography fontWeight={700} sx={{ overflowWrap: "anywhere" }}>{user?.displayName || user?.email || "Your account"}</Typography>
           <Typography variant="body2" color="text.secondary">Role: {userProfile?.role?.replaceAll("_", " ") || "Loading"}</Typography>
-          <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>Organisation: {organization.data?.name || "Unavailable"}</Typography>
+          {showOrganisation && <Typography variant="body2" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>Organisation: {organization.data?.name || "Unavailable"}</Typography>}
         </Box>
         <Box>
           <Typography variant="caption" color="text.secondary">Your starting page</Typography>
@@ -57,7 +62,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
         <Button component={Link} href="/settings#workspace" onClick={onNavigate} size="small" sx={{ alignSelf: "flex-start", minHeight: 44 }}>Customize my workspace</Button>
       </Stack>
     </Box></>}
-    {preferences.hub.users && <><Divider />
+    {showOrganisation && preferences.hub.users && <><Divider />
     <Box component="section" aria-label="Organisation members">
       <SectionTitle><GroupsOutlined sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />Organisation users</SectionTitle>
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1.5 }}>
