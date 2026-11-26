@@ -24,8 +24,8 @@ import { GenerateReportButton } from "@/components/layout/generate-report-button
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 
-import { OrganisationPanel } from "@/components/layout/organisation-panel";
-import { RecommendationGenerator } from "@/components/ai-recommendations/recommendation-generator";
+import { Mimo } from "@/components/layout/mimo";
+
 import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
@@ -171,10 +171,10 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
-  const [assistantOpen, setAssistantOpen] = useState(false);
+
   const billing = useBillingStatus();
   const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
-  const presence = useWorkspacePresence(user?.uid, showOrganisation ? userProfile?.organizationId : undefined);
+  useWorkspacePresence(user?.uid, showOrganisation ? userProfile?.organizationId : undefined);
   const { preferences, save, isSaving, isLoading, error: preferencesError } = useWorkspacePreferences();
   const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
   const guideStampRef = useRef<string | null>(null);
@@ -225,7 +225,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           </Box>
           <GlobalSearch pages={nav} />
           <NotificationCentre />
-          <Tooltip title="Workspace hub"><IconButton aria-label="Open workspace hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>
+          <Tooltip title="Mimo"><IconButton aria-label="Open Mimo" aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-assistant" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
             <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
@@ -244,10 +244,13 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
       </Box>
     </Box>
     <Drawer anchor="right" variant="temporary" open={hubOpen} onClose={() => setHubOpen(false)}
-      PaperProps={{ id: "organisation-hub", component: "aside", "aria-label": "Workspace hub" }}
-      sx={{ "& .MuiDrawer-paper": { width: assistantOpen ? 520 : preferences.hub.width, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}><Button onClick={() => setAssistantOpen(open => !open)} size="small" startIcon={<AutoAwesomeOutlined />}>{assistantOpen ? "Back to workspace hub" : "AI Assistant"}</Button><IconButton aria-label="Close workspace hub" onClick={() => setHubOpen(false)} sx={{ minHeight: 44, minWidth: 44 }}><CloseRounded /></IconButton></Box>
-      {hubOpen && (assistantOpen ? <Box component="section" aria-label="AI Assistant" sx={{ px: 2, pb: 3, pt: 1, overflowY: "auto" }}><Typography component="h2" variant="h6" sx={{ mb: 1 }}>AI Assistant</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Share incident and inspection summaries to generate safety recommendations.</Typography><RecommendationGenerator /></Box> : <OrganisationPanel presence={presence} onNavigate={() => setHubOpen(false)} />)}
+      PaperProps={{ id: "mimo-assistant", component: "aside", "aria-label": "Mimo" }}
+      sx={{ "& .MuiDrawer-paper": { width: 600, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}>
+        <Typography fontWeight={700}>Mimo</Typography>
+        <IconButton aria-label="Close Mimo" onClick={() => setHubOpen(false)}><CloseRounded /></IconButton>
+      </Box>
+      {hubOpen && <Mimo name={user?.displayName} />}
     </Drawer>
   </Box>;
 }
