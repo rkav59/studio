@@ -241,6 +241,24 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
   button, input, textarea, select {
     font-family: inherit;
   }
+  /* Native selects retain platform keyboard and screen-reader behavior. */
+  select:not([multiple]) {
+    min-height: 44px;
+    border-radius: 12px;
+    border-color: hsl(var(--border));
+    background-color: hsl(var(--card));
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+    cursor: pointer;
+  }
+  select:not([multiple]):focus-visible {
+    outline: 2px solid #2563EB;
+    outline-offset: 2px;
+  }
+  select option:checked {
+    background-color: #EFF6FF;
+    color: #1E3A8A;
+    font-weight: 600;
+  }
   input[type="date"], input[type="datetime-local"], input[type="time"] {
     min-width: 0;
     max-width: 100%;

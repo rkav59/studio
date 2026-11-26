@@ -45,7 +45,7 @@ export function Combobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="w-full justify-between font-normal"
+          className="min-h-11 w-full justify-between rounded-xl border-slate-200 bg-white font-normal shadow-sm"
         >
           {value
             ? options.find((option) => option.value === value)?.label
@@ -53,7 +53,7 @@ export function Combobox({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+      <PopoverContent className="w-[--radix-popover-trigger-width] rounded-xl border-slate-200 p-1 shadow-xl">
         <Command label={searchLabel}>
           <CommandInput placeholder={searchPlaceholder} aria-label={searchLabel} />
           <CommandEmpty>No option found.</CommandEmpty>
@@ -63,6 +63,7 @@ export function Combobox({
                 <CommandItem
                   key={option.value}
                   value={option.value}
+                  className={cn(value === option.value && "bg-blue-50 font-semibold text-blue-900")}
                   onSelect={(currentValue) => {
                     onChange(currentValue === value ? "" : currentValue)
                     setOpen(false)
@@ -70,7 +71,7 @@ export function Combobox({
                 >
                   <Check
                     className={cn(
-                      "mr-2 h-4 w-4",
+                      "order-last ml-auto h-4 w-4 text-blue-700",
                       value === option.value ? "opacity-100" : "opacity-0"
                     )}
                   />
