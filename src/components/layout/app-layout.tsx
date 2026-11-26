@@ -25,6 +25,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 
 import { OrganisationPanel } from "@/components/layout/organisation-panel";
+import { RecommendationGenerator } from "@/components/ai-recommendations/recommendation-generator";
 import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
@@ -170,6 +171,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
   const billing = useBillingStatus();
   const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
   const presence = useWorkspacePresence(user?.uid, showOrganisation ? userProfile?.organizationId : undefined);
@@ -243,9 +245,9 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     </Box>
     <Drawer anchor="right" variant="temporary" open={hubOpen} onClose={() => setHubOpen(false)}
       PaperProps={{ id: "organisation-hub", component: "aside", "aria-label": "Workspace hub" }}
-      sx={{ "& .MuiDrawer-paper": { width: preferences.hub.width, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 1, pt: 1 }}><Button component={Link} href="/settings#hub" onClick={() => setHubOpen(false)} size="small">Hub settings</Button><IconButton aria-label="Close workspace hub" onClick={() => setHubOpen(false)} sx={{ minHeight: 44, minWidth: 44 }}><CloseRounded /></IconButton></Box>
-      {hubOpen && <OrganisationPanel presence={presence} onNavigate={() => setHubOpen(false)} />}
+      sx={{ "& .MuiDrawer-paper": { width: assistantOpen ? 520 : preferences.hub.width, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}><Button onClick={() => setAssistantOpen(open => !open)} size="small" startIcon={<AutoAwesomeOutlined />}>{assistantOpen ? "Back to workspace hub" : "AI Assistant"}</Button><IconButton aria-label="Close workspace hub" onClick={() => setHubOpen(false)} sx={{ minHeight: 44, minWidth: 44 }}><CloseRounded /></IconButton></Box>
+      {hubOpen && (assistantOpen ? <Box component="section" aria-label="AI Assistant" sx={{ px: 2, pb: 3, pt: 1, overflowY: "auto" }}><Typography component="h2" variant="h6" sx={{ mb: 1 }}>AI Assistant</Typography><Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>Share incident and inspection summaries to generate safety recommendations.</Typography><RecommendationGenerator /></Box> : <OrganisationPanel presence={presence} onNavigate={() => setHubOpen(false)} />)}
     </Drawer>
   </Box>;
 }
