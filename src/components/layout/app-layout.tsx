@@ -6,7 +6,7 @@ import Link from "next/link";
 import {
   AppBar, Avatar, Box, Breadcrumbs, Button, Collapse, Divider, Drawer, IconButton,
   List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Tooltip,
-  Typography, useMediaQuery,
+  Typography,
 } from "@mui/material";
 import {
   AutoAwesomeOutlined, ConstructionOutlined,
@@ -33,6 +33,8 @@ import { NotificationCentre } from "@/components/layout/notification-centre";
 import { GuideMode } from "@/components/layout/guide-mode";
 import { OfflineIncidentStatus } from "@/components/layout/offline-incident-status";
 import { GlobalSearch } from "@/components/layout/global-search";
+import { isIndividualPlan, useBillingStatus } from "@/lib/billing/use-billing-status";
+import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 
 const width = 264;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
@@ -72,6 +74,8 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
 }) {
   const { preferences } = useWorkspacePreferences();
   const branding = useOrganisationBranding();
+  const billing = useBillingStatus();
+  const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(groups.map(group => [group.label,
       group.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/"))]))
@@ -86,11 +90,11 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
       <SheiqproLogo className="h-9 w-9 text-primary" />
-      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{branding.data?.name || "Safety intelligence"}</Typography></Box>
+      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
     </Box>
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
-        const items = group.items.filter(i => !i.adminOnly || userProfile?.role === "admin");
+        const items = group.items.filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
         if (!items.length && group.label !== "FAVOURITES") return null;
         const isFavourite = group.label === "FAVOURITES";
         const expanded = isFavourite || !!openGroups[group.label];
@@ -141,7 +145,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>{userName}</Typography>
           <Typography noWrap sx={{ fontSize: 10.5, color: "text.secondary" }}>
-            {branding.data?.name || "Workspace"}
+            {showOrganisation ? (branding.data?.name || "Workspace") : "Personal workspace"}
           </Typography>
         </Box>
       </Box>
@@ -166,12 +170,11 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [hubOpen, setHubOpen] = useState(false);
-  const presence = useWorkspacePresence(user?.uid, userProfile?.organizationId);
+  const billing = useBillingStatus();
+  const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
+  const presence = useWorkspacePresence(user?.uid, showOrganisation ? userProfile?.organizationId : undefined);
   const { preferences, save, isSaving, isLoading, error: preferencesError } = useWorkspacePreferences();
-  const desktopHub = useMediaQuery("(min-width:1440px)");
-  const [hubCollapsed, setHubCollapsed] = useState(false);
-  const fixedHub = desktopHub && preferences.hub.pinned && !hubCollapsed;
-  const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || userProfile?.role === "admin");
+  const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
   const guideStampRef = useRef<string | null>(null);
   useEffect(() => {
     if (isLoading || preferencesError || !user?.lastSignInAt || preferences.guide.firstSignInAt || guideStampRef.current === user.lastSignInAt) return;
@@ -208,7 +211,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         {contents(() => {})}
       </Drawer>
     </Box>
-    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", "@media (min-width:1440px)": { mr: fixedHub ? `${preferences.hub.width}px` : 0 } }}>
+    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
       <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
@@ -220,7 +223,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           </Box>
           <GlobalSearch pages={nav} />
           <NotificationCentre />
-          {!fixedHub && <Tooltip title="Organisation hub"><IconButton aria-label="Open organisation hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => { if (desktopHub && preferences.hub.pinned) setHubCollapsed(false); else setHubOpen(true); }} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>}
+          <Tooltip title="Workspace hub"><IconButton aria-label="Open workspace hub" aria-expanded={hubOpen} aria-controls={hubOpen ? "organisation-hub" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><GroupsOutlined /></IconButton></Tooltip>
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
             <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
@@ -238,11 +241,11 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         </Box>
       </Box>
     </Box>
-    <Drawer anchor="right" variant={fixedHub ? "permanent" : "temporary"} open={fixedHub || hubOpen} onClose={() => setHubOpen(false)}
-      PaperProps={{ id: "organisation-hub", component: "aside", "aria-label": "Organisation hub" }}
-      sx={{ "& .MuiDrawer-paper": { width: preferences.hub.width, maxWidth: "100vw", boxSizing: "border-box", height: "100dvh", borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 1, pt: 1 }}><Button component={Link} href="/settings#hub" onClick={() => setHubOpen(false)} size="small">Hub settings</Button><IconButton aria-label={fixedHub ? "Collapse organisation hub" : "Close organisation hub"} onClick={() => { setHubOpen(false); if (fixedHub) setHubCollapsed(true); }} sx={{ minHeight: 44, minWidth: 44 }}>{fixedHub ? <ChevronRightRounded /> : <CloseRounded />}</IconButton></Box>
-      {(fixedHub || hubOpen) && <OrganisationPanel presence={presence} onNavigate={() => setHubOpen(false)} />}
+    <Drawer anchor="right" variant="temporary" open={hubOpen} onClose={() => setHubOpen(false)}
+      PaperProps={{ id: "organisation-hub", component: "aside", "aria-label": "Workspace hub" }}
+      sx={{ "& .MuiDrawer-paper": { width: preferences.hub.width, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
+      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 1, pt: 1 }}><Button component={Link} href="/settings#hub" onClick={() => setHubOpen(false)} size="small">Hub settings</Button><IconButton aria-label="Close workspace hub" onClick={() => setHubOpen(false)} sx={{ minHeight: 44, minWidth: 44 }}><CloseRounded /></IconButton></Box>
+      {hubOpen && <OrganisationPanel presence={presence} onNavigate={() => setHubOpen(false)} />}
     </Drawer>
   </Box>;
 }
