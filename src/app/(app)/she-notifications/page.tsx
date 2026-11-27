@@ -129,7 +129,7 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
             {publish.isError && <p role="alert" className="text-sm text-destructive">{noticeError(publish.error, "Could not publish this notice.")}</p>}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" className={touchButton} disabled={publish.isPending} loading={publish.isPending} done={publish.isSuccess}>{publish.isPending ? "Publishing…" : "Publish notice"}</Button>
-              <Button type="button" variant="outline" className={touchButton} disabled={publish.isPending} onClick={() => {
+              <Button type="button" variant="outline" className={touchButton} disabled={publish.isPending} onClick={() = loading={publish.isPending} done={publish.isSuccess}> {
                 setComposing(false);
                 requestAnimationFrame(() => composeButton.current?.focus());
               }}>Cancel</Button>
@@ -175,11 +175,11 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
                   ? <div className="space-y-2">
                     <p className="text-sm">Archive this notice and remove it from the organisation feed?</p>
                     <div className="flex flex-wrap gap-2">
-                      <Button variant="destructive" className={touchButton} disabled={archive.isPending} onClick={() => archive.mutate(notice.id)}>Confirm archive</Button>
-                      <Button variant="outline" className={touchButton} disabled={archive.isPending} onClick={() => setConfirmArchive(null)}>Cancel archive</Button>
+                      <Button variant="destructive" className={touchButton} disabled={archive.isPending} onClick={() = loading={archive.isPending} done={archive.isSuccess}> archive.mutate(notice.id)}>Confirm archive</Button>
+                      <Button variant="outline" className={touchButton} disabled={archive.isPending} onClick={() = loading={archive.isPending} done={archive.isSuccess}> setConfirmArchive(null)}>Cancel archive</Button>
                     </div>
                   </div>
-                  : <Button variant="outline" className={touchButton} disabled={archive.isPending} onClick={() => {
+                  : <Button variant="outline" className={touchButton} disabled={archive.isPending} onClick={() = loading={archive.isPending} done={archive.isSuccess}> {
                     setStatus("");
                     archive.reset();
                     setConfirmArchive(notice.id);
