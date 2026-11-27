@@ -116,8 +116,13 @@ const restricted = (role: UserRole, section: string, href: string): Guide => ({
   ],
 });
 
-export function guideForPath(pathname: string, role: UserRole): Guide {
-  if (pathname === "/dashboard") return dashboard[role];
+export function guideForPath(pathname: string, role: UserRole, showOrganisation = true): Guide {
+  if (pathname === "/dashboard") {
+    if (role === "admin" && !showOrganisation) {
+      return { ...dashboard.admin, steps: dashboard.admin.steps.filter(item => item.action?.href !== "/user-management") };
+    }
+    return dashboard[role];
+  }
   if (pathname === "/risk-management/incidents/new" || pathname === "/risk-management/hazards/new" || pathname === "/risk-management/assessments/new") {
     return REPORT_ROLES.includes(role) ? common[pathname] : restricted(role, "risk management", "/risk-management");
   }
