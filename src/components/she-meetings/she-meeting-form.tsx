@@ -227,7 +227,7 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
             <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Create Meeting Log"}
+              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save meeting log" : "Create Meeting Log"}
             </Button>
         </div>
       </form>
