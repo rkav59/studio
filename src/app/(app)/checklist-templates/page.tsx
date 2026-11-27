@@ -194,6 +194,7 @@ export default function ChecklistTemplatesPage() {
   if (isFormOpen) {
     return (
       <TemplateForm
+        isSubmitting={addTemplateMutation.isPending || updateTemplateMutation.isPending}
         initialData={editingTemplate || templateToCopy}
         onSave={handleSaveTemplate}
         onCancel={handleCancelForm}
