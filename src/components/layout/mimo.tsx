@@ -10,7 +10,7 @@ const suggestions = [
   "Draft a preventive maintenance schedule",
   "Design a safety walk template for the shop floor",
 ];
-const MAX_CONTEXT = 6000;
+const MAX_CONTEXT = 4500;
 
 export function Mimo({ name }: { name?: string | null }) {
   const [request, setRequest] = useState("");
@@ -31,7 +31,7 @@ export function Mimo({ name }: { name?: string | null }) {
     const prompt = request.trim();
     if (busy || !prompt) return;
     const history = messages.slice(-6).map(message => `${message.role}: ${message.content}`).join("\n");
-    const context = history.slice(-MAX_CONTEXT);
+    const context = history.slice(-Math.max(0, MAX_CONTEXT - prompt.length));
     const id = ++nextId.current;
     setMessages(current => [...current, { id, role: "user", content: prompt }]);
     setRequest("");
