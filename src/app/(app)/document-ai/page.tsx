@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { FileText, Loader2, ScanText, Upload, Download, Copy, Check } from "lucide-react";
+import { FileText, ScanText, Upload, Download, Copy } from "lucide-react";
 import { getSupabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -116,12 +116,8 @@ export default function DocumentAiPage() {
               aria-label="Choose a document to convert"
             />
             {error && <p role="alert" className="text-sm font-medium text-destructive">{error}</p>}
-            <Button type="submit" disabled={!file || isProcessing} className="w-full sm:w-auto">
-              {isProcessing ? (
-                <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Processing document…</>
-              ) : (
-                <><ScanText className="mr-2 h-4 w-4" /> Convert to Markdown</>
-              )}
+            <Button type="submit" disabled={!file || isProcessing} loading={isProcessing} done={Boolean(result)} className="w-full sm:w-auto">
+              <ScanText className="mr-2 h-4 w-4" /> Convert to Markdown
             </Button>
           </form>
         </CardContent>
@@ -140,12 +136,11 @@ export default function DocumentAiPage() {
               {result.warning && <p className="mt-2 text-sm text-amber-700">{result.warning}</p>}
             </div>
             <div className="flex flex-wrap gap-2">
-              <Button type="button" variant="outline" onClick={copyMarkdown}>
-                {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-                {copied ? "Copied" : "Copy"}
+              <Button type="button" variant="outline" onClick={copyMarkdown} done={copied}>
+                <Copy className="mr-2 h-4 w-4" /> Copy Markdown
               </Button>
               <Button type="button" variant="outline" onClick={downloadMarkdown}>
-                <Download className="mr-2 h-4 w-4" /> Download .md
+                <Download className="mr-2 h-4 w-4" /> Download Markdown
               </Button>
             </div>
           </CardHeader>
