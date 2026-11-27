@@ -395,17 +395,6 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
 
 /* Shared button dimensions and interaction states. */
 @layer components {
-  :is(button, .ui-button, .MuiButton-root, .MuiIconButton-root, [role="button"]):not(.MuiSwitch-switchBase):not(.MuiCheckbox-root):not(.MuiRadio-root) {
-    min-height: 48px;
-  }
-
-  :is(button, .ui-button, .MuiButton-root):not(.MuiIconButton-root):not(.MuiSwitch-switchBase):not(.MuiCheckbox-root):not(.MuiRadio-root) {
-    padding-block: 12px;
-    padding-inline: 24px;
-    white-space: normal;
-    overflow-wrap: anywhere;
-  }
-
   :is(.ui-button, .MuiButton-root)[data-state="loading"],
   :is(.ui-button, .MuiButton-root)[aria-busy="true"] {
     cursor: progress;
