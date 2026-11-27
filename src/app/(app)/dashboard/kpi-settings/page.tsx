@@ -308,7 +308,7 @@ export default function KpiSettingsPage() {
                 <label className="block space-y-1.5 text-sm font-medium">Staff complement
                   <Input type="number" min="1" step="1" required value={staffValue} onChange={event => setStaffValue(event.target.value)} placeholder="e.g. 250" />
                 </label>
-                <Button type="submit" disabled={isSavingStaff}>{isSavingStaff ? "Saving…" : "Save staff count"}</Button>
+                <Button type="submit" disabled={isSavingStaff} loading={isSavingStaff}>{isSavingStaff ? "Saving…" : "Save staff count"}</Button>
               </form>
               {staffComplements.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly staff totals to make employee-based rates available.</p> : (
                 <div className="divide-y rounded-md border">
@@ -336,7 +336,7 @@ export default function KpiSettingsPage() {
                 <label className="block space-y-1.5 text-sm font-medium">Total work hours
                   <Input type="number" min="0.01" step="any" required value={hoursValue} onChange={event => setHoursValue(event.target.value)} placeholder="e.g. 24,500" />
                 </label>
-                <Button type="submit" disabled={isSavingHours}>{isSavingHours ? "Saving…" : "Save hours"}</Button>
+                <Button type="submit" disabled={isSavingHours} loading={isSavingHours}>{isSavingHours ? "Saving…" : "Save hours"}</Button>
               </form>
               {workHours.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly totals to make hours-based rates available.</p> : (
                 <div className="divide-y rounded-md border">
@@ -385,7 +385,7 @@ export default function KpiSettingsPage() {
                 </div>
                 {customDraft.metricKey && <p className="text-sm text-muted-foreground">{kpiMetricCatalog[customDraft.metricKey]?.description} Unit: {kpiMetricCatalog[customDraft.metricKey]?.unit}.</p>}
                 <div className="flex flex-wrap gap-2">
-                  <Button type="submit" disabled={isSavingCustom}>{isSavingCustom ? "Saving…" : <><Plus className="mr-2 h-4 w-4" />{customDraft.kpiKey ? "Update KPI" : "Add KPI"}</>}</Button>
+                  <Button type="submit" disabled={isSavingCustom} loading={isSavingCustom}>{isSavingCustom ? "Saving…" : <><Plus className="mr-2 h-4 w-4" />{customDraft.kpiKey ? "Update KPI" : "Add KPI"}</>}</Button>
                   {customDraft.kpiKey && <Button type="button" variant="outline" onClick={() => setCustomDraft(emptyCustomKpi)}>Cancel editing</Button>}
                 </div>
               </form>
