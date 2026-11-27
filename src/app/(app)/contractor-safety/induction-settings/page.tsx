@@ -128,7 +128,7 @@ export default function InductionSettingsPage() {
                                     <div className="flex gap-2 shrink-0">
                                         <Button variant="ghost" size="icon" onClick={() => { setEditingQuestion(q); setIsFormOpen(true); }} aria-label="Edit induction question"><Edit className="h-4 w-4"/></Button>
                                         <AlertDialog>
-                                            <AlertDialogTrigger asChild><Button variant="ghost" size="icon" className="text-destructive hover:text-destructive"><Trash className="h-4 w-4"/></Button></AlertDialogTrigger>
+                                            <AlertDialogTrigger asChild><Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label="Delete induction question"><Trash className="h-4 w-4"/></Button></AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader>
                                                     <AlertDialogTitle>Delete Question?</AlertDialogTitle>
