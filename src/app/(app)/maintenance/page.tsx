@@ -139,7 +139,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
             </div>
             {mutation.isError && <p role="alert" className="break-words text-destructive">{maintenanceError(mutation.error, "Could not save this asset.")}</p>}
             <div className="flex flex-wrap gap-2">
-              <Button className={actionClass} type="submit" disabled={mutation.isPending}>{mutation.isPending ? "Saving…" : "Save asset"}</Button>
+              <Button className={actionClass} type="submit" disabled={mutation.isPending} loading={mutation.isPending}>{mutation.isPending ? "Saving…" : "Save asset"}</Button>
               <Button className={actionClass} variant="outline" type="button" disabled={mutation.isPending} onClick={() => openForm(null)}>Cancel</Button>
             </div>
           </form>
