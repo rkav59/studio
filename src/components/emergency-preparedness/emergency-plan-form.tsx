@@ -291,7 +291,7 @@ export function EmergencyPlanForm({ initialData, onSave, onCancel, isSubmitting 
                     <XCircle className="mr-2 h-4 w-4" /> Cancel
                 </Button>
                 <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-                <Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Create Plan"}
+                <Save className="mr-2 h-4 w-4" /> {initialData ? "Save emergency plan" : "Create Plan"}
                 </Button>
             </div>
         </form>
