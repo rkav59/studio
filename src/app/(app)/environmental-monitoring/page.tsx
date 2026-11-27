@@ -187,7 +187,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
               {save.isError && <p role="alert" className="break-words text-sm text-destructive">{describeError(save.error)}</p>}
               <div className="flex flex-wrap gap-2">
                 <Button type="submit" className={actionClass} disabled={save.isPending} loading={save.isPending} done={save.isSuccess}>{save.isPending ? "Saving…" : "Save monitoring record"}</Button>
-                <Button type="button" variant="outline" className={actionClass} disabled={save.isPending} onClick={() = loading={save.isPending} done={save.isSuccess}> openForm(null)}>Cancel</Button>
+                <Button type="button" variant="outline" className={actionClass} disabled={save.isPending} onClick={() => openForm(null)}>Cancel</Button>
               </div>
             </form>
           </CardContent>
@@ -244,7 +244,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <div><dt className="font-medium">Follow-up actions</dt><dd className="whitespace-pre-wrap">{row.follow_up || "—"}</dd></div>
               </dl>
             </details>
-            {editable && <Button variant="outline" className={actionClass} disabled={save.isPending} onClick={event = loading={save.isPending} done={save.isSuccess}> openForm(row, event.currentTarget)}>Edit record</Button>}
+            {editable && <Button variant="outline" className={actionClass} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)}>Edit record</Button>}
           </Card>;
         })}
         {filtered.length > 20 && <div className="flex flex-wrap gap-2">
