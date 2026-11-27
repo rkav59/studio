@@ -47,9 +47,10 @@ interface PpeItemFormProps {
   initialData?: PpeItem | null;
   onSave: (data: PpeItemFormValues) => void;
   onCancel: () => void;
+  isSubmitting?: boolean;
 }
 
-export function PpeItemForm({ initialData, onSave, onCancel }: PpeItemFormProps) {
+export function PpeItemForm({ initialData, onSave, onCancel, isSubmitting }: PpeItemFormProps) {
   const isEditing = !!initialData;
   const form = useForm<PpeItemFormValues>({
     resolver: zodResolver(ppeItemFormSchema),
@@ -140,8 +141,8 @@ export function PpeItemForm({ initialData, onSave, onCancel }: PpeItemFormProps)
             </CardContent>
           </ScrollArea>
           <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90"><Save className="mr-2 h-4 w-4" />{isEditing ? "Save Changes" : "Add PPE Item"}</Button>
+            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
+            <Button type="submit" className="bg-primary hover:bg-primary/90" loading={isSubmitting}><Save className="mr-2 h-4 w-4" />{isEditing ? "Save PPE item" : "Add PPE item"}</Button>
           </div>
         </form>
       </Form>
