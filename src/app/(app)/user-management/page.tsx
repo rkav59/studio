@@ -25,6 +25,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import { useBillingStatus } from "@/lib/billing/use-billing-status";
+import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
+import { canAccessUserManagement, organisationFeaturesVisible } from "@/lib/plan-visibility";
 
 const USER_PROFILES_COLLECTION = 'userProfiles';
 
@@ -32,6 +35,9 @@ const USER_ROLES: UserRole[] = ['admin', 'she_officer', 'authorizer', 'she_rep',
 
 export default function UserManagementPage() {
     const { user, userProfile } = useAuth();
+    const billing = useBillingStatus();
+    const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
+    const canAccessManagement = canAccessUserManagement(userProfile?.role, showOrganisation);
     const { toast } = useToast();
     const queryClient = useQueryClient();
 
@@ -56,7 +62,7 @@ export default function UserManagementPage() {
             const snapshot = await getDocs(q);
             return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as UserProfile));
         },
-        enabled: !!userProfile?.organizationId,
+        enabled: !!userProfile?.organizationId && canAccessManagement,
     });
     
     const updateUserRoleMutation = useMutation({
@@ -138,6 +144,10 @@ export default function UserManagementPage() {
             updateUserRoleMutation.mutate({ userId: editingUser.id, role: newRole });
         }
     };
+
+    if (BILLING_ENABLED && billing.isPending) return <div role="status" className="p-4">Checking workspace access…</div>;
+    if (BILLING_ENABLED && billing.isError) return <Alert severity="warning">Workspace access could not be verified. Retry after your connection is restored.</Alert>;
+    if (!canAccessManagement) return <Alert severity="info">User Management is available to administrators on organisation plans.</Alert>;
 
     if (isLoading) {
         return (
