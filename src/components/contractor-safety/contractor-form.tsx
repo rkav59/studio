@@ -361,7 +361,7 @@ ${result.recommendationReasoning}
                     <Card key={docItem.id} className="p-3 bg-muted/50 space-y-3">
                         <div className="flex justify-between items-center">
                             <FormLabel className="text-sm font-medium">Document #{index + 1}</FormLabel>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveDocument(index)} className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button>
+                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveDocument(index)} aria-label="Remove contractor document" className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button>
                         </div>
                         <FormField control={form.control} name={`documents.${index}.name`} render={({ field }) => (
                              <FormItem><FormLabel className="text-xs">Document Name/Title</FormLabel><FormControl><Input placeholder="e.g., Public Liability Insurance" {...field} /></FormControl><FormMessage /></FormItem>
@@ -430,8 +430,8 @@ ${result.recommendationReasoning}
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Add Contractor"}
+            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
+              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save contractor" : "Add Contractor"}
             </Button>
           </div>
         </form>

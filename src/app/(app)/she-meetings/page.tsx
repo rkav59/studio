@@ -2,7 +2,6 @@
 
 "use client";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -429,8 +428,8 @@ export default function SheMeetingsPage() {
         <Card>
           <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="flex items-center gap-2">Upcoming Meetings (Next {UPCOMING_MEETING_DAYS_THRESHOLD} Days)</CardTitle>
-            <Button variant="ghost" size="icon" onClick={handleRefreshUpcomingMeetings} disabled={isRefreshingUpcomingMeetings} title="Refresh Upcoming Meetings">
-                {isRefreshingUpcomingMeetings ? <Skeleton className="h-4 w-4 rounded-sm" aria-hidden="true" /> : <RefreshCw className="h-4 w-4" />}
+            <Button variant="ghost" size="icon" onClick={handleRefreshUpcomingMeetings} disabled={isRefreshingUpcomingMeetings} loading={isRefreshingUpcomingMeetings} aria-label="Refresh upcoming meetings" title="Refresh upcoming meetings">
+                <RefreshCw className="h-4 w-4" />
             </Button>
           </CardHeader>
           <CardContent>
@@ -469,12 +468,10 @@ export default function SheMeetingsPage() {
                       size="sm"
                       onClick={() => sendRemindersMutation.mutate()}
                       disabled={!canManage || sendRemindersMutation.isPending || pendingActionItems.length === 0}
+                      loading={sendRemindersMutation.isPending}
+                      done={sendRemindersMutation.isSuccess}
                     >
-                      {sendRemindersMutation.isPending ? (
-                        <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
-                      ) : (
-                        <Mail className="mr-2 h-4 w-4" />
-                      )}
+                      <Mail className="mr-2 h-4 w-4" />
                       Email Reminders
                     </Button>
                   </div>

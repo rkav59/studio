@@ -155,8 +155,8 @@ export function SheProgramForm({ initialData, onSave, onCancel, isSubmitting }: 
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Create Program"}
+            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
+              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save programme" : "Create Program"}
             </Button>
         </div>
       </form>

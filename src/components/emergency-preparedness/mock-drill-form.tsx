@@ -280,7 +280,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
                   <CardContent className="space-y-3">
                       {actionItemFields.map((item, index) => (
                           <Card key={item.id} className="p-3 bg-background shadow-card space-y-3">
-                              <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Action Item #{index + 1}</FormLabel><Button type="button" variant="ghost" size="icon" onClick={() => removeActionItem(index)} className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button></div>
+                              <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Action Item #{index + 1}</FormLabel><Button type="button" variant="ghost" size="icon" onClick={() => removeActionItem(index)} aria-label="Remove drill action item" className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button></div>
                               <FormField control={form.control} name={`actionItems.${index}.description`} render={({ field }) => (
                                   <FormItem><FormLabel className="text-xs">Description</FormLabel><FormControl><Textarea placeholder="Specific action required" rows={2} {...field} /></FormControl><FormMessage /></FormItem>
                               )}/>
@@ -315,7 +315,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
             </ScrollArea>
             <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
                 <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" /> Cancel</Button>
-                <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}><Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Save Drill"}</Button>
+                <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" /> {initialData ? "Save drill" : "Save Drill"}</Button>
             </div>
         </form>
       </Form>

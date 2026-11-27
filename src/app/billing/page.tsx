@@ -35,6 +35,7 @@ export default function BillingPage() {
   const [loading, setLoading] = useState(true);
   const [interval, setInterval] = useState<"monthly" | "annual">("monthly");
   const [busy, setBusy] = useState(false);
+  const [activeAction, setActiveAction] = useState<string | null>(null);
   const [error, setError] = useState("");
 
   async function requestWithAuth(path: string, body?: unknown) {
@@ -72,6 +73,8 @@ export default function BillingPage() {
   }, [isAuthenticating, user?.uid]);
 
   async function startCheckout(planId: "individual_starter" | "individual_professional" | "organization") {
+    if (busy) return;
+    setActiveAction(planId);
     setBusy(true);
     setError("");
     try {
@@ -80,10 +83,13 @@ export default function BillingPage() {
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
+      setActiveAction(null);
     }
   }
 
   async function openPortal() {
+    if (busy) return;
+    setActiveAction("portal");
     setBusy(true);
     setError("");
     try {
@@ -92,6 +98,7 @@ export default function BillingPage() {
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
+      setActiveAction(null);
     }
   }
 
@@ -136,8 +143,8 @@ export default function BillingPage() {
               {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
               {billing.active && !billing.trialEndsAt && !billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-slate-700">Next billing date: {fmtDate(billing.currentPeriodEnd)}.</p>}
             </div>
-            <Button type="button" variant="outline" onClick={() => void openPortal()} disabled={busy || !billingAvailable}>
-              Manage or cancel
+            <Button type="button" variant="outline" onClick={() => void openPortal()} loading={busy && activeAction === "portal"} disabled={busy || !billingAvailable}>
+              Manage subscription
             </Button>
           </div>
         </section>
@@ -172,7 +179,7 @@ export default function BillingPage() {
             <li>SHE meetings, programmes, actions and in-app reminders</li>
             <li>Standard reports and 250 MB document storage</li>
             <li>AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile are not included</li>
-          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_starter" || busy} onClick={() => void openPortal()}>{billing.plan === "individual_starter" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
+          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_starter" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "individual_starter" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_starter"}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
         </article>
 
         <article className="flex flex-col rounded-2xl border-2 border-blue-600 bg-white p-6 shadow-sm">
@@ -187,7 +194,7 @@ export default function BillingPage() {
             <li>Starter's 250 MB document storage cap does not apply</li>
             <li>Available integrations and API features</li>
             <li>Personal settings, Quick Access, guide mode and notifications</li>
-          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_professional" || busy} onClick={() => void openPortal()}>{billing.plan === "individual_professional" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
+          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_professional" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "individual_professional" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_professional"}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
         </article>
 
         <article className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -202,7 +209,7 @@ export default function BillingPage() {
             <li>Mobile app access and offline capabilities for every seat</li>
             <li>Available integrations/API and bulk exports</li>
             <li>Individual settings, Quick Access and notifications for each user</li>
-          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "organization" || busy} onClick={() => void openPortal()}>{billing.plan === "organization" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
+          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "organization" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "organization" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled} loading={busy && activeAction === "organization"}>{!billingAvailable ? "Checkout unavailable" : billing?.trialAvailable === false ? "Subscribe now" : "Start 30-day trial"}</Button>}
         </article>
       </section>
 

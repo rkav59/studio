@@ -110,7 +110,7 @@ export function InductionQuestionForm({ initialData, onSave, onCancel, isSubmitt
           </Card>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4"/>Cancel</Button>
-            <Button type="submit" disabled={isSubmitting}><Save className="mr-2 h-4 w-4"/>{isEditing ? 'Save Changes' : 'Add Question'}</Button>
+            <Button type="submit" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4"/>{isEditing ? 'Save induction question' : 'Add Question'}</Button>
           </div>
         </form>
       </Form>

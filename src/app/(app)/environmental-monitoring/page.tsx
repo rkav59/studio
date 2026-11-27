@@ -186,7 +186,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
               </div>
               {save.isError && <p role="alert" className="break-words text-sm text-destructive">{describeError(save.error)}</p>}
               <div className="flex flex-wrap gap-2">
-                <Button type="submit" className={actionClass} disabled={save.isPending}>{save.isPending ? "Saving…" : "Save monitoring record"}</Button>
+                <Button type="submit" className={actionClass} disabled={save.isPending} loading={save.isPending} done={save.isSuccess}>{save.isPending ? "Saving…" : "Save monitoring record"}</Button>
                 <Button type="button" variant="outline" className={actionClass} disabled={save.isPending} onClick={() => openForm(null)}>Cancel</Button>
               </div>
             </form>

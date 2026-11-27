@@ -334,8 +334,8 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData?.id ? "Save Changes" : "Add Risk to Register"}
+            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
+              <Save className="mr-2 h-4 w-4" /> {initialData?.id ? "Save risk register entry" : "Add Risk to Register"}
             </Button>
         </div>
       </form>

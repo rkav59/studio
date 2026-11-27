@@ -2,7 +2,6 @@
 
 "use client";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -542,8 +541,8 @@ export default function SheqAuditPage() {
               <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
                   <FileCheck2 className="h-8 w-8"/> SHEQ Audits
               </h1>
-              <Button onClick={handleGenerateAiInsights} disabled={isAiInsightsLoading || audits.length === 0} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
-                  {isAiInsightsLoading ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : <Sparkles className="mr-2 h-4 w-4" />}
+              <Button onClick={handleGenerateAiInsights} disabled={isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
+                  <Sparkles className="mr-2 h-4 w-4" />
                   AI Audit Insights
               </Button>
             </div>
@@ -635,7 +634,7 @@ export default function SheqAuditPage() {
                          <Button variant="outline" size="sm" onClick={() => handleDownloadAuditReport(audit)}>
                           <Download className="mr-2 h-4 w-4" /> Download
                         </Button>
-                        <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
+                        <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                           <Archive className="mr-2 h-4 w-4" /> Archive
                         </Button>
                       </div>
@@ -678,7 +677,7 @@ export default function SheqAuditPage() {
                                   </div>
                                   <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
                                     <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>View</Button>
-                                    <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: false })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
+                                    <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: false })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                                         <ArchiveRestore className="mr-2 h-4 w-4" /> Unarchive
                                     </Button>
                                   </div>

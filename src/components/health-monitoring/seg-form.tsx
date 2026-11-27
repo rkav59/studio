@@ -99,8 +99,8 @@ export function SegForm({ initialData, onSave, onCancel, isSubmitting }: SegForm
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Add SEG"}
+            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
+              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save exposure group" : "Add SEG"}
             </Button>
         </div>
       </form>
