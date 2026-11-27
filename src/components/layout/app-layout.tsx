@@ -34,7 +34,8 @@ import { NotificationCentre } from "@/components/layout/notification-centre";
 import { GuideMode } from "@/components/layout/guide-mode";
 import { OfflineIncidentStatus } from "@/components/layout/offline-incident-status";
 import { GlobalSearch } from "@/components/layout/global-search";
-import { isIndividualPlan, useBillingStatus } from "@/lib/billing/use-billing-status";
+import { useBillingStatus } from "@/lib/billing/use-billing-status";
+import { organisationFeaturesVisible } from "@/lib/plan-visibility";
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 
 const width = 264;
@@ -78,7 +79,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
   const { preferences } = useWorkspacePreferences();
   const branding = useOrganisationBranding();
   const billing = useBillingStatus();
-  const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
+  const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(groups.map(group => [group.label,
       group.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/"))]))
@@ -175,7 +176,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const [hubOpen, setHubOpen] = useState(false);
 
   const billing = useBillingStatus();
-  const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
+  const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
   useWorkspacePresence(user?.uid, showOrganisation ? userProfile?.organizationId : undefined);
   const { preferences, save, isSaving, isLoading, error: preferencesError } = useWorkspacePreferences();
   const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
