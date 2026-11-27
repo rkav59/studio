@@ -120,7 +120,7 @@ export function ManualHazardForm({ initialData, onSave, onCancel, isSubmitting }
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
             <Button type="submit" className="bg-red-500 hover:bg-red-600 text-white" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Log Hazard"}
+              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save hazard" : "Log Hazard"}
             </Button>
         </div>
       </form>
