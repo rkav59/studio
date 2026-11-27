@@ -244,7 +244,7 @@ export function InductionForm({ contractors }: InductionFormProps) {
                                 </CardContent>
                             </Card>
 
-                            <Button type="submit" className="w-full" disabled={recordInductionMutation.isPending}>
+                            <Button type="submit" className="w-full" disabled={recordInductionMutation.isPending} loading={recordInductionMutation.isPending} done={recordInductionMutation.isSuccess}>
                                 {recordInductionMutation.isPending ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : null}
                                 Submit Quiz & Complete Induction
                             </Button>
