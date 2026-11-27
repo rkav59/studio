@@ -63,7 +63,7 @@ export default function ForgotPasswordPage() {
         </div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {notice && <p role="status" className="text-sm text-emerald-600">{notice}</p>}
-        <Button type="submit" disabled={busy} className="h-12 w-full text-base">
+        <Button type="submit" disabled={busy} className="h-12 w-full text-base" loading={busy}>
           {busy ? <Skeleton className="h-5 w-5 rounded-sm" aria-hidden="true" /> : <>Send reset link <MailCheck className="ml-2 h-4 w-4" /></>}
         </Button>
       </form>
