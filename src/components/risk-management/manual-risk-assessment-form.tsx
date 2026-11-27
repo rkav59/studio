@@ -390,7 +390,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
             <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData?.id ? "Save Changes" : "Save Assessment"}
+              <Save className="mr-2 h-4 w-4" /> {initialData?.id ? "Save risk assessment" : "Save Assessment"}
             </Button>
         </div>
       </form>
