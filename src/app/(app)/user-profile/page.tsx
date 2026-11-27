@@ -19,13 +19,16 @@ import { PasswordChangeSection } from '@/components/user-profile/password-change
 import type { UserProfile } from '@/lib/types';
 import { Mail, User as UserIcon, Globe, Shield, HelpCircle, FileText as FileTextIcon, Phone, Fingerprint, Crown } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { isIndividualPlan, useBillingStatus } from '@/lib/billing/use-billing-status';
 import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
 
 const USER_PROFILES_COLLECTION = 'userProfiles';
 
 export default function UserProfilePage() {
-  const { user, updateUserDisplayName } = useAuth();
+  const { user, updateUserDisplayName, signOutUser } = useAuth();
+  const router = useRouter();
+  const [signingOut, setSigningOut] = useState(false);
   const billing = useBillingStatus();
   const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
   const queryClient = useQueryClient();
@@ -123,6 +126,7 @@ export default function UserProfilePage() {
     <div className="space-y-8 max-w-4xl mx-auto">
       <div className="text-center">
         <h1 className="text-3xl font-bold tracking-tight font-headline">User Profile</h1>
+        <Button variant="outline" className="mt-4" loading={signingOut} onClick={async () => { setSigningOut(true); try { await signOutUser(); router.replace("/sign-in"); } catch { toast({ title: "Sign out failed", description: "Please try again.", variant: "destructive" }); setSigningOut(false); } }}>Sign out</Button>
       </div>
 
       <Card className="shadow-card">
