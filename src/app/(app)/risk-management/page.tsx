@@ -35,7 +35,7 @@ import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { RiskReportingDashboard } from "@/components/risk-management/risk-reporting-dashboard";
+
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { Input } from '@/components/ui/input';
 import { useBillingPlan } from "@/lib/billing/use-billing-plan";
@@ -55,7 +55,7 @@ interface ActiveControlAction extends RiskAssessmentControl {
   assessmentStatus: ManualRiskAssessment['status'];
 }
 
-export default function RiskManagementPage() {
+export default function RiskManagementPage({ recordView }: { recordView?: "incidents" | "hazards" }) {
   const router = useRouter();
   const { user, userProfile } = useAuth(); // Get userProfile from context
   const { blocksStarterBulkExport } = useBillingPlan();
@@ -442,19 +442,20 @@ export default function RiskManagementPage() {
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {recordView && <Button asChild variant="outline"><Link href="/risk-management">Back to risk management</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline">
-          Risk Management - Aligned with ISO 31000 Principles
+          {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : "Risk Management"}
         </h1>
       </div>
 
-       <Card>
+       {!recordView && <><Card>
         <CardHeader>
           <CardTitle>Quick Access</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="#incident-log">Incident Log</Link>
+            <Link href="/risk-management/incidents">Incident Log</Link>
           </Button>
           {userProfile && userProfile.role !== "visitor" && (
             <Button asChild variant="outline" className="min-h-11">
@@ -462,7 +463,7 @@ export default function RiskManagementPage() {
             </Button>
           )}
           <Button asChild variant="outline" size="sm">
-            <Link href="#manual-hazard-log">Hazard Log</Link>
+            <Link href="/risk-management/hazards">Hazard Log</Link>
           </Button>
            <Button asChild variant="outline" size="sm">
             <Link href="#manual-risk-assessments">Risk Assessments</Link>
@@ -479,9 +480,9 @@ export default function RiskManagementPage() {
         </CardContent>
       </Card>
 
-      <Separator />
+      <Separator /></>}
 
-    {/* Incident Log Section */}
+    {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
     <Card id="incident-log" className="shadow-card">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -504,10 +505,10 @@ export default function RiskManagementPage() {
             </Tooltip>
         </CardHeader>
         <CardContent>
-            {incidents.length === 0 ? (
+            {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/incidents">View logged incidents</Link></Button> : incidents.length === 0 ? (
                 <p className="text-muted-foreground text-center py-4">No incidents, near misses, or hazards logged yet.</p>
             ) : (
-                <ScrollArea className="max-h-[400px] pr-3">
+                <ScrollArea className="h-[400px] pr-3">
                     <div className="space-y-3">
                         {incidents.map(incident => (
                            <Card key={incident.id} className="p-3 shadow-card">
@@ -549,9 +550,9 @@ export default function RiskManagementPage() {
         </CardContent>
     </Card>
     {viewingIncident && <IncidentDetailsDialog incident={viewingIncident} canInvestigate={!!canCreate} onClose={() => setViewingIncident(null)} />}
-    <Separator/>
+    </>}
     
-    {/* Manual Hazard Log Section */}
+    {(recordView === "hazards" || !recordView) && <>{/* Manual Hazard Log Section */}
     <Card id="manual-hazard-log" className="shadow-card">
       <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -559,7 +560,7 @@ export default function RiskManagementPage() {
               <CardDescription>A register of manually identified hazards. These can be linked to risk assessments.</CardDescription>
           </div>
           <div className="flex w-full md:w-auto items-center gap-2">
-              <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search hazards" type="search" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>
+              {recordView && <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search hazards" type="search" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>}
               <Tooltip>
                   <TooltipTrigger asChild><div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className="bg-red-500 hover:bg-red-600 text-white"><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
                   {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -567,7 +568,7 @@ export default function RiskManagementPage() {
           </div>
       </CardHeader>
       <CardContent>
-          {filteredHazards.length === 0 ? (
+          {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/hazards">View logged hazards</Link></Button> : filteredHazards.length === 0 ? (
               <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">
@@ -597,9 +598,9 @@ export default function RiskManagementPage() {
               </ScrollArea>
           )}
       </CardContent>
-    </Card>
+    </Card></>}
 
-      {/* Manual Risk Assessments Section */}
+      {!recordView && <>{/* Manual Risk Assessments Section */}
        <Card id="manual-risk-assessments" className="shadow-card">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
@@ -858,10 +859,7 @@ export default function RiskManagementPage() {
             </CardContent>
         </Card>
 
-      <RiskReportingDashboard 
-        riskRegisterEntries={riskRegisterEntries}
-        incidents={incidents}
-      />
+      </>}
 
     </div>
     </TooltipProvider>
