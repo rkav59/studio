@@ -4,6 +4,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { WORKSPACE_ENTRY_PATH } from "@/lib/workspace-setup";
 export default function JoinPage() {
   const { user, isAuthenticating } = useAuth();
   const queryClient = useQueryClient();
@@ -25,7 +26,7 @@ export default function JoinPage() {
       if (error) throw error;
       sessionStorage.removeItem("sheiq-invitation");
       queryClient.clear();
-      location.replace("/dashboard");
+      location.replace(WORKSPACE_ENTRY_PATH);
     } catch (error) {
       setMessage((error as Error).message);
     } finally {
