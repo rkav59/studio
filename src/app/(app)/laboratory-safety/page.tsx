@@ -15,11 +15,13 @@ const topics = {
   "Fire and electrical safety": "Check emergency arrangements, energy isolation, electrical defects and escape routes.",
   "Housekeeping": "Check walking surfaces, spill reporting and waste collection arrangements."
 };
-type Finding = { id: string; location: string; hazardDescription: string; labControl: string; labOwner: string; labDue: string; labEvidence?: string };
+type Finding = { id: string; location: string; hazardDescription: string; labControl: string; labOwner: string; labDue: string; labEvidence?: string; labEvidenceHistory?: string[]; activityDescription?: string; localReference?: string };
 const register = "manualHazards";
 const field = "block w-full rounded-md border bg-background p-2";
 export default function LaboratorySafety() {
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
+  const canWrite = userProfile?.role === "admin" || userProfile?.role === "she_officer";
+  const canReportIncident = canWrite || userProfile?.role === "she_representative";
   const cache = useQueryClient();
   const key = ["laboratorySafety", user?.uid];
   const [topic, setTopic] = useState<keyof typeof topics>("Chemical hazards");
@@ -32,7 +34,7 @@ export default function LaboratorySafety() {
     await cache.invalidateQueries({queryKey:[register]});
   };
   const save = useMutation({ mutationFn: async (form: HTMLFormElement) => {
-    if (!user) throw new Error("Sign in to save a finding.");
+    if (!user || !canWrite) throw new Error("Your role cannot save laboratory findings.");
     const data = new FormData(form);
     const value = (name:string) => String(data.get(name) ?? "").trim();
     if (["location","finding","control","owner","due"].some(name => !value(name))) throw new Error("Complete the finding and corrective action.");
@@ -40,6 +42,7 @@ export default function LaboratorySafety() {
     form.reset();
   }, onSuccess:refresh });
   const close = useMutation({mutationFn:async ({id,evidence}:{id:string;evidence:string}) => {
+    if (!canWrite) throw new Error("Your role cannot verify findings.");
     if (!evidence.trim()) throw new Error("Enter verification evidence.");
     await updateDoc(doc(db,register,id),{labEvidence:evidence.trim()});
   },onSuccess:refresh});
@@ -57,15 +60,16 @@ export default function LaboratorySafety() {
       <label>Responsible person<input className={field} required name="owner"/></label>
       <label>Due date<input className={field} type="date" required name="due"/></label>
       <label>Applicable local requirement or site procedure (optional)<input className={field} name="reference"/></label>
-      <button className="rounded-md bg-blue-700 p-2 text-white" disabled={!user || save.isPending}>Save finding</button>
+      <button className="rounded-md bg-blue-700 p-2 text-white" disabled={!canWrite || save.isPending}>Save finding</button>
+      {!canWrite && <p>Your role can view findings. Ask an administrator or SHE officer to record and verify them.</p>}
       {save.isError && <p role="alert">{save.error.message}</p>}
     </form>
     <section className="space-y-3"><h2 className="text-lg font-semibold">My laboratory findings</h2>
       {findings.isLoading && <p>Loading findings…</p>}{findings.isError && <button onClick={()=>findings.refetch()}>Retry loading findings</button>}
-      {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} · {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.hazardDescription}</p><p>{f.labControl}</p><p>{f.labOwner} · Due {f.labDue}</p>
-      {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><button className="p-2 text-blue-700" disabled={close.isPending}>Verify and close</button></form>}</article>)}
+      {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} · {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.activityDescription}</p><p>{f.hazardDescription}</p>{f.localReference && <p>Site procedure: {f.localReference}</p>}<p>{f.labControl}</p><p>{f.labOwner} · Due {f.labDue}</p>
+      {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : canWrite ? <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><button className="p-2 text-blue-700" disabled={close.isPending}>Verify and close</button></form> : null}</article>)}
       {close.isError && <p role="alert">{close.error.message}</p>}</section>
-    <Link className="text-blue-700" href="/risk-management/incidents/new">Report a laboratory incident</Link>
+    {canReportIncident && <Link className="text-blue-700" href="/risk-management/incidents/new">Report a laboratory incident</Link>}
     <p className="text-sm text-muted-foreground">Inspection topics adapted from OSHA Laboratory Safety Guidance (2011). Record the requirements applicable to your site.</p>
   </main>;
 }
