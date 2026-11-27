@@ -683,8 +683,8 @@ export default function RiskManagementPage() {
                 <CardDescription>A central log of significant risks, automatically populated from completed Risk Assessments. This provides a live overview of the risk landscape (ISO 31000: Recording &amp; Reporting).</CardDescription>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 self-end">
-                <Button onClick={handleRefreshRiskRegister} variant="outline" disabled={isRefreshingRegister}>
-                    {isRefreshingRegister ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : <RefreshCw className="mr-2 h-4 w-4" />}
+                <Button onClick={handleRefreshRiskRegister} variant="outline" disabled={isRefreshingRegister} loading={isRefreshingRegister}>
+                    <RefreshCw className="mr-2 h-4 w-4" />
                     Refresh
                 </Button>
                 <Button onClick={handleDownloadRiskRegister} variant="outline" disabled={blocksStarterBulkExport} title={blocksStarterBulkExport ? "Bulk CSV export is available on Professional and Organization plans." : undefined}>
