@@ -54,7 +54,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           <>
             {loading && <span className="ui-button-spinner" aria-hidden="true" />}
             {children}
-            {done && <span className="sr-only">Completed</span>}
+            {done && <span className="inline-flex items-center gap-1" role="status"><span aria-hidden="true">✓</span> Done</span>}
           </>
         )}
       </Comp>
