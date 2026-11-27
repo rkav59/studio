@@ -19,6 +19,8 @@ export const sectionOptions = [["trends", "Reporting trends"], ["events", "Upcom
 const unique = (items: string[]) => new Set(items).size === items.length;
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 export const preferenceSchema = z.object({
+  // Explicit setup completion is independent of Guide Mode or other preference writes.
+  setupCompleted: z.boolean().default(false),
   landingPage: z.enum(paths).default("/dashboard"),
   favourites: z.array(z.enum(paths)).max(6).refine(unique, "Choose each page once.").default([]),
   dashboardMetrics: z.array(z.enum(["incidents", "lostDays", "nearMisses", "audits"])).min(1, "Keep at least one dashboard card.").max(4).refine(unique).default(["incidents", "lostDays", "nearMisses", "audits"]),
