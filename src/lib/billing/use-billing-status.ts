@@ -17,8 +17,9 @@ export function useBillingStatus() {
     queryKey: ["billing-status", user?.uid, userProfile?.organizationId],
     enabled: BILLING_ENABLED && !!user?.uid && !!userProfile?.organizationId,
     staleTime: Infinity,
-    // Keep checking for confirmed access changes; a failed poll keeps the last successful data.
-    refetchInterval: 60_000,
+    // The shared query is checked on sign-in and refreshed when billing is opened.
+    // Override the application-wide polling default for this query.
+    refetchInterval: false,
     gcTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
