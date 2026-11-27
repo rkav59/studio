@@ -99,7 +99,7 @@ export function CourseForm({ initialData, onSave, onCancel, isSubmitting }: Cour
             <XCircle className="mr-2 h-4 w-4" /> Cancel
           </Button>
           <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-            <Save className="mr-2 h-4 w-4" /> {initialData ? "Save Changes" : "Create Course"}
+            <Save className="mr-2 h-4 w-4" /> {initialData ? "Save course" : "Create Course"}
           </Button>
         </div>
       </form>
