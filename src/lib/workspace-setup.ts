@@ -6,3 +6,14 @@ export function needsWorkspaceSetup(
 ): boolean {
   return !preferencesExist || !setupCompleted;
 }
+
+export function workspaceHomeDestination(input: {
+  isLoading: boolean;
+  hasError: boolean;
+  needsSetup: boolean;
+  landingPage: string;
+}): string | null {
+  if (input.isLoading) return null;
+  if (input.hasError || input.needsSetup) return "/settings#workspace";
+  return input.landingPage;
+}
