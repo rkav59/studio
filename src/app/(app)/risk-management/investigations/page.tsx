@@ -102,7 +102,7 @@ function InvestigationList({ source }: { source: string }) {
                 </div>
               </div>
               {create.isError && <p role="alert" className="break-words text-destructive">{messageFor(create.error)}</p>}
-              <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={create.isPending || !incidents.data?.length}>Start or open investigation</Button>
+              <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={create.isPending || !incidents.data?.length} loading={create.isPending}>Start or open investigation</Button>
             </form>
           </CardContent>
         </Card>
