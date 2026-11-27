@@ -42,7 +42,7 @@ export default function SignInPage() {
         <div className="relative"><Input id="password" type={show ? "text" : "password"} autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} className="h-12 pr-12" /><button type="button" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow(!show)} className="absolute inset-y-0 right-3 text-muted-foreground">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button></div>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{notice && <p role="status" className="text-sm text-emerald-600">{notice}</p>}
-      <Button type="submit" disabled={busy} aria-label={busy ? "Signing in" : undefined} className="h-12 w-full text-base">{busy ? <Skeleton className="h-4 w-4 rounded-sm" aria-hidden="true" /> : <>Sign in <ArrowRight className="ml-2 h-4 w-4" /></>}</Button>
+      <Button type="submit" disabled={busy} aria-label={busy ? "Signing in" : undefined} className="h-12 w-full text-base" loading={busy}>Sign in <ArrowRight className="ml-2 h-4 w-4" /></Button>
     </form>
     <div className="flex items-center gap-4 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or continue with<span className="h-px flex-1 bg-border" /></div>
     <SocialButtons />
