@@ -87,7 +87,7 @@ export function ProfileUpdateForm({ initialDisplayName, initialCountry, onUpdate
             </FormItem>
           )}
         />
-        <Button type="submit" disabled={isSubmitting || !isChanged} className="w-full sm:w-auto">
+        <Button type="submit" disabled={isSubmitting || !isChanged} className="w-full sm:w-auto" loading={isSubmitting}>
           {isSubmitting && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
           <Save className="mr-2 h-4 w-4" /> Save Changes
         </Button>
