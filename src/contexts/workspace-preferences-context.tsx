@@ -37,7 +37,7 @@ export function WorkspacePreferencesProvider({ children }: { children: ReactNode
       const preferences = preferenceSchema.parse(value);
       const { error } = await getSupabase().from("user_preferences").upsert({ user_id: user.uid, organization_id: organizationId, preferences }, { onConflict: "user_id,organization_id" });
       if (error) throw error;
-      client.setQueryData(key, { preferences, exists: true });
+      client.setQueryData(key, { preferences, exists: true, setupCompleted: preferences.setupCompleted });
     },
   });
   const preferences = query.data?.preferences ?? defaultPreferences;
