@@ -8,15 +8,20 @@ import { usePathname } from "next/navigation";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useAuth } from "@/contexts/auth-context";
 import { guideForPath } from "@/lib/guide-content";
+import { useBillingStatus } from "@/lib/billing/use-billing-status";
+import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
+import { organisationFeaturesVisible } from "@/lib/plan-visibility";
 
 export function GuideMode() {
   const pathname = usePathname();
   const { userProfile } = useAuth();
+  const billing = useBillingStatus();
+  const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
   const role = userProfile?.role;
   const { preferences, save, isSaving } = useWorkspacePreferences();
   const [stepIndex, setStepIndex] = useState(0);
   const [error, setError] = useState("");
-  const guide = role ? guideForPath(pathname, role) : null;
+  const guide = role ? guideForPath(pathname, role, showOrganisation) : null;
   useEffect(() => { setStepIndex(0); }, [pathname, role]);
   if (!preferences.guide.enabled || !guide) return null;
   const index = Math.min(stepIndex, guide.steps.length - 1);
