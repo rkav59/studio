@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 import { defaultPreferences, preferenceSchema, type WorkspacePreferences } from "@/lib/workspace-preferences";
+import { needsWorkspaceSetup as checkNeedsWorkspaceSetup } from "@/lib/workspace-setup";
 
 type PreferencesContext = {
   preferences: WorkspacePreferences; isLoading: boolean; error: Error | null;
@@ -21,7 +22,13 @@ export function WorkspacePreferencesProvider({ children }: { children: ReactNode
     queryFn: async () => {
       const { data, error } = await getSupabase().from("user_preferences").select("preferences").eq("user_id", user!.uid).eq("organization_id", organizationId!).maybeSingle();
       if (error) throw error;
-      return { preferences: preferenceSchema.parse(data?.preferences ?? {}), exists: !!data };
+      const stored = data?.preferences && typeof data.preferences === "object" ? data.preferences as Record<string, unknown> : {};
+      // Existing preference rows predate this flag and are treated as configured.
+      // New rows explicitly store false until the user saves workspace settings.
+      const setupCompleted = data
+        ? (typeof stored.setupCompleted === "boolean" ? stored.setupCompleted : true)
+        : false;
+      return { preferences: preferenceSchema.parse({ ...stored, setupCompleted }), exists: !!data, setupCompleted };
     },
   });
   const mutation = useMutation({
@@ -42,7 +49,7 @@ export function WorkspacePreferencesProvider({ children }: { children: ReactNode
     root.dataset.workspaceMotion = preferences.display.reducedMotion ? "reduced" : "system";
     return () => { delete root.dataset.workspaceText; delete root.dataset.workspaceDensity; delete root.dataset.workspaceMotion; };
   }, [user, preferences.display.textSize, preferences.display.density, preferences.display.reducedMotion]);
-  return <Context.Provider value={{ preferences, isLoading: !!user && (isLoadingProfile || query.isLoading), error: query.error, save: mutation.mutateAsync, isSaving: mutation.isPending, reload: () => { void query.refetch(); }, needsWorkspaceSetup: query.data?.exists === false }}>{children}</Context.Provider>;
+  return <Context.Provider value={{ preferences, isLoading: !!user && (isLoadingProfile || query.isLoading), error: query.error, save: mutation.mutateAsync, isSaving: mutation.isPending, reload: () => { void query.refetch(); }, needsWorkspaceSetup: query.data ? checkNeedsWorkspaceSetup(query.data.exists, query.data.setupCompleted) : false }}>{children}</Context.Provider>;
 }
 export function useWorkspacePreferences() {
   const value = useContext(Context);
