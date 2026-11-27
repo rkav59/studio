@@ -1,6 +1,5 @@
 
 "use client";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState } from 'react';
 import { useAuth } from '@/contexts/auth-context';
@@ -18,13 +17,17 @@ export function PasswordChangeSection({ currentEmail }: PasswordChangeSectionPro
   const { resetPassword } = useAuth();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [isDone, setIsDone] = useState(false);
   // Email state could be added if we want to allow changing it, but for password reset it's usually fixed.
   // const [emailForReset, setEmailForReset] = useState(currentEmail);
 
   const handlePasswordReset = async () => {
+    if (isLoading) return;
+    setIsDone(false);
     setIsLoading(true);
     try {
       await resetPassword(currentEmail);
+      setIsDone(true);
       // Toast is handled within resetPassword context function
     } catch (error: any) {
       // Error toast also handled within context, but can add specific here if needed
@@ -43,8 +46,7 @@ export function PasswordChangeSection({ currentEmail }: PasswordChangeSectionPro
           A password reset link will be sent to this email address.
         </p>
       </div>
-      <Button onClick={handlePasswordReset} disabled={isLoading} className="w-full sm:w-auto">
-        {isLoading && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
+      <Button onClick={handlePasswordReset} disabled={isLoading} loading={isLoading} done={isDone} className="w-full sm:w-auto">
         <Send className="mr-2 h-4 w-4" /> Send Password Reset Email
       </Button>
     </div>
