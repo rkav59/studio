@@ -21,7 +21,7 @@ const field = "block w-full rounded-md border bg-background p-2";
 export default function LaboratorySafety() {
   const { user, userProfile } = useAuth();
   const canWrite = userProfile?.role === "admin" || userProfile?.role === "she_officer";
-  const canReportIncident = canWrite || userProfile?.role === "she_representative";
+  const canReportIncident = canWrite || userProfile?.role === "she_rep";
   const cache = useQueryClient();
   const key = ["laboratorySafety", user?.uid];
   const [topic, setTopic] = useState<keyof typeof topics>("Chemical hazards");
