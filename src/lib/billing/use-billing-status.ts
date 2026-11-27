@@ -17,6 +17,8 @@ export function useBillingStatus() {
     queryKey: ["billing-status", user?.uid, userProfile?.organizationId],
     enabled: BILLING_ENABLED && !!user?.uid && !!userProfile?.organizationId,
     staleTime: Infinity,
+    // Keep checking for confirmed access changes; a failed poll keeps the last successful data.
+    refetchInterval: 60_000,
     gcTime: Infinity,
     refetchOnWindowFocus: false,
     retry: false,
