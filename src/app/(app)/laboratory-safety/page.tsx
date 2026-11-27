@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/supabase/client";
@@ -60,14 +61,14 @@ export default function LaboratorySafety() {
       <label>Responsible person<input className={field} required name="owner"/></label>
       <label>Due date<input className={field} type="date" required name="due"/></label>
       <label>Applicable local requirement or site procedure (optional)<input className={field} name="reference"/></label>
-      <button className="rounded-md bg-blue-700 p-2 text-white" disabled={!canWrite || save.isPending}>Save finding</button>
+      <Button type="submit" disabled={!canWrite || save.isPending} loading={save.isPending} done={save.isSuccess}>Save laboratory finding</Button>
       {!canWrite && <p>Your role can view findings. Ask an administrator or SHE officer to record and verify them.</p>}
       {save.isError && <p role="alert">{save.error.message}</p>}
     </form>
     <section className="space-y-3"><h2 className="text-lg font-semibold">My laboratory findings</h2>
-      {findings.isLoading && <p>Loading findings…</p>}{findings.isError && <button onClick={()=>findings.refetch()}>Retry loading findings</button>}
+      {findings.isLoading && <p>Loading findings…</p>}{findings.isError && <Button type="button" variant="outline" onClick={() => void findings.refetch()} loading={findings.isFetching}>Retry loading findings</Button>}
       {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} · {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.activityDescription}</p><p>{f.hazardDescription}</p>{f.localReference && <p>Site procedure: {f.localReference}</p>}<p>{f.labControl}</p><p>{f.labOwner} · Due {f.labDue}</p>
-      {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : canWrite ? <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><button className="p-2 text-blue-700" disabled={close.isPending}>Verify and close</button></form> : null}</article>)}
+      {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : canWrite ? <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><Button type="submit" disabled={close.isPending} loading={close.isPending && close.variables?.id === f.id}>Verify and close finding</Button></form> : null}</article>)}
       {close.isError && <p role="alert">{close.error.message}</p>}</section>
     {canReportIncident && <Link className="text-blue-700" href="/risk-management/incidents/new">Report a laboratory incident</Link>}
     <p className="text-sm text-muted-foreground">Inspection topics adapted from OSHA Laboratory Safety Guidance (2011). Record the requirements applicable to your site.</p>
