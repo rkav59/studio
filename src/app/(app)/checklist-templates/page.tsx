@@ -276,7 +276,7 @@ export default function ChecklistTemplatesPage() {
                     </Button>
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm" className="min-h-11" disabled={deleteTemplateMutation.isPending}>
+                        <Button variant="destructive" size="sm" className="min-h-11" disabled={deleteTemplateMutation.isPending} loading={deleteTemplateMutation.isPending} done={deleteTemplateMutation.isSuccess}>
                           {deleteTemplateMutation.isPending ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
                         </Button>
                       </AlertDialogTrigger>
