@@ -293,7 +293,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                 <CardContent className="space-y-4">
                     {controlFields.map((item, index) => (
                         <Card key={item.id} className="p-3 bg-muted/20 shadow-card space-y-3">
-                            <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Control #{index + 1}</FormLabel><Button type="button" variant="ghost" size="icon" onClick={() => removeControl(index)} className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button></div>
+                            <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Control #{index + 1}</FormLabel><Button type="button" variant="ghost" size="icon" onClick={() => removeControl(index)} aria-label="Remove risk control" className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button></div>
                             <FormField control={form.control} name={`additionalControls.${index}.description`} render={({ field }) => (
                                 <FormItem><FormLabel className="text-xs">Control Description</FormLabel><FormControl><Textarea placeholder="Specific action to implement" rows={2} {...field} /></FormControl><FormMessage /></FormItem>
                             )}/>
