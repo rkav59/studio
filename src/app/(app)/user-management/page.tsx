@@ -247,7 +247,7 @@ export default function UserManagementPage() {
                         </div>
                         <DialogFooter>
                             <DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose>
-                            <Button onClick={handleRoleUpdate} disabled={updateUserRoleMutation.isPending}>
+                            <Button onClick={handleRoleUpdate} disabled={updateUserRoleMutation.isPending} loading={updateUserRoleMutation.isPending} done={updateUserRoleMutation.isSuccess}>
                                 {updateUserRoleMutation.isPending && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
                                 Save Changes
                             </Button>
