@@ -128,7 +128,7 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
             </div>
             {publish.isError && <p role="alert" className="text-sm text-destructive">{noticeError(publish.error, "Could not publish this notice.")}</p>}
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" className={touchButton} disabled={publish.isPending} loading={publish.isPending}>{publish.isPending ? "Publishing…" : "Publish notice"}</Button>
+              <Button type="submit" className={touchButton} disabled={publish.isPending} loading={publish.isPending} done={publish.isSuccess}>{publish.isPending ? "Publishing…" : "Publish notice"}</Button>
               <Button type="button" variant="outline" className={touchButton} disabled={publish.isPending} onClick={() => {
                 setComposing(false);
                 requestAnimationFrame(() => composeButton.current?.focus());
