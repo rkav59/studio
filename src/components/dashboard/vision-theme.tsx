@@ -41,8 +41,8 @@ function createAppTheme(mode: "light" | "dark") {
   return createTheme({
     palette: {
       mode,
-      primary: { main: colors.primary, contrastText: "#FFFFFF" },
-      secondary: { main: colors.secondary, contrastText: "#FFFFFF" },
+      primary: { main: mode === "dark" ? "#1D4ED8" : "#1D4ED8", contrastText: "#FFFFFF" },
+      secondary: { main: "#1D4ED8", contrastText: "#FFFFFF" },
       background: { default: colors.background, paper: colors.paper },
       text: { primary: colors.heading, secondary: colors.muted },
       success: { main: colors.positive, light: mode === "dark" ? "#14532D" : "#DCFCE7", dark: mode === "dark" ? "#86EFAC" : "#15803D", contrastText: mode === "dark" ? "#F0FDF4" : "#14532D" },
@@ -80,11 +80,15 @@ function createAppTheme(mode: "light" | "dark") {
       MuiButton: {
         styleOverrides: {
           root: {
-            borderRadius: 10, boxShadow: "none", minHeight: 44, fontWeight: 600,
+            borderRadius: 10, boxShadow: "none", minHeight: 48, padding: "12px 24px", fontWeight: 600,
+            "&:hover": { boxShadow: "0 2px 8px rgba(15, 23, 42, 0.14)" },
+            "&:active": { transform: "translateY(1px)", boxShadow: "none" },
+            "&[aria-busy=\"true\"]": { pointerEvents: "none", opacity: 0.8 },
+            "&[data-state=\"done\"]": { outline: "2px solid #166534", outlineOffset: 2 },
             "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
           },
-          containedPrimary: { color: "#FFFFFF", backgroundColor: colors.primary, "&:hover": { backgroundColor: "#1D4ED8", boxShadow: "none" } },
-          containedSecondary: { color: "#FFFFFF", backgroundColor: colors.secondary, "&:hover": { backgroundColor: "#1D4ED8", boxShadow: "none" } },
+          containedPrimary: { color: "#FFFFFF", backgroundColor: "#1D4ED8", "&:hover": { backgroundColor: "#1E40AF" }, "&:active": { backgroundColor: "#1E3A8A" } },
+          containedSecondary: { color: "#FFFFFF", backgroundColor: "#1D4ED8", "&:hover": { backgroundColor: "#1E40AF" }, "&:active": { backgroundColor: "#1E3A8A" } },
         },
       },
       MuiSkeleton: {
@@ -104,7 +108,8 @@ function createAppTheme(mode: "light" | "dark") {
         styleOverrides: { root: { minHeight: 44, borderRadius: 10, backgroundColor: colors.paper, "& .MuiOutlinedInput-notchedOutline": { borderColor: colors.border }, "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary }, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary, borderWidth: 2 } } },
       },
       MuiIconButton: { styleOverrides: { root: {
-        minWidth: 44, minHeight: 44,
+        minWidth: 48, minHeight: 48,
+        "&:active": { transform: "translateY(1px)" },
         "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
       } } },
       MuiListItemButton: { styleOverrides: { root: {
