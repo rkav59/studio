@@ -1,5 +1,4 @@
 "use client";
-import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -42,9 +41,10 @@ export function SocialButtons({ isSignUp = false }: { isSignUp?: boolean }) {
       className="h-12 w-full gap-3 rounded-xl bg-white text-slate-800 hover:bg-slate-50"
       onClick={signInWithGoogle}
       disabled={loading}
+      loading={loading}
       aria-label={isSignUp ? "Sign up with Google" : "Sign in with Google"}
     >
-      {loading ? <Skeleton className="h-4 w-4 rounded-sm" aria-hidden="true" /> : (
+      {!loading && (
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" className="h-5 w-5" aria-hidden="true">
           <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
           <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.28 5.48-4.82 7.18l7.73 6C44.36 38.03 46.98 31.9 46.98 24.55z" />
@@ -52,7 +52,7 @@ export function SocialButtons({ isSignUp = false }: { isSignUp?: boolean }) {
           <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.9-5.8l-7.73-6C30.03 37.64 27.29 38.5 24 38.5c-6.26 0-11.57-4.22-13.47-9.91l-7.97 6.19C6.51 42.62 14.62 48 24 48z" />
         </svg>
       )}
-      {loading ? "Connecting to Google." : isSignUp ? "Sign up with Google" : "Continue with Google"}
+      {loading ? "Connecting to Google…" : isSignUp ? "Sign up with Google" : "Sign in with Google"}
     </Button>
   );
 }
