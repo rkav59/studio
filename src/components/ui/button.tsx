@@ -50,9 +50,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         data-state={loading ? "loading" : done ? "done" : undefined}
         {...props}
       >
-        {loading && <span className="ui-button-spinner" aria-hidden="true" />}
-        {children}
-        {done && <span className="sr-only">Completed</span>}
+        {asChild ? children : (
+          <>
+            {loading && <span className="ui-button-spinner" aria-hidden="true" />}
+            {children}
+            {done && <span className="sr-only">Completed</span>}
+          </>
+        )}
       </Comp>
     );
   },
