@@ -254,7 +254,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
           </ScrollArea>
           <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" /> Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting}><Save className="mr-2 h-4 w-4" /> {isEditing ? "Save Changes" : "Create Job Card"}</Button>
+            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" /> {isEditing ? "Save Changes" : "Create Job Card"}</Button>
           </div>
         </form>
       </Form>
