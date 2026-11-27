@@ -1,58 +1,62 @@
-
-import * as React from "react"
-import { Slot } from "@radix-ui/react-slot"
-import { cva, type VariantProps } from "class-variance-authority"
-
-import { cn } from "@/lib/utils"
+import * as React from "react";
+import { Slot } from "@radix-ui/react-slot";
+import { cva, type VariantProps } from "class-variance-authority";
+import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "ui-button inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-[10px] text-center text-sm font-semibold leading-5 ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "ui-button relative inline-flex shrink-0 items-center justify-center gap-2 rounded-[10px] text-center text-sm font-semibold leading-5 ring-offset-background transition-[background-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        destructive:
-          "bg-destructive text-destructive-foreground hover:bg-destructive/90",
-        outline:
-          "border border-input bg-card hover:bg-accent hover:text-accent-foreground",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-secondary/80",
-        ghost: "hover:bg-accent hover:text-accent-foreground",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "bg-blue-700 text-white hover:bg-blue-800 active:bg-blue-900",
+        destructive: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
+        outline: "border border-slate-400 bg-card text-foreground hover:bg-blue-50 hover:text-blue-900 active:bg-blue-100 dark:hover:bg-slate-700 dark:hover:text-white",
+        secondary: "bg-blue-100 text-blue-900 hover:bg-blue-200 active:bg-blue-300 dark:bg-blue-900 dark:text-white dark:hover:bg-blue-800",
+        ghost: "text-foreground hover:bg-blue-100 hover:text-blue-900 active:bg-blue-200 dark:hover:bg-slate-700 dark:hover:text-white",
+        link: "text-blue-800 underline-offset-4 hover:underline active:text-blue-950 dark:text-blue-200",
       },
       size: {
-        default: "min-h-11 px-4 py-2.5 sm:min-h-10 sm:py-2",
-        sm: "min-h-11 px-3 py-2 sm:min-h-9",
-        lg: "min-h-11 px-6 py-2.5",
-        icon: "h-11 w-11 shrink-0 p-0 sm:h-10 sm:w-10",
-        xs: "min-h-10 px-2 py-1.5 text-xs sm:min-h-7",
+        default: "min-h-12 px-6 py-3",
+        sm: "min-h-12 px-6 py-3",
+        lg: "min-h-12 px-6 py-3",
+        icon: "h-12 w-12 shrink-0 p-0",
+        xs: "min-h-12 px-6 py-3",
       },
     },
     defaultVariants: {
       variant: "default",
       size: "default",
     },
-  }
-)
+  },
+);
 
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
-  asChild?: boolean
+  asChild?: boolean;
+  loading?: boolean;
+  done?: boolean;
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
-    const Comp = asChild ? Slot : "button"
+  ({ className, variant, size, asChild = false, loading = false, done = false, disabled, children, ...props }, ref) => {
+    const Comp = asChild ? Slot : "button";
     return (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
+        disabled={disabled || loading}
+        aria-busy={loading || undefined}
+        data-state={loading ? "loading" : done ? "done" : undefined}
         {...props}
-      />
-    )
-  }
-)
-Button.displayName = "Button"
+      >
+        {loading && <span className="ui-button-spinner" aria-hidden="true" />}
+        {children}
+        {done && <span className="sr-only">Completed</span>}
+      </Comp>
+    );
+  },
+);
+Button.displayName = "Button";
 
-export { Button, buttonVariants }
+export { Button, buttonVariants };
