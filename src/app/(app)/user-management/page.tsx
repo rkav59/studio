@@ -146,8 +146,8 @@ export default function UserManagementPage() {
     };
 
     if (BILLING_ENABLED && billing.isPending) return <div role="status" className="p-4">Checking workspace access…</div>;
-    if (BILLING_ENABLED && billing.isError) return <Alert severity="warning">Workspace access could not be verified. Retry after your connection is restored.</Alert>;
-    if (!canAccessManagement) return <Alert severity="info">User Management is available to administrators on organisation plans.</Alert>;
+    if (BILLING_ENABLED && billing.isError) return <Alert variant="destructive"><AlertTitle>Workspace access could not be verified</AlertTitle><AlertDescription>Retry after your connection is restored.</AlertDescription></Alert>;
+    if (!canAccessManagement) return <Alert><AlertTitle>User Management unavailable</AlertTitle><AlertDescription>User Management is available to administrators on organisation plans.</AlertDescription></Alert>;
 
     if (isLoading) {
         return (
