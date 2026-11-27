@@ -69,6 +69,7 @@ const groups: { label: string; items: NavItem[] }[] = [
   { label: "ADMINISTRATION", items: [
     { href: "/user-management", label: "User Management", icon: GroupsOutlined, adminOnly: true },
     { href: "/settings", label: "Settings", icon: SettingsOutlined },
+    { href: "/billing", label: "Billing", icon: CreditCardOutlined },
   ] },
 ];
 
@@ -99,7 +100,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
         const items = group.items.filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
-        if (!items.length && group.label !== "QUICK ACCESS") return null;
+        if (!items.length) return null;
         const isFavourite = group.label === "QUICK ACCESS";
         const expanded = isFavourite || !!openGroups[group.label];
         const listId = `sidebar-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
@@ -153,16 +154,6 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
           </Typography>
         </Box>
       </Box>
-      <ListItemButton component={Link} href="/billing" onClick={close} selected={currentPath === "/billing" || currentPath.startsWith("/billing/")}
-        sx={{ borderRadius: 2.5, minHeight: 44, px: 1.25, mb: 0.5, color: theme => currentPath === "/billing" || currentPath.startsWith("/billing/") ? theme.palette.primary.main : theme.palette.text.secondary,
-          "&.Mui-selected": { bgcolor: "action.selected" }, "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
-        <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><CreditCardOutlined sx={{ fontSize: 19 }} /></ListItemIcon>
-        <ListItemText primary="Billing" primaryTypographyProps={{ fontSize: 12.75, fontWeight: 650 }} />
-      </ListItemButton>
-      <ListItemButton onClick={signOut} sx={{ borderRadius: 2.5, minHeight: 40, px: 1.25, color: "text.secondary" }}>
-        <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><LogoutRounded sx={{ fontSize: 19 }} /></ListItemIcon>
-        <ListItemText primary="Sign out" primaryTypographyProps={{ fontSize: 12.75, fontWeight: 650 }} />
-      </ListItemButton>
     </Box>
   </Box>;
 }
