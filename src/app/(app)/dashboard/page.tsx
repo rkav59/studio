@@ -1,5 +1,7 @@
 "use client";
 
+import { kpiSourceHref } from "@/lib/empty-state-actions";
+
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
@@ -44,6 +46,7 @@ type DashboardData = {
 type EventItem = { id: string; title: string; type: "Meeting" | "Programme"; date: number; href: string };
 type PerformanceRow = {
   name: string;
+  metricKey: string;
   value: string;
   target: number | null;
   unit: string;
@@ -249,7 +252,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
       {rows.map(row => <Box component="article" key={row.kpiKey ?? row.name} sx={{ border: "1px solid " + c.border, borderRadius: 2, p: 1.5, bgcolor: c.paper }}>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1} sx={{ mb: 1.25 }}>
           <Typography component="h3" sx={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 700, overflowWrap: "anywhere" }}>{row.name}</Typography>
-          {row.status === "No target" ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.status === "Not available" ? <Button component={Link} href={row.name.includes("Audit") ? "/sheq-audit" : row.name.includes("Training") ? "/training-competence" : row.name.includes("Incident closure") ? "/risk-management" : "/dashboard/kpi-settings"} size="small">Add source data</Button> : <StatusChip status={row.status} />}
+          {row.status === "No target" ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.status === "Not available" ? <Button component={Link} href={kpiSourceHref(row.metricKey)} size="small">Add source data</Button> : <StatusChip status={row.status} />}
         </Stack>
         <Grid container spacing={1}>
           <Grid item xs={6}><Typography variant="caption" color="text.secondary">Current value</Typography><Typography sx={{ fontSize: 13, fontWeight: 750, overflowWrap: "anywhere" }}>{row.value}</Typography></Grid>
@@ -319,6 +322,7 @@ export default function DashboardPage() {
       const unit = definition?.unit ?? "";
       return {
         name,
+        metricKey,
         kpiKey: definitionKey,
         value: value === null ? "-" : String(value) + (unit === "%" ? "%" : unit ? " " + unit : ""),
         target: configured?.value ?? null,
