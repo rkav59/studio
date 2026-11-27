@@ -31,7 +31,7 @@ export function Mimo({ name }: { name?: string | null }) {
     const prompt = request.trim();
     if (busy || !prompt) return;
     const history = messages.slice(-6).map(message => `${message.role}: ${message.content}`).join("\n");
-    const context = history.slice(-Math.max(0, MAX_CONTEXT - prompt.length));
+    const context = history.slice(-Math.max(0, MAX_CONTEXT - prompt.length - 32));
     const id = ++nextId.current;
     setMessages(current => [...current, { id, role: "user", content: prompt }]);
     setRequest("");
@@ -83,7 +83,7 @@ export function Mimo({ name }: { name?: string | null }) {
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {messages.length === 0 && <div className="space-y-2"><p className="text-xs font-medium">Suggestions to get you started</p><div className="grid gap-2 sm:grid-cols-3">{suggestions.map(text => <button type="button" key={text} disabled={busy} onClick={() => { setRequest(text); field.current?.focus(); }} className="rounded-xl bg-slate-100 p-3 text-left text-xs hover:bg-blue-50 hover:text-blue-900">{text}</button>)}</div></div>}
       <form onSubmit={submit} className="rounded-xl border bg-background p-3 shadow-sm">
-        <textarea ref={field} value={request} maxLength={5000} disabled={busy} onChange={event => setRequest(event.target.value)} onKeyDown={onKeyDown} aria-label="Ask Mimo" placeholder="Describe what you want to do…" className="min-h-20 max-h-60 w-full resize-y bg-transparent p-1 outline-none" />
+        <textarea ref={field} value={request} maxLength={4000} disabled={busy} onChange={event => setRequest(event.target.value)} onKeyDown={onKeyDown} aria-label="Ask Mimo" placeholder="Describe what you want to do…" className="min-h-20 max-h-60 w-full resize-y bg-transparent p-1 outline-none" />
         <div className="flex items-center justify-between">
           <button type="button" onClick={() => { setMessages([]); setRequest(""); setError(""); field.current?.focus(); }} disabled={busy || messages.length === 0} aria-label="Start a new conversation" className="inline-flex min-h-11 items-center gap-2 text-sm text-slate-600 disabled:opacity-40"><RotateCcw size={16} /> New chat</button>
           <button type="submit" disabled={busy || !request.trim()} aria-label="Send to Mimo" className="flex min-h-11 min-w-11 items-center justify-center rounded-lg bg-blue-600 text-white disabled:opacity-40"><Send size={18} /></button>
