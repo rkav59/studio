@@ -57,9 +57,10 @@ interface TemplateFormProps {
   onSave: (data: TemplateFormValues) => void;
   onCancel: () => void;
   isEditing: boolean;
+  isSubmitting?: boolean;
 }
 
-export function TemplateForm({ initialData, onSave, onCancel, isEditing }: TemplateFormProps) {
+export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmitting }: TemplateFormProps) {
   const form = useForm<TemplateFormValues>({
     resolver: zodResolver(templateFormSchema),
     defaultValues: {
@@ -289,8 +290,8 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing }: Templ
         </Card>
 
         <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row">
-          <Button type="submit" className="min-h-11 bg-primary hover:bg-primary/90">
-            <Save className="mr-2 h-4 w-4" /> {isEditing ? "Save Changes" : "Create Template"}
+          <Button type="submit" className="min-h-11 bg-primary hover:bg-primary/90" loading={isSubmitting}>
+            <Save className="mr-2 h-4 w-4" /> {isEditing ? "Save checklist template" : "Create checklist template"}
           </Button>
           <Button type="button" variant="outline" className="min-h-11" onClick={onCancel}>
             <XCircle className="mr-2 h-4 w-4" /> Cancel
