@@ -442,3 +442,18 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
 @media (prefers-reduced-motion: reduce) {
   .ui-button-spinner { animation: none; }
 }
+
+/* Preserve the minimum target size when local compact classes or inline styles are used. */
+:is(button, .ui-button, .MuiButton-root, .MuiIconButton-root, [role="button"]):not(.MuiSwitch-switchBase):not(.MuiCheckbox-root):not(.MuiRadio-root) {
+  min-height: 48px !important;
+}
+
+:is(button, .ui-button, .MuiButton-root):not(.MuiIconButton-root):not(.MuiSwitch-switchBase):not(.MuiCheckbox-root):not(.MuiRadio-root):not([aria-label]:has(> svg:only-child)) {
+  padding-block: 12px;
+  padding-inline: 24px;
+}
+
+:is(.MuiIconButton-root, button[aria-label]:has(> svg:only-child)) {
+  min-width: 48px;
+  padding: 0;
+}
