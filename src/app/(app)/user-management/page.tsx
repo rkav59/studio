@@ -203,7 +203,7 @@ export default function UserManagementPage() {
                                             <TableCell className="text-right">
                                                 <DropdownMenu>
                                                     <Tooltip><TooltipTrigger asChild>
-                                                        <div tabIndex={0} className={cn(!canManageUsers || orgUser.id === user?.uid, "cursor-not-allowed")}><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" disabled={!canManageUsers || orgUser.id === user?.uid}><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger></div>
+                                                        <div tabIndex={0} className={cn(!canManageUsers || orgUser.id === user?.uid, "cursor-not-allowed")}><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Manage user actions" disabled={!canManageUsers || orgUser.id === user?.uid}><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger></div>
                                                     </TooltipTrigger>{(!canManageUsers || orgUser.id === user?.uid) && <TooltipContent><p>{orgUser.id === user?.uid ? "You cannot manage your own account." : disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                                                     <DropdownMenuContent align="end">
                                                         <DropdownMenuItem onClick={() => handleOpenRoleDialog(orgUser)}>Change Role</DropdownMenuItem>
