@@ -75,7 +75,7 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
       <NotesField label={kind === "witness" ? "Statement" : kind === "why" ? "Answer" : kind === "fishbone" ? "Contributing cause" : "Details"}
         value={entry?.details} required={["timeline", "witness", "why", "fishbone"].includes(kind)} />
       <div className="flex flex-wrap gap-2">
-        <Button type="submit" className={touchButton} disabled={pending}>{pending ? "Saving…" : "Save"}</Button>
+        <Button type="submit" className={touchButton} disabled={pending} loading={pending}>{pending ? "Saving…" : "Save investigation notes"}</Button>
         <Button type="button" variant="outline" className={touchButton} disabled={pending} onClick={onCancel}>Cancel</Button>
       </div>
     </form>
@@ -106,7 +106,7 @@ function Overview({ item, members, canEdit, manager, pending, onSave }: {
             <TextField name="due_date" label="Target date" type="date" value={item.due_date} required={false} />
           </div>
           <NotesField label="Findings" value={item.findings} />
-          <Button type="submit" className={touchButton} disabled={pending}>Save overview</Button>
+          <Button type="submit" className={touchButton} disabled={pending} loading={pending}>Save overview</Button>
         </form>
       ) : (
         <dl className="grid gap-4 break-words sm:grid-cols-2">
@@ -252,7 +252,7 @@ export default function InvestigationPage() {
           }}>
             <NotesField name="note" label="Completion and verification notes" required maxLength={4000} />
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" className={touchButton} disabled={pending}>Complete action</Button>
+              <Button type="submit" className={touchButton} disabled={pending} loading={pending}>Complete action</Button>
               <Button type="button" variant="outline" className={touchButton} disabled={pending} onClick={() => setCompletion(null)}>Cancel</Button>
             </div>
           </form>
@@ -334,8 +334,8 @@ export default function InvestigationPage() {
                 }}>
                   <NotesField name="note" label="Review decision notes" required maxLength={4000} />
                   <div className="flex flex-wrap gap-2">
-                    <Button type="submit" value="approve" className={touchButton} disabled={pending}>Approve findings</Button>
-                    <Button type="submit" value="return" variant="outline" className={touchButton} disabled={pending}>Return for changes</Button>
+                    <Button type="submit" value="approve" className={touchButton} disabled={pending} loading={pending}>Approve findings</Button>
+                    <Button type="submit" value="return" variant="outline" className={touchButton} disabled={pending} loading={pending}>Return for changes</Button>
                   </div>
                 </form>
               )}
