@@ -51,7 +51,7 @@ export default function EditManualHazardPage() {
       if (!user?.uid || !updatedHazardData.id) throw new Error("User or hazard ID missing.");
       const { id, ...dataToUpdate } = updatedHazardData; 
       const hazardRef = doc(db, MANUAL_HAZARDS_COLLECTION, id);
-      const materialChange = (hazardToEdit as ManualHazard & { module?: string } | null)?.module === "laboratory-safety" && (dataToUpdate.hazardDescription !== hazardToEdit.hazardDescription || dataToUpdate.location !== hazardToEdit.location || dataToUpdate.labControl !== (hazardToEdit as ManualHazard & { labControl?: string }).labControl);
+      const materialChange = (hazardToEdit as (ManualHazard & { module?: string }) | null)?.module === "laboratory-safety" && (dataToUpdate.hazardDescription !== hazardToEdit?.hazardDescription || dataToUpdate.location !== hazardToEdit?.location);
       const labVerification = hazardToEdit as ManualHazard & { labEvidence?: string; labEvidenceHistory?: string[] };
       const dataForDb = { 
         ...dataToUpdate, 
