@@ -42,7 +42,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
     event.preventDefault(); setError(""); setMessage("");
     const parsed = preferenceSchema.safeParse(draft);
     if (!parsed.success) { setError(parsed.error.issues.map(i => i.message).join(" ")); return; }
-    try { await save(parsed.data); setMessage("Your preferences are saved across devices."); }
+    try { await save({ ...parsed.data, setupCompleted: true }); setMessage("Your preferences are saved across devices."); }
     catch { setError("Your settings could not be saved. Your changes are still here; please try again."); }
   }
   return <Box component="form" onSubmit={submit} sx={{ minWidth: 0 }}>
