@@ -20,6 +20,7 @@ export default function JoinPage() {
     if (t) sessionStorage.setItem("sheiq-invitation", t);
   }, []);
   async function accept() {
+    if (busy || !token) return;
     setBusy(true);
     try {
       const { error } = await getSupabase().rpc("accept_invitation", { token });
@@ -42,7 +43,7 @@ export default function JoinPage() {
       {isAuthenticating ? (
         <p>Checking sign-in…</p>
       ) : user ? (
-        <Button disabled={!token || busy} onClick={accept}>
+        <Button disabled={!token || busy} loading={busy} onClick={accept}>
           Accept invitation
         </Button>
       ) : (
