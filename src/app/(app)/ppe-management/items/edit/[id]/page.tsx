@@ -129,6 +129,7 @@ export default function EditPpeItemPage() {
   return (
     <div className="h-full flex flex-col">
       <PpeItemForm
+        isSubmitting={updateItemMutation.isPending}
         initialData={initialDataForForm}
         onSave={handleSaveItem}
         onCancel={handleCancel}
