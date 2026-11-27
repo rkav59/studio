@@ -16,6 +16,7 @@ import {
   monitoringCategories, monitoringCsv, monitoringStatuses, readingInput, readingStatus,
   type EnvironmentalReading,
 } from "@/lib/environmental-monitoring";
+import { canStartMonitoringAdd } from "@/lib/empty-state-actions";
 
 const table = "environmental_readings";
 const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -103,6 +104,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
   });
 
   function openForm(value: typeof edit, trigger?: HTMLButtonElement) {
+    if (save.isPending || (value !== null && edit !== null)) return;
     if (trigger) formTrigger.current = trigger;
     save.reset();
     setNotice("");
@@ -111,6 +113,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (save.isPending) return;
     save.mutate(new FormData(event.currentTarget));
   }
 
@@ -142,7 +145,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
           <h1 className="text-2xl font-semibold tracking-tight">Environmental monitoring</h1>
           <p className="mt-1 text-sm text-muted-foreground">Schedule sampling, record measurements and track results against site-specific limits.</p>
         </div>
-        {writer && !edit && <Button ref={addButton} className={actionClass} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button>}
+        {writer && canStartMonitoringAdd(Boolean(edit), save.isPending) && <Button ref={addButton} className={actionClass} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button>}
       </header>
       {notice && <p role="status" className="text-sm">{notice}</p>}
       {readings.isSuccess && <dl className="grid gap-3 sm:grid-cols-3">
@@ -217,7 +220,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         </div>
         {readings.isPending && <p role="status">Loading monitoring records…</p>}
         {readings.isError && <div role="alert" className="space-y-2"><p>Could not load the monitoring register.</p><Button variant="outline" onClick={() => void readings.refetch()}>Retry</Button></div>}
-        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Button variant="outline" onClick={() => window.location.assign("/settings#guide")}>Open guide</Button>}</div>)}
+        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Button variant="outline" onClick={() => window.location.assign("/settings#guide")}>Open guide</Button>}</div>)}
         {filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
           const current = readingStatus(row, today);
           const editable = manager || (profile.role === "she_rep" && row.created_by === profile.id);

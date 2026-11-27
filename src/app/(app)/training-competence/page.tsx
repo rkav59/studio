@@ -29,6 +29,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TrainingJobRoleMatrixDetailsDialog } from '@/components/training-competence/training-job-role-matrix-details-dialog';
+import { canManageTrainingCourses } from "@/lib/empty-state-actions";
 
 
 const COURSES_COLLECTION = 'trainingCourses';
@@ -49,7 +50,7 @@ export default function TrainingCompetencePage() {
   const [jobRoleSearchTerm, setJobRoleSearchTerm] = useState("");
   const [viewingJobRoleEntry, setViewingJobRoleEntry] = useState<TrainingJobRoleMatrixEntry | null>(null);
 
-  const canManageCourses = useMemo(() => (userProfile && ['admin', 'she_officer'].includes(userProfile.role)), [userProfile]);
+  const canManageCourses = useMemo(() => canManageTrainingCourses(userProfile?.role), [userProfile]);
   const canManageRecords = useMemo(() => (userProfile && ['admin', 'she_officer', 'she_rep'].includes(userProfile.role)), [userProfile]);
   const disabledTooltipContent = "You do not have permission to perform this action.";
 
@@ -517,7 +518,7 @@ export default function TrainingCompetencePage() {
           </div>
         </CardHeader>
         <CardContent>
-          {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">(canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)</div>}
+          {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">{canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>}
           {filteredJobRoleMatrix.length === 0 && courses.length > 0 && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManageCourses ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
@@ -659,7 +660,7 @@ export default function TrainingCompetencePage() {
           </div>
         </CardHeader>
         <CardContent>
-          {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">(canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)</div>}
+          {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">{canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>}
           {filteredTrainingRecords.length === 0 && courses.length > 0 && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{recordSearchTerm ? <Button variant="outline" onClick={() => setRecordSearchTerm("")}>Clear search</Button> : (canManageRecords ? <Button onClick={() => handleOpenNewRecordForm()}>Log training</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
