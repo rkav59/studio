@@ -1,4 +1,13 @@
 import type { Incident } from "./types";
+import { isRecordableIncident } from "./kpi-metrics";
+
+export function incidentMatchesFilters(incident:Incident, filters:{owner?:string; from:number; to:number; unresolved:boolean; awaitingReview:boolean; recordable:boolean}) {
+  const time=Date.parse(incident.timestamp);
+  return (!filters.owner || incident.userId===filters.owner) && time>=filters.from && time<=filters.to
+    && (!filters.unresolved || incident.status!=="Closed")
+    && (!filters.awaitingReview || incident.classificationStatus!=="Reviewed")
+    && (!filters.recordable || isRecordableIncident(incident));
+}
 
 export function classificationState(incident: Partial<Incident>): string {
   return incident.classificationStatus === "Reviewed" ? "Reviewed" :

@@ -2,8 +2,7 @@
 
 "use client";
 import { reviewIncidents } from "@/lib/incident-review";
-import { isRecordableIncident } from "@/lib/kpi-metrics";
-import { classificationState, recordHref } from "@/lib/audit-workflows";
+import { classificationState, recordHref, incidentMatchesFilters } from "@/lib/audit-workflows";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
@@ -452,6 +451,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     <TooltipProvider>
     <div className="space-y-8">
       {!recordView && (assessmentsError || riskRegisterError) && <div role="alert"><p>Some sections could not be refreshed. Your logging actions remain available.</p><Button onClick={() => void queryClient.refetchQueries({type:"active"})}>Retry unavailable sections</Button></div>}
+      {recordView === "incidents" && <p className="text-sm text-muted-foreground">{params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}</p>}
       {recordView && <Button asChild variant="outline"><Link href="/risk-management">Back to risk management</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline">
@@ -492,7 +492,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             ) : (
                 <ScrollArea className="h-[400px] pr-3">
                     <div className="space-y-3">
-                        {incidents.filter(incident => (incidentFilter !== "open" || incident.status !== "Closed") && (reviewFilter !== "pending" || incident.classificationStatus !== "Reviewed") && (!recordableOnly || isRecordableIncident(incident)) && Date.parse(incident.timestamp) >= period.from && Date.parse(incident.timestamp) <= period.to).map(incident => (
+                        {incidents.filter(incident => incidentMatchesFilters(incident,{owner:params.get("owner")??undefined,from:period.from,to:period.to,unresolved:incidentFilter==="open",awaitingReview:reviewFilter==="pending",recordable:recordableOnly})).map(incident => (
                            <Card key={incident.id} className="p-3 shadow-card">
                                 <div className="flex flex-col gap-2">
                                     <div>
