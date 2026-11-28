@@ -177,7 +177,7 @@ function EventsPanel({ events }: { events: EventItem[] }) {
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography fontSize={13} fontWeight={700} noWrap>{event.title}</Typography>
-          <Typography fontSize={11.5} color="text.secondary">{shortDate.format(event.date)} ? {event.type}</Typography>
+          <Typography fontSize={11.5} color="text.secondary">{shortDate.format(event.date)} � {event.type}</Typography>
         </Box>
         <IconButton component={Link} href={event.href} aria-label={"Open " + event.title} size="small"><ArrowForwardRounded sx={{ fontSize: 16 }} /></IconButton>
       </Stack>)}
@@ -205,7 +205,7 @@ function OpenReportsPanel({ incidents }: { incidents: Incident[] }) {
           <Chip label={incident.type} size="small" variant="outlined" sx={{ flexShrink: 0, borderColor: c.border, color: c.muted, fontSize: 10 }} />
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", overflowWrap: "anywhere" }}>
-          {incident.location || "Location not recorded"} � {incident.status || "Open"}
+          {incident.location || "Location not recorded"} · {incident.status || "Open"}
         </Typography>
         <Typography variant="caption" color="text.secondary">
           {Number.isFinite(ms(incident.timestamp)) ? shortDate.format(ms(incident.timestamp)) : "Date not recorded"}
@@ -382,7 +382,7 @@ export default function DashboardPage() {
       </Stack>
     </Stack>
 
-    <Typography className="type-label" sx={{ mb: 2 }} color="text.secondary">My records � {new Date(new Date(now).getFullYear(), new Date(now).getMonth() - months + 1, 1).toLocaleDateString()} to {new Date(now).toLocaleDateString()} � As of {new Date(now).toLocaleString()}. Open work covers all dates.</Typography>
+    <Typography className="type-label" sx={{ mb: 2 }} color="text.secondary">My records · {new Date(new Date(now).getFullYear(), new Date(now).getMonth() - months + 1, 1).toLocaleDateString()} to {new Date(now).toLocaleDateString()} · As of {new Date(now).toLocaleString()}. Open work covers all dates.</Typography>
     {error && <Alert severity="error" sx={{ mb: 3 }} action={<Button color="inherit" size="small" onClick={() => refetch()}>Retry</Button>}>Unable to load dashboard data. Please check your connection and try again.</Alert>}
     {error && !data ? <Card sx={cardSx}><CardContent><Typography fontWeight={650}>Dashboard data is unavailable</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>No figures are shown until the records can be loaded securely.</Typography><Button onClick={() => refetch()} sx={{ mt: 2 }}>Retry</Button></CardContent></Card> : isLoading || !model || !data ? <Stack spacing={2.5}>
       <Grid container spacing={2.5}>{[0,1,2,3].map(n => <Grid item xs={12} sm={6} lg={3} key={n}><Skeleton variant="rounded" height={168} sx={{ borderRadius: 4 }} /></Grid>)}</Grid>
@@ -391,15 +391,15 @@ export default function DashboardPage() {
     </Stack> : <>
       <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
         {preferences.dashboardMetrics.map((key, index) => <Grid item xs={12} sm={index === 0 ? 12 : 6} lg={preferences.dashboardMetrics.length === 1 ? 12 : index === 0 ? (preferences.dashboardMetrics.length === 2 ? 8 : 6) : preferences.dashboardMetrics.length === 2 ? 4 : preferences.dashboardMetrics.length === 3 ? 3 : 2} key={key}>
-          {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail={"Selected period � " + model.inc.filter(i => i.classificationStatus !== "Reviewed").length + " reports await classification review"} trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "Schedule an audit to get started"} /> })[key]}
+          {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail={"Selected period · " + model.inc.filter(i => i.classificationStatus !== "Reviewed").length + " reports await classification review"} trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "Schedule an audit to get started"} /> })[key]}
         </Grid>)}
       </Grid>
       <Stack direction={{xs:"column",sm:"row"}} gap={1} sx={{mb:2}}><Button component={Link} href={"/risk-management/incidents?recordable=true&from=" + new Date(new Date(now).getFullYear(), new Date(now).getMonth()-months+1, 1).getTime() + "&to=" + now}>View recordable source reports</Button><Button component={Link} href="/risk-management/incidents?review=pending">Review unclassified reports</Button></Stack>
       {userProfile?.role !== "visitor" && <>
         <Grid container spacing={1.5} sx={{ mb: 2 }}>
-          <Grid item xs={12} sm={4}><MetricCard label="Open reports" value={String(model.openIncidentCount)} detail="My unresolved reports � all dates" /></Grid>
-          <Grid item xs={12} sm={4}><MetricCard label="Priority actions" value={actionCountsReady ? String(priorityActionCount) : "-"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Critical or high-urgency items assigned to you" : "Loading your assigned actions"} /></Grid>
-          <Grid item xs={12} sm={4}><MetricCard label="Deadlines in 7 days" value={actionCountsReady ? String(dueSoonCount) : "-"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Actions due today through the next 7 days" : "Loading your assigned actions"} /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Open reports" value={String(model.openIncidentCount)} detail="My unresolved reports · all dates" /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Priority actions" value={actionCountsReady ? String(priorityActionCount) : "—"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Critical or high-urgency items assigned to you" : "Loading your assigned actions"} /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Deadlines in 7 days" value={actionCountsReady ? String(dueSoonCount) : "—"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Actions due today through the next 7 days" : "Loading your assigned actions"} /></Grid>
         </Grid>
         <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
           <Grid item xs={12} lg={6}>

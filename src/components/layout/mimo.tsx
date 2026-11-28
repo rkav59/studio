@@ -77,14 +77,14 @@ export function Mimo({ name }: { name?: string | null }) {
         <div className="whitespace-pre-wrap break-words">{message.content}</div>
         {message.role === "assistant" && <Button type="button" variant="ghost" onClick={() => void copy(message)} done={copied === message.id} aria-label="Copy Mimo response" className="mt-3"><Copy size={16} /> Copy response</Button>}
       </article>)}
-      {busy && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Sparkles size={16} className="animate-pulse" /> Mimo is drafting.</p>}
+      {busy && <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Sparkles size={16} className="animate-pulse" /> Mimo is drafting…</p>}
       <div ref={bottom} />
     </div>
     <div className="space-y-3 border-t bg-background p-4">
       {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
       {messages.length === 0 && <div className="space-y-2"><p className="text-xs font-medium">Suggestions to get you started</p><div className="grid gap-2 sm:grid-cols-3">{suggestions.map(text => <button type="button" key={text} disabled={busy} onClick={() => { setRequest(text); field.current?.focus(); }} className="min-h-12 rounded-xl bg-slate-100 text-slate-900 dark:bg-slate-800 dark:text-slate-100 px-6 py-3 text-left text-xs hover:bg-blue-50 hover:text-blue-900">{text}</button>)}</div></div>}
       <form onSubmit={submit} className="rounded-xl border bg-background p-3 shadow-sm">
-        <textarea ref={field} value={request} maxLength={4000} disabled={busy} onChange={event => setRequest(event.target.value)} onKeyDown={onKeyDown} aria-label="Ask Mimo" placeholder="Describe what you want to do." className="min-h-20 max-h-60 w-full resize-y bg-transparent p-1 outline-none rounded-md focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2" />
+        <textarea ref={field} value={request} maxLength={4000} disabled={busy} onChange={event => setRequest(event.target.value)} onKeyDown={onKeyDown} aria-label="Ask Mimo" placeholder="Describe what you want to do…" className="min-h-20 max-h-60 w-full resize-y bg-transparent p-1 outline-none rounded-md focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2" />
         <div className="flex items-center justify-between">
           <Button type="button" variant="ghost" onClick={() => { if (!window.confirm("Clear this conversation and its draft?")) return; setMessages([]); setRequest(""); setError(""); setCopied(null); field.current?.focus(); }} disabled={busy || (messages.length === 0 && !request)} aria-label="Start a new conversation"><RotateCcw size={16} /> New chat</Button>
           <Button type="submit" disabled={busy || !request.trim()} loading={busy} aria-label="Send request to Mimo"><Send size={18} /> Send</Button>

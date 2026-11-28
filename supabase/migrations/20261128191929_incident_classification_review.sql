@@ -35,4 +35,23 @@ begin
 end $$;
 revoke all on function public.incident_review_records(text,integer),public.classify_incident(text,jsonb,text) from public,anon;
 grant execute on function public.incident_review_records(text,integer),public.classify_incident(text,jsonb,text) to authenticated;
+-- A reporter cannot confirm or alter an officer's classification through the generic record API.
+create function public.guard_incident_review() returns trigger
+language plpgsql set search_path = '' as $$
+declare previous jsonb; actor_role text; protected_keys text[]:=array['classificationStatus','classification','isRecordable','isFatality','lostWorkDays','reportingBasis','reviewedAt','reviewedBy','classificationReviews'];
+begin
+ if new.collection<>'incidents' then return new; end if;
+ if tg_op='UPDATE' then previous=old.data; else previous='{}'::jsonb; end if;
+ if new.data->>'classificationStatus'='Reviewed' or previous->>'classificationStatus'='Reviewed' then
+   if (select jsonb_object_agg(k,new.data->k) from unnest(protected_keys) k)
+      is distinct from (select jsonb_object_agg(k,previous->k) from unnest(protected_keys) k) then
+     select role into actor_role from public.profiles where id=auth.uid() and active;
+     if actor_role is null or actor_role not in ('admin','she_officer') then raise exception 'Officer classification required' using errcode='42501'; end if;
+   end if;
+ end if;
+ return new;
+end $$;
+revoke all on function public.guard_incident_review() from public,anon,authenticated;
+create trigger guard_incident_review before insert or update on public.app_records
+for each row execute function public.guard_incident_review();
 

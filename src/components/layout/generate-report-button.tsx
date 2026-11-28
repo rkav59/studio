@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 import jsPDF from "jspdf";
 
 type Source = { category: string; id: string; date: string; title: string; classification: string };
+const sourceNames: Record<string,string> = {incidents:"Incident reports",manualHazards:"Hazard reports",sheqAudits:"SHEQ audits",trainingRecords:"Training records",manualRiskAssessments:"Risk assessments"};
 const sources = [
   ["incidents", "timestamp", "description"], ["manualHazards", "dateIdentified", "hazardDescription"],
   ["sheqAudits", "auditDate", "title"], ["trainingRecords", "trainingDate", "employeeName"],
@@ -44,7 +45,7 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
   }
   function lines() {
     if (!report) return [];
-    return [report.heading, "As of " + report.generated, ...sources.map(([name]) => name + ": " + report.rows.filter(row => row.category === name).length), "", "Source records", ...report.rows.map(row => row.category + " | " + row.id + " | " + row.date + " | " + row.classification + " | " + row.title)];
+    return [report.heading, "As of " + report.generated, ...sources.map(([name]) => sourceNames[name] + ": " + report.rows.filter(row => row.category === name).length), "", "Source records", ...report.rows.map(row => sourceNames[row.category] + " | " + row.id + " | " + row.date + " | " + row.classification + " | " + row.title)];
   }
   function pdf() {
     if (!report) return;
@@ -72,4 +73,3 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
       {report && <><pre className="whitespace-pre-wrap break-words rounded-lg border p-4 text-sm">{lines().join("\n")}</pre><div className="flex flex-wrap gap-2"><Button onClick={pdf}>Download PDF</Button><Button variant="outline" onClick={download}>Download text report</Button><Button variant="outline" onClick={() => { window.location.href="mailto:?subject="+encodeURIComponent(report.heading.split("\n")[0])+"&body="+encodeURIComponent(lines().join("\n")); }}>Share report by email</Button></div></>}
     </DialogContent></Dialog></>;
 }
-

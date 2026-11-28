@@ -40,7 +40,7 @@ export default function LaboratorySafety() {
     const data = new FormData(form);
     const value = (name:string) => String(data.get(name) ?? "").trim();
     if (["location","finding","control","owner","due"].some(name => !value(name))) throw new Error("Complete the finding and corrective action.");
-    await addDoc(collection(db, register), { module:"laboratory-safety", userId:user.uid, activityDescription:"Laboratory inspection - " + topic, hazardDescription:value("finding"), location:value("location"), dateIdentified:Timestamp.fromDate(new Date()), identifiedBy:user.displayName || user.uid, labControl:value("level") + " - " + value("control"), labOwner:value("owner"), labDue:value("due"), localReference:value("reference") });
+    await addDoc(collection(db, register), { module:"laboratory-safety", userId:user.uid, activityDescription:"Laboratory inspection – " + topic, hazardDescription:value("finding"), location:value("location"), dateIdentified:Timestamp.fromDate(new Date()), identifiedBy:user.displayName || user.uid, labControl:value("level") + " – " + value("control"), labOwner:value("owner"), labDue:value("due"), localReference:value("reference") });
     form.reset();
   }, onSuccess:refresh });
   const close = useMutation({mutationFn:async ({id,evidence}:{id:string;evidence:string}) => {
@@ -68,8 +68,8 @@ export default function LaboratorySafety() {
       {save.isError && <p role="alert">{save.error.message}</p>}
     </form>}
     <section className="space-y-3"><h2 className="text-lg font-semibold">My laboratory findings</h2>
-      {findings.isLoading && <p>Loading findings.</p>}{findings.isError && <Button type="button" variant="outline" onClick={() => void findings.refetch()} loading={findings.isFetching}>Retry loading findings</Button>}
-      {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} � {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.activityDescription}</p><p>{f.hazardDescription}</p>{f.localReference && <p>Site procedure: {f.localReference}</p>}<p>{f.labControl}</p><p>{f.labOwner} � Due {f.labDue}</p>
+      {findings.isLoading && <p>Loading findings…</p>}{findings.isError && <Button type="button" variant="outline" onClick={() => void findings.refetch()} loading={findings.isFetching}>Retry loading findings</Button>}
+      {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} · {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.activityDescription}</p><p>{f.hazardDescription}</p>{f.localReference && <p>Site procedure: {f.localReference}</p>}<p>{f.labControl}</p><p>{f.labOwner} · Due {f.labDue}</p>
       {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : canWrite ? <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><Button type="submit" disabled={close.isPending} loading={close.isPending && close.variables?.id === f.id}>Verify and close finding</Button></form> : null}</article>)}
       {close.isError && <p role="alert">{close.error.message}</p>}</section>
     {canReportIncident && <Link className="text-blue-700" href="/risk-management/incidents/new">Report a laboratory incident</Link>}

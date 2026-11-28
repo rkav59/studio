@@ -142,7 +142,7 @@ export default function BillingPage() {
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
               <h2 className="text-xl font-semibold text-foreground">Current subscription</h2>
-              <p className="mt-1 text-muted-foreground">{planName(billing.plan)} � {billing.interval ?? "monthly"}{billing.plan === "organization" ? ` � ${billing.seatCount ?? 2} seats` : " � 1 user"}</p>
+              <p className="mt-1 text-muted-foreground">{planName(billing.plan)} · {billing.interval ?? "monthly"}{billing.plan === "organization" ? ` · ${billing.seatCount ?? 2} seats` : " · 1 user"}</p>
               {billing.trialEndsAt && <p className="mt-2 text-sm text-muted-foreground">Trial ends {fmtDate(billing.trialEndsAt)}. The first payment is scheduled for that date.</p>}
               {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-amber-800">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
               {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
@@ -163,7 +163,7 @@ export default function BillingPage() {
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Billing interval">
         <span className="mr-2 text-sm font-medium text-muted-foreground">Billing period</span>
         <Button type="button" variant={annual ? "outline" : "default"} onClick={() => setInterval("monthly")} aria-pressed={!annual}>Monthly</Button>
-        <Button type="button" variant={annual ? "default" : "outline"} onClick={() => setInterval("annual")} aria-pressed={annual}>Annual � save 15%</Button>
+        <Button type="button" variant={annual ? "default" : "outline"} onClick={() => setInterval("annual")} aria-pressed={annual}>Annual · save 15%</Button>
       </div>
 
       {billingAvailable && billing?.trialAvailable === false && !billing.active && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">This person or organisation has already used its free trial. Your selected plan will be charged when checkout completes; review the first charge amount before confirming.</p>}
