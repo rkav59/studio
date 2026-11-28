@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { IncidentForm, type IncidentFormValues } from "@/components/risk-management/incident-form";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/auth-context";
-import { pendingIncidents, queueIncident, syncPendingIncidents } from "@/lib/offline/incident-outbox";
+import Link from "next/link";
+import { onOutboxChanged, pendingIncidents, queueIncident, syncPendingIncidents } from "@/lib/offline/incident-outbox";
 import type { Incident } from "@/lib/types";
 import { ArrowLeft, Megaphone } from "lucide-react";
 
@@ -15,6 +16,8 @@ export default function NewIncidentPage() {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [receipt,setReceipt]=useState<{id:string;location:string;description:string;time:string;pending:boolean}|null>(null);
+  useEffect(() => onOutboxChanged(() => { if(receipt && user && userProfile) void pendingIncidents(user.uid,userProfile.organizationId).then(items=>setReceipt(current=>current?{...current,pending:items.some(item=>item.id===current.id)}:null)); }),[receipt?.id,user?.uid,userProfile?.organizationId]);
 
   const handleSaveIncident = async (data: IncidentFormValues) => {
     if (isSubmitting) return;
@@ -37,13 +40,13 @@ export default function NewIncidentPage() {
       timestamp: data.timestamp.toISOString(),
       region: data.region,
       reportedBy: data.reportedBy,
-      classification: data.classification,
+      classificationStatus: "Awaiting classification",
       spillResponse: data.isEnvironmentalSpill ? data.spillResponse : undefined,
-      isRecordable: data.isRecordable,
-      lostWorkDays: data.lostWorkDays,
-      isFatality: data.isFatality,
+      isRecordable: undefined,
+      lostWorkDays: undefined,
+      isFatality: undefined,
       severityLevel: data.severityLevel,
-      rootCauseAnalyzed: data.rootCauseAnalyzed,
+      rootCauseAnalyzed: undefined,
       status: data.status,
     };
     try {
@@ -60,7 +63,8 @@ export default function NewIncidentPage() {
       toast(stillPending
         ? { title: "Saved on this device", description: "This report has not reached the server. It will retry when you reconnect; keep this browser's data until it syncs." }
         : { title: "Report logged", description: "The report has synced successfully." });
-      router.push("/risk-management");
+      if(stillPending) setReceipt({id,location:data.location,description:data.description,time:new Date().toISOString(),pending:true});
+      else router.push("/records/incidents/" + encodeURIComponent(id));
     } catch (error) {
       toast({ title: "Could not save report", description: (error as Error).message, variant: "destructive" });
     } finally {
@@ -80,7 +84,7 @@ export default function NewIncidentPage() {
           <Megaphone className="h-6 w-6 text-orange-500" /> Log New Incident / Event
         </h1>
       </div>
-      <IncidentForm onSave={handleSaveIncident} onCancel={handleCancel} isSubmitting={isSubmitting} />
+      {receipt ? <section className="space-y-4 rounded-xl border bg-card p-5 [overflow-wrap:anywhere]"><h2 className="text-xl font-semibold">{receipt.pending?"Saved on this device":"Synced report"}</h2><p>Report ID: {receipt.id}</p><p>{receipt.location} � {new Date(receipt.time).toLocaleString()}</p><p>{receipt.description}</p><p role="status">{receipt.pending?"Awaiting server sync. Keep this browser's data until upload is confirmed.":"Saved on the server."}</p><div className="flex flex-wrap gap-2">{!receipt.pending && <Button asChild><Link href={"/records/incidents/"+receipt.id}>View report</Link></Button>}<Button variant="outline" onClick={()=>setReceipt(null)}>Log another report</Button></div></section> : <IncidentForm onSave={handleSaveIncident} onCancel={handleCancel} isSubmitting={isSubmitting} />}
     </div>
   );
 }

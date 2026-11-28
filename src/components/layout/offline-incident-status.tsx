@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, CloudOff, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/contexts/auth-context";
 import { onOutboxChanged, pendingIncidents, syncPendingIncidents, type PendingIncident } from "@/lib/offline/incident-outbox";
@@ -59,9 +60,10 @@ export function OfflineIncidentStatus() {
         {online ? "Connection restored." : "Offline."} {pending.length} incident, near miss or hazard report{pending.length === 1 ? "" : "s"} saved on this device and awaiting sync.
         {errors > 0 && ` ${errors} could not sync. Check your access or retry.`}
       </span>
+      <ul className="w-full space-y-2">{pending.map(item => <li key={item.id}><Link className="underline focus-visible:ring-2 focus-visible:ring-blue-700" href={"/records/incidents/" + item.id}>{item.payload.location} � {new Date(item.queuedAt).toLocaleString()} � {item.id} � {item.error ? "Sync needs attention" : "Awaiting sync"}</Link></li>)}</ul>
       {online && pending.length > 0 && (
         <Button type="button" variant="outline" onClick={() => void sync()} disabled={busy} className="min-h-11">
-          <RefreshCw className="mr-2 h-4 w-4" />{busy ? "Syncing…" : "Retry sync"}
+          <RefreshCw className="mr-2 h-4 w-4" />{busy ? "Syncing." : "Retry sync"}
         </Button>
       )}
     </div>

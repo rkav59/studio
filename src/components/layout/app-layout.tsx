@@ -106,11 +106,11 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
         const listId = `sidebar-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         return <Box key={group.label} sx={{ mb: 1.5, "@media (max-height: 720px)": { mb: 0.5 } }}>
           {isFavourite
-            ? <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: 10, fontWeight: 800, letterSpacing: 1.1 }}>{group.label}</Typography>
+            ? <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", letterSpacing: 0 }}>{group.label}</Typography>
             : <ListItemButton onClick={() => setOpenGroups(previous => ({ ...previous, [group.label]: !previous[group.label] }))}
                 aria-expanded={expanded} aria-controls={listId} aria-label={`${group.label} navigation`}
                 sx={{ borderRadius: 2, minHeight: 44, px: 1.5, color: "text.secondary" }}>
-                <ListItemText primary={group.label} primaryTypographyProps={{ fontSize: 10, fontWeight: 800, letterSpacing: 1.1 }} />
+                <ListItemText primary={group.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", letterSpacing: 0 }} />
                 {expanded ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
               </ListItemButton>}
           <Collapse in={expanded} unmountOnExit={!isFavourite}>
@@ -124,10 +124,10 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
                   "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
                 <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
-                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: 12.75, fontWeight: active ? 750 : 550, noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
+                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
               </ListItemButton>;
             })}
-            {group.label === "ADMINISTRATION" && <GenerateReportButton onOpen={close} />}
+            {group.label === "ADMINISTRATION" && <Button onClick={() => { close(); window.dispatchEvent(new Event("sheiqpro:generate-report")); }}>Prepare management report</Button>}
           </List>
           </Collapse>
         </Box>;
@@ -196,6 +196,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     close={close} signOut={logout} />;
 
   return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: "background.default", color: "text.primary" }}>
+    <GenerateReportButton hideTrigger />
     <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: width }, flexShrink: { md: 0 } }}>
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
         sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0 } }}>
@@ -217,6 +218,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
             </Breadcrumbs>
             <Typography fontWeight={750} fontSize={{ xs: 14, sm: 17 }} noWrap>{title}</Typography>
           </Box>
+          {current && <Button variant="text" disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(current.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(current.href) ? preferences.favourites.filter(href => href !== current.href) : [...preferences.favourites, current.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(current.href)}>{preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"}</Button>}
           <GlobalSearch pages={nav} />
           <NotificationCentre />
           <Tooltip title="Mimo"><IconButton aria-label="Open Mimo" aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-assistant" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
@@ -237,14 +239,14 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         </Box>
       </Box>
     </Box>
-    <Drawer anchor="right" variant="temporary" open={hubOpen} onClose={() => setHubOpen(false)}
+    <Drawer anchor="right" variant="temporary" ModalProps={{ keepMounted: true }} open={hubOpen} onClose={() => setHubOpen(false)}
       PaperProps={{ id: "mimo-assistant", component: "aside", "aria-label": "Mimo" }}
       sx={{ "& .MuiDrawer-paper": { width: 600, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}>
         <Typography fontWeight={700}>Mimo</Typography>
         <IconButton aria-label="Close Mimo" onClick={() => setHubOpen(false)}><CloseRounded /></IconButton>
       </Box>
-      {hubOpen && <Mimo name={user?.displayName} />}
+      <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} />
     </Drawer>
   </Box>;
 }
@@ -252,6 +254,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
 export default function AppLayoutInternal({ children, userProfile }: { children: ReactNode; userProfile: UserProfile | null }) {
   return <Shell userProfile={userProfile}>{children}</Shell>;
 }
+
 
 
 

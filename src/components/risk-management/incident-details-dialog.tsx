@@ -2,6 +2,7 @@
 "use client";
 
 import Link from "next/link";
+import { classificationState } from "@/lib/audit-workflows";
 import {
   Dialog,
   DialogContent,
@@ -114,7 +115,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
   };
 
   const PdfReportContent = () => (
-    <div id={`pdf-report-${incident.id}`} style={{ width: '800px', padding: '40px', fontFamily: 'Arial, sans-serif', color: '#000', backgroundColor: '#fff', position: 'absolute', left: '-9999px', top: 0 }}>
+    <div id={`pdf-report-${incident.id}`} style={{ width: '800px', padding: '40px', fontFamily: 'var(--font-app)', color: '#000', backgroundColor: '#fff', position: 'absolute', left: '-9999px', top: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #3498DB', paddingBottom: '10px' }}>
              <h1 style={{ fontSize: '28px', color: '#2C3E50', margin: 0 }}>Incident Report</h1>
              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3498DB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" /><path d="m9 12 2 2 4-4" /></svg>
@@ -137,12 +138,12 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
             <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{incident.description}</p>
         </div>
         <div style={{ marginTop: '20px' }}>
-            <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Classification & Impact</h2>
+            <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Classification & Impact</h2><p>{classificationState(incident)} � Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                 <tbody>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Classification:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.classification || 'N/A'}</td></tr>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Severity:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.severityLevel || 'N/A'}</td></tr>
-                    <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Recordable (OSHA/Local):</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.isRecordable ? 'Yes' : 'No'}</td></tr>
+                    <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Recordable under stated reporting basis:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.classificationStatus !== "Reviewed" ? classificationState(incident) : incident.isRecordable ? "Yes" : "No"}</td></tr>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Fatality:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.isFatality ? 'Yes' : 'No'}</td></tr>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Lost Work Days:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.lostWorkDays !== undefined ? incident.lostWorkDays : 'N/A'}</td></tr>
                 </tbody>
@@ -218,11 +219,11 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
                 <Separator/>
                 
                 <section>
-                    <h3 className="text-md font-semibold mb-1 border-b pb-1">Classification & Impact</h3>
+                    <h3 className="text-md font-semibold mb-1 border-b pb-1">Classification & Impact</h3><p>{classificationState(incident)} � Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
                         {incident.classification && <p><Briefcase className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Classification:</strong> {incident.classification}</p>}
                         {incident.severityLevel && <p><BarChart3 className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Severity:</strong> {incident.severityLevel}</p>}
-                         <p className="flex items-center gap-1">{incident.isRecordable ? <CheckSquare className="h-4 w-4 text-green-500"/> : <XCircle className="h-4 w-4 text-muted-foreground"/>} Recordable (OSHA/Local)</p>
+                         <p className="flex items-center gap-1">{incident.isRecordable ? <CheckSquare className="h-4 w-4 text-green-500"/> : <XCircle className="h-4 w-4 text-muted-foreground"/>} Recordable under stated reporting basis</p>
                          <p className="flex items-center gap-1">{incident.isFatality ? <AlertTriangle className="h-4 w-4 text-red-500"/> : <CheckSquare className="h-4 w-4 text-muted-foreground"/>} Fatality Occurred</p>
                         {incident.lostWorkDays !== undefined && incident.lostWorkDays > 0 && <p><strong className="text-muted-foreground">Lost Work Days:</strong> {incident.lostWorkDays}</p>}
                     </div>

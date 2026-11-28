@@ -1,7 +1,7 @@
 "use client";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { z } from "zod";
 import { ArrowLeft, ArrowRight, MailCheck } from "lucide-react";
@@ -14,6 +14,7 @@ const emailSchema = z.string().email();
 export default function ForgotPasswordPage() {
   const { resetPassword } = useAuth();
   const [email, setEmail] = useState("");
+  useEffect(() => { const value = new URLSearchParams(window.location.search).get("email"); if (value && emailSchema.safeParse(value).success) setEmail(value); }, []);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -44,7 +45,7 @@ export default function ForgotPasswordPage() {
       <div className="space-y-2">
         <p className="text-sm font-semibold text-primary">ACCOUNT RECOVERY</p>
         <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Reset your password</h2>
-        <p className="text-muted-foreground">Enter your work email and we’ll send you a secure reset link.</p>
+        <p className="text-muted-foreground">Enter your work email and we'll send you a secure reset link.</p>
       </div>
 
       <form onSubmit={submit} className="space-y-5">
@@ -74,3 +75,4 @@ export default function ForgotPasswordPage() {
     </div>
   );
 }
+

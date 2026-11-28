@@ -1,208 +1,75 @@
-
 "use client";
-import { Skeleton } from "@/components/ui/skeleton";
-import { ListItemButton, ListItemIcon, ListItemText } from "@mui/material";
-import { AutoAwesomeOutlined } from "@mui/icons-material";
-
 import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/auth-context";
+import { db } from "@/lib/supabase/client";
+import { collection, getDocs, query, where } from "@/lib/supabase/records";
+import { toIso } from "@/lib/supabase/serialization";
+import { reviewIncidents } from "@/lib/incident-review";
+import { periodRows } from "@/lib/audit-workflows";
 import { Button } from "@/components/ui/button";
-import { useToast } from "@/hooks/use-toast";
-import { FileText, Sparkles, Printer, Mail } from "lucide-react";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-  DialogFooter,
-  DialogClose,
-} from "@/components/ui/dialog";
-import { generateSheReport, type SheReportInput, type SheReportOutput } from "@/ai/client";
-import { ScrollArea } from "../ui/scroll-area";
-import { Alert, AlertDescription } from "../ui/alert";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import jsPDF from "jspdf";
 
-// Enhanced Markdown to HTML converter
-function markdownToHtml(markdown: string): string {
-  if (!markdown) return "<p>No report content to display.</p>";
-
-  let html = markdown;
-
-  // Headers (process from h3 to h1 to avoid ### being caught by #)
-  html = html.replace(/^### (.*$)/gim, '<h3>$1</h3>');
-  html = html.replace(/^## (.*$)/gim, '<h2>$1</h2>');
-  html = html.replace(/^# (.*$)/gim, '<h1>$1</h1>');
-
-  // Bold
-  html = html.replace(/\*\*(.*?)\*\*/gim, '<strong>$1</strong>');
-  html = html.replace(/__(.*?)__/gim, '<strong>$1</strong>');
-
-  // Italic
-  html = html.replace(/\*(.*?)\*/gim, '<em>$1</em>');
-  html = html.replace(/_(.*?)_/gim, '<em>$1</em>');
-  
-  // Horizontal Rules
-  html = html.replace(/^\s*([-*_]){3,}\s*$/gim, '<hr />');
-
-  // Unordered lists
-  html = html.replace(/^\s*[-*+] (.*$)/gim, '<li>$1</li>');
-  // Wrap consecutive <li> blocks with <ul>.
-  html = html.replace(/((?:<li>[\s\S]*?<\/li>\s*)+)/gi, '<ul>$1</ul>');
-  
-  // Replace escaped newlines with actual newlines for paragraph splitting
-  html = html.replace(/\\n/g, '\n');
-
-  // Paragraphs (split by double newlines, then wrap non-block elements)
-  // Ensure that lines that are already part of a list or header are not re-wrapped in <p>
-  return html.split(/\n\s*\n/).map(paragraph => {
-    const trimmedParagraph = paragraph.trim();
-    if (!trimmedParagraph) return '';
-    if (trimmedParagraph.startsWith('<h') || trimmedParagraph.startsWith('<ul') || trimmedParagraph.startsWith('<ol') || trimmedParagraph.startsWith('<li') || trimmedParagraph.startsWith('<blockquote') || trimmedParagraph.startsWith('<pre') || trimmedParagraph.startsWith('<hr') || trimmedParagraph.startsWith('<table')) {
-        // If it's already a block element or part of one, return as is
-        return trimmedParagraph;
-    }
-    // Otherwise, wrap in <p>
-    return `<p>${trimmedParagraph.replace(/\n/g, '<br />')}</p>`;
-  }).join('');
-}
-
-
-export function GenerateReportButton({ onOpen }: { onOpen?: () => void }) {
-  const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
-  const [reportContent, setReportContent] = useState<string | null>(null);
-  const [rawReportContent, setRawReportContent] = useState<string>(""); // For email body
-  const [reportingPeriod, setReportingPeriod] = useState<string>("");
-  const [isModalOpen, setIsModalOpen] = useState(false);
-
-  const handleGenerateReportClick = async () => {
-    onOpen?.();
-    setIsLoading(true);
-    setReportContent(null);
-    setRawReportContent("");
-    const currentReportingPeriod = `Q${Math.floor((new Date().getMonth() / 3) + 1)} ${new Date().getFullYear()} (Sample Data)`;
-    setReportingPeriod(currentReportingPeriod);
-
-    const sampleIncidentSummary = `
-- Total Incidents: 15 (5 major, 10 minor)
-- Key Trends: Increase in slips, trips, and falls in Warehouse B. 2 near misses related to forklift operations.
-- Significant Events: Minor chemical spill in Lab A (no injuries, procedure followed).
-    `;
-    const sampleInspectionSummary = `
-- Inspections Conducted: 35 (20 scheduled, 15 ad-hoc)
-- Common Findings: 10 instances of blocked emergency exits, 5 fire extinguishers out of date.
-- Overdue Actions: 3 critical actions pending from last quarter's site safety audit.
-    `;
-    const sampleRiskAssessmentSummary = `
-- New Risk Assessments: 5 (including for new welding process and manual handling procedure update).
-- Significant Risks: High risk identified for 'working at height' on new construction phase. Medium risk for 'chemical exposure' in new R&D lab.
-- Control Measures: Implemented new guardrail system for height work. Enhanced PPE requirements for lab.
-    `;
-    const sampleSafetyInitiatives = `
-- 'Zero Harm' campaign launched in Q3, focusing on proactive hazard reporting.
-- 250 employees completed mandatory fire safety training.
-- Near-miss reporting drive resulted in a 20% increase in reports.
-    `;
-
+type Source = { category: string; id: string; date: string; title: string; classification: string };
+const sources = [
+  ["incidents", "timestamp", "description"], ["manualHazards", "dateIdentified", "hazardDescription"],
+  ["sheqAudits", "auditDate", "title"], ["trainingRecords", "trainingDate", "employeeName"],
+  ["manualRiskAssessments", "assessmentDate", "activityDescription"]
+];
+export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => void; hideTrigger?: boolean }) {
+  const { user, userProfile } = useAuth();
+  const [open, setOpen] = useState(false), [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const [start, setStart] = useState(() => new Date().toISOString().slice(0,7) + "-01");
+  const [end, setEnd] = useState(() => new Date().toISOString().slice(0,10));
+  const [scope, setScope] = useState("personal"), [sample, setSample] = useState(false);
+  const [report, setReport] = useState<{ rows: Source[]; heading: string; generated: string } | null>(null);
+  const manager = ["admin", "she_officer"].includes(userProfile?.role ?? "");
+  useEffect(() => { const show = () => setOpen(true); window.addEventListener("sheiqpro:generate-report", show); return () => window.removeEventListener("sheiqpro:generate-report", show); }, []);
+  useEffect(() => { setReport(null); setScope("personal"); setError(""); }, [user?.uid, userProfile?.organizationId]);
+  async function prepare() {
+    if (!user || busy) return;
+    setBusy(true); setError(""); setReport(null);
     try {
-      const input: SheReportInput = {
-        incidentSummary: sampleIncidentSummary,
-        inspectionSummary: sampleInspectionSummary,
-        riskAssessmentSummary: sampleRiskAssessmentSummary,
-        safetyInitiativesSummary: sampleSafetyInitiatives,
-        reportingPeriod: currentReportingPeriod,
-      };
-      const result: SheReportOutput = await generateSheReport(input);
-      setRawReportContent(result.reportContent); // Store raw markdown for email
-      setReportContent(markdownToHtml(result.reportContent)); // Convert to HTML for dialog
-      setIsModalOpen(true);
-      toast({
-        title: "SHE Report Generated",
-        description: "The AI-generated SHE report summary is ready for review.",
-      });
-    } catch (error) {
-      console.error("Error generating SHE report:", error);
-      toast({
-        title: "Error Generating Report",
-        description: "Failed to generate the SHE report. Please try again.",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handlePrintReport = () => {
-    window.print();
-  };
-
-  const handleShareViaEmail = () => {
-    const subject = encodeURIComponent(`SHE Report - ${reportingPeriod}`);
-    const body = encodeURIComponent(
-`Please find the SHE Report summary for ${reportingPeriod} below.
-
-You can also save this report as a PDF using the "Print / Save as PDF" option in the application and attach it to this email.
-
----
-${rawReportContent}
----
-
-Generated by SHEiQpro Application.
-`
-    );
-    window.location.href = `mailto:?subject=${subject}&body=${body}`;
-  };
-
-  useEffect(() => {
-    const generate = () => { void handleGenerateReportClick(); };
-    window.addEventListener("sheiqpro:generate-report", generate);
-    return () => window.removeEventListener("sheiqpro:generate-report", generate);
-  });
-  return (
-    <>
-      <ListItemButton onClick={() => void handleGenerateReportClick()} disabled={isLoading}
-        aria-label="Generate AI report" sx={{ borderRadius: 2.5, px: 1.25, minHeight: 44, color: "text.secondary", "&:hover": { bgcolor: "action.hover" } }}>
-        <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}>{isLoading ? <Skeleton className="h-5 w-5 rounded-sm" /> : <AutoAwesomeOutlined sx={{ fontSize: 19 }} />}</ListItemIcon>
-        <ListItemText primary={isLoading ? "Generating report…" : "Generate AI report"} primaryTypographyProps={{ fontSize: 12.75, fontWeight: 550 }} />
-      </ListItemButton>
-
-      <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-                <Sparkles className="h-6 w-6 text-primary" />
-                AI-Generated SHE Report Summary
-            </DialogTitle>
-            <DialogDescription>
-              Review the AI-generated SHE report summary for {reportingPeriod}. You can print, save as PDF, or share this summary.
-            </DialogDescription>
-          </DialogHeader>
-          
-          <ScrollArea className="flex-grow my-4 pr-2">
-            <div className="printable-area prose dark:prose-invert prose-sm sm:prose-base max-w-none leading-relaxed"
-                 dangerouslySetInnerHTML={{ __html: reportContent || "<p>No report content to display.</p>" }} />
-          </ScrollArea>
-          
-          <DialogFooter className="pt-4 border-t gap-2 flex-wrap justify-end">
-            <Alert variant="info" className="text-xs print-hide w-full mb-2 sm:mb-0">
-                <Mail className="h-4 w-4" />
-                <AlertDescription>
-                    To share as a PDF via email, first use "Print / Save as PDF", then use "Share via Email" and attach the saved PDF.
-                </AlertDescription>
-            </Alert>
-            <Button variant="outline" onClick={handlePrintReport} className="print-hide">
-              <Printer className="mr-2 h-4 w-4" />
-              Print / Save as PDF
-            </Button>
-            <Button variant="outline" onClick={handleShareViaEmail} className="print-hide">
-              <Mail className="mr-2 h-4 w-4" />
-              Share via Email
-            </Button>
-            <DialogClose asChild className="print-hide">
-              <Button variant="outline">Close</Button>
-            </DialogClose>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </>
-  );
+      if (!start || !end || start > end) throw Error("Choose a valid reporting period.");
+      const rows = sample ? [{ category:"incidents", id:"SAMPLE-1", date:start + "T12:00:00Z", title:"Example observation", classification:"Awaiting classification" }] :
+        (await Promise.all(sources.map(async ([category, dateKey, titleKey]) => {
+          const workspace = scope === "workspace" && manager;
+          if (workspace && category === "incidents") return (await reviewIncidents()).map(row=>({category,id:row.id,date:row.timestamp,title:row.description,classification:row.classificationStatus??"Legacy classification - review required"}));
+          const snapshot = await getDocs(query(collection(db, category), where(workspace ? "organizationId" : "userId", "==", workspace ? userProfile!.organizationId : user.uid)));
+          return snapshot.docs.map(row => { const data = row.data(); return { category, id:row.id, date:toIso(data[dateKey]), title:String(data[titleKey] ?? category), classification:String(data.classificationStatus ?? "Legacy classification - review required") }; });
+        }))).flat();
+      setReport({ rows:periodRows(rows, start, end), heading:(sample ? "SAMPLE - EXAMPLE ONLY" : "Operational management report") + "\n" + (scope === "workspace" && manager ? "Workspace incidents and my other records � " + userProfile?.organizationId : "My records") + "\n" + start + " to " + end + " (UTC)", generated:new Date().toISOString() });
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load report sources. Retry."); }
+    finally { setBusy(false); }
+  }
+  function lines() {
+    if (!report) return [];
+    return [report.heading, "As of " + report.generated, ...sources.map(([name]) => name + ": " + report.rows.filter(row => row.category === name).length), "", "Source records", ...report.rows.map(row => row.category + " | " + row.id + " | " + row.date + " | " + row.classification + " | " + row.title)];
+  }
+  function pdf() {
+    if (!report) return;
+    const pdf = new jsPDF(); let y=35;
+    const header = () => { pdf.setFontSize(10); pdf.text(report.heading.split("\n")[0],14,15); pdf.text(start + " to " + end + " UTC � " + (sample ? "SAMPLE ONLY" : scope === "personal" ? "My records" : "Workspace records"),14,22); };
+    header(); pdf.setFontSize(10);
+    for (const line of lines()) for (const part of pdf.splitTextToSize(line,180)) { if(y>275){pdf.addPage();header();y=35;} pdf.text(part,14,y);y+=6; }
+    pdf.save(sample ? "SAMPLE-example-report.pdf" : "SHEiQpro-management-report.pdf");
+  }
+  function download() {
+    const url=URL.createObjectURL(new Blob([lines().join("\n")],{type:"text/plain;charset=utf-8"}));
+    const link=document.createElement("a");link.href=url;link.download=sample ? "SAMPLE-example-report.txt" : "SHEiQpro-management-report.txt";link.click();URL.revokeObjectURL(url);
+  }
+  return <>{!hideTrigger && <Button onClick={() => {onOpen?.();setOpen(true);}}>Prepare management report</Button>}
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
+      <DialogHeader><DialogTitle>Management report</DialogTitle><DialogDescription>Preview source counts before exporting. Operational totals come directly from authorised records.</DialogDescription></DialogHeader>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <label>From (UTC)<input type="date" className="block w-full rounded-md border bg-background p-3 text-base" value={start} onChange={e => {setStart(e.target.value);setReport(null);}} /></label>
+        <label>Through (UTC)<input type="date" className="block w-full rounded-md border bg-background p-3 text-base" value={end} onChange={e => {setEnd(e.target.value);setReport(null);}} /></label>
+      </div>
+      <label>Report scope<select className="block w-full rounded-md border bg-background p-3 text-base" value={scope} onChange={e => {setScope(e.target.value);setReport(null);}}><option value="personal">My records</option>{manager && <option value="workspace">Workspace incidents and my other records</option>}</select></label>
+      <label className="flex items-center gap-3"><input type="checkbox" checked={sample} onChange={e => {setSample(e.target.checked);setReport(null);}} />Preview sample report - example only</label>
+      <Button loading={busy} onClick={() => void prepare()}>Preview source counts</Button>
+      {error && <p role="alert">{error}</p>}
+      {report && <><pre className="whitespace-pre-wrap break-words rounded-lg border p-4 text-sm">{lines().join("\n")}</pre><div className="flex flex-wrap gap-2"><Button onClick={pdf}>Download PDF</Button><Button variant="outline" onClick={download}>Download text report</Button><Button variant="outline" onClick={() => { window.location.href="mailto:?subject="+encodeURIComponent(report.heading.split("\n")[0])+"&body="+encodeURIComponent(lines().join("\n")); }}>Share report by email</Button></div></>}
+    </DialogContent></Dialog></>;
 }
+

@@ -41,6 +41,7 @@ before(async () => {
   );
 });
 after(() => db.close());
+
 test("signup creates organisation/profile and ignores role metadata", async () => {
   const rows = await db.query<any>("select * from public.profiles");
   assert.equal(rows.rows.length, 3);
@@ -524,3 +525,38 @@ test("SHE notices stay within their organisation and follow publishing and archi
     assert.equal(await read(lototo), "lototo");
   });
 });
+
+
+test("officers classify reporter incidents within their workspace with an attributed review history", async () => {
+  const officer="e1111111-1111-4111-8111-111111111111", reporter="e2222222-2222-4222-8222-222222222222", outsider="e3333333-3333-4333-8333-333333333333";
+  await db.query("insert into auth.users(id,email) values ($1,'audit-officer@example.com'),($2,'audit-reporter@example.com'),($3,'audit-outsider@example.com')",[officer,reporter,outsider]);
+  await db.query("update public.profiles set organization_id=(select organization_id from public.profiles where id=$1),role='she_rep' where id=$2",[officer,reporter]);
+  const payload={type:"Near Miss",description:"Synthetic warehouse near miss",location:"Test warehouse",timestamp:"2026-11-28T12:00:00Z",classificationStatus:"Awaiting classification"};
+  await asUser(reporter,()=>db.query("select public.write_record('incidents','audit-review-report',$1::jsonb,'create')",[JSON.stringify(payload)]));
+  await asUser(reporter,async()=>{
+    await assert.rejects(()=>db.query("select * from public.incident_review_records()"),/Officer access/);
+    await assert.rejects(()=>db.query("select public.classify_incident('audit-review-report','{}')"),/Officer access/);
+  });
+  await asUser(outsider,async()=>{
+    const rows=await db.query("select * from public.incident_review_records('audit-review-report')");
+    assert.equal(rows.rows.length,0);
+    await assert.rejects(()=>db.query("select public.classify_incident('audit-review-report','{}')"),/unavailable/);
+  });
+  await asUser(officer,async()=>{
+    const before=await db.query<any>("select * from public.incident_review_records('audit-review-report')");
+    assert.equal(before.rows[0].data.classificationStatus,"Awaiting classification");
+    const decision={classification:"Other",isRecordable:false,isFatality:false,lostWorkDays:0,reportingBasis:"Synthetic site reporting procedure"};
+    await db.query("select public.classify_incident('audit-review-report',$1::jsonb)",[JSON.stringify(decision)]);
+    const after=await db.query<any>("select * from public.incident_review_records('audit-review-report')");
+    const saved=after.rows[0].data;
+    assert.equal(saved.classificationStatus,"Reviewed");
+    assert.equal(saved.userId,reporter);
+    assert.equal(saved.reviewedBy,officer);
+    assert.equal(saved.classificationReviews.length,1);
+    assert.equal(saved.reportingBasis,decision.reportingBasis);
+    await assert.rejects(()=>db.query("select public.classify_incident('audit-review-report',$1::jsonb)",[JSON.stringify(decision)]),/Classification changed/);
+    const ordinary=await db.query<any>("select public.read_record('incidents','audit-review-report') value");
+    assert.equal(ordinary.rows[0].value,null,"general per-user record access is unchanged");
+  });
+});
+

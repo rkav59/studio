@@ -3,6 +3,8 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
 import type { ReactNode } from 'react';
+import { Button } from "@/components/ui/button";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from 'react';
 import { useAuth } from '@/contexts/auth-context';
 import { useRouter, usePathname } from 'next/navigation';
@@ -15,6 +17,7 @@ import type { UserProfile } from '@/lib/types';
 // This is the protected layout for the main application routes
 export default function ProtectedAppLayout({ children }: { children: ReactNode }) {
   const { user, userProfile, isAuthenticating, isLoadingProfile, signOutUser } = useAuth(); // Get profile from context
+  const retryCache = useQueryClient();
   const router = useRouter();
   const pathname = usePathname();
   const { toast } = useToast();
@@ -57,7 +60,7 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
     );
   }
 
-  if (user && !userProfile) return <main className="p-8 space-y-4"><h1 className="text-xl font-semibold">Organisation access unavailable</h1><p>Contact your administrator to check your membership.</p><button onClick={() => signOutUser()}>Sign out</button></main>;
+  if (user && !userProfile) return <main className="p-8 space-y-4"><h1 className="text-xl font-semibold">Organisation access unavailable</h1><p>Contact your administrator to check your membership.</p><Button onClick={() => void retryCache.refetchQueries({queryKey:["userProfiles", user.uid]})}>Retry loading profile</Button><Button variant="outline" onClick={() => signOutUser()}>Sign out</Button></main>;
 
   // If on the welcome page, render it without the main app layout for a focused experience
   if (pathname === '/welcome') {
@@ -72,3 +75,4 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
     </AppLayoutInternal>
   );
 }
+
