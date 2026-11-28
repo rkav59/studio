@@ -138,7 +138,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
             <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{incident.description}</p>
         </div>
         <div style={{ marginTop: '20px' }}>
-            <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Classification & Impact</h2><p>{classificationState(incident)} � Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
+            <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Classification & Impact</h2><p>{classificationState(incident)} · Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
                 <tbody>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Classification:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.classification || 'N/A'}</td></tr>
@@ -219,7 +219,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
                 <Separator/>
                 
                 <section>
-                    <h3 className="text-md font-semibold mb-1 border-b pb-1">Classification & Impact</h3><p>{classificationState(incident)} � Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
+                    <h3 className="text-md font-semibold mb-1 border-b pb-1">Classification & Impact</h3><p>{classificationState(incident)} · Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
                         {incident.classification && <p><Briefcase className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Classification:</strong> {incident.classification}</p>}
                         {incident.severityLevel && <p><BarChart3 className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Severity:</strong> {incident.severityLevel}</p>}

@@ -1,0 +1,55 @@
+# UI and UX audit acceptance record
+
+Audit source: SHEiQpro Web UI and UX Audit(1).md, 27 November 2026.
+Implementation branch: ux/audit-remediation. Review: https://github.com/rkav59/studio/pull/70.
+
+**Release status: acceptance incomplete.** This document records implementation and verification separately. A passing build does not establish that the authenticated usability session passed.
+
+## Findings
+
+| ID | Implemented change | Automated evidence | Remaining acceptance evidence |
+|---|---|---|---|
+| 01 | Management reports use selected, authorised source records. Source counts, record IDs, scope, cutoff and dates accompany preview, PDF, text and email. Sample reports are labelled in every export and each PDF page. | Empty and three-record period regression. | Download all formats with three synthetic incidents and reconcile them to the preview. |
+| 02 | Global search carries the record ID into a detail URL; assets use their existing detail view. Risk assessment actions open the form. The selected query is retained by user and workspace. | Exact incident, hazard and asset destination tests. | Enter/touch selection and Back with similar results. |
+| 03 | Incident and hazard registers enable only their own query; assessment/register errors no longer replace the page. Each list retains its creation action and retry. | Type checking; existing database/read regressions. | Inject assessment failure and verify the incident list remains usable. |
+| 04 | First setup has an enabled “Use these settings and continue” action with unchanged defaults. Saving explicitly completes setup and routes to the landing page. | Rendered component test; setup routing tests. | First sign-in and second sign-in as a new individual subscriber. |
+| 05 | Initial reporting defers classification. Officers review through a scoped, attributed workflow with reporting basis, conflict protection and review history. | PostgreSQL role, cross-organisation, ownership and review-history tests; KPI regression. | Reporter-to-officer flow and resulting personal KPI/source reconciliation. |
+| 06 | Online saves open the exact record; offline saves show an immediate receipt without downloading a new route. Pending report IDs, site, save time and sync state remain in the banner. | Two-report offline/retry regression; existing outbox isolation/idempotence tests. | Browser offline/reconnect, two same-site reports and exact final row counts. |
+| 07 | Dashboard cutoff advances after successful query updates. It shows scope, exact range and as-of time; open work is labelled all-time. | Type checking and period-filter tests. | Leave dashboard open and create a report in another tab; reconcile after automatic refresh. |
+| 08 | Trial/subscribe actions wait for confirmed eligibility, unknown eligibility has retry, and Business shows the two-seat minimum for each term. | Delayed/error/prior-trial/active action tests. | Delayed and failed responses in the browser and active subscription portal. |
+| 09 | Crane records store units with both measurements, expose N/A counts/reasons and equipment-class checklist requirements, and distinguish evidence from operating authorisation. Legacy units remain “not recorded”. | N/A, mandatory-check and defect outcome tests. | Enter/export kg and metric-tonne inspections, all-N/A history and mandatory profile changes. |
+| 10 | Preferred KPI appears before work queues and events. Source and review links lead to the incident register; unresolved reports have a direct filter. | Type checking and source filtering. | Supervisor review at 390 CSS pixels, before scrolling through events. |
+| 11 | Quick Access means personal pins. Page pinning is available in the shell; the risk hub has a compact section menu. Retired hub settings are removed. | Setup component test confirms retired hub controls are absent; preference validation tests. | Pin/unpin a page and verify the sidebar. |
+| 12 | Hazard actions have contextual names, creation uses blue, Mimo has a visible focus ring, and touched typography uses shared Geist roles. Dashboard surfaces follow theme tokens. | Existing accessible-search tests; type checking. | Keyboard/screen-reader, contrast, dark mode, 200% zoom, 320-pixel reflow and short-height dialogs. |
+| 13 | Opening the centre does not mark notices read. Opening one notice marks that one; Mark all is explicit. Reminders have a separate count and exact event destination. | One-of-three notice test; account-scoped read-state tests. | Open one of three notices, close and confirm two remain unread; open a reminder. |
+| 14 | Mimo stays mounted when its drawer closes, is keyed by user/workspace, and confirms clearing a conversation. Responses remain reviewable drafts. | Type checking and source review. | Draft, close, navigate, reopen; then sign out and use a different account. |
+| 15 | Profile loading/error/missing states retain Retry and Sign out, including the protected shell. Forgot password opens recovery with optional email prefill. | Type checking; authentication regressions. | Failed profile request, reachable sign-out, and empty-form recovery. |
+| 16 | Laboratory viewers see findings without editable entry fields; officers open Record finding and completed feedback resets on the next entry. | Actual read-only component rendering regression. | Officer save/next-entry feedback and finding verification. |
+
+## Data and scope decisions
+
+- Legacy incidents are not backfilled as confirmed non-recordable. Missing classification status is displayed as **Legacy classification — review required**. Previously recorded positive classifications remain in historical KPIs, accompanied by the pending-review count.
+- New reports carry **Awaiting classification** and are excluded from confirmed recordable counts until reviewed.
+- Dashboard figures remain **My records**. Management reports offer My records, or an officer-only scope of workspace incidents plus that officer's other authorised records. That mixed scope is stated explicitly; other business-record RLS is unchanged.
+- Classification review adds narrow incident-only read/update functions. Active officer/admin membership and organisation matching are checked in the database. The generic API cannot mark a reporter's record reviewed.
+- Notice read state remains local to this device, organisation and account. Upcoming reminders do not contribute to the unread badge.
+- Retired hub preferences remain readable for compatibility but have no settings controls.
+
+## Execution log
+
+- Baseline production source: 862a8c887a7ef8f41d9bb3402b40237c88bc35f3.
+- Existing 90-test baseline passed after the initial changes.
+- Focused audit/component/notification run: 13 passed, zero failures.
+- New PostgreSQL acceptance test passed: an officer reviews a representative's incident, other organisations cannot access it, ownership is preserved, and stale review writes are rejected.
+- Full local suite: 100 passed, zero failures; TypeScript passed. The updated database suite also passed all 15 tests after the classification guard was added.
+- Hosted migration 20261128191929_incident_classification_review applied successfully. Anonymous execution is denied, the classification trigger is present, and unauthenticated officer review is rejected.
+- Security advisors report the two intentional authenticated review functions as SECURITY DEFINER endpoints. Both enforce active membership, officer/admin role and organisation scope. Anonymous execution is revoked. Review guidance: https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable
+- Final CI and preview deployment results are recorded on the PR.
+- Authenticated browser acceptance has **not** been executed. The user confirmed sign-in readiness, but no browser-control tool is exposed in this session.
+- Required viewports: 320, 360, 390, 768, 1024 and 1440 CSS pixels, plus a short-height dialog and 200% zoom.
+- Use synthetic records and a test workspace. Do not record incident descriptions or health details in analytics.
+
+## Release gate
+
+Keep the PR in draft until the remaining acceptance evidence above is captured and any failures are corrected. The additive review migration is already applied for hosted acceptance testing. Confirm the exact merged production commit is READY in Vercel before calling the work deployed.
+

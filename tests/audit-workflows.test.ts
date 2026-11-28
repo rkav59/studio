@@ -16,7 +16,7 @@ test("record selection retains the exact incident, hazard or asset identifier",(
   assert.equal(recordHref("maintenance_assets","asset-2"),"/maintenance?asset=asset-2");
 });
 test("billing actions distinguish delay, failure, previous trial and active subscription",()=>{
-  assert.deepEqual(checkoutAction({loading:true,enabled:true}),{label:"Checking eligibility.",disabled:true});
+  assert.deepEqual(checkoutAction({loading:true,enabled:true}),{label:"Checking eligibility…",disabled:true});
   assert.deepEqual(checkoutAction({loading:false,enabled:true}),{label:"Eligibility unavailable",disabled:true});
   assert.equal(checkoutAction({loading:false,enabled:true,trialAvailable:false}).label,"Subscribe now");
   assert.equal(checkoutAction({loading:false,enabled:true,trialAvailable:true}).label,"Start 30-day trial");
@@ -25,14 +25,14 @@ test("billing actions distinguish delay, failure, previous trial and active subs
 test("classification unknowns remain distinct and a reviewed record changes the KPI",()=>{
   const incident={id:"one",type:"Incident" as const,description:"Observation",location:"Warehouse",timestamp:"2026-11-28",region:"Site",classificationStatus:"Awaiting classification" as const,isRecordable:true};
   assert.equal(isRecordableIncident(incident),false);
-  assert.equal(classificationState({isRecordable:false}),"Legacy classification - review required");
+  assert.equal(classificationState({isRecordable:false}),"Legacy classification — review required");
   assert.equal(isRecordableIncident({...incident,classificationStatus:"Reviewed"}),true);
 });
 test("all N/A inspections remain incomplete and defects take priority",()=>{
-  assert.equal(inspectionOutcome(Array(7).fill("Not applicable")).status,"Incomplete - reviewer assessment required");
-  assert.equal(inspectionOutcome(["Pass","Not applicable"],[1]).status,"Incomplete - reviewer assessment required");
+  assert.equal(inspectionOutcome(Array(7).fill("Not applicable")).status,"Incomplete — reviewer assessment required");
+  assert.equal(inspectionOutcome(["Pass","Not applicable"],[1]).status,"Incomplete — reviewer assessment required");
   assert.equal(inspectionOutcome(["Defect","Not applicable"]).status,"Remove from service");
-  assert.equal(inspectionOutcome(["Pass","Pass"],[0]).status,"Recorded - awaiting competent review");
+  assert.equal(inspectionOutcome(["Pass","Pass"],[0]).status,"Recorded — awaiting competent review");
 });
 test("opening one of three notices leaves two unread",()=>{
   const notices=[{id:"1"},{id:"2"},{id:"3"}];

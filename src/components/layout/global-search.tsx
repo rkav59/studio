@@ -32,7 +32,7 @@ const recordPages: Record<string, string> = {
 };
 function asOption(hit: RecordHit): SearchOption {
   const href = recordHref(hit.category, hit.id);
-  return { id: hit.category + ":" + hit.id, kind: "Record", title: hit.title, description: hit.category.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ") + " � " + hit.details, href };
+  return { id: hit.category + ":" + hit.id, kind: "Record", title: hit.title, description: hit.category.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ") + " · " + hit.details, href };
 }
 export function GlobalSearch({ pages }: { pages: Page[] }) {
   const router = useRouter();
@@ -74,7 +74,7 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
     getOptionLabel={item => item.title} isOptionEqualToValue={(a, b) => a.id === b.id}
     onInputChange={(_, value, reason) => { if (reason === "input" || reason === "clear") setInput(value); }}
     onChange={(_, option) => select(option)}
-    loading={records.isFetching} noOptionsText={input.length < 2 ? "Enter at least two characters to search records" : records.isFetching ? "Searching." : "No matching pages or records"}
+    loading={records.isFetching} noOptionsText={input.length < 2 ? "Enter at least two characters to search records" : records.isFetching ? "Searching…" : "No matching pages or records"}
     sx={{ minWidth: 0, "& .MuiOutlinedInput-root": { bgcolor: "background.paper", borderRadius: 2.5 } }}
     renderInput={params => <TextField {...params} autoFocus={autoFocus} placeholder="Search workspace"
       inputProps={{ ...params.inputProps, "aria-label": "Search pages, functions and records" }}

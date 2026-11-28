@@ -536,6 +536,7 @@ test("officers classify reporter incidents within their workspace with an attrib
   await asUser(reporter,async()=>{
     await assert.rejects(()=>db.query("select * from public.incident_review_records()"),/Officer access/);
     await assert.rejects(()=>db.query("select public.classify_incident('audit-review-report','{}')"),/Officer access/);
+    await assert.rejects(()=>db.query("select public.write_record('incidents','audit-review-report','{\"classificationStatus\":\"Reviewed\"}'::jsonb,'update')"),/Officer classification/);
   });
   await asUser(outsider,async()=>{
     const rows=await db.query("select * from public.incident_review_records('audit-review-report')");
