@@ -2,7 +2,7 @@
 
 import { kpiSourceHref } from "@/lib/empty-state-actions";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Alert, Avatar, Box, Button, Card, CardContent, Chip, CircularProgress,
@@ -23,7 +23,7 @@ import {
 import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/supabase/client";
 import { collection, getDocs, query, where } from "@/lib/supabase/records";
-import { visionColors as c } from "@/components/dashboard/vision-theme";
+const c = {background:"hsl(var(--background))",paper:"hsl(var(--card))",primary:"hsl(var(--primary))",secondary:"hsl(var(--primary))",heading:"hsl(var(--foreground))",muted:"hsl(var(--muted-foreground))",subtle:"hsl(var(--muted-foreground))",border:"hsl(var(--border))",positive:"#15803D",warning:"#B45309",negative:"#B91C1C",info:"#0369A1"};
 import { toIso } from "@/lib/supabase/serialization";
 import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold, KpiWorkHoursRecord, KpiStaffComplementRecord } from "@/lib/types";
 import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/lib/kpi-metrics";
@@ -107,13 +107,13 @@ function MetricCard({ label, value, detail, trend, featured = false }: {
   return <Card sx={{ ...cardSx, ...(featured ? { bgcolor: "#EFF6FF", borderColor: "#93C5FD", borderLeft: "5px solid #2563EB" } : {}) }}><CardContent sx={{ p: featured ? { xs: 2.75, sm: 3.5 } : 2.75, "&:last-child": { pb: featured ? 3.5 : 2.75 } }}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
       <Box sx={{ minWidth: 0 }}>
-        {featured && <Typography sx={{ fontSize: 11, fontWeight: 800, color: c.primary, letterSpacing: 0.5, mb: 0.5 }}>PRIORITY KPI</Typography>}
-        <Typography sx={{ fontSize: featured ? 15 : 12.5, fontWeight: 650, color: c.muted }}>{label}</Typography>
+        {featured && <Typography sx={{ fontSize: "var(--type-label-size)", fontWeight: 800, color: c.primary, letterSpacing: 0.5, mb: 0.5 }}>PRIORITY KPI</Typography>}
+        <Typography sx={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", color: c.muted }}>{label}</Typography>
         <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
       </Box>
     </Stack>
     <Typography variant="caption" color="text.secondary" sx={{ display: "block", minHeight: 20 }}>{detail}</Typography>
-    {trend && <Typography sx={{ mt: 1, fontSize: 11, color: "#64748B", fontWeight: 600 }}>{trend}</Typography>}
+    {trend && <Typography sx={{ mt: 1, fontSize: "var(--type-label-size)", color: c.muted, fontWeight: 600 }}>{trend}</Typography>}
   </CardContent></Card>;
 }
 function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months: number; now: number }) {
@@ -177,7 +177,7 @@ function EventsPanel({ events }: { events: EventItem[] }) {
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
           <Typography fontSize={13} fontWeight={700} noWrap>{event.title}</Typography>
-          <Typography fontSize={11.5} color="text.secondary">{shortDate.format(event.date)} � {event.type}</Typography>
+          <Typography fontSize={11.5} color="text.secondary">{shortDate.format(event.date)} ? {event.type}</Typography>
         </Box>
         <IconButton component={Link} href={event.href} aria-label={"Open " + event.title} size="small"><ArrowForwardRounded sx={{ fontSize: 16 }} /></IconButton>
       </Stack>)}
@@ -196,7 +196,7 @@ function OpenReportsPanel({ incidents }: { incidents: Incident[] }) {
     .slice(0, 4);
   return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2, sm: 2.75 }, "&:last-child": { pb: 2.75 } }}>
     <SurfaceHeading title="Open reports" subtitle="Incidents, near misses and hazards awaiting closure" action={
-      <Button component={Link} href="/risk-management" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>Review reports</Button>
+      <Button component={Link} href="/risk-management/incidents?status=open" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>Review reports</Button>
     } />
     {openReports.length ? <Stack spacing={1.5}>
       {openReports.map(incident => <Box key={incident.id} sx={{ minWidth: 0, borderBottom: "1px solid " + c.border, pb: 1.25, "&:last-child": { borderBottom: 0, pb: 0 } }}>
@@ -205,7 +205,7 @@ function OpenReportsPanel({ incidents }: { incidents: Incident[] }) {
           <Chip label={incident.type} size="small" variant="outlined" sx={{ flexShrink: 0, borderColor: c.border, color: c.muted, fontSize: 10 }} />
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", overflowWrap: "anywhere" }}>
-          {incident.location || "Location not recorded"} · {incident.status || "Open"}
+          {incident.location || "Location not recorded"} � {incident.status || "Open"}
         </Typography>
         <Typography variant="caption" color="text.secondary">
           {Number.isFinite(ms(incident.timestamp)) ? shortDate.format(ms(incident.timestamp)) : "Date not recorded"}
@@ -242,7 +242,7 @@ function StatusChip({ status }: { status: "On target" | "Below target" | "Above 
     : status === "No target" || status === "Not available"
       ? { color: "#334155", backgroundColor: "#F1F5F9", borderColor: "#E2E8F0" }
       : { color: "#92400E", backgroundColor: "#FEF3C7", borderColor: "#FDE68A" };
-  return <Chip label={status} size="small" variant="outlined" sx={{ ...tone, borderWidth: 1, fontSize: 11, fontWeight: 700 }} />;
+  return <Chip label={status} size="small" variant="outlined" sx={{ ...tone, borderWidth: 1, fontSize: "var(--type-label-size)", fontWeight: 700 }} />;
 }
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
   return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2, sm: 3 }, "&:last-child": { pb: 2 } }}>
@@ -271,7 +271,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
         </TableRow>)}</TableBody>
       </Table>
     </TableContainer>
-    <Typography sx={{ fontSize: 11.5, mt: 2, color: c.muted }}>Rates per 200,000 hours use monthly work-hour records entered in KPI Settings. Employee-based rates use recorded monthly staff complement. Rates show unavailable when the required denominator is missing.</Typography>
+    <Typography sx={{ fontSize: "var(--type-label-size)", mt: 2, color: c.muted }}>Rates per 200,000 hours use monthly work-hour records entered in KPI Settings. Employee-based rates use recorded monthly staff complement. Rates show unavailable when the required denominator is missing.</Typography>
   </CardContent></Card>;
 }
 
@@ -281,12 +281,13 @@ export default function DashboardPage() {
   const workspaceActions = useWorkspaceActions(userProfile?.role !== "visitor");
   const [months, setMonths] = useState(6);
   const [now, setNow] = useState(() => Date.now());
-  const { data, isLoading, isFetching, error, refetch } = useQuery({
+  const { data, dataUpdatedAt, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ["vision-dashboard", user?.uid],
     queryFn: () => loadDashboard(user!.uid),
     enabled: Boolean(user?.uid),
     staleTime: 60_000,
   });
+  useEffect(() => { if (dataUpdatedAt) setNow(dataUpdatedAt); }, [dataUpdatedAt]);
   const model = useMemo(() => {
     if (!data) return null;
     const date = new Date(now);
@@ -373,25 +374,32 @@ export default function DashboardPage() {
       <Box><Typography variant="h4">Safety at a glance</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.7 }}>Safety performance and upcoming activities from records available to your account.</Typography></Box>
       <Stack direction="row" alignItems="center" gap={1.5}>
         <Select size="small" value={months} onChange={event => setMonths(Number(event.target.value))} aria-label="Dashboard reporting period"
-          sx={{ bgcolor: "#fff", borderRadius: 2.5, minWidth: 138, fontSize: 13, "& fieldset": { borderColor: c.border } }}>
+          sx={{ bgcolor: "background.paper", borderRadius: 2.5, minWidth: 138, fontSize: 13, "& fieldset": { borderColor: c.border } }}>
           <MenuItem value={6}>Last 6 months</MenuItem><MenuItem value={12}>Last 12 months</MenuItem>
         </Select>
         <Tooltip title="Refresh dashboard"><span><IconButton aria-label="Refresh dashboard" disabled={isFetching} onClick={() => { setNow(Date.now()); refetch(); }}
-          sx={{ bgcolor: "#fff", borderRadius: 2.5, border: "1px solid #EEF1F5", width: 40, height: 40 }}><RefreshRounded fontSize="small" /></IconButton></span></Tooltip>
+          sx={{ bgcolor: "background.paper", borderRadius: 2.5, border: "1px solid #EEF1F5", width: 40, height: 40 }}><RefreshRounded fontSize="small" /></IconButton></span></Tooltip>
       </Stack>
     </Stack>
 
+    <Typography className="type-label" sx={{ mb: 2 }} color="text.secondary">My records � {new Date(new Date(now).getFullYear(), new Date(now).getMonth() - months + 1, 1).toLocaleDateString()} to {new Date(now).toLocaleDateString()} � As of {new Date(now).toLocaleString()}. Open work covers all dates.</Typography>
     {error && <Alert severity="error" sx={{ mb: 3 }} action={<Button color="inherit" size="small" onClick={() => refetch()}>Retry</Button>}>Unable to load dashboard data. Please check your connection and try again.</Alert>}
     {error && !data ? <Card sx={cardSx}><CardContent><Typography fontWeight={650}>Dashboard data is unavailable</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>No figures are shown until the records can be loaded securely.</Typography><Button onClick={() => refetch()} sx={{ mt: 2 }}>Retry</Button></CardContent></Card> : isLoading || !model || !data ? <Stack spacing={2.5}>
       <Grid container spacing={2.5}>{[0,1,2,3].map(n => <Grid item xs={12} sm={6} lg={3} key={n}><Skeleton variant="rounded" height={168} sx={{ borderRadius: 4 }} /></Grid>)}</Grid>
       <Skeleton variant="rounded" height={360} sx={{ borderRadius: 4 }} />
       <Skeleton variant="rounded" height={260} sx={{ borderRadius: 4 }} />
     </Stack> : <>
+      <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
+        {preferences.dashboardMetrics.map((key, index) => <Grid item xs={12} sm={index === 0 ? 12 : 6} lg={preferences.dashboardMetrics.length === 1 ? 12 : index === 0 ? (preferences.dashboardMetrics.length === 2 ? 8 : 6) : preferences.dashboardMetrics.length === 2 ? 4 : preferences.dashboardMetrics.length === 3 ? 3 : 2} key={key}>
+          {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail={"Selected period � " + model.inc.filter(i => i.classificationStatus !== "Reviewed").length + " reports await classification review"} trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "Schedule an audit to get started"} /> })[key]}
+        </Grid>)}
+      </Grid>
+      <Stack direction={{xs:"column",sm:"row"}} gap={1} sx={{mb:2}}><Button component={Link} href={"/risk-management/incidents?recordable=true&from=" + new Date(new Date(now).getFullYear(), new Date(now).getMonth()-months+1, 1).getTime() + "&to=" + now}>View recordable source reports</Button><Button component={Link} href="/risk-management/incidents?review=pending">Review unclassified reports</Button></Stack>
       {userProfile?.role !== "visitor" && <>
         <Grid container spacing={1.5} sx={{ mb: 2 }}>
-          <Grid item xs={12} sm={4}><MetricCard label="Open reports" value={String(model.openIncidentCount)} detail="Unresolved reports available in your workspace" /></Grid>
-          <Grid item xs={12} sm={4}><MetricCard label="Priority actions" value={actionCountsReady ? String(priorityActionCount) : "—"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Critical or high-urgency items assigned to you" : "Loading your assigned actions"} /></Grid>
-          <Grid item xs={12} sm={4}><MetricCard label="Deadlines in 7 days" value={actionCountsReady ? String(dueSoonCount) : "—"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Actions due today through the next 7 days" : "Loading your assigned actions"} /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Open reports" value={String(model.openIncidentCount)} detail="My unresolved reports � all dates" /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Priority actions" value={actionCountsReady ? String(priorityActionCount) : "-"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Critical or high-urgency items assigned to you" : "Loading your assigned actions"} /></Grid>
+          <Grid item xs={12} sm={4}><MetricCard label="Deadlines in 7 days" value={actionCountsReady ? String(dueSoonCount) : "-"} detail={workspaceActions.isError ? "Action data could not be loaded" : actionCountsReady ? "Actions due today through the next 7 days" : "Loading your assigned actions"} /></Grid>
         </Grid>
         <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
           <Grid item xs={12} lg={6}>
@@ -407,11 +415,6 @@ export default function DashboardPage() {
       {userProfile?.role === "visitor" && preferences.dashboardSections.includes("events") && <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
         <Grid item xs={12}><EventsPanel events={model.events.filter(event => event.date <= now + 7 * 24 * 60 * 60 * 1000)} /></Grid>
       </Grid>}
-      <Grid container spacing={2.5} sx={{ mb: 2.5 }}>
-        {preferences.dashboardMetrics.map((key, index) => <Grid item xs={12} sm={index === 0 ? 12 : 6} lg={preferences.dashboardMetrics.length === 1 ? 12 : index === 0 ? (preferences.dashboardMetrics.length === 2 ? 8 : 6) : preferences.dashboardMetrics.length === 2 ? 4 : preferences.dashboardMetrics.length === 3 ? 3 : 2} key={key}>
-          {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail="In selected reporting period" trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "Schedule an audit to get started"} /> })[key]}
-        </Grid>)}
-      </Grid>
       <Grid container spacing={2.5} alignItems="stretch" sx={{ mb: 2.5 }}>
         {preferences.dashboardSections.includes("trends") && <Grid item xs={12} lg={preferences.dashboardSections.includes("auditProgress") ? 8 : 12}><ChartPanel incidents={data.incidents} months={months} now={now} /></Grid>}
         {preferences.dashboardSections.includes("auditProgress") && <Grid item xs={12} lg={preferences.dashboardSections.includes("trends") ? 4 : 12}><ProgressPanel audits={model.audits} /></Grid>}
@@ -420,5 +423,6 @@ export default function DashboardPage() {
     </>}
   </Box>;
 }
+
 
 

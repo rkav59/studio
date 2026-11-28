@@ -31,16 +31,16 @@ export default function NewManualHazardPage() {
       };
       return addDoc(collection(db, MANUAL_HAZARDS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (saved) => {
       queryClient.invalidateQueries({ queryKey: [MANUAL_HAZARDS_COLLECTION, user?.uid] });
       toast({ title: "Hazard Logged", description: "The new hazard has been successfully logged." });
-      router.push('/risk-management');
+      router.push('/records/manualHazards/' + encodeURIComponent(saved.id));
     },
     onError: (e: Error) => toast({ title: "Error Logging Hazard", description: e.message, variant: "destructive" }),
   });
 
   const handleSaveHazard = (data: ManualHazardFormValues) => {
-    addHazardMutation.mutate(data);
+    if (!addHazardMutation.isPending) addHazardMutation.mutate(data);
   };
 
   const handleCancel = () => {

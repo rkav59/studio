@@ -6,7 +6,7 @@ export const workspacePages = [
   ["/she-notifications", "SHE notifications"],
   ["/training-competence", "Training and competence"], ["/emergency-preparedness", "Emergency preparedness"],
   ["/ppe-management", "PPE management"], ["/contractor-safety", "Contractor safety"],
-  ["/maintenance", "Asset maintenance"],
+  ["/maintenance", "Asset maintenance"], ["/laboratory-safety", "Laboratory safety"], ["/crane-hoist-safety", "Crane and hoist safety"], ["/environmental-monitoring", "Environmental monitoring"], ["/document-ai", "Document AI"],
   ["/health-monitoring", "Health monitoring"], ["/checklist-templates", "Checklist templates"],
   ["/ai-recommendations", "AI Safety Hub"],
 ] as const;
@@ -46,3 +46,4 @@ export const brandingSchema = z.object({
   logo_data_uri: z.string().max(280000).regex(/^(?:|data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/=]+)$/),
 });
 export type OrganisationBranding = z.infer<typeof brandingSchema> & { id: string };
+

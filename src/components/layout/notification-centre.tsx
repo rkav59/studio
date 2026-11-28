@@ -53,19 +53,16 @@ export function NotificationCentre() {
     return () => window.removeEventListener("storage", syncSeenNotices);
   }, [seenStorageKey]);
 
-  const markLoadedNoticesSeen = useCallback(() => {
+  const markNoticesSeen = useCallback((selectedIds?: string[]) => {
     if (!seenStorageKey || !notices.data?.length) return;
     setSeenState(current => {
       const currentIds = current.key === seenStorageKey ? current.ids : storedSeenNoticeIds(seenStorageKey);
-      const ids = mergeSeenNoticeIds(currentIds, notices.data);
+      const ids = mergeSeenNoticeIds(currentIds, selectedIds ? notices.data.filter(n => selectedIds.includes(n.id)) : notices.data);
       try { window.localStorage.setItem(seenStorageKey, JSON.stringify(ids)); } catch { /* Keep session state if storage is unavailable. */ }
       return { key: seenStorageKey, ids };
     });
   }, [notices.data, seenStorageKey]);
 
-  useEffect(() => {
-    if (open) markLoadedNoticesSeen();
-  }, [markLoadedNoticesSeen, open]);
 
   useEffect(() => {
     const identity = profile ? profile.organizationId + ":" + profile.id : null;
@@ -100,7 +97,7 @@ export function NotificationCentre() {
     [notices.data, seenState, seenStorageKey],
   );
   const eventCount = error || quiet ? 0 : events.length;
-  const notificationCount = unreadNotices + eventCount;
+  const notificationCount = unreadNotices;
   const hasUnread = notificationCount > 0;
 
   return <>
@@ -143,9 +140,9 @@ export function NotificationCentre() {
       <DialogContent dividers sx={{ minHeight: 0, flex: 1, overflowY: "auto", bgcolor: "#F8FAFC", color: "#0F172A", p: { xs: 1.5, sm: 3 } }}>
         <Stack spacing={2}>
           <Box component="section" aria-labelledby="she-notices-heading">
-            <Typography id="she-notices-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>SHE notices</Typography>
+            <Typography id="she-notices-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>SHE notices � {unreadNotices} unread on this device</Typography><Button onClick={() => markNoticesSeen()} disabled={!unreadNotices}>Mark all as read</Button>
             <Stack spacing={1.5}>
-              {notices.isLoading ? <Typography role="status" variant="body2">Loading SHE notices…</Typography>
+              {notices.isLoading ? <Typography role="status" variant="body2">Loading SHE notices.</Typography>
                 : notices.isError ? <Alert severity="warning">Recent SHE notices could not be loaded.</Alert>
                 : notices.data?.length ? notices.data.map(notice => (
                   <Box key={notice.id} component="article" aria-label={notice.title} sx={{
@@ -160,13 +157,14 @@ export function NotificationCentre() {
                       </Stack>
                       <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
                         <Typography variant="body2" sx={{ color: "#475569" }}>{noticeCategories[notice.category]}</Typography>
-                        <Typography aria-hidden="true" variant="body2" sx={{ color: "#475569" }}>·</Typography>
+                        <Typography aria-hidden="true" variant="body2" sx={{ color: "#475569" }}>�</Typography>
                         <Typography variant="body2" sx={{ color: "#475569" }}>{new Date(notice.published_at).toLocaleString()}</Typography>
                       </Stack>
-                      <Divider />
+                      <Button aria-expanded={seenState.ids.includes(notice.id)} onClick={() => markNoticesSeen([notice.id])}>{seenState.ids.includes(notice.id) ? "Read notice" : "Open notice"}</Button>
+                      {seenState.ids.includes(notice.id) && <><Divider />
                       <Typography component="p" sx={{ color: "#0F172A", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.65 }}>
                         {notice.message}
-                      </Typography>
+                      </Typography></>}
                     </Stack>
                   </Box>
                 )) : <Typography color="text.secondary" variant="body2">No published SHE notices.</Typography>}
@@ -174,20 +172,20 @@ export function NotificationCentre() {
           </Box>
 
           <Box component="section" aria-labelledby="event-reminders-heading">
-            <Typography id="event-reminders-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>Event reminders</Typography>
+            <Typography id="event-reminders-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>Upcoming reminders � {eventCount}</Typography>
             <Stack spacing={1.5}>
               {error ? <Alert severity="warning">Your preferences could not be loaded. Check Settings before changing your reminders.</Alert>
                 : !preferences.notifications.enabled ? <Alert severity="info">In-app event reminders are turned off.</Alert>
                 : <>
                   {quiet && <Alert severity="info">Quiet hours are active. The reminder badge is muted; you can still view your upcoming events here.</Alert>}
-                  {agenda.isLoading ? <Typography role="status">Loading reminders…</Typography>
+                  {agenda.isLoading ? <Typography role="status">Loading reminders.</Typography>
                     : agenda.isError ? <Alert severity="warning">Your upcoming events could not be loaded.</Alert>
                     : events.length ? events.map(event => (
                       <Box key={event.id} component="article" sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FFFFFF", border: "1px solid #BAE6FD", borderTop: "4px solid #0284C7", borderRadius: 2, overflowWrap: "anywhere", color: "#0F172A", boxShadow: "0 1px 2px 0 rgb(15 23 42 / 0.05)" }}>
                         <Stack spacing={1}>
                           <Typography component="h4" variant="h6" fontWeight={700}>{event.title}</Typography>
-                          <Typography color="text.secondary" variant="body2">{event.kind} · {new Date(event.date).toLocaleDateString()}</Typography>
-                          <Button component={Link} href="/she-meetings" onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#2563EB", fontWeight: 600, "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>View programmes and events</Button>
+                          <Typography color="text.secondary" variant="body2">{event.kind} � {new Date(event.date).toLocaleDateString()}</Typography>
+                          <Button component={Link} href={"/records/" + (event.kind === "Meeting" ? "sheMeetings/" + event.id.replace(/^meeting-/, "") : "shePrograms/" + event.id.replace(/^programme-/, ""))} onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#2563EB", fontWeight: 600, "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>Open event</Button>
                         </Stack>
                       </Box>
                     )) : <Typography color="text.secondary">No reminders in your selected time window.</Typography>}
@@ -203,3 +201,4 @@ export function NotificationCentre() {
     </Dialog>
   </>;
 }
+

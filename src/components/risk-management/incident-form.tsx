@@ -224,40 +224,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
                 ))}
               </section>
             )}
-            <Separator className="my-6" />
-            <h3 className="text-lg font-medium text-muted-foreground">Classification & Impact</h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <FormField control={form.control} name="classification" render={({ field }) => (
-                    <FormItem><FormLabel className="flex items-center gap-1"><Briefcase className="h-4 w-4"/>Classification (Optional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value || undefined}>
-                        <FormControl><SelectTrigger><SelectValue placeholder="Select classification" /></SelectTrigger></FormControl>
-                        <SelectContent>{incidentClassifications.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent>
-                    </Select><FormMessage /></FormItem>
-                )}/>
-                <FormField control={form.control} name="severityLevel" render={({ field }) => (
-                    <FormItem><FormLabel className="flex items-center gap-1"><BarChart3 className="h-4 w-4"/>Severity (Optional)</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl><SelectTrigger><SelectValue placeholder="Select severity level" /></SelectTrigger></FormControl>
-                        <SelectContent>
-                             {severityOptions.map(opt => <SelectItem key={opt.value} value={opt.value}>{opt.label}</SelectItem>)}
-                        </SelectContent>
-                    </Select><FormMessage /></FormItem>
-                )}/>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                <FormField control={form.control} name="isRecordable" render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 rounded-md border p-3 h-full justify-between"><FormLabel>Recordable (OSHA/Local)?</FormLabel><FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl><FormMessage /></FormItem>
-                )}/>
-                 <FormField control={form.control} name="isFatality" render={({ field }) => (
-                    <FormItem className="flex flex-row items-center space-x-3 rounded-md border p-3 h-full justify-between"><FormLabel className="text-red-600">Fatality?</FormLabel><FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} className="border-red-500 data-[state=checked]:bg-red-600" /></FormControl><FormMessage /></FormItem>
-                )}/>
-                 <FormField control={form.control} name="lostWorkDays" render={({ field }) => (
-                    <FormItem><FormLabel>Lost Work Days</FormLabel><FormControl><Input type="number" placeholder="0" {...field} /></FormControl><FormMessage /></FormItem>
-                )}/>
-            </div>
-            
-            <Separator className="my-6" />
+            {initialData && <><Separator className="my-6" />
             <h3 className="text-lg font-medium text-muted-foreground">Status & Follow-up</h3>
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="status" render={({ field }) => (
@@ -272,9 +239,11 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
                 )}/>
             </div>
 
+            </>}
+            {!initialData && <p className="rounded-lg border p-4">This report will await officer classification. Describe what happened; a reporting framework decision is not required.</p>}
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
+          <div className="p-4 md:p-6 border-t flex-shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 bg-background">
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
@@ -287,3 +256,4 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
     </Card>
   );
 }
+

@@ -34,7 +34,7 @@ export default function UserProfilePage() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
 
-  const { data: userProfile, isLoading: isLoadingProfile, error: profileError } = useQuery<UserProfile | null>({
+  const { data: userProfile, isLoading: isLoadingProfile, error: profileError, refetch: retryProfile } = useQuery<UserProfile | null>({
     queryKey: [USER_PROFILES_COLLECTION, user?.uid],
     queryFn: async () => {
       if (!user?.uid) return null;
@@ -98,9 +98,11 @@ export default function UserProfilePage() {
     },
   });
 
+  const recoveryActions = <div className="flex flex-wrap gap-3"><Button variant="outline" onClick={() => void retryProfile()}>Retry loading profile</Button><Button variant="outline" className="mt-4" loading={signingOut} onClick={async () => { setSigningOut(true); try { await signOutUser(); router.replace("/sign-in"); } catch { toast({ title: "Sign out failed", description: "Please try again.", variant: "destructive" }); setSigningOut(false); } }}>Sign out</Button></div>;
+
   if (isLoadingProfile) {
     return (
-      <div className="space-y-6">
+      <div className="space-y-6">{recoveryActions}
         <Skeleton className="h-12 w-1/2" />
         <Card><CardHeader><Skeleton className="h-8 w-1/4 mb-2" /><Skeleton className="h-4 w-1/2" /></CardHeader>
           <CardContent className="space-y-4">
@@ -115,11 +117,11 @@ export default function UserProfilePage() {
   }
 
   if (profileError) {
-    return <div className="text-red-500">Error loading profile. Please try again later.</div>;
+    return <div className="space-y-4"><h1 className="text-2xl font-semibold">User Profile</h1><p role="alert">Your profile could not be loaded.</p>{recoveryActions}</div>;
   }
 
   if (!user || !userProfile) {
-    return <div className="text-muted-foreground">User profile not available. Please try refreshing the page or logging out and back in.</div>;
+    return <div className="space-y-4"><p role="status">User profile is unavailable.</p>{recoveryActions}</div>;
   }
 
   return (
@@ -199,3 +201,4 @@ export default function UserProfilePage() {
     </div>
   );
 }
+

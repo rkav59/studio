@@ -18,13 +18,14 @@ const topics = {
 };
 type Finding = { id: string; location: string; hazardDescription: string; labControl: string; labOwner: string; labDue: string; labEvidence?: string; labEvidenceHistory?: string[]; activityDescription?: string; localReference?: string };
 const register = "manualHazards";
-const field = "block w-full rounded-md border bg-background p-2";
+const field = "block w-full rounded-md border bg-background p-3 text-base focus-visible:ring-2 focus-visible:ring-blue-700";
 export default function LaboratorySafety() {
   const { user, userProfile } = useAuth();
   const canWrite = userProfile?.role === "admin" || userProfile?.role === "she_officer";
   const canReportIncident = canWrite || userProfile?.role === "she_rep";
   const cache = useQueryClient();
   const key = ["laboratorySafety", user?.uid];
+  const [entryOpen, setEntryOpen] = useState(false);
   const [topic, setTopic] = useState<keyof typeof topics>("Chemical hazards");
   const findings = useQuery({ queryKey: key, enabled: !!user, queryFn: async () => {
     const snapshot = await getDocs(query(collection(db, register), where("userId", "==", user!.uid)));
@@ -39,7 +40,7 @@ export default function LaboratorySafety() {
     const data = new FormData(form);
     const value = (name:string) => String(data.get(name) ?? "").trim();
     if (["location","finding","control","owner","due"].some(name => !value(name))) throw new Error("Complete the finding and corrective action.");
-    await addDoc(collection(db, register), { module:"laboratory-safety", userId:user.uid, activityDescription:"Laboratory inspection – " + topic, hazardDescription:value("finding"), location:value("location"), dateIdentified:Timestamp.fromDate(new Date()), identifiedBy:user.displayName || user.uid, labControl:value("level") + " – " + value("control"), labOwner:value("owner"), labDue:value("due"), localReference:value("reference") });
+    await addDoc(collection(db, register), { module:"laboratory-safety", userId:user.uid, activityDescription:"Laboratory inspection - " + topic, hazardDescription:value("finding"), location:value("location"), dateIdentified:Timestamp.fromDate(new Date()), identifiedBy:user.displayName || user.uid, labControl:value("level") + " - " + value("control"), labOwner:value("owner"), labDue:value("due"), localReference:value("reference") });
     form.reset();
   }, onSuccess:refresh });
   const close = useMutation({mutationFn:async ({id,evidence}:{id:string;evidence:string}) => {
@@ -50,7 +51,8 @@ export default function LaboratorySafety() {
   function submit(event:FormEvent<HTMLFormElement>) { event.preventDefault(); save.mutate(event.currentTarget); }
   return <main className="mx-auto max-w-4xl space-y-6">
     <h1 className="text-2xl font-semibold">Laboratory Safety</h1>
-    <form onSubmit={submit} className="grid gap-4 rounded-xl border bg-card p-5">
+    {canWrite && <Button onClick={() => { save.reset(); setEntryOpen(true); }}>Record finding</Button>}
+    {canWrite && entryOpen && <form onChange={() => { if (save.isSuccess) save.reset(); }} onSubmit={submit} className="grid gap-4 rounded-xl border bg-card p-5">
       <h2 className="text-lg font-semibold">Record an inspection finding</h2>
       <label>Hazard category<select className={field} value={topic} onChange={e=>setTopic(e.target.value as keyof typeof topics)}>{Object.keys(topics).map(t=><option key={t}>{t}</option>)}</select></label>
       <p>{topics[topic]}</p>
@@ -64,13 +66,14 @@ export default function LaboratorySafety() {
       <Button type="submit" disabled={!canWrite || save.isPending} loading={save.isPending} done={save.isSuccess}>Save laboratory finding</Button>
       {!canWrite && <p>Your role can view findings. Ask an administrator or SHE officer to record and verify them.</p>}
       {save.isError && <p role="alert">{save.error.message}</p>}
-    </form>
+    </form>}
     <section className="space-y-3"><h2 className="text-lg font-semibold">My laboratory findings</h2>
-      {findings.isLoading && <p>Loading findings…</p>}{findings.isError && <Button type="button" variant="outline" onClick={() => void findings.refetch()} loading={findings.isFetching}>Retry loading findings</Button>}
-      {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} · {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.activityDescription}</p><p>{f.hazardDescription}</p>{f.localReference && <p>Site procedure: {f.localReference}</p>}<p>{f.labControl}</p><p>{f.labOwner} · Due {f.labDue}</p>
+      {findings.isLoading && <p>Loading findings.</p>}{findings.isError && <Button type="button" variant="outline" onClick={() => void findings.refetch()} loading={findings.isFetching}>Retry loading findings</Button>}
+      {findings.data?.map(f=><article key={f.id} className="grid gap-2 rounded-xl border p-4"><strong>{f.location} � {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.activityDescription}</p><p>{f.hazardDescription}</p>{f.localReference && <p>Site procedure: {f.localReference}</p>}<p>{f.labControl}</p><p>{f.labOwner} � Due {f.labDue}</p>
       {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : canWrite ? <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><Button type="submit" disabled={close.isPending} loading={close.isPending && close.variables?.id === f.id}>Verify and close finding</Button></form> : null}</article>)}
       {close.isError && <p role="alert">{close.error.message}</p>}</section>
     {canReportIncident && <Link className="text-blue-700" href="/risk-management/incidents/new">Report a laboratory incident</Link>}
     <p className="text-sm text-muted-foreground">Inspection topics adapted from OSHA Laboratory Safety Guidance (2011). Record the requirements applicable to your site.</p>
   </main>;
 }
+

@@ -1,4 +1,5 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { Alert, Box, Button, Card, CardContent, Checkbox, Chip, Divider, FormControlLabel, IconButton, MenuItem, Stack, Switch, TextField, Typography } from "@mui/material";
 import { ArrowUpwardRounded, ArrowDownwardRounded, RestartAltRounded, SaveOutlined } from "@mui/icons-material";
@@ -13,6 +14,8 @@ function Section({ id, title, description, children }: { id: string; title: stri
   </CardContent></Card>;
 }
 export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) {
+  const router = useRouter();
+  const firstSetup = !initial.setupCompleted;
   const { save, isSaving } = useWorkspacePreferences();
   const billing = useBillingStatus();
   const showOrganisation = !BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan));
@@ -42,7 +45,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
     event.preventDefault(); setError(""); setMessage("");
     const parsed = preferenceSchema.safeParse(draft);
     if (!parsed.success) { setError(parsed.error.issues.map(i => i.message).join(" ")); return; }
-    try { const completed = { ...parsed.data, setupCompleted: true }; await save(completed); setDraft(completed); setMessage("Your preferences are saved across devices."); }
+    try { const completed = { ...parsed.data, setupCompleted: true }; await save(completed); setDraft(completed); setMessage("Your preferences are saved across devices."); if (firstSetup) router.replace(completed.landingPage); }
     catch { setError("Your settings could not be saved. Your changes are still here; please try again."); }
   }
   return <Box component="form" onSubmit={submit} sx={{ minWidth: 0 }}>
@@ -65,13 +68,6 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
         </Section>
         <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. After your first sign-in, turn Guide Mode on or off here.">
           <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { ...draft.guide, enabled } })} />} />
-        </Section>
-        <Section id="hub" title="Workspace hub" description="Open the floating hub when you need your workspace shortcuts.">
-          <Stack spacing={2}>
-            <TextField select fullWidth label="Hub width" value={draft.hub.width} onChange={e => patch({ hub: { ...draft.hub, width: Number(e.target.value) as 280 | 320 | 360 } })}>{[[280,"Narrow"],[320,"Standard"],[360,"Wide"]].map(([value, label]) => <MenuItem key={value} value={value}>{label}</MenuItem>)}</TextField>
-            <FormControlLabel label="Show My workspace" control={<Switch checked={draft.hub.workspace} onChange={(_, workspace) => patch({ hub: { ...draft.hub, workspace } })} />} />
-            {showOrganisation && <FormControlLabel label="Show organisation users" control={<Switch checked={draft.hub.users} onChange={(_, users) => patch({ hub: { ...draft.hub, users } })} />} />}
-          </Stack>
         </Section>
         <Section id="notifications" title="Notification preferences" description="Control the upcoming-event reminders in your notification centre. Quiet hours use the local time on this device.">
           <Stack spacing={2}>
@@ -96,7 +92,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
         </Section>
         <Box aria-live="polite">{message && <Alert severity="success">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}</Box>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ sm: "center" }} sx={{ pb: 2 }}>
-          <Button type="submit" variant="contained" startIcon={<SaveOutlined />} disabled={!dirty || isSaving}>{isSaving ? "Saving preferences..." : "Save preferences"}</Button>
+          <Button type="submit" variant="contained" startIcon={<SaveOutlined />} disabled={(!dirty && !firstSetup) || isSaving}>{isSaving ? "Saving preferences..." : firstSetup ? "Use these settings and continue" : "Save preferences"}</Button>
           <Button type="button" variant="outlined" startIcon={<RestartAltRounded />} onClick={() => patch(structuredClone(defaultPreferences))}>Restore default choices</Button>
           {dirty && <Chip size="small" label="Unsaved changes" />}
         </Stack>
@@ -104,3 +100,4 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
     </fieldset>
   </Box>;
 }
+

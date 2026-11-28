@@ -1,12 +1,15 @@
 
 
 "use client";
+import { reviewIncidents } from "@/lib/incident-review";
+import { isRecordableIncident } from "@/lib/kpi-metrics";
+import { classificationState, recordHref } from "@/lib/audit-workflows";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
-import { useState, useMemo } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useState, useMemo } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -56,6 +59,9 @@ interface ActiveControlAction extends RiskAssessmentControl {
 }
 
 export default function RiskManagementPage({ recordView }: { recordView?: "incidents" | "hazards" }) {
+  return <Suspense fallback={<p role="status">Loading register.</p>}><RiskManagementContent recordView={recordView} /></Suspense>;
+}
+function RiskManagementContent({ recordView }: { recordView?: "incidents" | "hazards" }) {
   const router = useRouter();
   const { user, userProfile } = useAuth(); // Get userProfile from context
   const { blocksStarterBulkExport } = useBillingPlan();
@@ -69,18 +75,23 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
   // --- Role-Based Access Control ---
   const canCreate = useMemo(() => (userProfile && ['admin', 'she_officer', 'she_rep'].includes(userProfile.role)), [userProfile]);
   const canManageRegister = useMemo(() => (userProfile && ['admin', 'she_officer'].includes(userProfile.role)), [userProfile]);
+  const params = useSearchParams();
+  const incidentFilter=params.get("status")??"", reviewFilter=params.get("review")??"";
+  const recordableOnly=params.get("recordable")==="true";
+  const period={from:Number(params.get("from")||0),to:Number(params.get("to")||Infinity)};
   const disabledTooltipContent = "You do not have permission to perform this action.";
 
   // Fetch Incidents
   const { data: incidents = [], isLoading: isLoadingIncidents, error: incidentsError } = useQuery<Incident[]>({
-    queryKey: [INCIDENTS_COLLECTION, user?.uid],
+    queryKey: [INCIDENTS_COLLECTION, user?.uid, userProfile?.organizationId, userProfile?.role],
     queryFn: async () => {
       if (!user?.uid) return [];
+      if (["admin","she_officer"].includes(userProfile?.role ?? "")) return reviewIncidents();
       const q = query(collection(db, INCIDENTS_COLLECTION), where("userId", "==", user.uid), orderBy("timestamp", "desc"));
       const snapshot = await getDocs(q);
       return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Incident));
     },
-    enabled: !!user?.uid,
+    enabled: !!user?.uid && recordView === "incidents",
   });
 
   // Incident Deletion Mutation
@@ -106,7 +117,7 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
       const snapshot = await getDocs(q);
       return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data(), dateIdentified: toIso(doc.data().dateIdentified) } as ManualHazard));
     },
-    enabled: !!user?.uid,
+    enabled: !!user?.uid && recordView === "hazards",
   });
 
   // Fetch Manual Risk Assessments
@@ -130,7 +141,7 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
         } as ManualRiskAssessment;
       });
     },
-    enabled: !!user?.uid,
+    enabled: !!user?.uid && !recordView,
   });
 
   // Fetch Risk Register Entries
@@ -152,7 +163,7 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
         } as RiskRegisterEntry;
       });
     },
-    enabled: !!user?.uid,
+    enabled: !!user?.uid && !recordView,
   });
 
   // Deletion Mutations
@@ -426,7 +437,7 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
   };
 
 
-  if (isLoadingHazards || isLoadingAssessments || isLoadingRiskRegister || isLoadingIncidents) {
+  if (!recordView && (isLoadingAssessments || isLoadingRiskRegister)) {
     return (
         <div className="flex justify-center items-center h-screen">
             <PageLoadingSkeleton />
@@ -434,14 +445,13 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
         </div>
     );
   }
-  if (hazardsError || assessmentsError || riskRegisterError || incidentsError) {
-    return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
-  }
+
 
 
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {!recordView && (assessmentsError || riskRegisterError) && <div role="alert"><p>Some sections could not be refreshed. Your logging actions remain available.</p><Button onClick={() => void queryClient.refetchQueries({type:"active"})}>Retry unavailable sections</Button></div>}
       {recordView && <Button asChild variant="outline"><Link href="/risk-management">Back to risk management</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline">
@@ -449,38 +459,7 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
         </h1>
       </div>
 
-       {!recordView && <><Card>
-        <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/risk-management/incidents">Incident Log</Link>
-          </Button>
-          {userProfile && userProfile.role !== "visitor" && (
-            <Button asChild variant="outline" className="min-h-11">
-              <Link href="/risk-management/investigations">Incident investigations</Link>
-            </Button>
-          )}
-          <Button asChild variant="outline" size="sm">
-            <Link href="/risk-management/hazards">Hazard Log</Link>
-          </Button>
-           <Button asChild variant="outline" size="sm">
-            <Link href="#manual-risk-assessments">Risk Assessments</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="#risk-register">Risk Register</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="#control-monitoring">Control Monitoring</Link>
-          </Button>
-           <Button asChild variant="outline" size="sm">
-            <Link href="#ai-tools">AI Tools</Link>
-          </Button>
-        </CardContent>
-      </Card>
-
-      <Separator /></>}
+      {!recordView && <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#manual-risk-assessments">Risk assessments</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#risk-register">Risk register</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#control-monitoring">Control monitoring</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#ai-tools">AI tools</Link></nav>}
 
     {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
     <Card id="incident-log" className="shadow-card">
@@ -505,12 +484,15 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
             </Tooltip>
         </CardHeader>
         <CardContent>
+            {recordView && isLoadingIncidents && <p role="status">Loading incidents.</p>}
+            {incidentsError && <div role="alert"><p>Incident records could not be refreshed. Loaded rows remain below.</p><Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] })}>Retry incidents</Button></div>}
+            {recordView && <div className="flex flex-wrap gap-2 mb-3"><Button asChild variant="outline"><Link href="/risk-management/incidents">All reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?status=open">Unresolved reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?review=pending">Awaiting review</Link></Button></div>}
             {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/incidents">View logged incidents</Link></Button> : incidents.length === 0 ? (
                 <p className="text-muted-foreground text-center py-4">No incidents, near misses, or hazards logged yet.</p>
             ) : (
                 <ScrollArea className="h-[400px] pr-3">
                     <div className="space-y-3">
-                        {incidents.map(incident => (
+                        {incidents.filter(incident => (incidentFilter !== "open" || incident.status !== "Closed") && (reviewFilter !== "pending" || incident.classificationStatus !== "Reviewed") && (!recordableOnly || isRecordableIncident(incident)) && Date.parse(incident.timestamp) >= period.from && Date.parse(incident.timestamp) <= period.to).map(incident => (
                            <Card key={incident.id} className="p-3 shadow-card">
                                 <div className="flex flex-col gap-2">
                                     <div>
@@ -518,20 +500,20 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
                                         <p className="text-xs text-muted-foreground">
                                             Date: {format(parseISO(incident.timestamp), "PPPp")} | Location: {incident.location}
                                         </p>
-                                        <p className={`text-xs font-semibold ${getIncidentStatusColor(incident.status)}`}>Status: {incident.status || 'Open'}</p>
+                                        <p className="text-sm">{classificationState(incident)}</p><p className={`text-xs font-semibold ${getIncidentStatusColor(incident.status)}`}>Status: {incident.status || 'Open'}</p>
                                         {incident.spillResponse && <p className="text-xs font-semibold text-primary">Environmental spill response</p>}
                                     </div>
                                     <div className="flex flex-wrap items-center gap-1">
-                                        <Button variant="outline" size="sm" onClick={() => setViewingIncident(incident)}><Eye className="mr-1 h-3 w-3"/>View</Button>
+                                        <Button variant="outline" size="sm" onClick={() => router.push(recordHref("incidents", incident.id))}><Eye className="mr-1 h-3 w-3"/>View</Button>
                                         {canCreate && (
                                           <Button asChild variant="outline" className="min-h-11">
                                             <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>{incident.spillResponse ? "Investigate spill" : "Investigate"}</Link>
                                           </Button>
                                         )}
-                                        <Button variant="secondary" size="sm" onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
+                                        <Button disabled={incident.userId !== user?.uid} variant="secondary" size="sm" onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
-                                                <Button variant="destructive" size="sm" disabled={deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id}>
+                                                <Button aria-label={`Delete incident: ${incident.description}`} variant="destructive" size="sm" disabled={incident.userId !== user?.uid || (deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id)}>
                                                     {deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id ? <Skeleton className="h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="h-3 w-3"/>}
                                                 </Button>
                                             </AlertDialogTrigger>
@@ -562,19 +544,21 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
           <div className="flex w-full md:w-auto items-center gap-2">
               {recordView && <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search hazards" type="search" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>}
               <Tooltip>
-                  <TooltipTrigger asChild><div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className="bg-red-500 hover:bg-red-600 text-white"><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
+                  <TooltipTrigger asChild><div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className=""><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
                   {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
               </Tooltip>
           </div>
       </CardHeader>
       <CardContent>
+          {recordView && isLoadingHazards && <p role="status">Loading hazards.</p>}
+          {hazardsError && <div role="alert"><p>Hazards could not be refreshed.</p><Button onClick={() => void queryClient.refetchQueries({queryKey:[MANUAL_HAZARDS_COLLECTION, user?.uid]})}>Retry hazards</Button></div>}
           {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/hazards">View logged hazards</Link></Button> : filteredHazards.length === 0 ? (
               <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">
                   <div className="space-y-3">
                       {filteredHazards.map(hazard => (
-                          <Card key={hazard.id} className="p-3 shadow-card">
+                          <Card key={hazard.id} className="p-3 shadow-card"><Button asChild variant="outline"><Link href={recordHref("manualHazards", hazard.id)}>View hazard</Link></Button>
                               <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                       <h4 className="font-semibold">{hazard.hazardDescription}</h4>
@@ -582,9 +566,9 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
                                       <p className="text-xs text-muted-foreground">Identified by: {hazard.identifiedBy} on {format(parseISO(hazard.dateIdentified), "PPP")}</p>
                                   </div>
                                   <div className="flex w-full flex-wrap gap-2 sm:ml-2 sm:w-auto sm:shrink-0 sm:justify-end">
-                                      <Button variant="secondary" size="sm" className="h-7" onClick={() => router.push(`/risk-management/hazards/edit/${hazard.id}`)}><Edit2 className="h-3 w-3" /></Button>
+                                      <Button variant="secondary" size="sm" aria-label={`Edit hazard: ${hazard.hazardDescription}`} onClick={() => router.push(`/risk-management/hazards/edit/${hazard.id}`)}><Edit2 className="h-3 w-3" /></Button>
                                       <AlertDialog>
-                                          <AlertDialogTrigger asChild><Button variant="destructive" size="sm" className="h-7" disabled={deleteHazardMutation.isPending && deleteHazardMutation.variables === hazard.id}><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
+                                          <AlertDialogTrigger asChild><Button variant="destructive" size="sm" aria-label={`Delete hazard: ${hazard.hazardDescription}`} disabled={deleteHazardMutation.isPending && deleteHazardMutation.variables === hazard.id}><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
                                           <AlertDialogContent>
                                               <AlertDialogHeader><AlertDialogTitle>Delete Hazard?</AlertDialogTitle><AlertDialogDescription>This will not delete linked risk assessments, but the link will be broken. Are you sure you want to delete this hazard record?</AlertDialogDescription></AlertDialogHeader>
                                               <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteHazardMutation.mutate(hazard.id)}>Delete</AlertDialogAction></AlertDialogFooter>
@@ -865,4 +849,3 @@ export default function RiskManagementPage({ recordView }: { recordView?: "incid
     </TooltipProvider>
   );
 }
-

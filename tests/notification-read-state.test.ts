@@ -8,7 +8,7 @@ test("seen notice state safely ignores malformed and invalid values", () => {
   assert.deepEqual(parseSeenNoticeIds(JSON.stringify(["notice-1", 2, "", "notice-1", "notice-2"])), ["notice-1", "notice-2"]);
 });
 
-test("unread notices become seen after the notification centre opens", () => {
+test("explicit mark-all action clears the loaded unread notices", () => {
   const notices = [{ id: "notice-3" }, { id: "notice-2" }, { id: "notice-1" }];
   assert.equal(unreadNoticeCount(notices, ["notice-1"]), 2);
 
