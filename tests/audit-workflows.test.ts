@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { classificationState, checkoutAction, recordHref, inspectionOutcome, periodRows } from "../src/lib/audit-workflows";
+import { incidentMatchesFilters } from "../src/lib/audit-workflows";
 import { isRecordableIncident } from "../src/lib/kpi-metrics";
 import { syncIncidentItems, type PendingIncident } from "../src/lib/offline/incident-sync";
 import { mergeSeenNoticeIds, unreadNoticeCount } from "../src/lib/notification-read-state";
@@ -14,6 +15,12 @@ test("record selection retains the exact incident, hazard or asset identifier",(
   assert.equal(recordHref("incidents","incident/2"),"/records/incidents/incident%2F2");
   assert.equal(recordHref("manualHazards","hazard-2"),"/records/manualHazards/hazard-2");
   assert.equal(recordHref("maintenance_assets","asset-2"),"/maintenance?asset=asset-2");
+});
+test("personal KPI drill-down excludes a colleague's record from the same period",()=>{
+  const base={id:"own",userId:"officer",type:"Incident" as const,description:"Synthetic",location:"Warehouse",timestamp:"2026-11-28T12:00:00Z",region:"Site",classificationStatus:"Reviewed" as const,isRecordable:true};
+  const filters={owner:"officer",from:Date.parse("2026-11-01"),to:Date.parse("2026-11-30"),unresolved:false,awaitingReview:false,recordable:true};
+  assert.equal(incidentMatchesFilters(base,filters),true);
+  assert.equal(incidentMatchesFilters({...base,id:"colleague",userId:"reporter"},filters),false);
 });
 test("billing actions distinguish delay, failure, previous trial and active subscription",()=>{
   assert.deepEqual(checkoutAction({loading:true,enabled:true}),{label:"Checking eligibility…",disabled:true});

@@ -190,13 +190,14 @@ function EventsPanel({ events }: { events: EventItem[] }) {
   </CardContent></Card>;
 }
 function OpenReportsPanel({ incidents }: { incidents: Incident[] }) {
+  const { user } = useAuth();
   const openReports = incidents
     .filter(incident => incident.status !== "Closed")
     .sort((a, b) => ms(b.timestamp) - ms(a.timestamp))
     .slice(0, 4);
   return <Card sx={cardSx}><CardContent sx={{ p: { xs: 2, sm: 2.75 }, "&:last-child": { pb: 2.75 } }}>
     <SurfaceHeading title="Open reports" subtitle="Incidents, near misses and hazards awaiting closure" action={
-      <Button component={Link} href="/risk-management/incidents?status=open" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>Review reports</Button>
+      <Button component={Link} href={"/risk-management/incidents?status=open&owner="+encodeURIComponent(user?.uid??"")} size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>Review reports</Button>
     } />
     {openReports.length ? <Stack spacing={1.5}>
       {openReports.map(incident => <Box key={incident.id} sx={{ minWidth: 0, borderBottom: "1px solid " + c.border, pb: 1.25, "&:last-child": { borderBottom: 0, pb: 0 } }}>
@@ -394,7 +395,7 @@ export default function DashboardPage() {
           {({ incidents: <MetricCard featured={index === 0} label="Recordable incidents" value={String(model.recordables)} detail={"Selected period · " + model.inc.filter(i => i.classificationStatus !== "Reviewed").length + " reports await classification review"} trend={changeLabel(model.recordables, model.previousRecordables)} />, lostDays: <MetricCard featured={index === 0} label="Lost workdays" value={String(model.lostDays)} detail="Reported injury-related days lost" trend={changeLabel(model.lostDays, model.prevLostDays)} />, nearMisses: <MetricCard featured={index === 0} label="Near-miss reports" value={String(model.nearMisses)} detail="Proactive safety reports" trend={changeLabel(model.nearMisses, model.previousNearMisses)} />, audits: <MetricCard featured={index === 0} label="Audits completed" value={model.auditPct === null ? "-" : model.auditPct + "%"} detail={model.audits.length ? "Of " + model.audits.length + " audits this period" : "Schedule an audit to get started"} /> })[key]}
         </Grid>)}
       </Grid>
-      <Stack direction={{xs:"column",sm:"row"}} gap={1} sx={{mb:2}}><Button component={Link} href={"/risk-management/incidents?recordable=true&from=" + new Date(new Date(now).getFullYear(), new Date(now).getMonth()-months+1, 1).getTime() + "&to=" + now}>View recordable source reports</Button><Button component={Link} href="/risk-management/incidents?review=pending">Review unclassified reports</Button></Stack>
+      <Stack direction={{xs:"column",sm:"row"}} gap={1} sx={{mb:2}}><Button component={Link} href={"/risk-management/incidents?recordable=true&from=" + new Date(new Date(now).getFullYear(), new Date(now).getMonth()-months+1, 1).getTime() + "&to=" + now + "&owner=" + encodeURIComponent(user?.uid??"")}>View recordable source reports</Button><Button component={Link} href="/risk-management/incidents?review=pending">Review unclassified reports</Button></Stack>
       {userProfile?.role !== "visitor" && <>
         <Grid container spacing={1.5} sx={{ mb: 2 }}>
           <Grid item xs={12} sm={4}><MetricCard label="Open reports" value={String(model.openIncidentCount)} detail="My unresolved reports · all dates" /></Grid>
