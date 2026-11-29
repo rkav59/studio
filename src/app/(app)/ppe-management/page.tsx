@@ -402,8 +402,6 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       </Card>
       )}
 
-      {!recordView && <Separator/>}
-
       {!recordView && <Card id="inspection-schedule">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Inspection Schedule & Reminders</CardTitle>
@@ -441,7 +439,6 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
           )}
         </CardContent>
       </Card>}
-      {!recordView && <Separator/>}
 
       {recordView === "items" && (
 <Card id="ppe-inventory">
@@ -500,8 +497,6 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
 
       {viewingPpeItem && <PpeItemDetailsDialog item={viewingPpeItem} onClose={() => setViewingPpeItem(null)} />}
 
-      {!recordView && <Separator />}
-
       {recordView === "issuances" && (
 <Card id="issuance-log">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -550,8 +545,6 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       )}
 
       {viewingPpeIssuance && <PpeIssuanceDetailsDialog issuance={viewingPpeIssuance} ppeItemName={getPpeItemName(viewingPpeIssuance.ppeItemId)} onClose={() => setViewingPpeIssuance(null)} />}
-
-      {!recordView && <Separator />}
 
       {recordView === "inspections" && (
 <Card id="inspection-log">
@@ -607,8 +600,6 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       )}
 
       {viewingPpeInspection && <PpeInspectionDetailsDialog inspection={viewingPpeInspection} ppeItemName={getPpeItemName(viewingPpeInspection.ppeItemId)} onClose={() => setViewingPpeInspection(null)} />}
-
-      {!recordView && <Separator />}
 
       {/* PPE Job Role Matrix Section */}
       {recordView === "job-role-matrix" && (

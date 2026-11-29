@@ -569,9 +569,6 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             </CardContent>
           </Card>
       )}
-
-          <Separator />
-          
           {recordView === "program" && <div id="audit-program">
             <AuditScheduler
               scheduledAudits={audits.filter(a => a.status === 'Planned' || a.status === 'In Progress')}

@@ -236,7 +236,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       {recordView && <Button asChild variant="outline"><Link href="/health-monitoring">Back to Health Monitoring</Link></Button>}
       <div className="space-y-2">
         <PageHeading className="font-headline flex items-center gap-2">
-          {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Proactive Health Management"}
+          {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Health Monitoring"}
         </PageHeading>
       </div>
 
@@ -265,8 +265,6 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
 
-      {!recordView && <Separator/>}
-
       {!recordView && <Card id="certificate-expiries">
         <CardHeader><CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Upcoming/Overdue Certificate Expiries</CardTitle></CardHeader>
         <CardContent>{upcomingOrOverdueCerts.length === 0 ? <p className="text-muted-foreground text-center py-4">No certificates currently due or overdue.</p> : (
@@ -275,7 +273,6 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
             )})}</div></ScrollArea>
         )}</CardContent>
       </Card>}
-      {!recordView && <Separator/>}
 
       {recordView === "segs" && (
 <Card id="segs">
@@ -293,7 +290,6 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
       {viewingSeg && <SegDetailsDialog seg={viewingSeg} onClose={() => setViewingSeg(null)} />}
-      {!recordView && <Separator/>}
 
       {recordView === "ih-samples" && (
 <Card id="ih-sampling">
@@ -308,7 +304,6 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
       {viewingIhSample && <IhSampleDetailsDialog sample={viewingIhSample} segName={getSegName(viewingIhSample.segId)} onClose={() => setViewingIhSample(null)} />}
-      {!recordView && <Separator/>}
 
       {recordView === "medical-tests" && (
 <Card id="medical-tests">
@@ -323,7 +318,6 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
       {viewingMedicalTest && <MedicalTestDetailsDialog record={viewingMedicalTest} segName={getSegName(viewingMedicalTest.segId)} onClose={() => setViewingMedicalTest(null)} />}
-      {!recordView && <Separator/>}
 
       {recordView === "wellness-programs" && (
 <Card id="wellness-programs">

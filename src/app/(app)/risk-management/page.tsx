@@ -819,8 +819,6 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       </Card>
       )}
 
-      {!recordView && <Separator />}
-
       {/* AI Assisted Tools & Legal Register */}
         {!recordView && (
 <Card id="ai-tools" className="shadow-card">

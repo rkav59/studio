@@ -386,8 +386,6 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
       </Card>
       )}
 
-      {!recordView && <Separator />}
-
       {/* Online Safety Induction Section */}
       {!recordView && <Card id="online-induction">
         <CardHeader>
@@ -495,8 +493,6 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         <ContractorDetailsDialog contractor={viewingContractor} onClose={() => setViewingContractor(null)} />
       )}
 
-      {!recordView && <Separator />}
-
       {/* Job Card Section */}
       {recordView === "job-cards" && (
 <Card id="job-cards">
@@ -585,8 +581,6 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
             onClose={() => setViewingJobCard(null)}
         />
       )}
-
-      {!recordView && <Separator />}
 
 
       {/* Permit to Work (PTW) Section */}

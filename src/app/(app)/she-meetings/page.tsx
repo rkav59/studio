@@ -427,9 +427,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       </Card>
       )}
 
-
-      {!recordView && <Separator/>}
-
       {/* Reminders Section */}
       {!recordView && <div id="reminders-section" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
@@ -517,7 +514,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           </CardContent>
         </Card>
       </div>}
-      {!recordView && <Separator/>}
 
       {/* Timeline Section */}
       {!recordView && <Card id="timeline-section">
@@ -557,9 +553,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
             )}
         </CardContent>
       </Card>}
-
-
-      {!recordView && <Separator/>}
 
       {/* SHE Programs Section */}
       {recordView === "programs" && (
@@ -630,8 +623,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       </Card>
       )}
       {viewingProgram && <SheProgramDetailsDialog program={viewingProgram} onClose={() => setViewingProgram(null)} />}
-
-      {!recordView && <Separator />}
 
       {/* SHE Meetings Section */}
       {recordView === "meetings" && (

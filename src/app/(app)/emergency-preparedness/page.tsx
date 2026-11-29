@@ -237,8 +237,6 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       </Card>
       )}
 
-      {!recordView && <Separator />}
-
       {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
 
       {recordView === "plans" && (

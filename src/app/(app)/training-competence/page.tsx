@@ -358,9 +358,6 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           <Button asChild variant="outline" size="sm"><Link href="/training-competence/records">Training Records</Link></Button>
         </CardContent>
       </Card>
-
-      <Separator />
-
       {recordsRequiringAttention.length > 0 && (
         <Card id="reminders-section" className="border-orange-500/50 shadow-card">
           <CardHeader>
@@ -398,9 +395,6 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           </CardContent>
         </Card>
       )}
-
-      <Separator />
-
       <Card id="training-matrix">
         <CardHeader>
           <CardTitle>Training Compliance Matrix</CardTitle>
@@ -474,7 +468,6 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                   <div className="text-sm space-y-1">
                                     <p className="font-semibold">{employeeName}</p>
                                     <p className="text-muted-foreground">{course.name}</p>
-                                    <Separator/>
                                     <p>Requirement: <span className={complianceStatus === 'Gap' ? 'text-red-500 font-semibold' : ''}>{complianceStatus}</span></p>
                                     {record ? (
                                       <>
