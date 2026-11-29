@@ -8,6 +8,7 @@ import { reviewIncidents } from "@/lib/incident-review";
 import { periodRows } from "@/lib/audit-workflows";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { recordTypes } from "@/lib/record-presentation";
 import { ManagementReportPreview } from "@/components/records/management-report-preview";
 import { managementReportPdf, reportText, reportHeading, type ManagementReport } from "@/lib/management-report";
 
@@ -36,7 +37,7 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
           const workspace = scope === "workspace" && manager;
           if (workspace && category === "incidents") return (await reviewIncidents()).map(row=>({category,id:row.id,date:row.timestamp,title:row.description,classification:[row.classification, row.classificationStatus].filter(Boolean).join(" - ") || "Awaiting classification"}));
           const snapshot = await getDocs(query(collection(db, category), where(workspace ? "organizationId" : "userId", "==", workspace ? userProfile!.organizationId : user.uid)));
-          return snapshot.docs.map(row => { const data = row.data(); return { category, id:row.id, date:toIso(data[dateKey]), title:String(data[titleKey] ?? category), classification:category === "incidents" ? [data.classification, data.classificationStatus].filter(Boolean).join(" - ") || "Awaiting classification" : String(data.status ?? "Not provided") }; });
+          return snapshot.docs.map(row => { const data = row.data(); return { category, id:row.id, date:toIso(data[dateKey]), title:String(data[titleKey] || recordTypes[category]?.label || "Record"), classification:category === "incidents" ? [data.classification, data.classificationStatus].filter(Boolean).join(" - ") || "Awaiting classification" : String(data.status ?? "Not provided") }; });
         }))).flat();
       setReport({ rows: periodRows(rows, start, end).sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id)), start, end, scope: scope === "workspace" && manager ? "Workspace incidents and my other records" : "My records", sample, generated: new Date().toISOString() });
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load report sources. Retry."); }
