@@ -27,7 +27,9 @@ export default function CallbackPage() {
       }
 
       const invitationToken = sessionStorage.getItem("sheiq-invitation");
-      window.location.replace(postSignInPath(invitationToken));
+      const oauthReturn = sessionStorage.getItem("sheiq-oauth-return");
+      sessionStorage.removeItem("sheiq-oauth-return");
+      window.location.replace(postSignInPath(invitationToken, oauthReturn));
     }
 
     completeSignIn().catch((error: Error) => {
@@ -52,3 +54,4 @@ export default function CallbackPage() {
     </div>
   );
 }
+

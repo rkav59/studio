@@ -221,7 +221,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           {current && <Button variant="text" disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(current.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(current.href) ? preferences.favourites.filter(href => href !== current.href) : [...preferences.favourites, current.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(current.href)}>{preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"}</Button>}
           <GlobalSearch pages={nav} />
           <NotificationCentre />
-          <Tooltip title="Mimo"><IconButton aria-label="Open Mimo" aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-assistant" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
+          <Tooltip title="AI connections"><IconButton aria-label="Open AI connections" aria-expanded={hubOpen} aria-controls={hubOpen ? "ai-connections-panel" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
             <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
@@ -240,11 +240,11 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
       </Box>
     </Box>
     <Drawer anchor="right" variant="temporary" ModalProps={{ keepMounted: true }} open={hubOpen} onClose={() => setHubOpen(false)}
-      PaperProps={{ id: "mimo-assistant", component: "aside", "aria-label": "Mimo" }}
+      PaperProps={{ id: "ai-connections-panel", component: "aside", "aria-label": "AI connections" }}
       sx={{ "& .MuiDrawer-paper": { width: 600, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}>
-        <Typography fontWeight={700}>Mimo</Typography>
-        <IconButton aria-label="Close Mimo" onClick={() => setHubOpen(false)}><CloseRounded /></IconButton>
+        <Typography fontWeight={700}>AI connections</Typography>
+        <IconButton aria-label="Close AI connections" onClick={() => setHubOpen(false)}><CloseRounded /></IconButton>
       </Box>
       <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} />
     </Drawer>

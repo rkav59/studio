@@ -35,6 +35,7 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
   return <Box sx={{ maxWidth: 960, mx: "auto", minWidth: 0 }}>
     {sectionView && <Button component={Link} href="/settings" variant="outlined" sx={{ mb: 2, minHeight: 44 }}>Back to Settings</Button>}
     <Typography component="h1" variant="h4">{title}</Typography>
+    {!sectionView && <Button component={Link} href="/settings/ai-connections" variant="outlined" sx={{ mt: 2 }}>AI connections</Button>}
     {isLoading ? <Stack spacing={2}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={160} /></Stack> :
       error ? <Alert severity="error" action={<Button onClick={reload}>Retry</Button>}>Your saved preferences could not be loaded. Retry before making changes.</Alert> :
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :
