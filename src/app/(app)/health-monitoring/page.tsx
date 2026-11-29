@@ -234,7 +234,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       {recordView && <Button asChild variant="outline"><Link href="/health-monitoring">Back to Health Monitoring</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <HeartPulse className="h-8 w-8"/> Proactive Health Management
+          <HeartPulse className="h-8 w-8"/> {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Proactive Health Management"}
         </h1>
       </div>
 

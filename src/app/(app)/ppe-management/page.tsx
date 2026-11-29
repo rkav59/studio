@@ -351,7 +351,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
   return (
     <TooltipProvider>
     <div className="space-y-8">
-      {recordView && <Button asChild variant="outline"><Link href="/ppe-management">Back to Ppe Management</Link></Button>}
+      {recordView && <Button asChild variant="outline"><Link href="/ppe-management">Back to PPE Management</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
           <HardHat className="h-8 w-8"/> {recordView ? ({"items": "PPE Inventory", "issuances": "PPE Issuance Log", "inspections": "PPE Inspection Log", "job-role-matrix": "PPE Job Role Matrix"} as const)[recordView] : "PPE Management"}
