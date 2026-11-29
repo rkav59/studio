@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,7 +35,7 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
   const visible = sections.filter(section => section.id !== "branding" || canBrand);
   const title = sections.find(section => section.id === sectionView)?.label ?? "Settings";
   return <Box sx={{ maxWidth: 960, mx: "auto", minWidth: 0 }}>
-    {sectionView && <Button component={Link} href="/settings" variant="outlined" sx={{ mb: 2, minHeight: 44 }}>Back to Settings</Button>}
+    {sectionView && <BackButton href="/settings" label="Back to Settings" />}
     <Typography component="h1" variant="h4">{title}</Typography>
     {!sectionView && <Button component={Link} href="/settings/ai-connections" variant="outlined" sx={{ mt: 2 }}>AI connections</Button>}
     {isLoading ? <Stack spacing={2}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={160} /></Stack> :

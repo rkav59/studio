@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -96,7 +98,7 @@ export default function EditTrainingJobRoleMatrixPage() {
   if (entryError || coursesError || !entryToEdit) {
     return (
       <div className="space-y-6">
-        <Button variant="outline" onClick={handleCancel}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
+        <BackButton onClick={handleCancel} label="Back" />
         <Card><CardHeader><CardTitle>Record Not Found</CardTitle></CardHeader><CardContent><p>The job role could not be found or you don't have permission to edit it.</p></CardContent></Card>
       </div>
     );
@@ -105,7 +107,7 @@ export default function EditTrainingJobRoleMatrixPage() {
   return (
     <div className="space-y-6">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Job Role Training Matrix"><ArrowLeft className="h-4 w-4" /></Button>
+        <BackButton onClick={handleCancel} label="Back to Job Role Training Matrix" />
         <PageHeading className="flex items-center gap-2">Edit Job Role Requirements: {entryToEdit.jobRole}</PageHeading>
       </div>
       <TrainingJobRoleMatrixForm

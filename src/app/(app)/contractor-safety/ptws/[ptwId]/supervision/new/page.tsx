@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -88,7 +90,7 @@ export default function NewPtwSupervisionPage() {
 
   if (ptwError || !ptw) {
     return (
-      <div className="space-y-6"><Button variant="outline" onClick={handleCancel}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button><Card><CardHeader><CardTitle>Error</CardTitle></CardHeader><CardContent><p>Could not load the associated Permit to Work.</p></CardContent></Card></div>
+      <div className="space-y-6"><BackButton onClick={handleCancel} label="Back" /><Card><CardHeader><CardTitle>Error</CardTitle></CardHeader><CardContent><p>Could not load the associated Permit to Work.</p></CardContent></Card></div>
     );
   }
 
@@ -96,7 +98,7 @@ export default function NewPtwSupervisionPage() {
   return (
     <div className="space-y-6">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Supervision List"><ArrowLeft className="h-4 w-4" /></Button>
+            <BackButton onClick={handleCancel} label="Back to Supervision List" />
             <PageHeading className="flex items-center gap-2">New Supervision for PTW: {ptw.ptwNumber}</PageHeading>
         </div>
       <Card className="shadow-card">

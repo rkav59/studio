@@ -1,5 +1,7 @@
 
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useRouter, useParams } from 'next/navigation';
@@ -121,7 +123,7 @@ export default function EditMockDrillPage() {
   if (plansError || drillError || !drillToEdit) {
     return (
       <div className="space-y-6">
-        <Button variant="outline" onClick={handleCancel}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
+        <BackButton onClick={handleCancel} label="Back" />
         <Card>
           <CardHeader><CardTitle>Mock Drill Not Found</CardTitle></CardHeader>
           <CardContent><p>The drill could not be found or you don't have permission to edit it.</p></CardContent>
@@ -134,10 +136,8 @@ export default function EditMockDrillPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center gap-4">
-              <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Emergency Preparedness">
-                  <ArrowLeft className="h-4 w-4" />
-              </Button>
+          <div className="flex min-w-0 flex-wrap items-center gap-3">
+              <BackButton onClick={handleCancel} label="Back to Emergency Preparedness" />
               <CardTitle>
                   Edit Mock Drill: {drillToEdit.drillName}
               </CardTitle>

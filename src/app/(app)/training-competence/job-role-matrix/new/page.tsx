@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -74,7 +76,7 @@ export default function NewTrainingJobRoleMatrixPage() {
   if (courses.length === 0 && !isLoadingCourses) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-4"><Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Job Role Training Matrix"><ArrowLeft className="h-4 w-4" /></Button></div>
+        <div className="flex min-w-0 flex-wrap items-center gap-3"><BackButton onClick={handleCancel} label="Back to Job Role Training Matrix" /></div>
         <Card><CardHeader><CardTitle>Cannot Define Job Role</CardTitle><CardDescription>There are no courses in the catalog. Please add courses before defining job role requirements.</CardDescription></CardHeader>
           <CardContent><Button onClick={() => router.push('/training-competence/courses/new')}>Add New Course</Button></CardContent>
         </Card>
@@ -85,7 +87,7 @@ export default function NewTrainingJobRoleMatrixPage() {
   return (
     <div className="space-y-6">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Job Role Training Matrix"><ArrowLeft className="h-4 w-4" /></Button>
+        <BackButton onClick={handleCancel} label="Back to Job Role Training Matrix" />
         <PageHeading className="flex items-center gap-2">Define New Job Role Requirements</PageHeading>
       </div>
       <TrainingJobRoleMatrixForm

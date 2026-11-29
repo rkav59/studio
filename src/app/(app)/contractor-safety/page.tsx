@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -349,7 +351,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
   return (
     <TooltipProvider>
     <div className="space-y-8">
-      {recordView && <Button asChild variant="outline"><Link href="/contractor-safety">Back to Contractor Safety</Link></Button>}
+      {recordView && <BackButton href="/contractor-safety" label="Back to Contractor Safety" />}
       <div className="space-y-2">
         <PageHeading className="font-headline flex items-center gap-2">
           {recordView ? ({"contractors": "Contractor Register", "job-cards": "Job Cards", "ptws": "Permit to Work Log"} as const)[recordView] : "Contractor Safety"}
@@ -367,7 +369,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
        {!recordView && (
 <Card>
         <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
+          <CardTitle>Contractor Safety sections</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
@@ -683,23 +685,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         />
       )}
 
-      {!recordView && <Card className="mt-8">
-        <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Settings className="h-6 w-6 text-muted-foreground" />Further Enhancements</CardTitle>
-        </CardHeader>
-        <CardContent>
-             <ul className="list-disc list-inside text-sm text-muted-foreground space-y-1 mt-2">
-                    <li>On-site supervision checklists and performance monitoring tools integrated with PTWs.</li>
-                    <li>Upload progress indicators.</li>
-                    <li>Online safety induction training module with content and completion tracking.</li>
-                    <li>Automated notifications (Cloud Functions) for PTW expiry or document renewals.</li>
-                    <li>Approval workflows and permit status tracking.</li>
-                    <li>Contractor performance reviews and scoring based on historical data.</li>
-                    <li>Review contractor performance with your connected assistant. A qualified person decides the vetting status.</li>
-                    <li>Supervision checklist template management.</li>
-                </ul>
-        </CardContent>
-      </Card>}
+      
 
     </div>
     </TooltipProvider>

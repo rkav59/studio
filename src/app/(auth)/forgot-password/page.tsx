@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useEffect, useState } from "react";
@@ -69,9 +71,7 @@ export default function ForgotPasswordPage() {
         </Button>
       </form>
 
-      <Link href="/sign-in" className="inline-flex items-center text-sm font-semibold text-primary hover:underline">
-        <ArrowLeft className="mr-2 h-4 w-4" /> Back to sign in <ArrowRight className="ml-2 h-4 w-4" />
-      </Link>
+      <BackButton href="/sign-in" label="Back to sign in" />
     </div>
   );
 }

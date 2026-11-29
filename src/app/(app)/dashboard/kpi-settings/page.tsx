@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -292,7 +294,7 @@ export default function KpiSettingsPage() {
     <main className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageHeading className="">KPI Settings & Measurements</PageHeading>
-        <Button type="button" variant="outline" onClick={() => router.push("/dashboard")}><ArrowLeft className="mr-2 h-4 w-4" />Back to Dashboard</Button>
+        <BackButton onClick={() => router.push("/dashboard")} label="Back to Dashboard" />
       </div>
 
       {isLoading ? <div className="p-8 text-center text-muted-foreground">Loading KPI data…</div> : (

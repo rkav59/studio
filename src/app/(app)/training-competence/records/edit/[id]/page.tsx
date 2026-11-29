@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -129,7 +131,7 @@ export default function EditTrainingRecordPage() {
   if (coursesError || recordError || !recordToEdit || jobRoleMatrixError) {
     return (
       <div className="space-y-6">
-        <Button variant="outline" onClick={handleCancel}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
+        <BackButton onClick={handleCancel} label="Back" />
         <Card>
           <CardHeader><CardTitle>Training Record Not Found</CardTitle></CardHeader>
           <CardContent><p>{coursesError?.message || recordError?.message || "The record could not be found or you don't have permission to edit it."}</p></CardContent>
@@ -141,9 +143,7 @@ export default function EditTrainingRecordPage() {
   return (
     <div className="space-y-6">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training Records">
-                <ArrowLeft className="h-4 w-4" />
-            </Button>
+            <BackButton onClick={handleCancel} label="Back to Training Records" />
             <PageHeading className="flex items-center gap-2">
                  Edit Training Record: {recordToEdit.employeeName}
             </PageHeading>

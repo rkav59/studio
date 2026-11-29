@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { isDraftCancellation } from "@/ai/cancellation";
 import { PageHeading } from "@/components/ui/page-heading";
 
@@ -538,7 +540,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
 
   return (
     <div className="space-y-6">
-      {recordView && <Button asChild variant="outline"><Link href="/sheq-audit">Back to SHEQ Audits</Link></Button>}
+      {recordView && <BackButton href="/sheq-audit" label="Back to SHEQ Audits" />}
       {!currentAudit ? (
         <>
           <div className="space-y-2">
@@ -556,7 +558,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
            {!recordView && (
 <Card>
             <CardHeader>
-              <CardTitle>Quick Access</CardTitle>
+              <CardTitle>SHEQ Audit sections</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               <Button asChild variant="outline" size="sm">
@@ -705,9 +707,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
            <CardHeader>
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <CardTitle>Conduct Audit: {currentAudit.auditName}</CardTitle>
-                <Button variant="outline" size="sm" onClick={handleBackToScheduler}>
-                    <ChevronLeft className="mr-2 h-4 w-4" /> Back to Scheduler
-                </Button>
+                <BackButton onClick={handleBackToScheduler} label="Back to Scheduler" />
             </div>
             <CardDescription>
               Complete the checklist for the audit of <span className="font-semibold"> {currentAudit.scope}</span>, scheduled for <span className="font-semibold">{format(parseISO(currentAudit.auditDate), "PPP")}</span> by <span className="font-semibold">{currentAudit.auditor}</span>.

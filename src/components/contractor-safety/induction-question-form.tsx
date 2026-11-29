@@ -1,5 +1,7 @@
 
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -65,8 +67,8 @@ export function InductionQuestionForm({ initialData, onSave, onCancel, isSubmitt
 
   return (
     <div className="space-y-6">
-        <div className="flex items-center gap-4">
-             <Button variant="outline" size="icon" onClick={onCancel} aria-label="Back to Settings"><ArrowLeft className="h-4 w-4" /></Button>
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
+             <BackButton onClick={onCancel} label="Back to Settings" />
              <h1 className="text-2xl font-semibold tracking-tight">{isEditing ? 'Edit Induction Question' : 'Add New Induction Question'}</h1>
         </div>
       <Form {...form}>
@@ -117,3 +119,4 @@ export function InductionQuestionForm({ initialData, onSave, onCancel, isSubmitt
     </div>
   );
 }
+

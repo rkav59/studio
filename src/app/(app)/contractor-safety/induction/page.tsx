@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -57,9 +59,7 @@ export default function OnlineInductionPage() {
     return (
         <div className="space-y-6">
              <div className="flex min-w-0 flex-wrap items-center gap-3">
-                <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Contractor Safety">
-                    <ArrowLeft className="h-4 w-4" />
-                </Button>
+                <BackButton onClick={handleCancel} label="Back to Contractor Safety" />
                 <PageHeading className="flex items-center gap-2">
                     Contractor Online Safety Induction
                 </PageHeading>
@@ -72,7 +72,7 @@ export default function OnlineInductionPage() {
                         <CardDescription>All registered contractors have completed their safety induction.</CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <Button onClick={handleCancel}>Back to Contractor Safety</Button>
+                        <BackButton onClick={handleCancel} label="Back to Contractor Safety" />
                     </CardContent>
                 </Card>
             ) : (

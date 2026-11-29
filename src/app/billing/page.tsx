@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 
 import { useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
@@ -7,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { nextPayment } from "@/lib/billing/next-payment";
 import { checkoutAction } from "@/lib/audit-workflows";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -107,6 +110,7 @@ export default function BillingPage() {
 
   const annual = interval === "annual";
   const billingAvailable = process.env.NEXT_PUBLIC_BILLING_ENABLED === "true";
+  const upcomingPayment = nextPayment(billing, billingAvailable);
   const eligibilityKnown = !loading && !!billing && typeof billing.trialAvailable === "boolean";
   const checkoutDisabled = busy || !billingAvailable || !eligibilityKnown;
   const checkoutLabel = checkoutAction({loading,enabled:billingAvailable,trialAvailable:billing?.trialAvailable}).label;
@@ -117,7 +121,7 @@ export default function BillingPage() {
 
   return (
     <main className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
-      <Button asChild variant="outline" className="min-h-11"><Link href="/workspace"><ArrowLeft className="mr-2 h-4 w-4" />Back to workspace</Link></Button>
+      <BackButton href="/workspace" label="Back to workspace" />
       <header className="space-y-2">
         <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">SHEiQpro billing</p>
         <h1 className="text-3xl font-bold tracking-tight text-foreground">Plans for safer, smarter work</h1>
@@ -146,7 +150,6 @@ export default function BillingPage() {
               {billing.trialEndsAt && <p className="mt-2 text-sm text-muted-foreground">Trial ends {fmtDate(billing.trialEndsAt)}. The first payment is scheduled for that date.</p>}
               {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-amber-800">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
               {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
-              {billing.active && !billing.trialEndsAt && !billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-muted-foreground">Next billing date: {fmtDate(billing.currentPeriodEnd)}.</p>}
             </div>
             <Button type="button" variant="outline" onClick={() => void openPortal()} loading={busy && activeAction === "portal"} disabled={busy || !billingAvailable}>
               Manage subscription
@@ -159,6 +162,8 @@ export default function BillingPage() {
           {!billing && <Button variant="outline" onClick={() => void refresh()} className="mt-3">Retry eligibility check</Button>}
         </section>
       )}
+
+      {!loading && <section aria-labelledby="next-billing-date" className="rounded-2xl border border-slate-200 bg-card p-5 shadow-sm"><h2 id="next-billing-date" className="text-xl font-semibold">Next billing date</h2>{upcomingPayment.date && <p className="mt-2 text-lg font-semibold"><time dateTime={upcomingPayment.date}>{fmtDate(upcomingPayment.date)}</time></p>}<p className="mt-1 text-muted-foreground">{upcomingPayment.detail}</p></section>}
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Billing interval">
         <span className="mr-2 text-sm font-medium text-muted-foreground">Billing period</span>

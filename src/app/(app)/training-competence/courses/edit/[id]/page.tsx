@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -89,7 +91,7 @@ export default function EditCoursePage() {
   if (courseError || !courseToEdit) {
     return (
       <div className="space-y-6">
-        <Button variant="outline" onClick={handleCancel}><ArrowLeft className="mr-2 h-4 w-4" />Back</Button>
+        <BackButton onClick={handleCancel} label="Back" />
         <Card>
           <CardHeader><CardTitle>Course Not Found</CardTitle></CardHeader>
           <CardContent><p>{courseError ? courseError.message : "The course could not be found or you don't have permission to edit it."}</p></CardContent>
@@ -101,9 +103,7 @@ export default function EditCoursePage() {
   return (
     <div className="space-y-6">
        <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Course Catalog">
-                <ArrowLeft className="h-4 w-4" />
-            </Button>
+            <BackButton onClick={handleCancel} label="Back to Course Catalog" />
             <PageHeading className="flex items-center gap-2">
                  Edit Course: {courseToEdit.name}
             </PageHeading>

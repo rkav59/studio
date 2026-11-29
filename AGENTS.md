@@ -8,3 +8,7 @@
 - Bound dialogs to the viewport and allow vertical scrolling. Keep close, cancel and submit controls reachable using touch and keyboard. Preserve focus handling and reduced-motion support.
 - Validate shared-component changes with TypeScript, build checks and representative browser checks at the widths above. Report authenticated pages that could not be exercised; do not claim all routes were tested from a component preview alone.
 - Preserve authentication, tenant ownership, business records, RLS and production configuration during design work. Keep changes on the reviewed draft branch until release validation.
+
+
+- All Back navigation must use `BackButton` from `@/components/ui/back-button`: a real button with a left arrow, visible destination label and the shared outline style. Preserve form cancellation/unsaved-change handlers through `onClick`; never render Back as a link, an icon-only control or a locally styled button. The navigation convention test enforces this across pages and components.
+- Module shortcut panels use the shared Card and outline/small Button style and are titled `<Module name> sections`. Keep card surfaces neutral; blue is for actions and selected states.

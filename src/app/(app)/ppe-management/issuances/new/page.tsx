@@ -1,5 +1,7 @@
 
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 
 import { useRouter } from 'next/navigation';
 import { PpeIssuanceForm, type PpeIssuanceFormValues } from "@/components/ppe-management/ppe-issuance-form";
@@ -115,8 +117,8 @@ export default function NewPpeIssuancePage() {
   if (ppeItems.length === 0 && !isLoadingPpeItems) {
     return (
         <div className="space-y-6">
-             <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to PPE Management"><ArrowLeft className="h-4 w-4" /></Button>
+             <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <BackButton onClick={handleCancel} label="Back to PPE Management" />
             </div>
             <Card>
                 <CardHeader>
