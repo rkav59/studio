@@ -55,7 +55,7 @@ export default function UserProfilePage() {
       // Ensure userProfile is available from the query before proceeding
       const currentProfile = queryClient.getQueryData<UserProfile | null>([USER_PROFILES_COLLECTION, user.uid]);
       if (!currentProfile) throw new Error("User profile data not loaded yet.");
-      
+
       const dataToUpdate: Partial<UserProfile> = {};
       let displayNameChanged = false;
 
@@ -90,7 +90,7 @@ export default function UserProfilePage() {
       } else if (Object.keys(updatedFields).length === 0) {
         successMessage = "No changes were saved as the data was the same.";
       }
-      
+
       toast({ title: "Success", description: successMessage });
     },
     onError: (error: Error) => {
@@ -134,7 +134,7 @@ export default function UserProfilePage() {
       <Card className="shadow-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><UserIcon className="h-5 w-5 text-primary"/>Account Information</CardTitle>
-          <CardDescription>View and update your personal details.</CardDescription>
+
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="space-y-1">
@@ -149,7 +149,7 @@ export default function UserProfilePage() {
           />
         </CardContent>
       </Card>
-      
+
       <Card className="shadow-card">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Crown className="h-5 w-5 text-primary"/>{showOrganisation ? "Organization & Role" : "Your Role"}</CardTitle>
@@ -171,17 +171,17 @@ export default function UserProfilePage() {
       <Card className="shadow-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5 text-primary"/>Security</CardTitle>
-          <CardDescription>Manage your account security settings.</CardDescription>
+
         </CardHeader>
         <CardContent>
           <PasswordChangeSection currentEmail={userProfile.email}/>
         </CardContent>
       </Card>
-      
+
       <Card className="shadow-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><HelpCircle className="h-5 w-5 text-primary"/>Support & Legal</CardTitle>
-          <CardDescription>Access help resources and legal information.</CardDescription>
+
         </CardHeader>
         <CardContent className="space-y-3">
             <Button variant="outline" className="w-full justify-start" asChild>

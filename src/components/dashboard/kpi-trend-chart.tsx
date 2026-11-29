@@ -75,7 +75,6 @@ export function KpiTrendChart() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2">
             <div>
                 <CardTitle>Monthly Occurrence Trends</CardTitle>
-                <CardDescription>Actual total incidents and near misses over the selected period. Customize via dropdowns.</CardDescription>
             </div>
             <div className="flex flex-col gap-2 w-full sm:w-40">
               <Select value={String(selectedPeriod)} onValueChange={(value) => setSelectedPeriod(Number(value))}>
@@ -148,7 +147,7 @@ export function KpiTrendChart() {
                 content={<ChartTooltipContent indicator="line" />}
               />
               <Legend content={<ChartLegendContent />} />
-              
+
               {selectedKpis.incidents && (
                 <Line
                   dataKey="incidents"

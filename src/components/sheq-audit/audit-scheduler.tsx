@@ -52,7 +52,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
     if (newAuditName && newAuditType && newAuditScope && newAuditDate && newAuditor && selectedTemplateId) {
       const selectedTemplate = allChecklistTemplates.find(t => t.id === selectedTemplateId);
       const initialItems = selectedTemplate ? selectedTemplate.items : [{id: `custom-${Date.now()}`, text: 'Custom Item 1 (Edit me)'}];
-      
+
       onScheduleAudit(
         {
           auditName: newAuditName,
@@ -113,7 +113,6 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
         <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle>Audit Program</CardTitle>
-                <CardDescription>Schedule new audits and manage upcoming ones.</CardDescription>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
@@ -121,7 +120,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                     <Input
                         type="search"
                         aria-label="Search planned audits"
-                       
+
                         className="pl-8 w-full sm:w-[250px]"
                         value={searchTerm}
                         onChange={(e) => setSearchTerm(e.target.value)}

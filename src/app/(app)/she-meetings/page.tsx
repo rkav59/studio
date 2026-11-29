@@ -111,7 +111,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
     },
     enabled: !!user?.uid,
   });
-  
+
   const filteredMeetings = useMemo(() => {
     if (!meetingSearchTerm) {
       return meetings;
@@ -212,14 +212,14 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         return a.description.localeCompare(b.description);
     });
   }, [meetings]);
-  
+
   const getActionItemDateColor = (item: { isOverdue: boolean; isDueSoon: boolean; dueDate?: string; status: MeetingActionItemStatus }) => {
     if (item.status === 'Completed' || item.status === 'Deferred') return 'text-gray-500';
     if (item.isOverdue) return 'text-red-500 font-semibold';
     if (item.isDueSoon) return 'text-yellow-600 font-semibold';
     return 'text-muted-foreground';
   };
-  
+
   const getActionItemStatusIcon = (status: MeetingActionItemStatus) => {
     switch (status) {
       case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
@@ -268,7 +268,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         <p class="placeholder">[List attendees here. Consider using a table for larger meetings with columns like Name, Department, Signature (if physical).]</p>
         <pre class="placeholder" style="white-space: pre-wrap; background-color: #f9f9f9; border: 1px dashed #ccc; padding: 10px;">[Attendee 1 - Department A]\n[Attendee 2 - Department B]\n[Guest 1 - External]</pre>
     </div>
-    
+
     <div class="section">
         <h2>Agenda / Topics Discussed</h2>
         <p class="placeholder">[List agenda items or topics discussed. Use bullet points or a numbered list for clarity.]</p>
@@ -366,10 +366,10 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       setIsRefreshingUpcomingMeetings(false);
     }
   };
-  
+
   const timelineEvents = useMemo(() => {
     const events: Array<{ type: 'Program' | 'Meeting'; date: string; title: string; status?: SheProgram['status']; data: SheProgram | SheMeeting }> = [];
-    
+
     programs.forEach(p => {
         if (p.startDate && isValid(parseISO(p.startDate))) {
             events.push({ type: 'Program', date: p.startDate, title: p.programName, status: p.status, data: p });
@@ -410,7 +410,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           <CalendarRange className="h-8 w-8"/> {recordView ? ({"programs": "SHE Programs", "meetings": "SHE Meetings"} as const)[recordView] : "SHE Meetings & Programs"}
         </h1>
       </div>
-      
+
        {!recordView && (
 <Card>
         <CardHeader>
@@ -462,7 +462,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           <CardHeader className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
             <div>
               <CardTitle className="flex items-center gap-2">Pending & Overdue Action Items</CardTitle>
-              <CardDescription>A summary of open action items that are overdue or due soon.</CardDescription>
+
             </div>
             <TooltipProvider>
               <Tooltip>
@@ -521,7 +521,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       {!recordView && <Card id="timeline-section">
         <CardHeader>
             <CardTitle>Program & Meeting Timeline</CardTitle>
-            <CardDescription>A chronological overview of all scheduled programs and meetings.</CardDescription>
+
         </CardHeader>
         <CardContent>
             {timelineEvents.length === 0 ? (
@@ -565,7 +565,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">SHE Programs</CardTitle>
-            <CardDescription>Manage ongoing and planned SHE initiatives and campaigns.</CardDescription>
           </div>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -650,7 +649,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input aria-label="Search SHE meetings"
                     type="search"
-                   
+
                     className="pl-8 w-full"
                     value={meetingSearchTerm}
                     onChange={(e) => setMeetingSearchTerm(e.target.value)}

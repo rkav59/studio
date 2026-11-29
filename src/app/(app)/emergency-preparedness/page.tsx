@@ -59,7 +59,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
   const router = useRouter(); 
-  
+
   const [viewingPlan, setViewingPlan] = useState<EmergencyPlan | null>(null);
   const [viewingResource, setViewingResource] = useState<EmergencyResource | null>(null);
   const [viewingDrill, setViewingDrill] = useState<MockDrill | null>(null);
@@ -157,12 +157,12 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     onSuccess: () => { queryClient.invalidateQueries({queryKey: [DRILLS_COLLECTION, user?.uid]}); toast({title: "Drill Deleted"});},
     onError: (e: Error) => toast({title: "Error Deleting Drill", description: "An unexpected error occurred. Please try again.", variant: "destructive"}),
   });
-  
+
   // Navigation handlers for Add/Edit
   const handleOpenNewPlanForm = () => router.push('/emergency-preparedness/plans/new');
   const handleEditPlan = (plan: EmergencyPlan) => router.push(`/emergency-preparedness/plans/edit/${plan.id}`);
   const handleDeletePlan = (planId: string) => deletePlanMutation.mutate(planId);
-  
+
   const handleOpenNewResourceForm = () => router.push('/emergency-preparedness/resources/new');
   const handleEditResource = (resource: EmergencyResource) => router.push(`/emergency-preparedness/resources/edit/${resource.id}`);
   const handleDeleteResource = (resourceId: string) => deleteResourceMutation.mutate(resourceId);
@@ -191,7 +191,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   const getDrillStatusColor = (status: MockDrill['status']) => ({Planned:'text-blue-500',Completed:'text-green-600',Cancelled:'text-red-500'}[status]||'text-muted-foreground');
   const getResourceStatusColor = (status: EmergencyResource['status']) => ({Operational:'text-green-600','Requires Maintenance':'text-yellow-600','Requires Refill':'text-yellow-600','Expired':'text-yellow-600','Out of Service':'text-red-600'}[status]||'text-muted-foreground');
   const pendingDrillActions = useMemo(() => drills.reduce((acc, drill) => acc + (drill.actionItems?.filter(item => item.status === 'Open' || item.status === 'In Progress').length || 0), 0), [drills]);
-  
+
   const isLoading = (!recordView || recordView === "plans") && isLoadingPlans
     || (!recordView || recordView === "resources") && isLoadingResources
     || (!recordView || recordView === "drills") && isLoadingDrills;
@@ -234,15 +234,15 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         </CardContent>
       </Card>
       )}
-      
+
       {!recordView && <Separator />}
 
       {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
-      
+
       {recordView === "plans" && (
 <Card id="emergency-plans">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><CardTitle>Emergency Plans</CardTitle><CardDescription>Manage emergency plans. Monitor review dates.</CardDescription></div>
+          <div><CardTitle>Emergency Plans</CardTitle></div>
           <Tooltip>
             <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -265,7 +265,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       {recordView === "resources" && (
 <Card id="resource-inventory">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><CardTitle>Resource Inventory</CardTitle><CardDescription>Track emergency equipment and check dates.</CardDescription></div>
+          <div><CardTitle>Resource Inventory</CardTitle></div>
           <Tooltip>
             <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -290,7 +290,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle>Mock Drill Logbook</CardTitle>
-                <CardDescription>Schedule, log, and review mock drills.</CardDescription>
+
             </div>
             <Tooltip>
                 <TooltipTrigger asChild>
@@ -311,7 +311,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       </Card>
       )}
       {viewingDrill && <MockDrillDetailsDialog drill={viewingDrill} planName={viewingDrill.linkedPlanId ? plans.find(p=>p.id === viewingDrill.linkedPlanId)?.planName : undefined} onClose={() => setViewingDrill(null)} />}
-      
+
     </div>
     </TooltipProvider>
   );

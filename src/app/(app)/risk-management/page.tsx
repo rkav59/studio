@@ -266,7 +266,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         a.assessedBy.toLowerCase().includes(lowercasedTerm)
     );
   }, [manualRiskAssessments, assessmentSearchTerm]);
-  
+
   const filteredHazards = useMemo(() => {
     if (!hazardSearchTerm) return manualHazards;
     const lowercasedTerm = hazardSearchTerm.toLowerCase();
@@ -474,7 +474,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2">Incident Log</CardTitle>
-                <CardDescription>Record and track all workplace incidents, near misses, and hazards.</CardDescription>
+
             </div>
              <Tooltip>
               <TooltipTrigger asChild>
@@ -541,7 +541,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     </Card>
     {viewingIncident && <IncidentDetailsDialog incident={viewingIncident} canInvestigate={!!canCreate} onClose={() => setViewingIncident(null)} />}
     </>}
-    
+
     {(recordView === "hazards" || !recordView) && <>{/* Manual Hazard Log Section */}
     <Card id="manual-hazard-log" className="shadow-card">
       <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -598,14 +598,14 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2">Risk Assessments</CardTitle>
-                <CardDescription>A log of all conducted manual risk assessments.</CardDescription>
+
             </div>
              <div className="flex w-full md:w-auto items-center gap-2">
                 <div className="relative flex-grow sm:flex-grow-0">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input aria-label="Search risk assessments"
                         type="search"
-                       
+
                         className="pl-8 w-full sm:w-[250px]"
                         value={assessmentSearchTerm}
                         onChange={(e) => setAssessmentSearchTerm(e.target.value)}

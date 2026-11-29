@@ -99,7 +99,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
     },
     enabled: !!user?.uid,
   });
-  
+
   // Fetch PPE Inspections
   const { data: ppeInspections = [], isLoading: isLoadingPpeInspections, error: ppeInspectionsError } = useQuery<PpeInspectionRecord[]>({
     queryKey: [PPE_INSPECTIONS_COLLECTION, user?.uid],
@@ -176,7 +176,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
     },
     onError: (e: Error) => toast({ title: "Error Deleting Inspection", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
-  
+
   const deleteJobRoleEntryMutation = useMutation({
     mutationFn: (entryId: string) => deleteDoc(doc(db, PPE_JOB_ROLE_MATRIX_COLLECTION, entryId)),
     onSuccess: () => {
@@ -192,7 +192,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       const itemInspections = ppeInspections
         .filter(insp => insp.ppeItemId === item.id && insp.nextInspectionDate && isValid(parseISO(insp.nextInspectionDate)))
         .sort((a, b) => parseISO(b.inspectionDate).getTime() - parseISO(a.inspectionDate).getTime()); 
-      
+
       const latestRelevantInspection = itemInspections.find(insp => insp.nextInspectionDate);
 
       let dueStatus: PpeItemWithInspectionInfo['dueStatus'] = 'OK';
@@ -255,7 +255,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
   const handleOpenNewPpeItemForm = () => router.push('/ppe-management/items/new');
   const handleEditPpeItem = (item: PpeItem) => router.push(`/ppe-management/items/edit/${item.id}`);
   const handleDeletePpeItem = (itemId: string) => deletePpeItemMutation.mutate(itemId);
-  
+
   const handleOpenNewPpeIssuanceForm = () => {
     if (ppeItems.filter(item => (item.status || 'Available') === 'Available').length === 0) {
         toast({title: "No Available PPE Items", description: "Please add available PPE items to the inventory first.", variant: "destructive"});
@@ -289,7 +289,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
   const handleDeleteJobRoleEntry = (entryId: string) => deleteJobRoleEntryMutation.mutate(entryId);
 
   const getPpeItemName = (itemId: string) => ppeItems.find(item => item.id === itemId)?.name || "Unknown PPE";
-  
+
   // Filtering Logic
   const filteredPpeItems = useMemo(() => ppeItemsWithInspectionInfo.filter(item => item.name.toLowerCase().includes(inventorySearchTerm.toLowerCase()) || item.type.toLowerCase().includes(inventorySearchTerm.toLowerCase()) || item.category.toLowerCase().includes(inventorySearchTerm.toLowerCase())), [ppeItemsWithInspectionInfo, inventorySearchTerm]);
   const filteredPpeIssuances = useMemo(() => ppeIssuances.filter(issuance => issuance.employeeName.toLowerCase().includes(issuanceSearchTerm.toLowerCase()) || getPpeItemName(issuance.ppeItemId).toLowerCase().includes(issuanceSearchTerm.toLowerCase())), [ppeIssuances, issuanceSearchTerm, ppeItems]);
@@ -307,7 +307,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       default: return 'text-muted-foreground';
     }
   };
-  
+
   const getPpeInspectionStatusColor = (status: PpeInspectionRecord['overallStatus']) => {
     switch (status) {
       case 'Pass': return 'text-green-600 dark:text-green-400';
@@ -357,7 +357,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
           <HardHat className="h-8 w-8"/> {recordView ? ({"items": "PPE Inventory", "issuances": "PPE Issuance Log", "inspections": "PPE Inspection Log", "job-role-matrix": "PPE Job Role Matrix"} as const)[recordView] : "PPE Management"}
         </h1>
       </div>
-      
+
       {lowStockItems.length > 0 && (
         <Alert variant="destructive" className="shadow-card">
           <AlertTriangle className="h-4 w-4" />
@@ -446,7 +446,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>PPE Inventory</CardTitle>
-            <CardDescription>View and manage all PPE items, their status, and next inspection due dates.</CardDescription>
+
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search PPE inventory" type="search" className="pl-8 w-full sm:w-[200px]" value={inventorySearchTerm} onChange={(e) => setInventorySearchTerm(e.target.value)} /></div>
@@ -495,7 +495,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         </CardContent>
       </Card>
       )}
-      
+
       {viewingPpeItem && <PpeItemDetailsDialog item={viewingPpeItem} onClose={() => setViewingPpeItem(null)} />}
 
       {!recordView && <Separator />}
@@ -505,7 +505,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>PPE Issuance Log</CardTitle>
-            <CardDescription>Track PPE issued to employees.</CardDescription>
+
           </div>
            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search PPE issuance records" type="search" className="pl-8 w-full sm:w-[200px]" value={issuanceSearchTerm} onChange={(e) => setIssuanceSearchTerm(e.target.value)} /></div>
@@ -546,7 +546,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         </CardContent>
       </Card>
       )}
-      
+
       {viewingPpeIssuance && <PpeIssuanceDetailsDialog issuance={viewingPpeIssuance} ppeItemName={getPpeItemName(viewingPpeIssuance.ppeItemId)} onClose={() => setViewingPpeIssuance(null)} />}
 
       {!recordView && <Separator />}
@@ -556,7 +556,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-blue-600" />PPE Inspection Log</CardTitle>
-            <CardDescription>Record and track inspections of PPE items.</CardDescription>
+
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search PPE inspections" type="search" className="pl-8 w-full sm:w-[200px]" value={inspectionSearchTerm} onChange={(e) => setInspectionSearchTerm(e.target.value)} /></div>
@@ -605,7 +605,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       )}
 
       {viewingPpeInspection && <PpeInspectionDetailsDialog inspection={viewingPpeInspection} ppeItemName={getPpeItemName(viewingPpeInspection.ppeItemId)} onClose={() => setViewingPpeInspection(null)} />}
-      
+
       {!recordView && <Separator />}
 
       {/* PPE Job Role Matrix Section */}
@@ -614,7 +614,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-indigo-600" />PPE Job Role Matrix</CardTitle>
-            <CardDescription>Define standard PPE requirements for different job roles.</CardDescription>
+
           </div>
            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search PPE job roles" type="search" className="pl-8 w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} /></div>
@@ -655,7 +655,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         </CardContent>
       </Card>
       )}
-      
+
       {viewingJobRoleEntry && <PpeJobRoleMatrixDetailsDialog entry={viewingJobRoleEntry} ppeItems={ppeItems} onClose={() => setViewingJobRoleEntry(null)} />}
 
 
