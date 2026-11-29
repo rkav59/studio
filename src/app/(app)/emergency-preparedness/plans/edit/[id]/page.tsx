@@ -64,7 +64,7 @@ export default function EditEmergencyPlanPage() {
       queryClient.invalidateQueries({ queryKey: [PLANS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [PLANS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Plan Updated", description: `Emergency Plan "${variables.planName}" has been updated.` });
-      router.push('/emergency-preparedness');
+      router.push('/emergency-preparedness/plans');
     },
     onError: (e: Error) => toast({ title: "Error Updating Plan", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -79,7 +79,7 @@ export default function EditEmergencyPlanPage() {
   };
 
   const handleCancel = () => {
-    router.push('/emergency-preparedness');
+    router.push('/emergency-preparedness/plans');
   };
 
   if (isLoadingPlan) {

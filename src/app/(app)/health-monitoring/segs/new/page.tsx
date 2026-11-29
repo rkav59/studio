@@ -29,7 +29,7 @@ export default function NewSegPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [SEGS_COLLECTION, user?.uid] });
       toast({ title: "SEG Created", description: "The new Similar Exposure Group has been added." });
-      router.push('/health-monitoring');
+      router.push('/health-monitoring/segs');
     },
     onError: (e: Error) => toast({ title: "Error Creating SEG", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -39,7 +39,7 @@ export default function NewSegPage() {
   };
 
   const handleCancel = () => {
-    router.push('/health-monitoring');
+    router.push('/health-monitoring/segs');
   };
 
   return (

@@ -89,7 +89,7 @@ export default function EditRiskRegisterEntryPage() {
       queryClient.invalidateQueries({ queryKey: [RISK_REGISTER_ENTRIES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [RISK_REGISTER_ENTRIES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Risk Entry Updated", description: `Risk "${variables.riskTitle}" has been updated.` });
-      router.push('/risk-management');
+      router.push('/risk-management/risk-register');
     },
     onError: (e: Error) => toast({ title: "Error Updating Risk Entry", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -110,7 +110,7 @@ export default function EditRiskRegisterEntryPage() {
   };
 
   const handleCancel = () => {
-    router.push('/risk-management');
+    router.push('/risk-management/risk-register');
   };
 
   const handleDownloadPdf = () => {

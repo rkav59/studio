@@ -81,7 +81,7 @@ export default function EditPtwPage() {
       queryClient.invalidateQueries({ queryKey: [PTWS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [PTWS_COLLECTION, ptwId, user?.uid] });
       toast({ title: "Permit Updated", description: `PTW "${ptwToEdit?.ptwNumber || ''}" has been successfully updated.` });
-      router.push('/contractor-safety');
+      router.push('/contractor-safety/ptws');
     },
     onError: (error: Error) => {
       toast({ 
@@ -97,7 +97,7 @@ export default function EditPtwPage() {
   };
 
   const handleCancel = () => {
-    router.push('/contractor-safety');
+    router.push('/contractor-safety/ptws');
   };
 
   if (isLoadingContractors || isLoadingPtw) {
@@ -155,3 +155,4 @@ export default function EditPtwPage() {
     </div>
   );
 }
+

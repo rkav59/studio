@@ -54,7 +54,7 @@ function getDateStatusInfo(dateInput?: string | Date, leadDays: number = REMINDE
   return { status: 'OK', textClass: 'text-muted-foreground', icon: <CalendarClock className="h-3 w-3 mr-1" />, displayText: formattedDate };
 }
 
-export default function EmergencyPreparednessPage() {
+export default function EmergencyPreparednessPage({ recordView }: { recordView?: "plans" | "resources" | "drills" }) {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
@@ -192,8 +192,12 @@ export default function EmergencyPreparednessPage() {
   const getResourceStatusColor = (status: EmergencyResource['status']) => ({Operational:'text-green-600','Requires Maintenance':'text-yellow-600','Requires Refill':'text-yellow-600','Expired':'text-yellow-600','Out of Service':'text-red-600'}[status]||'text-muted-foreground');
   const pendingDrillActions = useMemo(() => drills.reduce((acc, drill) => acc + (drill.actionItems?.filter(item => item.status === 'Open' || item.status === 'In Progress').length || 0), 0), [drills]);
   
-  const isLoading = isLoadingPlans || isLoadingResources || isLoadingDrills;
-  const anyError = plansError || resourcesError || drillsError;
+  const isLoading = (!recordView || recordView === "plans") && isLoadingPlans
+    || (!recordView || recordView === "resources") && isLoadingResources
+    || (!recordView || recordView === "drills") && isLoadingDrills;
+  const anyError = ((!recordView || recordView === "plans") && plansError)
+    || ((!recordView || recordView === "resources") && resourcesError)
+    || ((!recordView || recordView === "drills") && drillsError);
 
   if (isLoading) {
     return (<div className="flex justify-center items-center h-screen"><PageLoadingSkeleton /></div>);
@@ -205,34 +209,38 @@ export default function EmergencyPreparednessPage() {
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {recordView && <Button asChild variant="outline"><Link href="/emergency-preparedness">Back to Emergency Preparedness</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <Siren className="h-8 w-8"/> Emergency Preparedness
+          <Siren className="h-8 w-8"/> {recordView ? ({"plans": "Emergency Plans", "resources": "Resource Inventory", "drills": "Mock Drill Logbook"} as const)[recordView] : "Emergency Preparedness"}
         </h1>
       </div>
 
-       <Card>
+       {!recordView && (
+<Card>
         <CardHeader>
           <CardTitle>Quick Access</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="#emergency-plans">Emergency Plans</Link>
+            <Link href="/emergency-preparedness/plans">Emergency Plans</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#resource-inventory">Resource Inventory</Link>
+            <Link href="/emergency-preparedness/resources">Resource Inventory</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#drill-logbook">Mock Drill Logbook</Link>
+            <Link href="/emergency-preparedness/drills">Mock Drill Logbook</Link>
           </Button>
         </CardContent>
       </Card>
+      )}
       
       <Separator />
 
       {pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
       
-      <Card id="emergency-plans">
+      {recordView === "plans" && (
+<Card id="emergency-plans">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div><CardTitle>Emergency Plans</CardTitle><CardDescription>Manage emergency plans. Monitor review dates.</CardDescription></div>
           <Tooltip>
@@ -250,10 +258,12 @@ export default function EmergencyPreparednessPage() {
           );})}</div></ScrollArea>
         )}</CardContent>
       </Card>
+      )}
       {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} className="bg-primary hover:bg-primary/90"><Edit2 className="mr-2 h-4 w-4"/>Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
 
       <Separator className="my-8"/>
-      <Card id="resource-inventory">
+      {recordView === "resources" && (
+<Card id="resource-inventory">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div><CardTitle>Resource Inventory</CardTitle><CardDescription>Track emergency equipment and check dates.</CardDescription></div>
           <Tooltip>
@@ -271,10 +281,12 @@ export default function EmergencyPreparednessPage() {
           );})}</div></ScrollArea>
         )}</CardContent>
       </Card>
+      )}
       {viewingResource && <EmergencyResourceDetailsDialog resource={viewingResource} onClose={() => setViewingResource(null)} />}
 
       <Separator className="my-8"/>
-      <Card id="drill-logbook">
+      {recordView === "drills" && (
+<Card id="drill-logbook">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle>Mock Drill Logbook</CardTitle>
@@ -297,9 +309,11 @@ export default function EmergencyPreparednessPage() {
           );})}</div></ScrollArea>
         )}</CardContent>
       </Card>
+      )}
       {viewingDrill && <MockDrillDetailsDialog drill={viewingDrill} planName={viewingDrill.linkedPlanId ? plans.find(p=>p.id === viewingDrill.linkedPlanId)?.planName : undefined} onClose={() => setViewingDrill(null)} />}
       
     </div>
     </TooltipProvider>
   );
 }
+

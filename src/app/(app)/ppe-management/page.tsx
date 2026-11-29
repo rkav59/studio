@@ -51,7 +51,7 @@ interface PpeItemWithInspectionInfo extends PpeItem {
   dueStatus?: 'Overdue' | 'Due Soon' | 'Scheduled' | 'OK';
 }
 
-export default function PpeManagementPage() {
+export default function PpeManagementPage({ recordView }: { recordView?: "items" | "issuances" | "inspections" | "job-role-matrix" }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
@@ -328,8 +328,12 @@ export default function PpeManagementPage() {
     }
   };
 
-  const isLoading = isLoadingPpeItems || isLoadingPpeIssuances || isLoadingPpeInspections || isLoadingJobRoleMatrix;
-  const anyError = ppeItemsError || ppeIssuancesError || ppeInspectionsError || jobRoleMatrixError;
+  const isLoading = isLoadingPpeItems || (!recordView || recordView === "issuances") && isLoadingPpeIssuances
+    || (!recordView || recordView === "inspections") && isLoadingPpeInspections
+    || (!recordView || recordView === "job-role-matrix") && isLoadingJobRoleMatrix;
+  const anyError = ppeItemsError || ((!recordView || recordView === "issuances") && ppeIssuancesError)
+    || ((!recordView || recordView === "inspections") && ppeInspectionsError)
+    || ((!recordView || recordView === "job-role-matrix") && jobRoleMatrixError);
 
   if (isLoading) {
     return (
@@ -347,9 +351,10 @@ export default function PpeManagementPage() {
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {recordView && <Button asChild variant="outline"><Link href="/ppe-management">Back to Ppe Management</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <HardHat className="h-8 w-8"/> PPE Management
+          <HardHat className="h-8 w-8"/> {recordView ? ({"items": "PPE Inventory", "issuances": "PPE Issuance Log", "inspections": "PPE Inspection Log", "job-role-matrix": "PPE Job Role Matrix"} as const)[recordView] : "PPE Management"}
         </h1>
       </div>
       
@@ -370,7 +375,8 @@ export default function PpeManagementPage() {
         </Alert>
       )}
 
-       <Card>
+       {!recordView && (
+<Card>
         <CardHeader>
           <CardTitle>Quick Access</CardTitle>
         </CardHeader>
@@ -379,19 +385,20 @@ export default function PpeManagementPage() {
             <Link href="#inspection-schedule">Inspection Schedule</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#ppe-inventory">PPE Inventory</Link>
+            <Link href="/ppe-management/items">PPE Inventory</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#issuance-log">Issuance Log</Link>
+            <Link href="/ppe-management/issuances">Issuance Log</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#inspection-log">Inspection Log</Link>
+            <Link href="/ppe-management/inspections">Inspection Log</Link>
           </Button>
            <Button asChild variant="outline" size="sm">
-            <Link href="#job-role-matrix">Job Role Matrix</Link>
+            <Link href="/ppe-management/job-role-matrix">Job Role Matrix</Link>
           </Button>
         </CardContent>
       </Card>
+      )}
 
       <Separator/>
 
@@ -434,7 +441,8 @@ export default function PpeManagementPage() {
       </Card>
       <Separator/>
 
-      <Card id="ppe-inventory">
+      {recordView === "items" && (
+<Card id="ppe-inventory">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>PPE Inventory</CardTitle>
@@ -486,12 +494,14 @@ export default function PpeManagementPage() {
           )}
         </CardContent>
       </Card>
+      )}
       
       {viewingPpeItem && <PpeItemDetailsDialog item={viewingPpeItem} onClose={() => setViewingPpeItem(null)} />}
 
       <Separator />
 
-      <Card id="issuance-log">
+      {recordView === "issuances" && (
+<Card id="issuance-log">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>PPE Issuance Log</CardTitle>
@@ -535,12 +545,14 @@ export default function PpeManagementPage() {
           )}
         </CardContent>
       </Card>
+      )}
       
       {viewingPpeIssuance && <PpeIssuanceDetailsDialog issuance={viewingPpeIssuance} ppeItemName={getPpeItemName(viewingPpeIssuance.ppeItemId)} onClose={() => setViewingPpeIssuance(null)} />}
 
       <Separator />
 
-      <Card id="inspection-log">
+      {recordView === "inspections" && (
+<Card id="inspection-log">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-blue-600" />PPE Inspection Log</CardTitle>
@@ -590,13 +602,15 @@ export default function PpeManagementPage() {
           )}
         </CardContent>
       </Card>
+      )}
 
       {viewingPpeInspection && <PpeInspectionDetailsDialog inspection={viewingPpeInspection} ppeItemName={getPpeItemName(viewingPpeInspection.ppeItemId)} onClose={() => setViewingPpeInspection(null)} />}
       
       <Separator />
 
       {/* PPE Job Role Matrix Section */}
-      <Card id="job-role-matrix">
+      {recordView === "job-role-matrix" && (
+<Card id="job-role-matrix">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-indigo-600" />PPE Job Role Matrix</CardTitle>
@@ -640,6 +654,7 @@ export default function PpeManagementPage() {
           )}
         </CardContent>
       </Card>
+      )}
       
       {viewingJobRoleEntry && <PpeJobRoleMatrixDetailsDialog entry={viewingJobRoleEntry} ppeItems={ppeItems} onClose={() => setViewingJobRoleEntry(null)} />}
 
@@ -648,3 +663,4 @@ export default function PpeManagementPage() {
     </TooltipProvider>
   );
 }
+

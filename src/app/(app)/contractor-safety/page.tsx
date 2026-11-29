@@ -60,7 +60,7 @@ async function deleteContractorDocumentFile(filePath: string) {
 }
 
 
-export default function ContractorSafetyPage() {
+export default function ContractorSafetyPage({ recordView }: { recordView?: "contractors" | "job-cards" | "ptws" }) {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
@@ -329,7 +329,8 @@ export default function ContractorSafetyPage() {
   };
 
 
-  if (isLoadingContractors || isLoadingPtws || isLoadingSupervision || isLoadingJobCards) {
+  if (isLoadingContractors || (!recordView || recordView === "ptws") && (isLoadingPtws || isLoadingSupervision)
+    || (!recordView || recordView === "job-cards") && isLoadingJobCards) {
     return (
       <div className="flex justify-center items-center h-screen">
         <PageLoadingSkeleton />
@@ -337,7 +338,8 @@ export default function ContractorSafetyPage() {
       </div>
     );
   }
-  if (contractorsError || ptwsError || supervisionError || jobCardsError) {
+  if (contractorsError || ((!recordView || recordView === "ptws") && (ptwsError || supervisionError))
+    || ((!recordView || recordView === "job-cards") && jobCardsError)) {
     return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
   }
 
@@ -345,9 +347,10 @@ export default function ContractorSafetyPage() {
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {recordView && <Button asChild variant="outline"><Link href="/contractor-safety">Back to Contractor Safety</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <ListChecks className="h-8 w-8"/> Contractor Safety
+          <ListChecks className="h-8 w-8"/> {recordView ? ({"contractors": "Contractor Register", "job-cards": "Job Cards", "ptws": "Permit to Work Log"} as const)[recordView] : "Contractor Safety"}
         </h1>
          <Alert variant="info" className="!mt-4">
             <ShieldAlert className="h-4 w-4" />
@@ -359,7 +362,8 @@ export default function ContractorSafetyPage() {
         </Alert>
       </div>
 
-       <Card>
+       {!recordView && (
+<Card>
         <CardHeader>
           <CardTitle>Quick Access</CardTitle>
         </CardHeader>
@@ -368,16 +372,17 @@ export default function ContractorSafetyPage() {
             <Link href="#online-induction">Online Induction</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#contractor-register">Contractor Register</Link>
+            <Link href="/contractor-safety/contractors">Contractor Register</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#job-cards">Job Cards</Link>
+            <Link href="/contractor-safety/job-cards">Job Cards</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#ptw-log">Permit to Work Log</Link>
+            <Link href="/contractor-safety/ptws">Permit to Work Log</Link>
           </Button>
         </CardContent>
       </Card>
+      )}
 
       <Separator />
       
@@ -406,7 +411,8 @@ export default function ContractorSafetyPage() {
 
 
       {/* Contractor Management Section */}
-      <Card id="contractor-register">
+      {recordView === "contractors" && (
+<Card id="contractor-register">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Contractor Register</CardTitle>
@@ -481,6 +487,7 @@ export default function ContractorSafetyPage() {
             )}
         </CardContent>
       </Card>
+      )}
 
       {viewingContractor && (
         <ContractorDetailsDialog contractor={viewingContractor} onClose={() => setViewingContractor(null)} />
@@ -489,7 +496,8 @@ export default function ContractorSafetyPage() {
       <Separator />
 
       {/* Job Card Section */}
-      <Card id="job-cards">
+      {recordView === "job-cards" && (
+<Card id="job-cards">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-6 w-6 text-indigo-500"/>Job Cards</CardTitle>
@@ -566,6 +574,7 @@ export default function ContractorSafetyPage() {
           )}
         </CardContent>
       </Card>
+      )}
       
       {viewingJobCard && (
         <JobCardDetailsDialog 
@@ -579,7 +588,8 @@ export default function ContractorSafetyPage() {
 
 
       {/* Permit to Work (PTW) Section */}
-      <Card id="ptw-log">
+      {recordView === "ptws" && (
+<Card id="ptw-log">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><FileText className="h-6 w-6 text-accent"/>Permit to Work (PTW) Log</CardTitle>
@@ -662,6 +672,7 @@ export default function ContractorSafetyPage() {
             )}
         </CardContent>
       </Card>
+      )}
       
        {viewingPtw && (
         <PtwDetailsDialog 
@@ -698,3 +709,4 @@ export default function ContractorSafetyPage() {
     </TooltipProvider>
   );
 }
+

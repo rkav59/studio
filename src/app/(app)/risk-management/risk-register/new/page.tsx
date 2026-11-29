@@ -56,7 +56,7 @@ export default function NewRiskRegisterEntryPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [RISK_REGISTER_ENTRIES_COLLECTION, user?.uid] });
       toast({ title: "Risk Entry Created", description: "The new risk has been added to the register." });
-      router.push('/risk-management');
+      router.push('/risk-management/risk-register');
     },
     onError: (e: Error) => toast({ title: "Error Creating Risk Entry", description: e.message, variant: "destructive" }),
   });
@@ -66,7 +66,7 @@ export default function NewRiskRegisterEntryPage() {
   };
 
   const handleCancel = () => {
-    router.push('/risk-management');
+    router.push('/risk-management/risk-register');
   };
 
   if (isLoadingSheqAudits) {
@@ -108,3 +108,4 @@ export default function NewRiskRegisterEntryPage() {
     </div>
   );
 }
+

@@ -75,7 +75,7 @@ export default function EditJobCardPage() {
       queryClient.invalidateQueries({ queryKey: [JOB_CARDS_COLLECTION, jobCardId, user?.uid] });
       queryClient.invalidateQueries({ queryKey: ["maintenance-work"] });
       toast({ title: "Job Card Updated", description: `Job Card "${jobCardToEdit?.jobCardNumber || ''}" has been successfully updated.` });
-      router.push('/contractor-safety');
+      router.push('/contractor-safety/job-cards');
     },
     onError: (error: Error) => {
       toast({ title: "Error Updating Job Card", description: maintenanceError(error, "Please try again."), variant: "destructive" });
@@ -87,7 +87,7 @@ export default function EditJobCardPage() {
   };
 
   const handleCancel = () => {
-    router.push('/contractor-safety');
+    router.push('/contractor-safety/job-cards');
   };
 
   if (isLoadingContractors || isLoadingJobCard) {
@@ -131,3 +131,4 @@ export default function EditJobCardPage() {
     </div>
   );
 }
+

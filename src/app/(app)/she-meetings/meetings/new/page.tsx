@@ -54,7 +54,7 @@ export default function NewSheMeetingPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [MEETINGS_COLLECTION, user?.uid] });
       toast({ title: "SHE Meeting Created", description: "The new SHE meeting has been successfully logged." });
-      router.push('/she-meetings');
+      router.push('/she-meetings/meetings');
     },
     onError: (e: Error) => toast({ title: "Error Creating Meeting", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -64,7 +64,7 @@ export default function NewSheMeetingPage() {
   };
 
   const handleCancel = () => {
-    router.push('/she-meetings');
+    router.push('/she-meetings/meetings');
   };
 
   if (isLoadingPrograms) {

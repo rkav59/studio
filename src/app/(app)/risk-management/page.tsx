@@ -57,10 +57,10 @@ interface ActiveControlAction extends RiskAssessmentControl {
   assessmentStatus: ManualRiskAssessment['status'];
 }
 
-export default function RiskManagementPage({ recordView }: { recordView?: "incidents" | "hazards" }) {
+export default function RiskManagementPage({ recordView }: { recordView?: "incidents" | "hazards" | "assessments" | "risk-register" | "controls" }) {
   return <Suspense fallback={<p role="status">Loading register.</p>}><RiskManagementContent recordView={recordView} /></Suspense>;
 }
-function RiskManagementContent({ recordView }: { recordView?: "incidents" | "hazards" }) {
+function RiskManagementContent({ recordView }: { recordView?: "incidents" | "hazards" | "assessments" | "risk-register" | "controls" }) {
   const router = useRouter();
   const { user, userProfile } = useAuth(); // Get userProfile from context
   const { blocksStarterBulkExport } = useBillingPlan();
@@ -455,11 +455,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       {recordView && <Button asChild variant="outline"><Link href="/risk-management">Back to risk management</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline">
-          {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : "Risk Management"}
+          {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
         </h1>
       </div>
 
-      {!recordView && <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#manual-risk-assessments">Risk assessments</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#risk-register">Risk register</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#control-monitoring">Control monitoring</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#ai-tools">AI tools</Link></nav>}
+      {!recordView && <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/assessments">Risk assessments</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/risk-register">Risk register</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/controls">Control monitoring</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#ai-tools">AI tools</Link></nav>}
 
     {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
     <Card id="incident-log" className="shadow-card">
@@ -584,8 +584,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       </CardContent>
     </Card></>}
 
-      {!recordView && <>{/* Manual Risk Assessments Section */}
-       <Card id="manual-risk-assessments" className="shadow-card">
+      {/* Manual Risk Assessments Section */}
+       {recordView === "assessments" && (
+<Card id="manual-risk-assessments" className="shadow-card">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2">Risk Assessments</CardTitle>
@@ -659,9 +660,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             )}
         </CardContent>
     </Card>
+      )}
 
       {/* Risk Register Section */}
-      <Card id="risk-register" className="shadow-card">
+      {recordView === "risk-register" && (
+<Card id="risk-register" className="shadow-card">
         <CardHeader className="flex flex-col gap-4">
             <div>
                 <CardTitle className="flex items-center gap-2">Risk Register (Centralized Risk Recording &amp; Reporting)</CardTitle>
@@ -716,9 +719,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             )}
         </CardContent>
       </Card>
+      )}
 
       {/* Active Risk Control Actions Section */}
-      <Card id="control-monitoring" className="shadow-card">
+      {recordView === "controls" && (
+<Card id="control-monitoring" className="shadow-card">
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             Risk Treatment &amp; Control Monitoring
@@ -802,11 +807,13 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
           )}
         </CardContent>
       </Card>
+      )}
 
-      <Separator />
+      {!recordView && <Separator />}
 
       {/* AI Assisted Tools & Legal Register */}
-        <Card id="ai-tools" className="shadow-card">
+        {!recordView && (
+<Card id="ai-tools" className="shadow-card">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">Intelligent Risk Tools</CardTitle>
                 <CardDescription>Utilize AI for deeper insights and access relevant legal information (ISO 31000: Risk Analysis &amp; Evaluation Support, Establishing Context).</CardDescription>
@@ -842,8 +849,8 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                 </Button>
             </CardContent>
         </Card>
+      )}
 
-      </>}
 
     </div>
     </TooltipProvider>

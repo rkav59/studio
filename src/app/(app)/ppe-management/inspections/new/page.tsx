@@ -56,7 +56,7 @@ function NewPpeInspectionPageContent() {
                 title: "PPE Inspection Logged",
                 description: `Inspection for PPE Item ID ${variables.ppeItemId} has been successfully logged.`
             });
-            router.push('/ppe-management');
+            router.push('/ppe-management/inspections');
         },
         onError: (error: Error) => {
             toast({
@@ -89,7 +89,7 @@ function NewPpeInspectionPageContent() {
     };
 
     const handleCancel = () => {
-        router.push('/ppe-management');
+        router.push('/ppe-management/inspections');
     };
     
     if (isLoadingPpeItems) {

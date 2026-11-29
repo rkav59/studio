@@ -13,7 +13,7 @@ function Section({ id, title, description, children }: { id: string; title: stri
     <Typography component="h2" variant="h6">{title}</Typography><Typography color="text.secondary" variant="body2" sx={{ mb: 3, mt: 0.5 }}>{description}</Typography>{children}
   </CardContent></Card>;
 }
-export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) {
+export function PreferencesForm({ initial, section }: { initial: WorkspacePreferences; section?: "workspace" | "guide" | "notifications" | "accessibility" }) {
   const router = useRouter();
   const firstSetup = !initial.setupCompleted;
   const { save, isSaving } = useWorkspacePreferences();
@@ -37,6 +37,18 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
   const dirty = JSON.stringify(initial) !== JSON.stringify(draft);
   const patch = (value: Partial<WorkspacePreferences>) => { setDraft(d => ({ ...d, ...value })); setMessage(""); setError(""); };
   const toggle = <T extends string,>(list: T[], value: T) => list.includes(value) ? list.filter(item => item !== value) : [...list, value];
+  const restoreDefaults = () => {
+    if (section === "workspace") patch({
+      landingPage: defaultPreferences.landingPage,
+      favourites: [...defaultPreferences.favourites],
+      dashboardMetrics: [...defaultPreferences.dashboardMetrics],
+      dashboardSections: [...defaultPreferences.dashboardSections],
+    });
+    else if (section === "guide") patch({ guide: structuredClone(defaultPreferences.guide) });
+    else if (section === "notifications") patch({ notifications: structuredClone(defaultPreferences.notifications) });
+    else if (section === "accessibility") patch({ display: structuredClone(defaultPreferences.display) });
+    else patch(structuredClone(defaultPreferences));
+  };
   const moveMetric = (index: number, change: number) => {
     const metrics = [...draft.dashboardMetrics]; [metrics[index], metrics[index + change]] = [metrics[index + change], metrics[index]];
     patch({ dashboardMetrics: metrics });
@@ -51,7 +63,7 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
   return <Box component="form" onSubmit={submit} sx={{ minWidth: 0 }}>
     <fieldset disabled={isSaving} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <Stack spacing={3}>
-        <Section id="workspace" title="My workspace" description="Choose where you start and keep your most-used pages close.">
+        {(!section || section === "workspace") && <Section id="workspace" title="My workspace" description="Choose where you start and keep your most-used pages close.">
           <TextField select fullWidth label="Default landing page" value={draft.landingPage} onChange={e => patch({ landingPage: e.target.value })} sx={{ mb: 2 }}>{workspacePages.map(([path, label]) => <MenuItem key={path} value={path}>{label}</MenuItem>)}</TextField>
           <Typography component="h3" fontWeight={700} fontSize={14}>Quick Access pages (up to six)</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, mt: 1 }}>{workspacePages.map(([path, label]) => <FormControlLabel key={path} sx={{ minWidth: 0, "& .MuiFormControlLabel-label": { overflowWrap: "anywhere" } }} label={label} control={<Checkbox checked={draft.favourites.includes(path)} disabled={!draft.favourites.includes(path) && draft.favourites.length >= 6} onChange={() => patch({ favourites: toggle(draft.favourites, path) })} />} />)}</Box>
@@ -65,11 +77,11 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
           </Stack>)}</Stack>
           <Typography component="h3" fontWeight={700} fontSize={14} sx={{ mt: 3 }}>Dashboard sections</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>{sectionOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardSections.includes(key)} onChange={() => patch({ dashboardSections: toggle(draft.dashboardSections, key) })} />} />)}</Box>
-        </Section>
-        <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. After your first sign-in, turn Guide Mode on or off here.">
+        </Section>}
+        {(!section || section === "guide") && <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. After your first sign-in, turn Guide Mode on or off here.">
           <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { ...draft.guide, enabled } })} />} />
-        </Section>
-        <Section id="notifications" title="Notification preferences" description="Control the upcoming-event reminders in your notification centre. Quiet hours use the local time on this device.">
+        </Section>}
+        {(!section || section === "notifications") && <Section id="notifications" title="Notification preferences" description="Control the upcoming-event reminders in your notification centre. Quiet hours use the local time on this device.">
           <Stack spacing={2}>
             <FormControlLabel label="Show pop-up notifications" control={<Switch checked={draft.notifications.popups} onChange={(_, popups) => patch({ notifications: { ...draft.notifications, popups } })} />} />
             <FormControlLabel label="Enable in-app event reminders" control={<Switch checked={draft.notifications.enabled} onChange={(_, enabled) => patch({ notifications: { ...draft.notifications, enabled } })} />} />
@@ -82,18 +94,18 @@ export function PreferencesForm({ initial }: { initial: WorkspacePreferences }) 
               <TextField type="time" label="Quiet hours end" InputLabelProps={{ shrink: true }} value={draft.notifications.quietEnd} onChange={e => patch({ notifications: { ...draft.notifications, quietEnd: e.target.value } })} />
             </Box>}
           </Stack>
-        </Section>
-        <Section id="accessibility" title="Display and accessibility" description="Choose comfortable reading and spacing. Touch targets remain at least 44 pixels.">
+        </Section>}
+        {(!section || section === "accessibility") && <Section id="accessibility" title="Display and accessibility" description="Choose comfortable reading and spacing. Touch targets remain at least 44 pixels.">
           <Stack spacing={2}>
             <TextField select label="Text size" value={draft.display.textSize} onChange={e => patch({ display: { ...draft.display, textSize: e.target.value as "standard" | "large" } })}><MenuItem value="standard">Standard</MenuItem><MenuItem value="large">Large</MenuItem></TextField>
             <TextField select label="Dashboard card and table spacing" value={draft.display.density} onChange={e => patch({ display: { ...draft.display, density: e.target.value as "comfortable" | "compact" } })}><MenuItem value="comfortable">Comfortable</MenuItem><MenuItem value="compact">Compact</MenuItem></TextField>
             <FormControlLabel label="Reduce animations and motion" control={<Switch checked={draft.display.reducedMotion} onChange={(_, reducedMotion) => patch({ display: { ...draft.display, reducedMotion } })} />} />
           </Stack>
-        </Section>
+        </Section>}
         <Box aria-live="polite">{message && <Alert severity="success">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}</Box>
         <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ sm: "center" }} sx={{ pb: 2 }}>
           <Button type="submit" variant="contained" startIcon={<SaveOutlined />} disabled={(!dirty && !firstSetup) || isSaving}>{isSaving ? "Saving preferences..." : firstSetup ? "Use these settings and continue" : "Save preferences"}</Button>
-          <Button type="button" variant="outlined" startIcon={<RestartAltRounded />} onClick={() => patch(structuredClone(defaultPreferences))}>Restore default choices</Button>
+          <Button type="button" variant="outlined" startIcon={<RestartAltRounded />} onClick={restoreDefaults}>Restore default choices</Button>
           {dirty && <Chip size="small" label="Unsaved changes" />}
         </Stack>
       </Stack>

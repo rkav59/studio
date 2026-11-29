@@ -36,7 +36,7 @@ export default function NewSheProgramPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PROGRAMS_COLLECTION, user?.uid] });
       toast({ title: "SHE Program Created", description: "The new SHE program has been successfully added." });
-      router.push('/she-meetings');
+      router.push('/she-meetings/programs');
     },
     onError: (e: Error) => toast({ title: "Error Creating Program", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -46,7 +46,7 @@ export default function NewSheProgramPage() {
   };
 
   const handleCancel = () => {
-    router.push('/she-meetings');
+    router.push('/she-meetings/programs');
   };
 
   return (

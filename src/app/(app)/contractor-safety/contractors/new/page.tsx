@@ -71,7 +71,7 @@ export default function NewContractorPage() {
       queryClient.invalidateQueries({ queryKey: [CONTRACTORS_COLLECTION, user?.uid] });
       setUploadProgress(new Map());
       toast({ title: "Contractor Added", description: "The new contractor has been successfully registered." });
-      router.push('/contractor-safety');
+      router.push('/contractor-safety/contractors');
     },
     onError: (e: Error) => {
         setUploadProgress(new Map());
@@ -84,7 +84,7 @@ export default function NewContractorPage() {
   };
 
   const handleCancel = () => {
-    router.push('/contractor-safety');
+    router.push('/contractor-safety/contractors');
   };
 
   return (

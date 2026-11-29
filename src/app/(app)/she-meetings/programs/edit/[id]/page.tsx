@@ -65,7 +65,7 @@ export default function EditSheProgramPage() {
       queryClient.invalidateQueries({ queryKey: [PROGRAMS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [PROGRAMS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Program Updated", description: `SHE Program "${variables.programName}" has been updated.` });
-      router.push('/she-meetings');
+      router.push('/she-meetings/programs');
     },
     onError: (e: Error) => toast({ title: "Error Updating Program", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -80,7 +80,7 @@ export default function EditSheProgramPage() {
   };
 
   const handleCancel = () => {
-    router.push('/she-meetings');
+    router.push('/she-meetings/programs');
   };
 
   if (isLoadingProgram) {
