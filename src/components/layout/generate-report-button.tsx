@@ -36,10 +36,10 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
         (await Promise.all(sources.map(async ([category, dateKey, titleKey]) => {
           const workspace = scope === "workspace" && manager;
           if (workspace && category === "incidents") return (await reviewIncidents()).map(row=>({category,id:row.id,date:row.timestamp,title:row.description,classification:row.classificationStatus??"Legacy classification - review required"}));
-          const snapshot = await getDocs(query(collection(db, category), where(workspace ? "organizationId" : "userId", "==", workspace ? userProfile!.organizationId : user.uid)));
-          return snapshot.docs.map(row => { const data = row.data(); return { category, id:row.id, date:toIso(data[dateKey]), title:String(data[titleKey] ?? category), classification:String(data.classificationStatus ?? "Legacy classification - review required") }; });
+          const snapshot = await getDocs(query(collection(db, category), where("userId", "==", user.uid)));
+          return snapshot.docs.map(row => { const data = row.data(); return { category, id:row.id, date:toIso(data[dateKey]), title:String(data[titleKey] ?? category), classification:category === "incidents" ? String(data.classificationStatus ?? "Legacy classification - review required") : String(data.status ?? "Recorded") }; });
         }))).flat();
-      setReport({ rows:periodRows(rows, start, end), heading:(sample ? "SAMPLE - EXAMPLE ONLY" : "Operational management report") + "\n" + (scope === "workspace" && manager ? "Workspace incidents and my other records � " + userProfile?.organizationId : "My records") + "\n" + start + " to " + end + " (UTC)", generated:new Date().toISOString() });
+      setReport({ rows:periodRows(rows, start, end), heading:(sample ? "SAMPLE - EXAMPLE ONLY" : "Operational management report") + "\n" + (scope === "workspace" && manager ? "Workspace incidents and my other records - " + userProfile?.organizationId : "My records") + "\n" + start + " to " + end + " (UTC)", generated:new Date().toISOString() });
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not load report sources. Retry."); }
     finally { setBusy(false); }
   }
@@ -50,7 +50,7 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
   function pdf() {
     if (!report) return;
     const pdf = new jsPDF(); let y=35;
-    const header = () => { pdf.setFontSize(10); pdf.text(report.heading.split("\n")[0],14,15); pdf.text(start + " to " + end + " UTC � " + (sample ? "SAMPLE ONLY" : scope === "personal" ? "My records" : "Workspace records"),14,22); };
+    const header = () => { pdf.setFontSize(10); pdf.text(report.heading.split("\n")[0],14,15); pdf.text(start + " to " + end + " UTC - " + (sample ? "SAMPLE ONLY" : scope === "personal" ? "My records" : "Workspace incidents and my other records"),14,22); };
     header(); pdf.setFontSize(10);
     for (const line of lines()) for (const part of pdf.splitTextToSize(line,180)) { if(y>275){pdf.addPage();header();y=35;} pdf.text(part,14,y);y+=6; }
     pdf.save(sample ? "SAMPLE-example-report.pdf" : "SHEiQpro-management-report.pdf");
