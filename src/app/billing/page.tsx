@@ -147,7 +147,6 @@ export default function BillingPage() {
             <div>
               <h2 className="text-xl font-semibold text-foreground">Current subscription</h2>
               <p className="mt-1 text-muted-foreground">{planName(billing.plan)} · {billing.interval ?? "monthly"}{billing.plan === "organization" ? ` · ${billing.seatCount ?? 2} seats` : " · 1 user"}</p>
-              {billing.trialEndsAt && <p className="mt-2 text-sm text-muted-foreground">Trial ends {fmtDate(billing.trialEndsAt)}. The first payment is scheduled for that date.</p>}
               {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-amber-800">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
               {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
             </div>
