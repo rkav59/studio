@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { recordTypes } from "@/lib/record-presentation";
+import { recordTypes, searchRecordDescription } from "@/lib/record-presentation";
 import { recordHref } from "@/lib/audit-workflows";
 import { useAuth } from "@/contexts/auth-context";
 import { useRouter } from "next/navigation";
@@ -33,7 +33,7 @@ const recordPages: Record<string, string> = {
 };
 function asOption(hit: RecordHit): SearchOption {
   const href = recordHref(hit.category, hit.id);
-  return { id: hit.category + ":" + hit.id, kind: "Record", title: hit.title === hit.category ? (recordTypes[hit.category]?.label ?? "Record") : hit.title, description: hit.details && hit.details !== hit.id ? "Status: " + hit.details.replaceAll("_", " ") : "Saved workspace record", recordType: recordTypes[hit.category]?.label ?? "Record", reference: hit.id, href };
+  return { id: hit.category + ":" + hit.id, kind: "Record", title: hit.title === hit.category || hit.title === hit.id ? (recordTypes[hit.category]?.label ?? "Record") : hit.title, description: searchRecordDescription(hit.category, hit.details, hit.id), recordType: recordTypes[hit.category]?.label ?? "Record", reference: hit.id, href };
 }
 export function GlobalSearch({ pages }: { pages: Page[] }) {
   const router = useRouter();
