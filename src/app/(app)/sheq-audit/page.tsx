@@ -651,7 +651,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
       )}
 
             {recordView === "archived" && (
-<Accordion type="single" collapsible className="w-full" id="archived-audits">
+<Accordion type="single" collapsible defaultValue={recordView === "archived" ? "archived-audits" : undefined} className="w-full" id="archived-audits">
               <AccordionItem value="archived-audits">
                 <Card className="shadow-card mt-6">
                   <AccordionTrigger className="p-6 w-full">

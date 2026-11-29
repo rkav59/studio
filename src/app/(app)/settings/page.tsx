@@ -26,10 +26,10 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
   const canBrand = userProfile?.role === "admin" && (!BILLING_ENABLED || (!billing.isPending && !billing.isError && !isIndividualPlan(billing.data?.plan)));
   const { preferences, isLoading, error, reload } = useWorkspacePreferences();
   useEffect(() => {
-    if (sectionView) return;
+    if (sectionView || isLoading || !preferences.setupCompleted) return;
     const hash = window.location.hash.slice(1);
     if (sections.some(section => section.id === hash)) router.replace(`/settings/${hash}`);
-  }, [router, sectionView]);
+  }, [router, sectionView, isLoading, preferences.setupCompleted]);
   const visible = sections.filter(section => section.id !== "branding" || canBrand);
   const title = sections.find(section => section.id === sectionView)?.label ?? "Settings";
   return <Box sx={{ maxWidth: 960, mx: "auto", minWidth: 0 }}>

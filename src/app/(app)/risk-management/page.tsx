@@ -436,13 +436,21 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
   };
 
 
-  if (!recordView && (isLoadingAssessments || isLoadingRiskRegister)) {
+  if ((!recordView && (isLoadingAssessments || isLoadingRiskRegister))
+      || ((recordView === "assessments" || recordView === "controls") && isLoadingAssessments)
+      || (recordView === "risk-register" && isLoadingRiskRegister)) {
     return (
         <div className="flex justify-center items-center h-screen">
             <PageLoadingSkeleton />
             <p className="ml-3 text-lg text-muted-foreground">Loading risk management data...</p>
         </div>
     );
+  }
+
+  const listError = ((recordView === "assessments" || recordView === "controls") && assessmentsError)
+    || (recordView === "risk-register" && riskRegisterError);
+  if (listError) {
+    return <div role="alert" className="space-y-3 p-6"><p>This list could not be loaded.</p><Button onClick={() => void queryClient.refetchQueries({type: "active"})}>Retry</Button></div>;
   }
 
 
