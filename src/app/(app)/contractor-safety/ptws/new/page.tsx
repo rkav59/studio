@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -90,9 +92,7 @@ export default function NewPtwPage() {
     return (
         <div className="space-y-6">
              <div className="flex min-w-0 flex-wrap items-center gap-3">
-                <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Contractor Safety">
-                    <ArrowLeft className="h-4 w-4" />
-                </Button>
+                <BackButton onClick={handleCancel} label="Back to Contractor Safety" />
                 <PageHeading className="flex items-center gap-2">
                     Create New Permit to Work
                 </PageHeading>
@@ -114,9 +114,7 @@ export default function NewPtwPage() {
   return (
     <div className="space-y-6">
        <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Contractor Safety">
-                <ArrowLeft className="h-4 w-4" />
-            </Button>
+            <BackButton onClick={handleCancel} label="Back to Contractor Safety" />
             <PageHeading className="flex items-center gap-2">
                  Create New Permit to Work
             </PageHeading>

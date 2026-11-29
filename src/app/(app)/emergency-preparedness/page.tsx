@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -205,13 +207,13 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     return (<div className="flex justify-center items-center h-screen"><PageLoadingSkeleton /></div>);
   }
   if (recordView && anyError) {
-    return <div className="space-y-4"><PageHeading>Emergency Preparedness</PageHeading><p role="alert">Could not load this list.</p><Button variant="outline" onClick={() => void (recordView === "plans" ? reloadPlans() : recordView === "resources" ? reloadResources() : reloadDrills())}>Retry</Button><Button asChild variant="outline"><Link href="/emergency-preparedness">Back to Emergency Preparedness</Link></Button></div>;
+    return <div className="space-y-4"><PageHeading>Emergency Preparedness</PageHeading><p role="alert">Could not load this list.</p><Button variant="outline" onClick={() => void (recordView === "plans" ? reloadPlans() : recordView === "resources" ? reloadResources() : reloadDrills())}>Retry</Button><BackButton href="/emergency-preparedness" label="Back to Emergency Preparedness" /></div>;
   }
 
   return (
     <TooltipProvider>
     <div className="space-y-8">
-      {recordView && <Button asChild variant="outline"><Link href="/emergency-preparedness">Back to Emergency Preparedness</Link></Button>}
+      {recordView && <BackButton href="/emergency-preparedness" label="Back to Emergency Preparedness" />}
       <div className="space-y-2">
         <PageHeading className="font-headline flex items-center gap-2">
           {recordView ? ({"plans": "Emergency Plans", "resources": "Resource Inventory", "drills": "Mock Drill Logbook"} as const)[recordView] : "Emergency Preparedness"}
@@ -226,8 +228,8 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         ].map(section => <Card key={section.href} className="flex flex-col">
           <CardHeader><CardTitle>{section.title}</CardTitle><CardDescription>{section.description}</CardDescription></CardHeader>
           <CardContent className="flex flex-1 flex-col gap-4">
-            {section.loading ? <p role="status" className="text-muted-foreground">Loading summary.</p> : section.error ? <div className="space-y-2"><p role="alert">Summary unavailable.</p><Button variant="outline" onClick={() => void section.retry()}>Retry summary</Button></div> : <p className="text-muted-foreground"><strong className="text-2xl font-semibold text-foreground">{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>}
-            <Button asChild variant="outline" className="mt-auto w-full"><Link href={section.href}>{section.action}</Link></Button>
+            {section.loading ? <p role="status" className="text-muted-foreground">Loading summary.</p> : section.error ? <div className="space-y-2"><p role="alert">Summary unavailable.</p><Button onClick={() => void section.retry()}>Retry summary</Button></div> : <p className="text-muted-foreground"><strong className="text-2xl font-semibold text-foreground">{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>}
+            <Button asChild className="mt-auto w-full"><Link href={section.href}>{section.action}</Link></Button>
           </CardContent>
         </Card>)}
       </div>}

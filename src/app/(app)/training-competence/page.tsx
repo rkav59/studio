@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -340,7 +342,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     <TooltipProvider>
     <div className="space-y-8">
       <div>
-        {recordView !== 'overview' && <Link href="/training-competence" className="mb-3 inline-flex text-sm text-primary hover:underline">Back to Training & Competence</Link>}
+        {recordView !== 'overview' && <BackButton href="/training-competence" label="Back to Training & Competence" />}
         <PageHeading className="font-headline">
           {recordView === 'job-roles' ? 'Job Role Training Matrix' : recordView === 'courses' ? 'Course Catalog' : recordView === 'records' ? 'Training Records' : 'Training & Competence'}
         </PageHeading>
@@ -348,7 +350,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       {recordView === 'overview' && <>
        <Card>
         <CardHeader>
-          <CardTitle>Training sections</CardTitle>
+          <CardTitle>Training &amp; Competence sections</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>
@@ -567,7 +569,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search training courses" type="search" className="pl-8 w-full sm:w-[200px]" value={courseSearchTerm} onChange={(e) => setCourseSearchTerm(e.target.value)} /></div>
+            <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search training courses" placeholder="Search courses by name or category" type="search" className="pl-8 w-full sm:w-[200px]" value={courseSearchTerm} onChange={(e) => setCourseSearchTerm(e.target.value)} /></div>
             <Tooltip>
               <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>

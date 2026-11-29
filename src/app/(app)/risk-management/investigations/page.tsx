@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -68,7 +70,7 @@ function InvestigationList({ source }: { source: string }) {
 
   return (
     <div className="min-w-0 space-y-6">
-      <Link href="/risk-management/incidents" className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">Back to incident log</Link>
+      <BackButton href="/risk-management/incidents" label="Back to incident log" />
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <PageHeading className="">Incident investigations</PageHeading>

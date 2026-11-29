@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -462,14 +464,14 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     <div className="space-y-8">
       {!recordView && (assessmentsError || riskRegisterError) && <div role="alert"><p>Some sections could not be refreshed. Your logging actions remain available.</p><Button onClick={() => void queryClient.refetchQueries({type:"active"})}>Retry unavailable sections</Button></div>}
       {recordView === "incidents" && <p className="text-sm text-muted-foreground">{params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}</p>}
-      {recordView && <Button asChild variant="outline"><Link href="/risk-management">Back to risk management</Link></Button>}
+      {recordView && <BackButton href="/risk-management" label="Back to risk management" />}
       <div className="space-y-2">
         <PageHeading className="font-headline">
           {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
         </PageHeading>
       </div>
 
-      {!recordView && <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/assessments">Risk assessments</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/risk-register">Risk register</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/controls">Control monitoring</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#ai-tools">AI tools</Link></nav>}
+      {!recordView && <Card><CardHeader><CardTitle>Risk Management sections</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-2"><Button asChild variant="outline" size="sm"><Link href="/risk-management/assessments">Risk Assessments</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/risk-register">Risk Register</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/controls">Control Monitoring</Link></Button><Button asChild variant="outline" size="sm"><Link href="#ai-tools">AI Tools</Link></Button></CardContent></Card>}
 
     {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
     <Card id="incident-log" className="shadow-card">

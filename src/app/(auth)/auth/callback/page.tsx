@@ -1,4 +1,5 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useEffect, useState } from "react";
@@ -47,9 +48,7 @@ export default function CallbackPage() {
       {!failed && <Skeleton className="h-6 w-40 rounded-md" aria-hidden="true" />}
       <p className={failed ? "text-sm text-destructive" : "text-sm text-muted-foreground"}>{message}</p>
       {failed && (
-        <Link href="/sign-in" className="text-sm font-semibold text-primary hover:underline">
-          Return to sign in
-        </Link>
+        <BackButton href="/sign-in" label="Back to sign in" />
       )}
     </div>
   );

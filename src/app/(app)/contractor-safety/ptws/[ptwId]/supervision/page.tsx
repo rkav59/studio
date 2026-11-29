@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -146,7 +148,7 @@ export default function PtwSupervisionListPage() {
   if (ptwError || supervisionError || contractorsError || !ptw) {
     return (
       <div className="space-y-6 p-4">
-        <Button variant="outline" onClick={handleNavigateBack}><ArrowLeft className="mr-2 h-4 w-4" />Back to Contractor Safety</Button>
+        <BackButton onClick={handleNavigateBack} label="Back to Contractor Safety" />
         <Card>
           <CardHeader><CardTitle>Error</CardTitle></CardHeader>
           <CardContent><p>PTW not found or an error occurred while loading data.</p></CardContent>
@@ -158,9 +160,7 @@ export default function PtwSupervisionListPage() {
   return (
     <div className="space-y-6 p-4 md:p-6 lg:p-8">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <Button variant="outline" size="icon" onClick={handleNavigateBack} aria-label="Back to Contractor Safety">
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
+        <BackButton onClick={handleNavigateBack} label="Back to Contractor Safety" />
         <div>
           <PageHeading className="flex items-center gap-2">
             Supervision Records for PTW: {ptw.ptwNumber}

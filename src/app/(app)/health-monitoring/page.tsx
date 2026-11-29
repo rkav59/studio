@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -233,7 +235,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
   return (
     <TooltipProvider>
     <div className="space-y-8">
-      {recordView && <Button asChild variant="outline"><Link href="/health-monitoring">Back to Health Monitoring</Link></Button>}
+      {recordView && <BackButton href="/health-monitoring" label="Back to Health Monitoring" />}
       <div className="space-y-2">
         <PageHeading className="font-headline flex items-center gap-2">
           {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Health Monitoring"}
@@ -243,7 +245,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
        {!recordView && (
 <Card>
         <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
+          <CardTitle>Health Monitoring sections</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">

@@ -12,7 +12,7 @@ import {
   AutoAwesomeOutlined, ConstructionOutlined,
   CalendarMonthOutlined, ChecklistRtlOutlined, DashboardRounded, FactCheckOutlined, CreditCardOutlined,
   FavoriteBorderRounded, GroupsOutlined, HealthAndSafetyOutlined, LibraryBooksOutlined,
-  LogoutRounded, MenuRounded, NotificationsNoneRounded,
+  LogoutRounded, MenuRounded, NotificationsNoneRounded, PushPinOutlined, PushPinRounded,
   ShieldOutlined, WorkspacePremiumOutlined, CloseRounded, SettingsOutlined, ChevronRightRounded, ExpandLessRounded, ExpandMoreRounded,
   BuildOutlined, DescriptionOutlined,
 } from "@mui/icons-material";
@@ -164,6 +164,15 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarHidden, setSidebarHidden] = useState(false);
+  useEffect(() => {
+    try { setSidebarHidden(localStorage.getItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`) === "true"); } catch { setSidebarHidden(false); }
+  }, [user?.uid]);
+  function toggleSidebar() {
+    const hidden = !sidebarHidden;
+    setSidebarHidden(hidden);
+    try { localStorage.setItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`, String(hidden)); } catch { /* Session state still works when storage is unavailable. */ }
+  }
   const [hubOpen, setHubOpen] = useState(false);
 
   const billing = useBillingStatus();
@@ -197,20 +206,21 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
 
   return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: "background.default", color: "text.primary" }}>
     <GenerateReportButton hideTrigger />
-    <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: width }, flexShrink: { md: 0 } }}>
+    <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: sidebarHidden ? 0 : width }, flexShrink: { md: 0 } }}>
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
         sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0 } }}>
         <Box sx={{ display: "flex", justifyContent: "flex-end", pr: 1, pt: 1 }}>
           <IconButton aria-label="Close navigation" onClick={() => setMobileOpen(false)}><CloseRounded /></IconButton>
         </Box>{contents(() => setMobileOpen(false))}
       </Drawer>
-      <Drawer variant="permanent" open sx={{ display: { xs: "none", md: "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: "4px 0 24px rgba(33,57,93,0.025)" } }}>
+      <Drawer variant="permanent" open={!sidebarHidden} sx={{ display: { xs: "none", md: sidebarHidden ? "none" : "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: "4px 0 24px rgba(33,57,93,0.025)" } }}>
         {contents(() => {})}
       </Drawer>
     </Box>
     <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
       <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
+          <Tooltip title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}><IconButton edge="start" aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"} aria-expanded={!sidebarHidden} onClick={toggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" } }}><MenuRounded /></IconButton></Tooltip>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
             <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "text.secondary" } }}>
@@ -218,7 +228,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
             </Breadcrumbs>
             <Typography fontWeight={750} fontSize={{ xs: 14, sm: 17 }} noWrap>{title}</Typography>
           </Box>
-          {current && <Button variant="text" disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(current.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(current.href) ? preferences.favourites.filter(href => href !== current.href) : [...preferences.favourites, current.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(current.href)}>{preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"}</Button>}
+          {current && <Tooltip title={preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"}><span><IconButton aria-label={preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"} color={preferences.favourites.includes(current.href) ? "primary" : "default"} disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(current.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(current.href) ? preferences.favourites.filter(href => href !== current.href) : [...preferences.favourites, current.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(current.href)}>{preferences.favourites.includes(current.href) ? <PushPinRounded /> : <PushPinOutlined />}</IconButton></span></Tooltip>}
           <GlobalSearch pages={nav} />
           <NotificationCentre />
           <Tooltip title="AI connections"><IconButton aria-label="Open AI connections" aria-expanded={hubOpen} aria-controls={hubOpen ? "ai-connections-panel" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>

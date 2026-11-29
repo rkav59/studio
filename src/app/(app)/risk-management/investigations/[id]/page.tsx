@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -174,7 +176,7 @@ export default function InvestigationPage() {
   }
 
   if (!profile) return <p role="status">Loading your workspace…</p>;
-  if (!enabled || investigation.data === null) return <p>Investigation unavailable. <Link className="text-primary underline" href={investigationPath}>Back to investigations</Link></p>;
+  if (!enabled || investigation.data === null) return <p>Investigation unavailable. <BackButton href={investigationPath} label="Back to investigations" /></p>;
   const queries = [investigation, entriesQuery, auditQuery, membersQuery];
   const error = queries.find(query => query.isError)?.error;
   if (error) return <div role="alert"><p>{messageFor(error)}</p><Button variant="outline" onClick={() => queries.forEach(query => void query.refetch())}>Retry</Button></div>;
@@ -265,7 +267,7 @@ export default function InvestigationPage() {
 
   return (
     <div className="min-w-0 space-y-6">
-      <Link href={investigationPath} className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">Back to investigations</Link>
+      <BackButton href={investigationPath} label="Back to investigations" />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <p className="text-sm text-muted-foreground">IN-{item.number}</p>

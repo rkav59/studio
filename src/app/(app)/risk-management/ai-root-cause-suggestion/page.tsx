@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -28,9 +30,7 @@ export default function AiRootCauseSuggestionPage() {
   return (
     <div className="space-y-6">
       <div className="flex min-w-0 flex-wrap items-center gap-3">
-        <Button variant="outline" size="icon" onClick={() => router.push('/risk-management')} aria-label="Back to Risk Management">
-          <ArrowLeft className="h-4 w-4" />
-        </Button>
+        <BackButton onClick={() => router.push('/risk-management')} label="Back to Risk Management" />
         <PageHeading className="flex items-center gap-2">
           AI Root Cause Suggestions
         </PageHeading>

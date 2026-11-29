@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -88,8 +90,8 @@ function NewJobCard() {
   if (contractors.length === 0 && !isLoadingContractors) {
     return (
         <div className="space-y-6">
-             <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Contractor Safety"><ArrowLeft className="h-4 w-4" /></Button>
+             <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <BackButton onClick={handleCancel} label="Back to Contractor Safety" />
             </div>
             <Card>
                 <CardHeader><CardTitle>Cannot Create Job Card</CardTitle><CardDescription>There are no contractors registered. Please add a contractor before creating a Job Card.</CardDescription></CardHeader>
@@ -102,7 +104,7 @@ function NewJobCard() {
   return (
     <div className="space-y-6">
        <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Contractor Safety"><ArrowLeft className="h-4 w-4" /></Button>
+            <BackButton onClick={handleCancel} label="Back to Contractor Safety" />
             <PageHeading className="flex items-center gap-2">
                  Create New Job Card
             </PageHeading>

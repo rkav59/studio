@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -406,7 +408,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
   return (
     <TooltipProvider>
     <div className="space-y-8">
-      {recordView && <Button asChild variant="outline"><Link href="/she-meetings">Back to SHE Meetings & Programs</Link></Button>}
+      {recordView && <BackButton href="/she-meetings" label="Back to SHE Meetings & Programs" />}
       <div className="space-y-2">
         <PageHeading className="font-headline flex items-center gap-2">
           {recordView ? ({"programs": "SHE Programs", "meetings": "SHE Meetings"} as const)[recordView] : "SHE Meetings & Programs"}
@@ -416,7 +418,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
        {!recordView && (
 <Card>
         <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
+          <CardTitle>SHE Meetings & Programs sections</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>

@@ -256,7 +256,7 @@ export default function ChecklistTemplatesPage() {
                 <CardDescription>{template.items.length} {template.items.length === 1 ? "question" : "questions"}</CardDescription>
               </CardHeader>
               <CardContent className="flex-grow">
-                 <ScrollArea className="h-[100px] text-xs text-muted-foreground border rounded-md p-2 bg-secondary/30">
+                 <ScrollArea className="h-[100px] text-xs text-muted-foreground border rounded-md p-2 bg-card">
                     <ul className="list-disc list-inside pl-2 space-y-1">
                         {template.items.slice(0, 5).map(item => (
                             <li key={item.id} className="truncate">{item.text}</li>

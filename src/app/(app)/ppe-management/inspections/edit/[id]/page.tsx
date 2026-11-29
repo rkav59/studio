@@ -1,5 +1,7 @@
 
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useRouter, useParams } from 'next/navigation';
@@ -152,9 +154,7 @@ export default function EditPpeInspectionPage() {
           </CardHeader>
           <CardContent>
             <p>The PPE inspection record or related data could not be found.</p>
-            <Button onClick={() => router.push('/ppe-management/inspections')} className="mt-4">
-              Back to PPE Management
-            </Button>
+            <BackButton onClick={() => router.push('/ppe-management/inspections')} label="Back to PPE Management" />
           </CardContent>
         </Card>
       </div>

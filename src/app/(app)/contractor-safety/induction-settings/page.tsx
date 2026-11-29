@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -102,7 +104,7 @@ export default function InductionSettingsPage() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div className="flex min-w-0 flex-wrap items-center gap-3">
-                    <Button variant="outline" size="icon" onClick={() => router.push('/contractor-safety')} aria-label="Back to Contractor Safety"><ArrowLeft className="h-4 w-4" /></Button>
+                    <BackButton onClick={() => router.push('/contractor-safety')} label="Back to Contractor Safety" />
                     <PageHeading className="flex items-center gap-2">
                         Contractor Induction Setup
                     </PageHeading>

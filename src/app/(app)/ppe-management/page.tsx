@@ -1,4 +1,6 @@
 "use client";
+import { BackButton } from "@/components/ui/back-button";
+
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -353,7 +355,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
   return (
     <TooltipProvider>
     <div className="space-y-8">
-      {recordView && <Button asChild variant="outline"><Link href="/ppe-management">Back to PPE Management</Link></Button>}
+      {recordView && <BackButton href="/ppe-management" label="Back to PPE Management" />}
       <div className="space-y-2">
         <PageHeading className="font-headline flex items-center gap-2">
           {recordView ? ({"items": "PPE Inventory", "issuances": "PPE Issuance Log", "inspections": "PPE Inspection Log", "job-role-matrix": "PPE Job Role Matrix"} as const)[recordView] : "PPE Management"}
@@ -380,7 +382,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
        {!recordView && (
 <Card>
         <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
+          <CardTitle>PPE Management sections</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
