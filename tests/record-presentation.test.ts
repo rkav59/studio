@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import { RecordDocument } from "../src/components/records/record-document";
 import { ManagementReportPreview } from "../src/components/records/management-report-preview";
-import { fieldLabel, recordDate, recordSections, safeRecordLink, searchRecordDescription } from "../src/lib/record-presentation";
+import { fieldLabel, recordDate, recordSections, safeRecordLink, searchRecordDescription, visibleField } from "../src/lib/record-presentation";
 import { Timestamp } from "../src/lib/supabase/serialization";
 import { managementReportPdf, reportText, reportCounts, type ManagementReport } from "../src/lib/management-report";
 
@@ -17,6 +17,8 @@ test("record dates are readable and deterministic without converting numbers or 
   assert.equal(recordDate("2026-11-29", "reference"), null);
   assert.equal(fieldLabel("ppeInspectionDate"), "PPE Inspection Date");
   assert.equal(safeRecordLink("javascript:alert(1)"), false);
+  assert.equal(visibleField("secretaryName"), true, "Meeting secretary is business data, not a credential.");
+  assert.equal(visibleField("clientSecret"), false);
 });
 test("record documents preserve full narrative and nested entries without raw JSON or technical identifiers", () => {
   const data = { hazardDescription: "Stacked cartons\nSecond line of observation", status: "Open", timestamp: "2026-11-29T09:30:00Z", isRecordable: false, actionItems: [{ description: "Separate pedestrian traffic", complete: true }, { description: "Verify barriers", complete: false }], userId: "PRIVATE-USER-ID", organizationId: "PRIVATE-ORG-ID", accessToken: "PRIVATE-TOKEN" };

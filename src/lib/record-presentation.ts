@@ -46,7 +46,8 @@ export function fieldLabel(key: string): string {
 }
 export function visibleField(key: string): boolean {
   return !["id", "userId", "organizationId", "owner_id", "ownerId", "organization_id", "user_id"].includes(key)
-    && !/(?:password|secret|access_?token|refresh_?token|api_?key)/i.test(key);
+    && !/(?:password|access_?token|refresh_?token|api_?key)/i.test(key)
+    && !/^(?:secret|client_?secret|private_?key|secret_?key)$/i.test(key);
 }
 export function recordDate(value: unknown, key = ""): string | null {
   let iso: string | null = null;
