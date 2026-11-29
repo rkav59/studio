@@ -39,7 +39,9 @@ const RENEWAL_WARNING_DAYS = 30;
 const NO_ROLE_VALUE = "__NONE__"; // Placeholder for 'None' option
 
 
-export default function TrainingCompetencePage() {
+type TrainingView = 'overview' | 'job-roles' | 'courses' | 'records';
+
+export default function TrainingCompetencePage({ recordView = 'overview' }: { recordView?: TrainingView }) {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
@@ -315,7 +317,12 @@ export default function TrainingCompetencePage() {
   }, [uniqueEmployees, courses, trainingRecords, trainingJobRoleMatrix]);
 
 
-  if (isLoadingCourses || isLoadingRecords || isLoadingJobRoleMatrix) {
+  const needsRecords = recordView !== 'job-roles';
+  const needsJobRoles = recordView === 'overview' || recordView === 'job-roles' || recordView === 'courses';
+  const loading = isLoadingCourses || (needsRecords && isLoadingRecords) || (needsJobRoles && isLoadingJobRoleMatrix);
+  const loadError = coursesError || (needsRecords && recordsError) || (needsJobRoles && jobRoleMatrixError);
+
+  if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
         <PageLoadingSkeleton />
@@ -323,29 +330,30 @@ export default function TrainingCompetencePage() {
       </div>
     );
   }
-  if (coursesError || recordsError || jobRoleMatrixError) {
-    return <div className="text-red-500 text-center py-10">Error loading data: {(coursesError || recordsError || jobRoleMatrixError)?.message}</div>;
+  if (loadError) {
+    return <div className="text-red-500 text-center py-10">Error loading data: {loadError.message}</div>;
   }
 
   return (
     <TooltipProvider>
     <div className="space-y-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <BookUser className="h-8 w-8"/> Training & Competence
+        {recordView !== 'overview' && <Link href="/training-competence" className="mb-3 inline-flex text-sm text-primary hover:underline">Back to Training & Competence</Link>}
+        <h1 className="text-3xl font-bold tracking-tight font-headline">
+          {recordView === 'job-roles' ? 'Job Role Training Matrix' : recordView === 'courses' ? 'Course Catalog' : recordView === 'records' ? 'Training Records' : 'Training & Competence'}
         </h1>
       </div>
-      
+      {recordView === 'overview' && <>
        <Card>
         <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
+          <CardTitle>Training sections</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href="#training-matrix">Training Matrix</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#job-role-matrix">Job Role Matrix</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#course-catalog">Course Catalog</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#training-records">Training Records</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href="/training-competence/job-role-matrix">Job Role Matrix</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href="/training-competence/courses">Course Catalog</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href="/training-competence/records">Training Records</Link></Button>
         </CardContent>
       </Card>
       
@@ -495,8 +503,9 @@ export default function TrainingCompetencePage() {
       </Card>
 
 
-      <Separator />
+      </>}
 
+      {recordView === 'job-roles' && <>
        <Card id="job-role-matrix">
         <CardHeader className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
           <div>
@@ -523,10 +532,10 @@ export default function TrainingCompetencePage() {
             <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManageCourses ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
           {filteredJobRoleMatrix.length > 0 && (
-            <ScrollArea className="max-h-[300px] pr-3">
+            <div>
               <ul className="space-y-3">
                 {filteredJobRoleMatrix.map(entry => (
-                  <li key={entry.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-secondary/30 p-3 sm:flex-row sm:items-start sm:justify-between">
+                  <li key={entry.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <h4 className="font-semibold">{entry.jobRole}</h4>
                       <p className="text-xs text-muted-foreground">{entry.requiredCourseIds.length} course(s) required</p>
@@ -534,7 +543,7 @@ export default function TrainingCompetencePage() {
                     <div className="flex w-full flex-wrap gap-2 sm:ml-4 sm:w-auto sm:shrink-0 sm:justify-end">
                       <Button variant="outline" size="sm" onClick={() => setViewingJobRoleEntry(entry)}>View</Button>
                       <Tooltip>
-                          <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManageCourses && handleEditJobRoleEntry(entry)} disabled={!canManageCourses}>Edit</Button></div></TooltipTrigger>
+                          <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><Button variant="outline" size="sm" onClick={() => canManageCourses && handleEditJobRoleEntry(entry)} disabled={!canManageCourses}>Edit</Button></div></TooltipTrigger>
                           {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                       </Tooltip>
                       <AlertDialog>
@@ -551,15 +560,14 @@ export default function TrainingCompetencePage() {
                   </li>
                 ))}
               </ul>
-            </ScrollArea>
+            </div>
           )}
         </CardContent>
       </Card>
       {viewingJobRoleEntry && <TrainingJobRoleMatrixDetailsDialog entry={viewingJobRoleEntry} courses={courses} onClose={() => setViewingJobRoleEntry(null)} />}
+      </>}
 
-
-      <Separator />
-
+      {recordView === 'courses' && (
       <Card id="course-catalog">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -584,10 +592,10 @@ export default function TrainingCompetencePage() {
           {filteredCourses.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{courseSearchTerm ? <Button variant="outline" onClick={() => setCourseSearchTerm("")}>Clear search</Button> : (canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           ) : (
-            <ScrollArea className="max-h-[300px] pr-3">
+            <div>
               <ul className="space-y-3">
                 {filteredCourses.map(course => (
-                  <li key={course.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-secondary/30 p-3 sm:flex-row sm:items-start sm:justify-between">
+                  <li key={course.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <h4 className="font-semibold [overflow-wrap:anywhere]">{course.name}</h4>
                       <p className="text-xs text-muted-foreground">{course.category || "Uncategorized"}</p>
@@ -632,13 +640,13 @@ export default function TrainingCompetencePage() {
                   </li>
                 ))}
               </ul>
-            </ScrollArea>
+            </div>
           )}
         </CardContent>
       </Card>
-      
-      <Separator />
+      )}
 
+      {recordView === 'records' && (
       <Card id="training-records">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
@@ -665,7 +673,7 @@ export default function TrainingCompetencePage() {
             <div className="flex flex-col items-center gap-2 py-4 text-center">{recordSearchTerm ? <Button variant="outline" onClick={() => setRecordSearchTerm("")}>Clear search</Button> : (canManageRecords ? <Button onClick={() => handleOpenNewRecordForm()}>Log training</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
           {filteredTrainingRecords.length > 0 && (
-            <ScrollArea className="max-h-[500px] pr-3">
+            <div>
               <div className="space-y-3">
                 {filteredTrainingRecords.map(record => {
                   const derivedStatus = getDerivedStatus(record);
@@ -752,13 +760,15 @@ export default function TrainingCompetencePage() {
                   );
                 })}
               </div>
-            </ScrollArea>
+            </div>
           )}
         </CardContent>
       </Card>
+      )}
     </div>
     </TooltipProvider>
   );
 }
+
 
 

@@ -62,7 +62,7 @@ export default function EditTrainingJobRoleMatrixPage() {
       queryClient.invalidateQueries({ queryKey: [TRAINING_JOB_ROLE_MATRIX_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [TRAINING_JOB_ROLE_MATRIX_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Job Role Requirements Updated", description: `Requirements for "${variables.jobRole}" updated.` });
-      router.push('/training-competence');
+      router.push('/training-competence/job-role-matrix');
     },
     onError: (e: Error) => toast({ title: "Error Updating Job Role", description: e.message, variant: "destructive" }),
   });
@@ -77,7 +77,7 @@ export default function EditTrainingJobRoleMatrixPage() {
   };
 
   const handleCancel = () => {
-    router.push('/training-competence');
+    router.push('/training-competence/job-role-matrix');
   };
 
   const isLoading = isLoadingCourses || isLoadingEntry;
@@ -103,7 +103,7 @@ export default function EditTrainingJobRoleMatrixPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training & Competence"><ArrowLeft className="h-4 w-4" /></Button>
+        <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Job Role Training Matrix"><ArrowLeft className="h-4 w-4" /></Button>
         <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2"><Briefcase className="h-6 w-6 text-indigo-600" /> Edit Job Role Requirements: {entryToEdit.jobRole}</h1>
       </div>
       <TrainingJobRoleMatrixForm

@@ -71,7 +71,7 @@ export default function NewTrainingRecordPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [RECORDS_COLLECTION, user?.uid] });
       toast({ title: "Training Record Created", description: "The new training record has been added." });
-      router.push('/training-competence');
+      router.push('/training-competence/records');
     },
     onError: (e: Error) => toast({ title: "Error Creating Record", description: e.message, variant: "destructive" }),
   });
@@ -85,7 +85,7 @@ export default function NewTrainingRecordPage() {
 
 
   const handleCancel = () => {
-    router.push('/training-competence');
+    router.push('/training-competence/records');
   };
 
   if (isLoadingCourses || isLoadingJobRoleMatrix) {
@@ -112,7 +112,7 @@ export default function NewTrainingRecordPage() {
     return (
         <div className="space-y-6">
              <div className="flex items-center gap-4">
-                <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training & Competence">
+                <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training Records">
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
@@ -135,7 +135,7 @@ export default function NewTrainingRecordPage() {
   return (
     <div className="space-y-6">
         <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training & Competence">
+            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training Records">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
             <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
