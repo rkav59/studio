@@ -317,7 +317,12 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
   }, [uniqueEmployees, courses, trainingRecords, trainingJobRoleMatrix]);
 
 
-  if (isLoadingCourses || isLoadingRecords || isLoadingJobRoleMatrix) {
+  const needsRecords = recordView !== 'job-roles';
+  const needsJobRoles = recordView === 'overview' || recordView === 'job-roles' || recordView === 'courses';
+  const loading = isLoadingCourses || (needsRecords && isLoadingRecords) || (needsJobRoles && isLoadingJobRoleMatrix);
+  const loadError = coursesError || (needsRecords && recordsError) || (needsJobRoles && jobRoleMatrixError);
+
+  if (loading) {
     return (
       <div className="flex justify-center items-center h-screen">
         <PageLoadingSkeleton />
@@ -325,8 +330,8 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       </div>
     );
   }
-  if (coursesError || recordsError || jobRoleMatrixError) {
-    return <div className="text-red-500 text-center py-10">Error loading data: {(coursesError || recordsError || jobRoleMatrixError)?.message}</div>;
+  if (loadError) {
+    return <div className="text-red-500 text-center py-10">Error loading data: {loadError.message}</div>;
   }
 
   return (
