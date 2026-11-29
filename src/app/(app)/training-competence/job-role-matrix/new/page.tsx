@@ -43,7 +43,7 @@ export default function NewTrainingJobRoleMatrixPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [TRAINING_JOB_ROLE_MATRIX_COLLECTION, user?.uid] });
       toast({ title: "Job Role Requirements Defined", description: "The new job role matrix entry has been saved." });
-      router.push('/training-competence');
+      router.push('/training-competence/job-role-matrix');
     },
     onError: (e: Error) => toast({ title: "Error Defining Job Role", description: "An unexpected error occurred.", variant: "destructive" }),
   });
@@ -53,7 +53,7 @@ export default function NewTrainingJobRoleMatrixPage() {
   };
 
   const handleCancel = () => {
-    router.push('/training-competence');
+    router.push('/training-competence/job-role-matrix');
   };
 
   if (isLoadingCourses) {
@@ -72,7 +72,7 @@ export default function NewTrainingJobRoleMatrixPage() {
   if (courses.length === 0 && !isLoadingCourses) {
     return (
       <div className="space-y-6">
-        <div className="flex items-center gap-4"><Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training & Competence"><ArrowLeft className="h-4 w-4" /></Button></div>
+        <div className="flex items-center gap-4"><Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Job Role Training Matrix"><ArrowLeft className="h-4 w-4" /></Button></div>
         <Card><CardHeader><CardTitle>Cannot Define Job Role</CardTitle><CardDescription>There are no courses in the catalog. Please add courses before defining job role requirements.</CardDescription></CardHeader>
           <CardContent><Button onClick={() => router.push('/training-competence/courses/new')}>Add New Course</Button></CardContent>
         </Card>
@@ -83,7 +83,7 @@ export default function NewTrainingJobRoleMatrixPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
-        <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training & Competence"><ArrowLeft className="h-4 w-4" /></Button>
+        <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Job Role Training Matrix"><ArrowLeft className="h-4 w-4" /></Button>
         <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2"><Briefcase className="h-6 w-6 text-indigo-600" /> Define New Job Role Requirements</h1>
       </div>
       <TrainingJobRoleMatrixForm

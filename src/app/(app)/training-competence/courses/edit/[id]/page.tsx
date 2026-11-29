@@ -49,7 +49,7 @@ export default function EditCoursePage() {
       queryClient.invalidateQueries({ queryKey: [COURSES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [COURSES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Course Updated", description: `Course "${variables.name}" has been updated.` });
-      router.push('/training-competence');
+      router.push('/training-competence/courses');
     },
     onError: (e: Error) => toast({ title: "Error Updating Course", description: e.message, variant: "destructive" }),
   });
@@ -65,7 +65,7 @@ export default function EditCoursePage() {
   };
 
   const handleCancel = () => {
-    router.push('/training-competence');
+    router.push('/training-competence/courses');
   };
 
   if (isLoadingCourse) {
@@ -99,7 +99,7 @@ export default function EditCoursePage() {
   return (
     <div className="space-y-6">
        <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training & Competence">
+            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Course Catalog">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
             <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">

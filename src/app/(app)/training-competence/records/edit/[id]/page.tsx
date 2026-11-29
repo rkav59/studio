@@ -89,7 +89,7 @@ export default function EditTrainingRecordPage() {
       queryClient.invalidateQueries({ queryKey: [RECORDS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [RECORDS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Record Updated", description: `Training record for ${variables.employeeName} has been updated.` });
-      router.push('/training-competence');
+      router.push('/training-competence/records');
     },
     onError: (e: Error) => toast({ title: "Error Updating Record", description: e.message, variant: "destructive" }),
   });
@@ -105,7 +105,7 @@ export default function EditTrainingRecordPage() {
   };
 
   const handleCancel = () => {
-    router.push('/training-competence');
+    router.push('/training-competence/records');
   };
 
   if (isLoadingCourses || isLoadingRecord || isLoadingJobRoleMatrix) {
@@ -139,7 +139,7 @@ export default function EditTrainingRecordPage() {
   return (
     <div className="space-y-6">
         <div className="flex items-center gap-4">
-            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training & Competence">
+            <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Training Records">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
             <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
