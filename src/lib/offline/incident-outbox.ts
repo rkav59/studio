@@ -75,29 +75,33 @@ async function removeIncident(id: string) {
   changed();
 }
 
-let syncing = false;
+let inFlightSync: Promise<void> | null = null;
 
 /** Only synchronise the currently authenticated owner's outbox. IDs remain stable across retries. */
 export async function syncPendingIncidents(userId: string, organizationId: string) {
-  if (syncing || !navigator.onLine) return;
-  syncing = true;
+  // A background sync may have taken its outbox snapshot before a new report was
+  // queued. Wait for it, then take a fresh snapshot for this caller.
+  if (inFlightSync) await inFlightSync;
+  if (!navigator.onLine) return;
+  const work = (async () => syncIncidentItems(await pendingIncidents(userId, organizationId), userId, organizationId, {
+    isOnline: () => navigator.onLine,
+    currentUserId: async () => {
+      const { data, error } = await getSupabase().auth.getSession();
+      if (error) throw error;
+      return data.session?.user.id;
+    },
+    create: item => createDoc(doc(db, "incidents", item.id), item.payload),
+    read: async item => {
+      const existing = await getDoc(doc(db, "incidents", item.id));
+      return existing.exists() ? existing.data() : null;
+    },
+    remove: itemId => removeIncident(itemId),
+    markError: (item, error) => queueIncident({ ...item, error }),
+  }))();
+  inFlightSync = work;
   try {
-    await syncIncidentItems(await pendingIncidents(userId, organizationId), userId, organizationId, {
-      isOnline: () => navigator.onLine,
-      currentUserId: async () => {
-        const { data, error } = await getSupabase().auth.getSession();
-        if (error) throw error;
-        return data.session?.user.id;
-      },
-      create: item => createDoc(doc(db, "incidents", item.id), item.payload),
-      read: async item => {
-        const existing = await getDoc(doc(db, "incidents", item.id));
-        return existing.exists() ? existing.data() : null;
-      },
-      remove: itemId => removeIncident(itemId),
-      markError: (item, error) => queueIncident({ ...item, error }),
-    });
+    await work;
   } finally {
-    syncing = false;
+    if (inFlightSync === work) inFlightSync = null;
   }
 }
