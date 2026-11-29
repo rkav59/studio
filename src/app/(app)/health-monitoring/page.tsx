@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -233,9 +235,9 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
     <div className="space-y-8">
       {recordView && <Button asChild variant="outline"><Link href="/health-monitoring">Back to Health Monitoring</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <HeartPulse className="h-8 w-8"/> {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Proactive Health Management"}
-        </h1>
+        <PageHeading className="font-headline flex items-center gap-2">
+          {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Proactive Health Management"}
+        </PageHeading>
       </div>
 
        {!recordView && (

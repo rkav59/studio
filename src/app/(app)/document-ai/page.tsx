@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { useRef, useState } from "react";
 import { FileText, ScanText, Upload, Download, Copy } from "lucide-react";
@@ -75,19 +77,16 @@ export default function DocumentAiPage() {
   return (
     <div className="mx-auto w-full max-w-5xl space-y-6">
       <div>
-        <h1 className="flex items-center gap-2 text-2xl font-semibold tracking-tight">
-          <FileText className="h-6 w-6 text-primary" /> Document AI
-        </h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Convert safety documents into Markdown for easier AI reading and analysis.
-        </p>
+        <PageHeading className="flex items-center gap-2">
+          Document AI
+        </PageHeading>
       </div>
 
       <Card>
         <CardHeader>
           <CardTitle>Extract document text</CardTitle>
           <CardDescription>
-            MarkItDown preserves useful document structure. OCR reads scanned PDFs and image files when text extraction is insufficient.
+            Scanned PDFs and images use OCR when needed.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -154,3 +153,4 @@ export default function DocumentAiPage() {
     </div>
   );
 }
+

@@ -1,6 +1,8 @@
-
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -459,7 +461,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
           </style>
       </head>
       <body>
-          <h1>Audit Report</h1>
+          <PageHeading>Audit Report</PageHeading>
           <div class="section">
               <h2>Audit Details</h2>
               <p><strong>Audit Title:</strong> ${escapeHtml(audit.auditName)}</p>
@@ -539,9 +541,9 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
         <>
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-                  <FileCheck2 className="h-8 w-8"/> {recordView ? ({"program": "Audit Program", "completed": "Completed Audits", "archived": "Archived Audits"} as const)[recordView] : "SHEQ Audits"}
-              </h1>
+              <PageHeading className="font-headline flex items-center gap-2">
+                  {recordView ? ({"program": "Audit Program", "completed": "Completed Audits", "archived": "Archived Audits"} as const)[recordView] : "SHEQ Audits"}
+              </PageHeading>
               <Button onClick={handleGenerateAiInsights} disabled={isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
                   <Sparkles className="mr-2 h-4 w-4" />
                   AI Audit Insights

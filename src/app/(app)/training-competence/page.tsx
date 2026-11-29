@@ -1,6 +1,8 @@
-
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
@@ -339,9 +341,9 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     <div className="space-y-8">
       <div>
         {recordView !== 'overview' && <Link href="/training-competence" className="mb-3 inline-flex text-sm text-primary hover:underline">Back to Training & Competence</Link>}
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
+        <PageHeading className="font-headline">
           {recordView === 'job-roles' ? 'Job Role Training Matrix' : recordView === 'courses' ? 'Course Catalog' : recordView === 'records' ? 'Training Records' : 'Training & Competence'}
-        </h1>
+        </PageHeading>
       </div>
       {recordView === 'overview' && <>
        <Card>

@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -162,7 +164,7 @@ export default function UserManagementPage() {
         <TooltipProvider>
         <div className="space-y-6">
             <div className="space-y-2">
-                <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2"><Users className="h-8 w-8"/> User Management</h1>
+                <PageHeading className="font-headline flex items-center gap-2">User Management</PageHeading>
             </div>
             <Alert><Mail className="h-4 w-4" /><AlertTitle>Organisation invitations</AlertTitle><AlertDescription>Invited colleagues join using a verified email address. Invitations expire after seven days.</AlertDescription></Alert>
             <Card>

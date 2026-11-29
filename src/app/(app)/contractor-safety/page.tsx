@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -349,9 +351,9 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
     <div className="space-y-8">
       {recordView && <Button asChild variant="outline"><Link href="/contractor-safety">Back to Contractor Safety</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <ListChecks className="h-8 w-8"/> {recordView ? ({"contractors": "Contractor Register", "job-cards": "Job Cards", "ptws": "Permit to Work Log"} as const)[recordView] : "Contractor Safety"}
-        </h1>
+        <PageHeading className="font-headline flex items-center gap-2">
+          {recordView ? ({"contractors": "Contractor Register", "job-cards": "Job Cards", "ptws": "Permit to Work Log"} as const)[recordView] : "Contractor Safety"}
+        </PageHeading>
          <Alert variant="info" className="!mt-4">
             <ShieldAlert className="h-4 w-4" />
             <AlertTitle>Data Storage & Security</AlertTitle>

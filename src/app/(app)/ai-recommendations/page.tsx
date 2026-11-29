@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/ui/page-heading";
 import Link from "next/link";
 import { RecommendationGenerator } from "@/components/ai-recommendations/recommendation-generator";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,9 +16,9 @@ export default function AiRecommendationsPage() {
     <div className="mx-auto max-w-6xl space-y-7">
       <div className="space-y-2">
         <p className="text-xs font-bold uppercase tracking-wider text-primary">Gemini-powered assistance</p>
-        <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight">
+        <PageHeading className="flex items-center gap-2">
           <Sparkles className="h-7 w-7 text-primary" aria-hidden="true" /> AI Safety Hub
-        </h1>
+        </PageHeading>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Specialist AI tools">

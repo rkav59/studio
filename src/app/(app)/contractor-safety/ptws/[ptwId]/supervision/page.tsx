@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 import { getDoc } from "@/lib/supabase/records";
@@ -155,14 +157,14 @@ export default function PtwSupervisionListPage() {
 
   return (
     <div className="space-y-6 p-4 md:p-6 lg:p-8">
-      <div className="flex items-center gap-4">
+      <div className="flex min-w-0 flex-wrap items-center gap-3">
         <Button variant="outline" size="icon" onClick={handleNavigateBack} aria-label="Back to Contractor Safety">
           <ArrowLeft className="h-4 w-4" />
         </Button>
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <Search className="h-6 w-6 text-blue-500" /> Supervision Records for PTW: {ptw.ptwNumber}
-          </h1>
+          <PageHeading className="flex items-center gap-2">
+            Supervision Records for PTW: {ptw.ptwNumber}
+          </PageHeading>
           <p className="text-sm text-muted-foreground">Contractor: {contractors.find(c => c.id === ptw.contractorId)?.companyName || "Unknown"}</p>
         </div>
       </div>

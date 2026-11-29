@@ -1,6 +1,8 @@
-
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
+
 import { reviewIncidents } from "@/lib/incident-review";
 import { classificationState, recordHref, incidentMatchesFilters } from "@/lib/audit-workflows";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -462,9 +464,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       {recordView === "incidents" && <p className="text-sm text-muted-foreground">{params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}</p>}
       {recordView && <Button asChild variant="outline"><Link href="/risk-management">Back to risk management</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
+        <PageHeading className="font-headline">
           {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
-        </h1>
+        </PageHeading>
       </div>
 
       {!recordView && <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/assessments">Risk assessments</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/risk-register">Risk register</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/controls">Control monitoring</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#ai-tools">AI tools</Link></nav>}

@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 
 import { CreditCard } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
@@ -9,7 +11,7 @@ export default function PaymentsPage() {
     <div className="space-y-8 max-w-5xl mx-auto">
       <div className="text-center">
         <CreditCard className="mx-auto h-12 w-12 text-muted-foreground mb-3" />
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Billing & Payments</h1>
+        <PageHeading className="font-headline">Billing & Payments</PageHeading>
       </div>
       
        <Card className="max-w-md mx-auto">

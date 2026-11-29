@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 import Link from "next/link";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
@@ -9,7 +11,7 @@ export default function WelcomePage() {
   return <main className="flex min-h-svh items-center justify-center px-5 py-12">
     <div className="w-full max-w-2xl space-y-8">
       <div className="space-y-3"><span className="inline-flex rounded-full bg-primary/10 px-4 py-2 text-sm font-medium text-primary">WELCOME TO SHEiQpro</span>
-        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">You're in, {user?.displayName?.split(" ")[0] || "there"}.</h1>
+        <PageHeading className="sm:text-5xl">You're in, {user?.displayName?.split(" ")[0] || "there"}.</PageHeading>
         <p className="max-w-xl text-muted-foreground">Let's get your safety workspace ready. You can set up your organisation or accept an invitation from your team.</p>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -23,3 +25,4 @@ export default function WelcomePage() {
     </div>
   </main>;
 }
+

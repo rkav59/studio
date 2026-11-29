@@ -1,6 +1,8 @@
-
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
+
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/auth-context';
@@ -117,7 +119,7 @@ export default function UserProfilePage() {
   }
 
   if (profileError) {
-    return <div className="space-y-4"><h1 className="text-2xl font-semibold">User Profile</h1><p role="alert">Your profile could not be loaded.</p>{recoveryActions}</div>;
+    return <div className="space-y-4"><PageHeading className="">User Profile</PageHeading><p role="alert">Your profile could not be loaded.</p>{recoveryActions}</div>;
   }
 
   if (!user || !userProfile) {
@@ -127,7 +129,7 @@ export default function UserProfilePage() {
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       <div className="text-center">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">User Profile</h1>
+        <PageHeading className="font-headline">User Profile</PageHeading>
         <Button variant="outline" className="mt-4" loading={signingOut} onClick={async () => { setSigningOut(true); try { await signOutUser(); router.replace("/sign-in"); } catch { toast({ title: "Sign out failed", description: "Please try again.", variant: "destructive" }); setSigningOut(false); } }}>Sign out</Button>
       </div>
 

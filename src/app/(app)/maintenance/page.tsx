@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -103,7 +105,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
       {selected && <Link href={maintenancePath} className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">Back to asset register</Link>}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <h1 className="text-2xl font-semibold tracking-tight">{asset?.name ?? "Asset maintenance"}</h1>
+          <PageHeading className="">{asset?.name ?? "Asset maintenance"}</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">{asset ? `${asset.asset_tag} · ${asset.location}` : "Manage equipment and track maintenance work through Job Cards."}</p>
         </div>
         {!selected && manager && <Button className={actionClass} disabled={!!edit} onClick={event => openForm("new", event.currentTarget)}>Add asset</Button>}
@@ -235,3 +237,4 @@ function WorkHistory({ assetId, profile, manager }: {
     </>}
   </Card>;
 }
+

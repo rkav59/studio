@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -267,7 +269,7 @@ export default function InvestigationPage() {
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 [overflow-wrap:anywhere]">
           <p className="text-sm text-muted-foreground">IN-{item.number}</p>
-          <h1 className="text-2xl font-semibold tracking-tight">{item.title}</h1>
+          <PageHeading className="">{item.title}</PageHeading>
         </div>
         <Badge variant="secondary">{statuses[item.status]}</Badge>
       </header>
@@ -359,3 +361,4 @@ export default function InvestigationPage() {
     </div>
   );
 }
+

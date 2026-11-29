@@ -35,16 +35,15 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
   return <Box sx={{ maxWidth: 960, mx: "auto", minWidth: 0 }}>
     {sectionView && <Button component={Link} href="/settings" variant="outlined" sx={{ mb: 2, minHeight: 44 }}>Back to Settings</Button>}
     <Typography component="h1" variant="h4">{title}</Typography>
-    {!sectionView && <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>Make SHEiQpro work the way you do.</Typography>}
     {isLoading ? <Stack spacing={2}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={160} /></Stack> :
       error ? <Alert severity="error" action={<Button onClick={reload}>Retry</Button>}>Your saved preferences could not be loaded. Retry before making changes.</Alert> :
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :
       sectionView ? <PreferencesForm initial={preferences} section={sectionView} /> :
       !preferences.setupCompleted ? <PreferencesForm initial={preferences} /> :
-      <Stack spacing={2} sx={{ mt: 2 }}>{visible.map(section => <Card key={section.id} sx={{ borderRadius: 3 }}><CardContent sx={{ p: { xs: 2, sm: 3 }, display: "flex", flexWrap: "wrap", alignItems: "center", gap: 2 }}>
-        <Box sx={{ flex: 1, minWidth: 180 }}><Typography component="h2" variant="h6">{section.label}</Typography><Typography color="text.secondary" variant="body2">{section.description}</Typography></Box>
-        <Button component={Link} href={`/settings/${section.id}`} variant="outlined" sx={{ minHeight: 44 }}>Open {section.label}</Button>
-      </CardContent></Card>)}</Stack>}
+      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" }, gap: 3, mt: 3 }}>{visible.map(section => <Card key={section.id}><CardContent sx={{ p: { xs: 2, sm: 3 }, height: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+        <Box sx={{ flex: 1, minWidth: 0 }}><Typography component="h2" variant="h6">{section.label}</Typography><Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>{section.description}</Typography></Box>
+        <Button component={Link} href={`/settings/${section.id}`} variant="outlined" sx={{ width: { xs: "100%", sm: "auto" } }}>Open {section.label}</Button>
+      </CardContent></Card>)}</Box>}
   </Box>;
 }
 

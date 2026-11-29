@@ -1,6 +1,8 @@
-
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 import { getSupabase } from "@/lib/supabase/client";
@@ -252,7 +254,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
     </style>
 </head>
 <body>
-    <h1>SHE Meeting Minutes and Action Items</h1>
+    <PageHeading>SHE Meeting Minutes and Action Items</PageHeading>
 
     <div class="section">
         <h2>Meeting Details</h2>
@@ -406,9 +408,9 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
     <div className="space-y-8">
       {recordView && <Button asChild variant="outline"><Link href="/she-meetings">Back to SHE Meetings & Programs</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <CalendarRange className="h-8 w-8"/> {recordView ? ({"programs": "SHE Programs", "meetings": "SHE Meetings"} as const)[recordView] : "SHE Meetings & Programs"}
-        </h1>
+        <PageHeading className="font-headline flex items-center gap-2">
+          {recordView ? ({"programs": "SHE Programs", "meetings": "SHE Meetings"} as const)[recordView] : "SHE Meetings & Programs"}
+        </PageHeading>
       </div>
 
        {!recordView && (

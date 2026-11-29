@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { toIso } from "@/lib/supabase/serialization";
 import { CardTitle } from "@/components/ui/card";
 
@@ -166,13 +168,13 @@ export default function EditRiskRegisterEntryPage() {
     <RiskRegisterEntryPdfReport entry={entryToEdit} />
     <div className="space-y-6">
        <div className="flex flex-wrap items-center justify-between gap-3 gap-4">
-            <div className="flex items-center gap-4">
+            <div className="flex min-w-0 flex-wrap items-center gap-3">
               <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Risk Management">
                   <ArrowLeft className="h-4 w-4" />
               </Button>
-              <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                  <BookOpen className="h-6 w-6 text-green-600" /> Edit Risk: {entryToEdit.riskTitle}
-              </h1>
+              <PageHeading className="flex items-center gap-2">
+                  Edit Risk: {entryToEdit.riskTitle}
+              </PageHeading>
             </div>
             <Button variant="outline" onClick={handleDownloadPdf}>
               <FileDown className="mr-2 h-4 w-4" /> Download PDF
@@ -201,7 +203,7 @@ export default function EditRiskRegisterEntryPage() {
 const RiskRegisterEntryPdfReport = ({ entry }: { entry: RiskRegisterEntry }) => {
     return (
         <div id={`pdf-report-risk-entry-${entry.id}`} style={{ width: '800px', padding: '40px', fontFamily: 'Arial, sans-serif', color: '#000', backgroundColor: '#fff', position: 'absolute', left: '-9999px', top: 0 }}>
-            <h1 style={{ fontSize: '24px', color: '#2C3E50', borderBottom: '2px solid #3498DB', paddingBottom: '10px' }}>Risk Register Entry Report</h1>
+            <PageHeading style={{ fontSize: '24px', color: '#2C3E50', borderBottom: '2px solid #3498DB', paddingBottom: '10px' }}>Risk Register Entry Report</PageHeading>
             
             <h2 style={{ fontSize: '18px', color: '#34495E', marginTop: '20px' }}>{entry.riskTitle}</h2>
             <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap' }}>{entry.riskDescription}</p>

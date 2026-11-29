@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -230,13 +232,13 @@ export default function LegalRegisterPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 gap-4 print-hide">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={() => router.push('/risk-management')} aria-label="Back to Risk Management">
             <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <Landmark className="h-6 w-6 text-green-600" /> SHEQ Legal Register
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+            SHEQ Legal Register
+            </PageHeading>
         </div>
       </div>
 
@@ -320,3 +322,4 @@ export default function LegalRegisterPage() {
     </div>
   );
 }
+

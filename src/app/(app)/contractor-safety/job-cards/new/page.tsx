@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { Suspense } from 'react';
@@ -99,11 +101,11 @@ function NewJobCard() {
 
   return (
     <div className="space-y-6">
-       <div className="flex items-center gap-4">
+       <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Contractor Safety"><ArrowLeft className="h-4 w-4" /></Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <ClipboardCheck className="h-6 w-6 text-indigo-500" /> Create New Job Card
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Create New Job Card
+            </PageHeading>
         </div>
       <JobCardForm 
         contractors={contractors}
@@ -115,3 +117,4 @@ function NewJobCard() {
     </div>
   );
 }
+
