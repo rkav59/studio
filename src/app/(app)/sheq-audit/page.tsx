@@ -56,7 +56,7 @@ const getDefaultObservationEntry = (): AuditObservationEntry => ({
 });
 
 
-export default function SheqAuditPage({ recordView }: { recordView?: "completed" | "archived" }) {
+export default function SheqAuditPage({ recordView }: { recordView?: "program" | "completed" | "archived" }) {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
@@ -519,7 +519,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
   };
 
 
-  if (isLoadingAudits || (!recordView && isLoadingUserTemplates)) {
+  if (isLoadingAudits || ((!recordView || recordView === "program") && isLoadingUserTemplates)) {
     return (
       <div className="flex justify-center items-center h-screen">
         <PageLoadingSkeleton />
@@ -528,7 +528,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
     );
   }
 
-  if (auditsError || (!recordView && userTemplatesError)) {
+  if (auditsError || ((!recordView || recordView === "program") && userTemplatesError)) {
     return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
   }
 
@@ -540,7 +540,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-                  <FileCheck2 className="h-8 w-8"/> {recordView ? ({"completed": "Completed Audits", "archived": "Archived Audits"} as const)[recordView] : "SHEQ Audits"}
+                  <FileCheck2 className="h-8 w-8"/> {recordView ? ({"program": "Audit Program", "completed": "Completed Audits", "archived": "Archived Audits"} as const)[recordView] : "SHEQ Audits"}
               </h1>
               <Button onClick={handleGenerateAiInsights} disabled={isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
                   <Sparkles className="mr-2 h-4 w-4" />
@@ -556,7 +556,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               <Button asChild variant="outline" size="sm">
-                <Link href="#audit-program">Audit Program</Link>
+                <Link href="/sheq-audit/program">Audit Program</Link>
               </Button>
               <Button asChild variant="outline" size="sm">
                 <Link href="/sheq-audit/completed">Completed Audits</Link>
@@ -570,7 +570,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
 
           <Separator />
           
-          {!recordView && <div id="audit-program">
+          {recordView === "program" && <div id="audit-program">
             <AuditScheduler
               scheduledAudits={audits.filter(a => a.status === 'Planned' || a.status === 'In Progress')}
               allChecklistTemplates={allChecklistTemplatesForScheduler} 
@@ -621,7 +621,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
               </CardHeader>
               <CardContent>
                 {filteredActiveCompletedAudits.length === 0 ? (
-                    <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="/sheq-audit">Schedule an audit</Link></Button>}</div>             ) : (
+                    <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="/sheq-audit/program">Schedule an audit</Link></Button>}</div>             ) : (
                 <ul className="space-y-3">
                   {filteredActiveCompletedAudits.map(audit => (
                     <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
@@ -671,7 +671,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "completed"
                         </div>
 
                         {filteredArchivedAudits.length === 0 ? (
-                            <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="/sheq-audit">Open audit programme</Link></Button>}</div>
+                            <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="/sheq-audit/program">Open audit programme</Link></Button>}</div>
                         ) : (
                           <ScrollArea className="max-h-[60vh]">
                             <ul className="space-y-3 pr-4">
