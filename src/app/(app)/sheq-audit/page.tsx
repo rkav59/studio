@@ -1,4 +1,5 @@
 "use client";
+import { isDraftCancellation } from "@/ai/cancellation";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -329,6 +330,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
       setIsAiInsightsModalOpen(true);
       toast({ title: "AI Insights Generated", description: "Review the AI-powered analysis of your audit data."});
     } catch (error) {
+      if (isDraftCancellation(error)) return;
       const userFriendlyMessage = "Failed to generate insights. The AI service may be temporarily unavailable. Please try again.";
       console.error("Error generating AI audit insights:", error);
       toast({ title: "AI Insights Error", description: userFriendlyMessage, variant: "destructive"});

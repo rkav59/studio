@@ -1,5 +1,6 @@
 
 "use client";
+import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useState } from "react";
@@ -37,6 +38,7 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
             onSuggestionsGenerated(result.identifiedHazards); // Pass to parent
             toast({ title: "Suggestions Generated", description: "Review the potential hazards listed below." });
         } catch (error) {
+      if (isDraftCancellation(error)) return;
             console.error("Failed to fetch hazard suggestions:", error);
             setGeneratedSuggestions("Failed to generate suggestions. Please try again later.");
             onSuggestionsGenerated(""); // Clear on error
@@ -87,3 +89,4 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
         </Card>
     );
 }
+

@@ -1,5 +1,6 @@
 
 "use client";
+import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -162,6 +163,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
         description: "AI has generated a scenario. Please review and edit as needed.",
       });
     } catch (error) {
+      if (isDraftCancellation(error)) return;
       console.error("Error generating scenario:", error);
       toast({
         title: "Error",
@@ -321,3 +323,4 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
       </Form>
   );
 }
+

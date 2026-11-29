@@ -1,5 +1,6 @@
 
 "use client";
+import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DocumentLink } from "@/components/storage/document-link";
 
@@ -251,6 +252,7 @@ ${result.recommendationReasoning}
         toast({ title: "AI Suggestion Generated", description: `Suggested Status: ${result.suggestedVettingStatus}. Notes updated.` });
 
     } catch (error) {
+      if (isDraftCancellation(error)) return;
         console.error("Failed to get AI vetting suggestion:", error);
         toast({ title: "Error", description: "Could not generate AI suggestion. Please try again.", variant: "destructive" });
     } finally {
@@ -439,3 +441,4 @@ ${result.recommendationReasoning}
     </Card>
   );
 }
+

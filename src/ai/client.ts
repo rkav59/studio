@@ -1,4 +1,5 @@
 "use client";
+import { DraftCancelledError } from "./cancellation";
 import { requestExternalDraft } from '@/components/ai-recommendations/external-draft';
 import type { ExternalTask } from './external-tasks';
 import type { askMimo as askMimoAction } from './flows/mimo';
@@ -29,7 +30,7 @@ async function draft<I, O>(task: ExternalTask, input: I): Promise<O> {
   const { data: { session } } = await getSupabase().auth.getSession();
   if (!session) throw new Error('Sign in to use external drafts.');
   const result = await requestExternalDraft(task, input);
-  if (!await reviewAiDraft(result)) throw new Error('AI draft discarded.');
+  if (!await reviewAiDraft(result)) throw new DraftCancelledError();
   return result as O;
 }
 export const analyzeSheqAuditData = (input: Parameters<typeof analyzeSheqAuditDataAction>[0]): ReturnType<typeof analyzeSheqAuditDataAction> => draft("analyzeSheqAuditData", input);

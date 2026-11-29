@@ -1,4 +1,5 @@
 "use client";
+import { DraftCancelledError } from "@/ai/cancellation";
 import * as React from "react";
 import { createRoot } from "react-dom/client";
 import { Button } from "@/components/ui/button";
@@ -29,7 +30,7 @@ export function requestExternalDraft(task: ExternalTask, input: unknown): Promis
     const previous = document.activeElement;
     const host = document.createElement("div"); document.body.appendChild(host);
     const root = createRoot(host); let settled = false;
-    const finish = (value?: unknown) => { if (settled) return; settled = true; if (value === undefined) reject(new Error("External draft cancelled.")); else resolve(value); setTimeout(() => { root.unmount(); host.remove(); if (previous instanceof HTMLElement) previous.focus(); }, 0); };
+    const finish = (value?: unknown) => { if (settled) return; settled = true; if (value === undefined) reject(new DraftCancelledError()); else resolve(value); setTimeout(() => { root.unmount(); host.remove(); if (previous instanceof HTMLElement) previous.focus(); }, 0); };
     root.render(<ExternalDraft task={task} input={input} finish={finish} />);
   });
 }

@@ -1,5 +1,6 @@
 
 "use client";
+import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { SummaryDocumentUpload } from "./summary-document-upload";
@@ -78,6 +79,7 @@ export function RecommendationGenerator() {
         description: "AI has provided safety recommendations based on your input.",
       });
     } catch (error) {
+      if (isDraftCancellation(error)) return;
       console.error("Error generating recommendations:", error);
       toast({
         title: "Error",
