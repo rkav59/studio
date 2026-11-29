@@ -70,7 +70,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   const disabledTooltipContent = "You do not have permission to perform this action.";
 
   // Fetch Plans
-  const { data: plans = [], isLoading: isLoadingPlans, error: plansError } = useQuery<EmergencyPlan[]>({
+  const { data: plans = [], isLoading: isLoadingPlans, error: plansError, refetch: reloadPlans } = useQuery<EmergencyPlan[]>({
     queryKey: [PLANS_COLLECTION, user?.uid],
     queryFn: async () => {
       if (!user?.uid) return [];
@@ -89,7 +89,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   });
 
   // Fetch Resources
-  const { data: resources = [], isLoading: isLoadingResources, error: resourcesError } = useQuery<EmergencyResource[]>({
+  const { data: resources = [], isLoading: isLoadingResources, error: resourcesError, refetch: reloadResources } = useQuery<EmergencyResource[]>({
     queryKey: [RESOURCES_COLLECTION, user?.uid],
     queryFn: async () => {
       if (!user?.uid) return [];
@@ -108,7 +108,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   });
 
   // Fetch Drills
-  const { data: drills = [], isLoading: isLoadingDrills, error: drillsError } = useQuery<MockDrill[]>({
+  const { data: drills = [], isLoading: isLoadingDrills, error: drillsError, refetch: reloadDrills } = useQuery<MockDrill[]>({
     queryKey: [DRILLS_COLLECTION, user?.uid],
     queryFn: async () => {
       if (!user?.uid) return [];
@@ -201,11 +201,11 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     || ((!recordView || recordView === "resources") && resourcesError)
     || ((!recordView || recordView === "drills") && drillsError);
 
-  if (isLoading) {
+  if (recordView && isLoading) {
     return (<div className="flex justify-center items-center h-screen"><PageLoadingSkeleton /></div>);
   }
-  if (anyError) {
-    return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
+  if (recordView && anyError) {
+    return <div className="space-y-4"><PageHeading>Emergency Preparedness</PageHeading><p role="alert">Could not load this list.</p><Button variant="outline" onClick={() => void (recordView === "plans" ? reloadPlans() : recordView === "resources" ? reloadResources() : reloadDrills())}>Retry</Button><Button asChild variant="outline"><Link href="/emergency-preparedness">Back to Emergency Preparedness</Link></Button></div>;
   }
 
   return (
@@ -218,24 +218,19 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         </PageHeading>
       </div>
 
-       {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/emergency-preparedness/plans">Emergency Plans</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/emergency-preparedness/resources">Resource Inventory</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/emergency-preparedness/drills">Mock Drill Logbook</Link>
-          </Button>
-        </CardContent>
-      </Card>
-      )}
+      {!recordView && <div className="grid min-w-0 gap-6 md:grid-cols-3">
+        {[
+          { title: "Emergency Plans", description: "Response procedures and plan review dates.", href: "/emergency-preparedness/plans", count: plans.length, loading: isLoadingPlans, error: plansError, retry: reloadPlans, action: "Open plans" },
+          { title: "Resource Inventory", description: "Emergency equipment, stock and inspection dates.", href: "/emergency-preparedness/resources", count: resources.length, loading: isLoadingResources, error: resourcesError, retry: reloadResources, action: "Open resources" },
+          { title: "Mock Drill Logbook", description: "Scheduled drills, completed exercises and follow-up actions.", href: "/emergency-preparedness/drills", count: drills.length, loading: isLoadingDrills, error: drillsError, retry: reloadDrills, action: "Open drills" },
+        ].map(section => <Card key={section.href} className="flex flex-col">
+          <CardHeader><CardTitle>{section.title}</CardTitle><CardDescription>{section.description}</CardDescription></CardHeader>
+          <CardContent className="flex flex-1 flex-col gap-4">
+            {section.loading ? <p role="status" className="text-muted-foreground">Loading summary.</p> : section.error ? <div className="space-y-2"><p role="alert">Summary unavailable.</p><Button variant="outline" onClick={() => void section.retry()}>Retry summary</Button></div> : <p className="text-muted-foreground"><strong className="text-2xl font-semibold text-foreground">{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>}
+            <Button asChild variant="outline" className="mt-auto w-full"><Link href={section.href}>{section.action}</Link></Button>
+          </CardContent>
+        </Card>)}
+      </div>}
 
       {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
 
@@ -261,7 +256,6 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       )}
       {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} className="bg-primary hover:bg-primary/90"><Edit2 className="mr-2 h-4 w-4"/>Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
 
-      {!recordView && <Separator className="my-8"/>}
       {recordView === "resources" && (
 <Card id="resource-inventory">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -284,7 +278,6 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       )}
       {viewingResource && <EmergencyResourceDetailsDialog resource={viewingResource} onClose={() => setViewingResource(null)} />}
 
-      {!recordView && <Separator className="my-8"/>}
       {recordView === "drills" && (
 <Card id="drill-logbook">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
