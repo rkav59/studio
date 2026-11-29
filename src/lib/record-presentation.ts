@@ -87,3 +87,9 @@ export function safeRecordLink(value: string): boolean {
   if (/^\/(?!\/)/.test(value)) return true;
   try { const url = new URL(value); return ["https:", "http:"].includes(url.protocol) && !url.username && !url.password; } catch { return false; }
 }
+
+export function searchRecordDescription(category: string, details: string, id: string): string {
+  if (!details || details === id) return "Saved workspace record";
+  const prefix = category === "maintenance_assets" ? "Asset / location" : category === "environmental_readings" ? "Site / monitoring point" : "Status";
+  return `${prefix}: ${details.replaceAll("_", " ")}`;
+}

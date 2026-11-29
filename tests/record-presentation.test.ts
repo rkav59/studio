@@ -5,7 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { JSDOM } from "jsdom";
 import { RecordDocument } from "../src/components/records/record-document";
 import { ManagementReportPreview } from "../src/components/records/management-report-preview";
-import { fieldLabel, recordDate, recordSections, safeRecordLink } from "../src/lib/record-presentation";
+import { fieldLabel, recordDate, recordSections, safeRecordLink, searchRecordDescription } from "../src/lib/record-presentation";
 import { Timestamp } from "../src/lib/supabase/serialization";
 import { managementReportPdf, reportText, reportCounts, type ManagementReport } from "../src/lib/management-report";
 
@@ -30,6 +30,12 @@ test("record documents preserve full narrative and nested entries without raw JS
   dom.window.close();
 });
 const report: ManagementReport = { rows: [], start: "2026-11-01", end: "2026-11-29", generated: "2026-11-29T09:30:00Z", scope: "My records", sample: false };
+test("search result metadata distinguishes operational status from asset and monitoring locations", () => {
+  assert.equal(searchRecordDescription("incidents", "Open", "one"), "Status: Open");
+  assert.equal(searchRecordDescription("maintenance_assets", "FL-1 / Loading bay", "one"), "Asset / location: FL-1 / Loading bay");
+  assert.equal(searchRecordDescription("environmental_readings", "Depot / Gate", "one"), "Site / monitoring point: Depot / Gate");
+  assert.equal(searchRecordDescription("trainingRecords", "one", "one"), "Saved workspace record");
+});
 test("empty management reports reconcile counts and show an explicit empty register", () => {
   assert.equal(reportCounts(report).reduce((sum, entry) => sum + entry.count, 0), 0);
   const html = renderToStaticMarkup(React.createElement(ManagementReportPreview, { report }));
