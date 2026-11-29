@@ -167,7 +167,7 @@ export default function UserManagementPage() {
             <Alert><Mail className="h-4 w-4" /><AlertTitle>Organisation invitations</AlertTitle><AlertDescription>Invited colleagues join using a verified email address. Invitations expire after seven days.</AlertDescription></Alert>
             <Card>
                 <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div><CardTitle>Organization Users</CardTitle></div>
+                    <CardTitle>Organization Users</CardTitle>
                      <div className="flex w-full md:w-auto items-center gap-2">
                         <div className="relative flex-grow"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search users by name or email" className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
                         <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>

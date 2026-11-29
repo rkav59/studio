@@ -242,7 +242,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       {recordView === "plans" && (
 <Card id="emergency-plans">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><CardTitle>Emergency Plans</CardTitle></div>
+          <CardTitle>Emergency Plans</CardTitle>
           <Tooltip>
             <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -265,7 +265,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       {recordView === "resources" && (
 <Card id="resource-inventory">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><CardTitle>Resource Inventory</CardTitle></div>
+          <CardTitle>Resource Inventory</CardTitle>
           <Tooltip>
             <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
