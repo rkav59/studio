@@ -60,7 +60,11 @@ for (const [path, names] of Object.entries(cases)) {
     assert.equal(inputs.length, names.length);
     inputs.forEach((input, index) => {
       assert.equal(literal(input, "aria-label"), names[index]);
-      assert.ok(!literal(input, "placeholder"), "no visible search placeholder");
+      if (names[index] === "Search training courses") {
+        assert.equal(literal(input, "placeholder"), "Search courses by name or category", "Course Catalog includes the requested search hint.");
+      } else {
+        assert.ok(!literal(input, "placeholder"), "Other searches retain their clean placeholder design.");
+      }
       const attrs = input.attributes.properties.filter(p => !ts.isJsxAttribute(p) || !["value", "onChange"].includes(p.name.getText()));
       const jsx = `<Input ${attrs.map(p => p.getText()).join(" ")} value={value} onChange={() => {}} />`;
       for (const value of ["", "inspection"]) checkName(evaluate(jsx, { React, Input, value }), names[index], value);
@@ -98,3 +102,4 @@ test("country search controls keep a descriptive name without a visible placehol
     }
   }
 });
+
