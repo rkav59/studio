@@ -426,10 +426,10 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       )}
 
 
-      <Separator/>
+      {!recordView && <Separator/>}
 
       {/* Reminders Section */}
-      <div id="reminders-section" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {!recordView && <div id="reminders-section" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="flex items-center gap-2">Upcoming Meetings (Next {UPCOMING_MEETING_DAYS_THRESHOLD} Days)</CardTitle>
@@ -514,11 +514,11 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
             )}
           </CardContent>
         </Card>
-      </div>
-      <Separator/>
+      </div>}
+      {!recordView && <Separator/>}
 
       {/* Timeline Section */}
-      <Card id="timeline-section">
+      {!recordView && <Card id="timeline-section">
         <CardHeader>
             <CardTitle>Program & Meeting Timeline</CardTitle>
             <CardDescription>A chronological overview of all scheduled programs and meetings.</CardDescription>
@@ -554,10 +554,10 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                 </ScrollArea>
             )}
         </CardContent>
-      </Card>
+      </Card>}
 
 
-      <Separator/>
+      {!recordView && <Separator/>}
 
       {/* SHE Programs Section */}
       {recordView === "programs" && (
@@ -630,7 +630,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       )}
       {viewingProgram && <SheProgramDetailsDialog program={viewingProgram} onClose={() => setViewingProgram(null)} />}
 
-      <Separator />
+      {!recordView && <Separator />}
 
       {/* SHE Meetings Section */}
       {recordView === "meetings" && (

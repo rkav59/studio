@@ -235,9 +235,9 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       </Card>
       )}
       
-      <Separator />
+      {!recordView && <Separator />}
 
-      {pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
+      {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
       
       {recordView === "plans" && (
 <Card id="emergency-plans">
@@ -261,7 +261,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       )}
       {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} className="bg-primary hover:bg-primary/90"><Edit2 className="mr-2 h-4 w-4"/>Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
 
-      <Separator className="my-8"/>
+      {!recordView && <Separator className="my-8"/>}
       {recordView === "resources" && (
 <Card id="resource-inventory">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -284,7 +284,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       )}
       {viewingResource && <EmergencyResourceDetailsDialog resource={viewingResource} onClose={() => setViewingResource(null)} />}
 
-      <Separator className="my-8"/>
+      {!recordView && <Separator className="my-8"/>}
       {recordView === "drills" && (
 <Card id="drill-logbook">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">

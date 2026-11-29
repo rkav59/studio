@@ -400,9 +400,9 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       </Card>
       )}
 
-      <Separator/>
+      {!recordView && <Separator/>}
 
-      <Card id="inspection-schedule">
+      {!recordView && <Card id="inspection-schedule">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Inspection Schedule & Reminders</CardTitle>
           <CardDescription>A list of all planned inspections, highlighting those that are due soon or overdue.</CardDescription>
@@ -438,8 +438,8 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
             </ScrollArea>
           )}
         </CardContent>
-      </Card>
-      <Separator/>
+      </Card>}
+      {!recordView && <Separator/>}
 
       {recordView === "items" && (
 <Card id="ppe-inventory">
@@ -498,7 +498,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       
       {viewingPpeItem && <PpeItemDetailsDialog item={viewingPpeItem} onClose={() => setViewingPpeItem(null)} />}
 
-      <Separator />
+      {!recordView && <Separator />}
 
       {recordView === "issuances" && (
 <Card id="issuance-log">
@@ -549,7 +549,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       
       {viewingPpeIssuance && <PpeIssuanceDetailsDialog issuance={viewingPpeIssuance} ppeItemName={getPpeItemName(viewingPpeIssuance.ppeItemId)} onClose={() => setViewingPpeIssuance(null)} />}
 
-      <Separator />
+      {!recordView && <Separator />}
 
       {recordView === "inspections" && (
 <Card id="inspection-log">
@@ -606,7 +606,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
 
       {viewingPpeInspection && <PpeInspectionDetailsDialog inspection={viewingPpeInspection} ppeItemName={getPpeItemName(viewingPpeInspection.ppeItemId)} onClose={() => setViewingPpeInspection(null)} />}
       
-      <Separator />
+      {!recordView && <Separator />}
 
       {/* PPE Job Role Matrix Section */}
       {recordView === "job-role-matrix" && (

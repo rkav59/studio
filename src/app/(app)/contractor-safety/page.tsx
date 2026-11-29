@@ -384,10 +384,10 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
       </Card>
       )}
 
-      <Separator />
+      {!recordView && <Separator />}
       
       {/* Online Safety Induction Section */}
-      <Card id="online-induction">
+      {!recordView && <Card id="online-induction">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><GraduationCap className="h-6 w-6 text-primary"/>Online Safety Induction</CardTitle>
             <CardDescription>A streamlined process for contractor safety inductions. Contractors can view training content and complete a quiz to be marked as inducted.</CardDescription>
@@ -407,7 +407,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
                 {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
             </Tooltip>
         </CardContent>
-      </Card>
+      </Card>}
 
 
       {/* Contractor Management Section */}
@@ -493,7 +493,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         <ContractorDetailsDialog contractor={viewingContractor} onClose={() => setViewingContractor(null)} />
       )}
 
-      <Separator />
+      {!recordView && <Separator />}
 
       {/* Job Card Section */}
       {recordView === "job-cards" && (
@@ -584,7 +584,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         />
       )}
 
-      <Separator />
+      {!recordView && <Separator />}
 
 
       {/* Permit to Work (PTW) Section */}
@@ -687,7 +687,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         />
       )}
 
-      <Card className="mt-8">
+      {!recordView && <Card className="mt-8">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><Settings className="h-6 w-6 text-muted-foreground" />Further Enhancements</CardTitle>
         </CardHeader>
@@ -703,7 +703,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
                     <li>Supervision checklist template management.</li>
                 </ul>
         </CardContent>
-      </Card>
+      </Card>}
 
     </div>
     </TooltipProvider>
