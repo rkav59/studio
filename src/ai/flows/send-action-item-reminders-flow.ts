@@ -1,7 +1,7 @@
 
 'use server';
 /**
- * @fileOverview A Genkit flow for sending reminders for due action items.
+ * @fileOverview A legacy action contract for sending reminders for due action items.
  *
  * - sendActionItemReminders - A function that finds due action items and sends a summary email.
  * - SendActionItemRemindersInput - The input type for the function.
@@ -10,7 +10,7 @@
 
 import { verifiedClient } from '@/lib/supabase/server';
 import { sendEmail, escapeHtml } from '@/lib/email';
-import {z} from 'genkit';
+import {z} from 'zod';
 
 import { collection, query, where, getDocs, doc, getDoc, addDoc, Timestamp } from '@/lib/supabase/records';
 import type { SheMeeting, MeetingActionItem, UserProfile } from '@/lib/types';

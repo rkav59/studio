@@ -9,6 +9,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { SocialButtons } from "@/components/auth/social-buttons";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { postSignInPath } from "@/lib/auth/google-oauth";
 const emailSchema = z.string().email();
 export default function SignInPage() {
   const router = useRouter();
@@ -24,7 +25,7 @@ export default function SignInPage() {
     e.preventDefault(); setError(""); setNotice("");
     if (!emailSchema.safeParse(email.trim()).success) { setError("Enter a valid email address."); return; }
     setBusy(true);
-    try { await signIn(email.trim(), password); router.replace(sessionStorage.getItem("sheiq-invitation") ? "/join" : "/workspace"); }
+    try { await signIn(email.trim(), password); const next = postSignInPath(sessionStorage.getItem("sheiq-invitation"), sessionStorage.getItem("sheiq-oauth-return")); sessionStorage.removeItem("sheiq-oauth-return"); router.replace(next); }
     catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
 

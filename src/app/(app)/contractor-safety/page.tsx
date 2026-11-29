@@ -695,7 +695,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
                     <li>Automated notifications (Cloud Functions) for PTW expiry or document renewals.</li>
                     <li>Approval workflows and permit status tracking.</li>
                     <li>Contractor performance reviews and scoring based on historical data.</li>
-                    <li>AI-assisted vetting using historical safety performance data (Genkit/Cloud AI).</li>
+                    <li>Review contractor performance with your connected assistant. A qualified person decides the vetting status.</li>
                     <li>Supervision checklist template management.</li>
                 </ul>
         </CardContent>

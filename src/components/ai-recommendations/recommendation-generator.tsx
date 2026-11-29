@@ -1,5 +1,6 @@
 
 "use client";
+import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { SummaryDocumentUpload } from "./summary-document-upload";
@@ -50,20 +51,6 @@ export function RecommendationGenerator() {
   const isReading = readingIncident || readingInspection;
   const [isLoading, setIsLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<string | null>(null);
-  const [geminiReady, setGeminiReady] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    let active = true;
-    fetch("/api/ai/status", { cache: "no-store" })
-      .then(async response => {
-        if (!response.ok) throw new Error("AI status unavailable");
-        return response.json();
-      })
-      .then(result => { if (active) setGeminiReady(result.configured === true); })
-      .catch(() => { if (active) setGeminiReady(false); });
-    return () => { active = false; };
-  }, []);
-
   const form = useForm<RecommendationFormValues>({
     resolver: zodResolver(recommendationFormSchema),
     defaultValues: {
@@ -75,7 +62,7 @@ export function RecommendationGenerator() {
   });
 
   async function onSubmit(data: RecommendationFormValues) {
-    if (geminiReady !== true || isReading || isLoading) return;
+    if (isReading || isLoading) return;
     setIsLoading(true);
     setRecommendations(null);
     try {
@@ -92,6 +79,7 @@ export function RecommendationGenerator() {
         description: "AI has provided safety recommendations based on your input.",
       });
     } catch (error) {
+      if (isDraftCancellation(error)) return;
       console.error("Error generating recommendations:", error);
       toast({
         title: "Error",
@@ -188,25 +176,18 @@ export function RecommendationGenerator() {
             />
           </div>
           
-          <Button type="submit" disabled={isLoading || isReading || geminiReady !== true} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
+          <Button type="submit" disabled={isLoading || isReading} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
             {isLoading ? (
               <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
-            Generate Recommendations
+            Draft with external assistant
           </Button>
           {isLoading && <div className="max-w-lg space-y-2" role="status" aria-label="Reviewing your safety data and preparing recommendations">
             <Skeleton className="h-4 w-64" aria-hidden="true" />
             <Skeleton className="h-2 w-full" aria-hidden="true" />
           </div>}
-          {geminiReady !== true && (
-            <p role="status" className="text-sm text-muted-foreground">
-              {geminiReady === null
-                ? "Checking Gemini availability…"
-                : "AI is not ready. An administrator must complete the paid API and usage-control setup."}
-            </p>
-          )}
         </form>
       </Form>
 
@@ -236,3 +217,4 @@ export function RecommendationGenerator() {
     </div>
   );
 }
+

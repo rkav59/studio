@@ -1,5 +1,6 @@
 
 "use client";
+import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -70,6 +71,7 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
         description: "AI has provided potential root causes based on your input.",
       });
     } catch (error) {
+      if (isDraftCancellation(error)) return;
       console.error("Error generating root cause suggestions:", error);
       toast({
         title: "Error",
@@ -163,3 +165,4 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
     </Card>
   );
 }
+
