@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -113,13 +115,13 @@ export default function EditJobCardPage() {
 
   return (
     <div className="space-y-6">
-       <div className="flex items-center gap-4">
+       <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Contractor Safety">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <ClipboardCheck className="h-6 w-6 text-indigo-500" /> Edit Job Card: {jobCardToEdit.jobCardNumber}
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Edit Job Card: {jobCardToEdit.jobCardNumber}
+            </PageHeading>
         </div>
       <JobCardForm 
         contractors={contractors}

@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -69,7 +71,7 @@ export default function FaqPage() {
     <div className="space-y-8 max-w-3xl mx-auto">
       <div className="text-center">
         <HelpCircle className="mx-auto h-12 w-12 text-primary mb-3" />
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Frequently Asked Questions</h1>
+        <PageHeading className="font-headline">Frequently Asked Questions</PageHeading>
       </div>
 
       <Card className="shadow-card">

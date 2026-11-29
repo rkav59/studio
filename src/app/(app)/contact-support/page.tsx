@@ -1,3 +1,4 @@
+import { PageHeading } from "@/components/ui/page-heading";
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Phone } from "lucide-react";
@@ -7,7 +8,7 @@ export default function ContactSupportPage() {
     <div className="space-y-8 max-w-2xl mx-auto">
       <div className="text-center">
         <Phone className="mx-auto h-12 w-12 text-primary mb-3" />
-        <h1 className="text-3xl font-bold tracking-tight font-headline">Contact Support</h1>
+        <PageHeading className="font-headline">Contact Support</PageHeading>
       </div>
 
       <Card className="shadow-card">

@@ -1,6 +1,8 @@
-
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
@@ -89,7 +91,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     },
     enabled: !!user?.uid,
   });
-  
+
   // Fetch Training Job Role Matrix
   const { data: trainingJobRoleMatrix = [], isLoading: isLoadingJobRoleMatrix, error: jobRoleMatrixError } = useQuery<TrainingJobRoleMatrixEntry[]>({
     queryKey: [TRAINING_JOB_ROLE_MATRIX_COLLECTION, user?.uid],
@@ -160,7 +162,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       getCourseName(r.courseId).toLowerCase().includes(lowercasedTerm)
     );
   }, [trainingRecords, recordSearchTerm, courses]);
-  
+
   const filteredJobRoleMatrix = useMemo(() => {
     if (!jobRoleSearchTerm) return trainingJobRoleMatrix;
     const lowercasedTerm = jobRoleSearchTerm.toLowerCase();
@@ -182,7 +184,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
   };
   const handleEditRecord = (record: TrainingRecord) => router.push(`/training-competence/records/edit/${record.id}`);
   const handleDeleteRecord = (recordId: string) => deleteRecordMutation.mutate(recordId);
-  
+
   const handleOpenNewJobRoleForm = () => {
     if (courses.length === 0) {
       toast({ title: "No Courses", description: "Please add courses before defining job roles.", variant: "destructive"});
@@ -192,14 +194,14 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
   };
   const handleEditJobRoleEntry = (entry: TrainingJobRoleMatrixEntry) => router.push(`/training-competence/job-role-matrix/edit/${entry.id}`);
   const handleDeleteJobRoleEntry = (entryId: string) => deleteJobRoleEntryMutation.mutate(entryId);
-  
+
   const getDerivedStatus = (record: TrainingRecord): TrainingRecordStatus => {
     if (record.status === 'Planned') return 'Planned';
     if (!record.expiryDate || !isValid(parseISO(record.expiryDate))) return 'Completed';
 
     const today = new Date(); today.setHours(0,0,0,0);
     const expiry = parseISO(record.expiryDate);
-    
+
     if (isBefore(expiry, today)) return 'Expired';
     if (differenceInDays(expiry, today) <= RENEWAL_WARNING_DAYS) return 'Requires Renewal';
     return 'Completed';
@@ -214,7 +216,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       default: return 'bg-muted text-muted-foreground';
     }
   };
-  
+
   const StatusIcon = ({ status }: { status: TrainingRecordStatus }) => {
     switch (status) {
       case 'Planned': return <CalendarClock className="h-4 w-4 text-blue-500" />;
@@ -224,7 +226,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       default: return null;
     }
   };
-  
+
   const recordsRequiringAttention = useMemo(() => {
     return trainingRecords
       .map(record => ({ ...record, derivedStatus: getDerivedStatus(record) }))
@@ -265,7 +267,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
         .sort((a, b) => new Date(b.trainingDate).getTime() - new Date(a.trainingDate).getTime())[0];
       employeeJobRoles.set(employeeName, mostRecentRecordWithRole?.jobRole);
     });
-    
+
     // Create a map of job roles to their required course IDs for quick lookup
     const jobRoleRequirements = new Map<string, Set<string>>();
     trainingJobRoleMatrix.forEach(entry => {
@@ -275,20 +277,20 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     return uniqueEmployees.map(employeeName => {
       const jobRole = employeeJobRoles.get(employeeName);
       const requiredCourseIds = jobRole ? jobRoleRequirements.get(jobRole) : undefined;
-      
+
       const employeeRecords = trainingRecords.filter(r => r.employeeName === employeeName);
       const courseStatuses: Record<string, { record?: TrainingRecord; derivedStatus: TrainingRecordStatus | 'Not Taken', complianceStatus: 'Compliant' | 'Gap' | 'Extra' | 'Not Applicable' | 'Renewal Due' | 'Expired' | 'N/A' }> = {};
-      
+
       courses.forEach(course => {
         const isRequired = !!requiredCourseIds?.has(course.id);
         const latestRecord = employeeRecords
           .filter(r => r.courseId === course.id)
           .sort((a, b) => new Date(b.trainingDate).getTime() - new Date(a.trainingDate).getTime())[0];
-        
+
         const derivedStatus = latestRecord ? getDerivedStatus(latestRecord) : 'Not Taken';
-        
+
         let complianceStatus: 'Compliant' | 'Gap' | 'Extra' | 'Not Applicable' | 'Renewal Due' | 'Expired' | 'N/A' = 'Not Applicable';
-        
+
         if (isRequired) {
           if (derivedStatus === 'Completed' || derivedStatus === 'Requires Renewal') {
             complianceStatus = 'Compliant';
@@ -339,9 +341,9 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     <div className="space-y-8">
       <div>
         {recordView !== 'overview' && <Link href="/training-competence" className="mb-3 inline-flex text-sm text-primary hover:underline">Back to Training & Competence</Link>}
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
+        <PageHeading className="font-headline">
           {recordView === 'job-roles' ? 'Job Role Training Matrix' : recordView === 'courses' ? 'Course Catalog' : recordView === 'records' ? 'Training Records' : 'Training & Competence'}
-        </h1>
+        </PageHeading>
       </div>
       {recordView === 'overview' && <>
        <Card>
@@ -356,9 +358,6 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           <Button asChild variant="outline" size="sm"><Link href="/training-competence/records">Training Records</Link></Button>
         </CardContent>
       </Card>
-      
-      <Separator />
-
       {recordsRequiringAttention.length > 0 && (
         <Card id="reminders-section" className="border-orange-500/50 shadow-card">
           <CardHeader>
@@ -396,15 +395,9 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           </CardContent>
         </Card>
       )}
-
-      <Separator />
-
       <Card id="training-matrix">
         <CardHeader>
           <CardTitle>Training Compliance Matrix</CardTitle>
-          <CardDescription>
-            An overview of training compliance status for each employee based on their assigned job role. Hover over a status for details.
-          </CardDescription>
         </CardHeader>
         <CardContent>
           {uniqueEmployees.length === 0 || courses.length === 0 ? (
@@ -429,7 +422,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                       </TableCell>
                       {courses.map(course => {
                         const { record, derivedStatus, complianceStatus } = courseStatuses[course.id];
-                        
+
                         const getCellContent = () => {
                             let colorClass: string;
                             let IconComponent: JSX.Element;
@@ -465,7 +458,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                 </div>
                             );
                         };
-                        
+
                         return (
                           <TableCell key={course.id} className="text-center">
                             <TooltipProvider>
@@ -475,7 +468,6 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                   <div className="text-sm space-y-1">
                                     <p className="font-semibold">{employeeName}</p>
                                     <p className="text-muted-foreground">{course.name}</p>
-                                    <Separator/>
                                     <p>Requirement: <span className={complianceStatus === 'Gap' ? 'text-red-500 font-semibold' : ''}>{complianceStatus}</span></p>
                                     {record ? (
                                       <>
@@ -510,7 +502,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
         <CardHeader className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><Briefcase className="h-6 w-6 text-indigo-600"/>Job Role Training Matrix</CardTitle>
-            <CardDescription>Define standard training requirements for different job roles (Training Needs Analysis).</CardDescription>
+
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search training job roles" type="search" className="pl-8 w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} /></div>
@@ -572,7 +564,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><BookOpen className="h-6 w-6 text-primary"/>Course Catalog</CardTitle>
-            <CardDescription>Define and manage your organization's training courses.</CardDescription>
+
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search training courses" type="search" className="pl-8 w-full sm:w-[200px]" value={courseSearchTerm} onChange={(e) => setCourseSearchTerm(e.target.value)} /></div>

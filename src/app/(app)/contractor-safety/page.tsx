@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -166,7 +168,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
  const deleteContractorMutation = useMutation({
     mutationFn: async (contractorId: string) => {
       if (!user?.uid) throw new Error("User not authenticated.");
-      
+
       const contractorToDelete = contractors.find(c => c.id === contractorId);
       if (!contractorToDelete) throw new Error("Contractor not found.");
 
@@ -180,7 +182,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
           .map(doc => deleteContractorDocumentFile(doc.filePath!));
         await Promise.all(deletePromises);
       }
-      
+
       await deleteDoc(doc(db, CONTRACTORS_COLLECTION, contractorId));
     },
     onSuccess: () => {
@@ -284,7 +286,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
   const handleEditPtw = (ptwId: string) => canManage && router.push(`/contractor-safety/ptws/edit/${ptwId}`);
   const handleDeletePtw = (ptwId: string) => deletePtwMutation.mutate(ptwId);
   const handleManageSupervision = (ptwId: string) => router.push(`/contractor-safety/ptws/${ptwId}/supervision`);
-  
+
   const handleOpenNewJobCardForm = () => {
     if (!canManage) return;
     if (contractors.length === 0) {
@@ -349,9 +351,9 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
     <div className="space-y-8">
       {recordView && <Button asChild variant="outline"><Link href="/contractor-safety">Back to Contractor Safety</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <ListChecks className="h-8 w-8"/> {recordView ? ({"contractors": "Contractor Register", "job-cards": "Job Cards", "ptws": "Permit to Work Log"} as const)[recordView] : "Contractor Safety"}
-        </h1>
+        <PageHeading className="font-headline flex items-center gap-2">
+          {recordView ? ({"contractors": "Contractor Register", "job-cards": "Job Cards", "ptws": "Permit to Work Log"} as const)[recordView] : "Contractor Safety"}
+        </PageHeading>
          <Alert variant="info" className="!mt-4">
             <ShieldAlert className="h-4 w-4" />
             <AlertTitle>Data Storage & Security</AlertTitle>
@@ -384,8 +386,6 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
       </Card>
       )}
 
-      {!recordView && <Separator />}
-      
       {/* Online Safety Induction Section */}
       {!recordView && <Card id="online-induction">
         <CardHeader>
@@ -416,14 +416,14 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Contractor Register</CardTitle>
-                <CardDescription>Manage contractor information, vetting status, and inductions.</CardDescription>
+
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input aria-label="Search contractors"
                         type="search"
-                       
+
                         className="pl-8 w-full sm:w-[250px]"
                         value={contractorSearchTerm}
                         onChange={(e) => setContractorSearchTerm(e.target.value)}
@@ -493,22 +493,20 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         <ContractorDetailsDialog contractor={viewingContractor} onClose={() => setViewingContractor(null)} />
       )}
 
-      {!recordView && <Separator />}
-
       {/* Job Card Section */}
       {recordView === "job-cards" && (
 <Card id="job-cards">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-6 w-6 text-indigo-500"/>Job Cards</CardTitle>
-                <CardDescription>Manage general work authorizations and safety checks.</CardDescription>
+
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input aria-label="Search job cards"
                         type="search"
-                       
+
                         className="pl-8 w-full sm:w-[250px]"
                         value={jobCardSearchTerm}
                         onChange={(e) => setJobCardSearchTerm(e.target.value)}
@@ -575,7 +573,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         </CardContent>
       </Card>
       )}
-      
+
       {viewingJobCard && (
         <JobCardDetailsDialog 
             jobCard={viewingJobCard} 
@@ -584,8 +582,6 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         />
       )}
 
-      {!recordView && <Separator />}
-
 
       {/* Permit to Work (PTW) Section */}
       {recordView === "ptws" && (
@@ -593,14 +589,14 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><FileText className="h-6 w-6 text-accent"/>Permit to Work (PTW) Log</CardTitle>
-                <CardDescription>Manage PTWs and linked on-site supervision records.</CardDescription>
+
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input aria-label="Search permits to work"
                         type="search"
-                       
+
                         className="pl-8 w-full sm:w-[250px]"
                         value={ptwSearchTerm}
                         onChange={(e) => setPtwSearchTerm(e.target.value)}
@@ -673,7 +669,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
         </CardContent>
       </Card>
       )}
-      
+
        {viewingPtw && (
         <PtwDetailsDialog 
             ptw={viewingPtw} 

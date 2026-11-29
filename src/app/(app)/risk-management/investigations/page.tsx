@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { Suspense, useDeferredValue, useState, type FormEvent } from "react";
 import Link from "next/link";
@@ -19,7 +21,7 @@ const selectStyle = "h-11 w-full rounded-md border border-input bg-background px
 
 export default function InvestigationsPage() {
   return (
-    <Suspense fallback={<p role="status">Loading investigations.</p>}>
+    <Suspense fallback={<p role="status">Loading investigations…</p>}>
       <InvestigationRegister />
     </Suspense>
   );
@@ -61,7 +63,7 @@ function InvestigationList({ source }: { source: string }) {
     create.mutate({ id: String(data.get("incident")), title: String(data.get("title")).trim() });
   }
 
-  if (!profile) return <p role="status">Loading your workspace.</p>;
+  if (!profile) return <p role="status">Loading your workspace…</p>;
   if (profile.role === "visitor") return <p>Investigations are restricted to authorised team members.</p>;
 
   return (
@@ -69,7 +71,7 @@ function InvestigationList({ source }: { source: string }) {
       <Link href="/risk-management/incidents" className="inline-flex min-h-11 items-center text-sm text-primary underline-offset-4 hover:underline">Back to incident log</Link>
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Incident investigations</h1>
+          <PageHeading className="">Incident investigations</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">Track findings, review decisions and follow-up actions.</p>
         </div>
         {canStart(profile.role) && (
@@ -84,7 +86,7 @@ function InvestigationList({ source }: { source: string }) {
           <CardHeader><CardTitle><h2>Start an investigation</h2></CardTitle></CardHeader>
           <CardContent>
             <form className="space-y-4" onSubmit={handleCreate}>
-              {incidents.isPending && <p role="status">Loading your incidents.</p>}
+              {incidents.isPending && <p role="status">Loading your incidents…</p>}
               {incidents.isError && <p role="alert">{messageFor(incidents.error)}</p>}
               {incidents.data?.length === 0 && <p>Log an incident before starting an investigation.</p>}
               <div className="grid gap-4 md:grid-cols-2">
@@ -93,7 +95,7 @@ function InvestigationList({ source }: { source: string }) {
                   <select key={incidents.isSuccess ? "ready" : "loading"} id="incident" name="incident" className={selectStyle}
                     defaultValue={incidents.data?.some(incident => incident.id === source) ? source : ""} required>
                     <option value="" disabled>Select an incident</option>
-                    {incidents.data?.map(incident => <option key={incident.id} value={incident.id}>{incident.spillResponse ? "Environmental spill" : incident.type} � {incident.description.slice(0, 80)}</option>)}
+                    {incidents.data?.map(incident => <option key={incident.id} value={incident.id}>{incident.spillResponse ? "Environmental spill" : incident.type} · {incident.description.slice(0, 80)}</option>)}
                   </select>
                 </div>
                 <div className="space-y-2">
@@ -121,7 +123,7 @@ function InvestigationList({ source }: { source: string }) {
           </select>
         </div>
       </div>
-      {list.isPending && <p role="status">Loading investigations.</p>}
+      {list.isPending && <p role="status">Loading investigations…</p>}
       {list.isError && <p role="alert">{messageFor(list.error)} <Button variant="outline" onClick={() => list.refetch()}>Retry</Button></p>}
       {list.data && (
         <section aria-label="Investigation results" className="space-y-3">
@@ -131,7 +133,7 @@ function InvestigationList({ source }: { source: string }) {
             <Card key={row.id}>
               <Link href={`${investigationPath}/${row.id}`} className="grid gap-2 rounded-lg p-4 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto]">
                 <div className="min-w-0 break-words">
-                  <p className="text-xs text-muted-foreground">IN-{row.number} � {row.incident.type}</p>
+                  <p className="text-xs text-muted-foreground">IN-{row.number} · {row.incident.type}</p>
                   <h2 className="font-semibold">{row.title}</h2>
                   <p className="text-sm text-muted-foreground">{row.incident.location}</p>
                 </div>

@@ -107,7 +107,6 @@ function MetricCard({ label, value, detail, trend, featured = false }: {
   return <Card sx={{ ...cardSx, ...(featured ? { bgcolor: "#EFF6FF", borderColor: "#93C5FD", borderLeft: "5px solid #2563EB" } : {}) }}><CardContent sx={{ p: featured ? { xs: 2.75, sm: 3.5 } : 2.75, "&:last-child": { pb: featured ? 3.5 : 2.75 } }}>
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
       <Box sx={{ minWidth: 0 }}>
-        {featured && <Typography sx={{ fontSize: "var(--type-label-size)", fontWeight: 800, color: c.primary, letterSpacing: 0.5, mb: 0.5 }}>PRIORITY KPI</Typography>}
         <Typography sx={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", color: c.muted }}>{label}</Typography>
         <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
       </Box>
@@ -263,7 +262,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
     </Stack>
     <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ display: { xs: "none", sm: "block" }, maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "3px solid rgba(37, 99, 235, 0.45)", outlineOffset: 2, borderRadius: 1 } }}>
       <Table size="small" sx={{ minWidth: 520 }} aria-label="SHEQ KPI performance table">
-        <TableHead><TableRow sx={{ bgcolor: c.background }}>{["INDICATOR", "CURRENT VALUE", "TARGET", "STATUS"].map(h => <TableCell key={h} sx={{ fontSize: 10, letterSpacing: 0.6, fontWeight: 800, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
+        <TableHead><TableRow sx={{ bgcolor: c.background }}>{["Indicator", "Current value", "Target", "Status"].map(h => <TableCell key={h} sx={{ fontSize: 14, letterSpacing: 0, fontWeight: 600, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
         <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>
           <TableCell sx={{ fontSize: 13, fontWeight: 700, py: 2 }}>{row.name}</TableCell>
           <TableCell sx={{ fontSize: 13, fontWeight: 750 }}>{row.value}</TableCell>

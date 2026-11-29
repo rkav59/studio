@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 import { toIso } from "@/lib/supabase/serialization";
 import { CardTitle } from "@/components/ui/card";
 
@@ -112,13 +114,13 @@ export default function EditManualHazardPage() {
   
   return (
     <div className="space-y-6">
-       <div className="flex items-center gap-4">
+       <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Risk Management">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <Target className="h-6 w-6 text-red-500" /> Edit Hazard: {hazardToEdit.hazardDescription.substring(0,50)}{hazardToEdit.hazardDescription.length > 50 ? '...' : ''}
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Edit Hazard: {hazardToEdit.hazardDescription.substring(0,50)}{hazardToEdit.hazardDescription.length > 50 ? '...' : ''}
+            </PageHeading>
         </div>
       <Card className="shadow-card">
          <CardHeader>
@@ -136,3 +138,4 @@ export default function EditManualHazardPage() {
     </div>
   );
 }
+

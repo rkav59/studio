@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 import { toIso } from "@/lib/supabase/serialization";
 import { CardTitle } from "@/components/ui/card";
 
@@ -167,13 +169,13 @@ export default function EditManualRiskAssessmentPage() {
   
   return (
     <div className="space-y-6">
-       <div className="flex items-center gap-4">
+       <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Risk Management">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight">
+            <PageHeading className="">
                  Edit Risk Assessment: {assessmentToEdit.activityOrProcess}
-            </h1>
+            </PageHeading>
         </div>
         <ManualRiskAssessmentForm 
             initialData={assessmentToEdit} 

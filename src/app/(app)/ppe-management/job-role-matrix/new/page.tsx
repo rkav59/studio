@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -97,9 +99,9 @@ export default function NewJobRoleMatrixPage() {
   if (ppeItems.length === 0 && !isLoadingPpeItems) {
       return (
           <div className="space-y-6">
-               <div className="flex items-center gap-4">
+               <div className="flex min-w-0 flex-wrap items-center gap-3">
                   <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to PPE Management"><ArrowLeft className="h-4 w-4" /></Button>
-                  <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2"><Users className="h-6 w-6 text-indigo-600" /> Define New Job Role PPE</h1>
+                  <PageHeading className="flex items-center gap-2">Define New Job Role PPE</PageHeading>
               </div>
               <Card>
                   <CardHeader><CardTitle>Cannot Define Job Role</CardTitle><CardDescription>There are no PPE items in the inventory. Please add PPE items before defining job role requirements.</CardDescription></CardHeader>
@@ -111,13 +113,13 @@ export default function NewJobRoleMatrixPage() {
 
   return (
     <div className="space-y-6">
-       <div className="flex items-center gap-4">
+       <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to PPE Management">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <Users className="h-6 w-6 text-indigo-600" /> Define New Job Role PPE
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Define New Job Role PPE
+            </PageHeading>
         </div>
         <PpeJobRoleMatrixForm
             ppeItems={ppeItems}

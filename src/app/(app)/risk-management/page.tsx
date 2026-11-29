@@ -1,6 +1,8 @@
-
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
+
 import { reviewIncidents } from "@/lib/incident-review";
 import { classificationState, recordHref, incidentMatchesFilters } from "@/lib/audit-workflows";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -266,7 +268,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         a.assessedBy.toLowerCase().includes(lowercasedTerm)
     );
   }, [manualRiskAssessments, assessmentSearchTerm]);
-  
+
   const filteredHazards = useMemo(() => {
     if (!hazardSearchTerm) return manualHazards;
     const lowercasedTerm = hazardSearchTerm.toLowerCase();
@@ -462,9 +464,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       {recordView === "incidents" && <p className="text-sm text-muted-foreground">{params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}</p>}
       {recordView && <Button asChild variant="outline"><Link href="/risk-management">Back to risk management</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline">
+        <PageHeading className="font-headline">
           {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
-        </h1>
+        </PageHeading>
       </div>
 
       {!recordView && <nav aria-label="On this page" className="flex flex-wrap gap-x-5 gap-y-3 text-sm text-muted-foreground"><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/assessments">Risk assessments</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/risk-register">Risk register</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="/risk-management/controls">Control monitoring</Link><Link className="underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-blue-700" href="#ai-tools">AI tools</Link></nav>}
@@ -474,7 +476,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2">Incident Log</CardTitle>
-                <CardDescription>Record and track all workplace incidents, near misses, and hazards.</CardDescription>
+
             </div>
              <Tooltip>
               <TooltipTrigger asChild>
@@ -541,7 +543,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     </Card>
     {viewingIncident && <IncidentDetailsDialog incident={viewingIncident} canInvestigate={!!canCreate} onClose={() => setViewingIncident(null)} />}
     </>}
-    
+
     {(recordView === "hazards" || !recordView) && <>{/* Manual Hazard Log Section */}
     <Card id="manual-hazard-log" className="shadow-card">
       <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -598,14 +600,14 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2">Risk Assessments</CardTitle>
-                <CardDescription>A log of all conducted manual risk assessments.</CardDescription>
+
             </div>
              <div className="flex w-full md:w-auto items-center gap-2">
                 <div className="relative flex-grow sm:flex-grow-0">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input aria-label="Search risk assessments"
                         type="search"
-                       
+
                         className="pl-8 w-full sm:w-[250px]"
                         value={assessmentSearchTerm}
                         onChange={(e) => setAssessmentSearchTerm(e.target.value)}
@@ -816,8 +818,6 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         </CardContent>
       </Card>
       )}
-
-      {!recordView && <Separator />}
 
       {/* AI Assisted Tools & Legal Register */}
         {!recordView && (

@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { useRouter, useParams } from 'next/navigation';
 import { CourseForm, type CourseFormValues } from "@/components/training-competence/course-form";
@@ -98,13 +100,13 @@ export default function EditCoursePage() {
   
   return (
     <div className="space-y-6">
-       <div className="flex items-center gap-4">
+       <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Course Catalog">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <BookOpen className="h-6 w-6 text-primary" /> Edit Course: {courseToEdit.name}
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Edit Course: {courseToEdit.name}
+            </PageHeading>
         </div>
       <Card className="shadow-card">
          <CardHeader>

@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 
 import { useRouter } from 'next/navigation';
 import { MockDrillForm } from "@/components/emergency-preparedness/mock-drill-form";
@@ -89,13 +91,13 @@ export default function NewMockDrillPage() {
   if (plans.length === 0 && !isLoadingPlans) {
     return (
         <div className="space-y-6">
-             <div className="flex items-center gap-4">
+             <div className="flex min-w-0 flex-wrap items-center gap-3">
                 <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Emergency Preparedness">
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
-                <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
+                <PageHeading className="flex items-center gap-2">
                     Schedule/Log New Mock Drill
-                </h1>
+                </PageHeading>
             </div>
             <Card className="shadow-card">
                 <CardHeader>
@@ -114,13 +116,13 @@ export default function NewMockDrillPage() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-           <div className="flex items-center gap-4">
+           <div className="flex min-w-0 flex-wrap items-center gap-3">
               <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Emergency Preparedness">
                   <ArrowLeft className="h-4 w-4" />
               </Button>
-              <h1 className="text-2xl font-semibold tracking-tight">
+              <PageHeading className="">
                   Schedule/Log New Mock Drill
-              </h1>
+              </PageHeading>
           </div>
           <CardDescription className="pt-2 pl-14"> 
             Enter details for scheduling or logging a mock drill.

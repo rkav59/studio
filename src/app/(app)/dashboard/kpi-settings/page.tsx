@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { useEffect, useMemo, useState, type FormEvent } from "react";
@@ -289,7 +291,7 @@ export default function KpiSettingsPage() {
   return (
     <main className="mx-auto max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl font-bold tracking-tight">KPI Settings & Measurements</h1>
+        <PageHeading className="">KPI Settings & Measurements</PageHeading>
         <Button type="button" variant="outline" onClick={() => router.push("/dashboard")}><ArrowLeft className="mr-2 h-4 w-4" />Back to Dashboard</Button>
       </div>
 
@@ -452,3 +454,4 @@ export default function KpiSettingsPage() {
     </main>
   );
 }
+

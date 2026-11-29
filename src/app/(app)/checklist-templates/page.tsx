@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -207,9 +209,9 @@ export default function ChecklistTemplatesPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-3xl font-bold tracking-tight font-headline">
+          <PageHeading className="flex items-center gap-2 font-headline">
             <Library className="h-8 w-8 shrink-0" aria-hidden="true" /> Checklist Template Library
-          </h1>
+          </PageHeading>
         </div>
         <Button onClick={handleCreateNew} className="min-h-11 w-full sm:w-auto">
           <PlusCircle className="mr-2 h-4 w-4" /> Create New Template
@@ -318,3 +320,4 @@ export default function ChecklistTemplatesPage() {
     </div>
   );
 }
+

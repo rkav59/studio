@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 
 import { useRouter } from 'next/navigation';
 import { EmergencyResourceForm } from "@/components/emergency-preparedness/emergency-resource-form";
@@ -51,13 +53,13 @@ export default function NewEmergencyResourcePage() {
 
   return (
     <div className="space-y-6">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Emergency Preparedness">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <Box className="h-6 w-6 text-accent" /> Add New Emergency Resource
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Add New Emergency Resource
+            </PageHeading>
         </div>
         <EmergencyResourceForm 
           onSave={handleSaveResource} 

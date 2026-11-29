@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 
 import { useRouter } from 'next/navigation';
 import { SheMeetingForm } from "@/components/she-meetings/she-meeting-form";
@@ -87,13 +89,13 @@ export default function NewSheMeetingPage() {
 
   return (
     <div className="space-y-6">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to SHE Meetings & Programs">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <Users className="h-6 w-6 text-accent" /> Create New SHE Meeting
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Create New SHE Meeting
+            </PageHeading>
         </div>
       <Card className="shadow-card">
         <CardHeader>

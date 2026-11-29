@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { format } from "date-fns";
@@ -142,7 +144,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
     <div className="min-w-0 space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Environmental monitoring</h1>
+          <PageHeading className="">Environmental monitoring</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">Schedule sampling, record measurements and track results against site-specific limits.</p>
         </div>
         {writer && canStartMonitoringAdd(Boolean(edit), save.isPending) && <Button ref={addButton} className={actionClass} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button>}
@@ -255,3 +257,4 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
     </div>
   );
 }
+

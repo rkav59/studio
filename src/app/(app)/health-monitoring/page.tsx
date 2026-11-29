@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -82,7 +84,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
     },
     enabled: !!user?.uid,
   });
-  
+
   // Fetch Medical Tests
   const { data: medicalTests = [], isLoading: isLoadingMedicalTests, error: medicalTestsError } = useQuery<MedicalTestRecord[]>({
     queryKey: [MEDICAL_TESTS_COLLECTION, user?.uid],
@@ -161,11 +163,11 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
   const handleOpenNewSegForm = () => canManage && router.push('/health-monitoring/segs/new');
   const handleEditSeg = (seg: SimilarExposureGroup) => canManage && router.push(`/health-monitoring/segs/edit/${seg.id}`);
   const handleDeleteSeg = (id: string) => deleteSegMutation.mutate(id);
-  
+
   const handleOpenNewIhSampleForm = () => canManage && router.push('/health-monitoring/ih-samples/new');
   const handleEditIhSample = (sample: IndustrialHygieneSample) => canManage && router.push(`/health-monitoring/ih-samples/edit/${sample.id}`);
   const handleDeleteIhSample = (id: string) => deleteIhSampleMutation.mutate(id);
-  
+
   const handleOpenNewMedicalTestForm = () => canManage && router.push('/health-monitoring/medical-tests/new');
   const handleEditMedicalTest = (record: MedicalTestRecord) => canManage && router.push(`/health-monitoring/medical-tests/edit/${record.id}`);
   const handleDeleteMedicalTest = (id: string) => deleteMedicalTestMutation.mutate(id);
@@ -173,7 +175,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
   const handleOpenNewWellnessProgramForm = () => canManage && router.push('/health-monitoring/wellness-programs/new');
   const handleEditWellnessProgram = (program: WellnessProgram) => canManage && router.push(`/health-monitoring/wellness-programs/edit/${program.id}`);
   const handleDeleteWellnessProgram = (id: string) => deleteWellnessProgramMutation.mutate(id);
-  
+
   const getSegName = (segId?: string) => segs.find(s => s.id === segId)?.name || "N/A";
 
   const medicalTestsWithCertStatus = useMemo((): MedicalTestWithCertStatus[] => {
@@ -215,7 +217,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       default: return { textClass: 'text-muted-foreground', bgClass: 'bg-muted/50' };
     }
   };
-  
+
   const isLoading = (!recordView || recordView === "segs" || recordView === "ih-samples") && isLoadingSegs
     || (!recordView || recordView === "ih-samples") && isLoadingIhSamples
     || (!recordView || recordView === "medical-tests") && isLoadingMedicalTests
@@ -233,9 +235,9 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
     <div className="space-y-8">
       {recordView && <Button asChild variant="outline"><Link href="/health-monitoring">Back to Health Monitoring</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <HeartPulse className="h-8 w-8"/> {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Proactive Health Management"}
-        </h1>
+        <PageHeading className="font-headline flex items-center gap-2">
+          {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Health Monitoring"}
+        </PageHeading>
       </div>
 
        {!recordView && (
@@ -262,25 +264,22 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
         </CardContent>
       </Card>
       )}
-      
-      {!recordView && <Separator/>}
 
       {!recordView && <Card id="certificate-expiries">
-        <CardHeader><CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Upcoming/Overdue Certificate Expiries</CardTitle><CardDescription>Medical test certificates requiring attention.</CardDescription></CardHeader>
+        <CardHeader><CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Upcoming/Overdue Certificate Expiries</CardTitle></CardHeader>
         <CardContent>{upcomingOrOverdueCerts.length === 0 ? <p className="text-muted-foreground text-center py-4">No certificates currently due or overdue.</p> : (
             <ScrollArea className="max-h-[300px] pr-3"><div className="space-y-3">{upcomingOrOverdueCerts.map(test => { const { textClass } = getCertStatusStyling(test.certificateStatus); return (
               <Card key={`due-cert-${test.id}`} className={`p-3 shadow-sm border-l-4 ${test.certificateStatus === 'Expired' ? 'border-red-500' : 'border-yellow-500'}`}><div className="flex flex-col sm:flex-row justify-between items-start"><div className="mb-1 sm:mb-0"><h4 className="font-semibold text-md">{test.employeeName} - {test.testType}</h4><p className={`text-xs font-semibold ${textClass}`}>Status: {test.certificateStatus}{test.certificateExpiryDate && ` (Expires: ${format(parseISO(test.certificateExpiryDate), "PPP")})`}</p><p className="text-xs text-muted-foreground">Test Date: {format(parseISO(test.testDate), "PPP")}</p></div><Button variant="outline" size="sm" onClick={() => setViewingMedicalTest(test)}>View Record</Button></div></Card>
             )})}</div></ScrollArea>
         )}</CardContent>
       </Card>}
-      {!recordView && <Separator/>}
 
       {recordView === "segs" && (
 <Card id="segs">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Similar Exposure Groups (SEGs)</CardTitle>
-                <CardDescription>Define and manage groups of employees with similar exposure profiles.</CardDescription>
+
             </div>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search similar exposure groups" type="search" className="pl-8 w-full sm:w-[200px]" value={segSearchTerm} onChange={(e) => setSegSearchTerm(e.target.value)} /></div>
@@ -291,12 +290,11 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
       {viewingSeg && <SegDetailsDialog seg={viewingSeg} onClose={() => setViewingSeg(null)} />}
-      {!recordView && <Separator/>}
 
       {recordView === "ih-samples" && (
 <Card id="ih-sampling">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><CardTitle className="flex items-center gap-2"><FlaskConical className="h-6 w-6 text-accent"/>Industrial Hygiene Sampling</CardTitle><CardDescription>Log and track exposure monitoring data.</CardDescription></div>
+            <CardTitle className="flex items-center gap-2"><FlaskConical className="h-6 w-6 text-accent"/>Industrial Hygiene Sampling</CardTitle>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search industrial hygiene samples" type="search" className="pl-8 w-full sm:w-[200px]" value={ihSampleSearchTerm} onChange={(e) => setIhSampleSearchTerm(e.target.value)} /></div>
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewIhSampleForm} disabled={!canManage} className="bg-primary hover:bg-primary/90"><FilePlus className="mr-2 h-4 w-4" />Log IH Sample</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
@@ -306,12 +304,11 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
       {viewingIhSample && <IhSampleDetailsDialog sample={viewingIhSample} segName={getSegName(viewingIhSample.segId)} onClose={() => setViewingIhSample(null)} />}
-      {!recordView && <Separator/>}
 
       {recordView === "medical-tests" && (
 <Card id="medical-tests">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><CardTitle className="flex items-center gap-2"><ClipboardPlus className="h-6 w-6 text-blue-500"/>Medical Test & Screening Records</CardTitle><CardDescription>Track employee medical tests and certificate expiries.</CardDescription></div>
+            <CardTitle className="flex items-center gap-2"><ClipboardPlus className="h-6 w-6 text-blue-500"/>Medical Test & Screening Records</CardTitle>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search medical test records" type="search" className="pl-8 w-full sm:w-[200px]" value={medicalTestSearchTerm} onChange={(e) => setMedicalTestSearchTerm(e.target.value)} /></div>
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewMedicalTestForm} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><FilePlus className="mr-2 h-4 w-4" />Log Medical Record</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
@@ -321,12 +318,11 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
       {viewingMedicalTest && <MedicalTestDetailsDialog record={viewingMedicalTest} segName={getSegName(viewingMedicalTest.segId)} onClose={() => setViewingMedicalTest(null)} />}
-      {!recordView && <Separator/>}
 
       {recordView === "wellness-programs" && (
 <Card id="wellness-programs">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div><CardTitle className="flex items-center gap-2"><Users2Icon className="h-6 w-6 text-purple-500"/>Employee Wellness Programs</CardTitle><CardDescription>Manage and track wellness initiatives.</CardDescription></div>
+            <CardTitle className="flex items-center gap-2"><Users2Icon className="h-6 w-6 text-purple-500"/>Employee Wellness Programs</CardTitle>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search wellness programs" type="search" className="pl-8 w-full sm:w-[200px]" value={wellnessProgramSearchTerm} onChange={(e) => setWellnessProgramSearchTerm(e.target.value)} /></div>
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewWellnessProgramForm} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><Award className="mr-2 h-4 w-4" />Add Program</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>

@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -59,7 +61,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
   const router = useRouter(); 
-  
+
   const [viewingPlan, setViewingPlan] = useState<EmergencyPlan | null>(null);
   const [viewingResource, setViewingResource] = useState<EmergencyResource | null>(null);
   const [viewingDrill, setViewingDrill] = useState<MockDrill | null>(null);
@@ -68,7 +70,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   const disabledTooltipContent = "You do not have permission to perform this action.";
 
   // Fetch Plans
-  const { data: plans = [], isLoading: isLoadingPlans, error: plansError } = useQuery<EmergencyPlan[]>({
+  const { data: plans = [], isLoading: isLoadingPlans, error: plansError, refetch: reloadPlans } = useQuery<EmergencyPlan[]>({
     queryKey: [PLANS_COLLECTION, user?.uid],
     queryFn: async () => {
       if (!user?.uid) return [];
@@ -87,7 +89,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   });
 
   // Fetch Resources
-  const { data: resources = [], isLoading: isLoadingResources, error: resourcesError } = useQuery<EmergencyResource[]>({
+  const { data: resources = [], isLoading: isLoadingResources, error: resourcesError, refetch: reloadResources } = useQuery<EmergencyResource[]>({
     queryKey: [RESOURCES_COLLECTION, user?.uid],
     queryFn: async () => {
       if (!user?.uid) return [];
@@ -106,7 +108,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   });
 
   // Fetch Drills
-  const { data: drills = [], isLoading: isLoadingDrills, error: drillsError } = useQuery<MockDrill[]>({
+  const { data: drills = [], isLoading: isLoadingDrills, error: drillsError, refetch: reloadDrills } = useQuery<MockDrill[]>({
     queryKey: [DRILLS_COLLECTION, user?.uid],
     queryFn: async () => {
       if (!user?.uid) return [];
@@ -157,12 +159,12 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     onSuccess: () => { queryClient.invalidateQueries({queryKey: [DRILLS_COLLECTION, user?.uid]}); toast({title: "Drill Deleted"});},
     onError: (e: Error) => toast({title: "Error Deleting Drill", description: "An unexpected error occurred. Please try again.", variant: "destructive"}),
   });
-  
+
   // Navigation handlers for Add/Edit
   const handleOpenNewPlanForm = () => router.push('/emergency-preparedness/plans/new');
   const handleEditPlan = (plan: EmergencyPlan) => router.push(`/emergency-preparedness/plans/edit/${plan.id}`);
   const handleDeletePlan = (planId: string) => deletePlanMutation.mutate(planId);
-  
+
   const handleOpenNewResourceForm = () => router.push('/emergency-preparedness/resources/new');
   const handleEditResource = (resource: EmergencyResource) => router.push(`/emergency-preparedness/resources/edit/${resource.id}`);
   const handleDeleteResource = (resourceId: string) => deleteResourceMutation.mutate(resourceId);
@@ -191,7 +193,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
   const getDrillStatusColor = (status: MockDrill['status']) => ({Planned:'text-blue-500',Completed:'text-green-600',Cancelled:'text-red-500'}[status]||'text-muted-foreground');
   const getResourceStatusColor = (status: EmergencyResource['status']) => ({Operational:'text-green-600','Requires Maintenance':'text-yellow-600','Requires Refill':'text-yellow-600','Expired':'text-yellow-600','Out of Service':'text-red-600'}[status]||'text-muted-foreground');
   const pendingDrillActions = useMemo(() => drills.reduce((acc, drill) => acc + (drill.actionItems?.filter(item => item.status === 'Open' || item.status === 'In Progress').length || 0), 0), [drills]);
-  
+
   const isLoading = (!recordView || recordView === "plans") && isLoadingPlans
     || (!recordView || recordView === "resources") && isLoadingResources
     || (!recordView || recordView === "drills") && isLoadingDrills;
@@ -199,11 +201,11 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     || ((!recordView || recordView === "resources") && resourcesError)
     || ((!recordView || recordView === "drills") && drillsError);
 
-  if (isLoading) {
+  if (recordView && isLoading) {
     return (<div className="flex justify-center items-center h-screen"><PageLoadingSkeleton /></div>);
   }
-  if (anyError) {
-    return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
+  if (recordView && anyError) {
+    return <div className="space-y-4"><PageHeading>Emergency Preparedness</PageHeading><p role="alert">Could not load this list.</p><Button variant="outline" onClick={() => void (recordView === "plans" ? reloadPlans() : recordView === "resources" ? reloadResources() : reloadDrills())}>Retry</Button><Button asChild variant="outline"><Link href="/emergency-preparedness">Back to Emergency Preparedness</Link></Button></div>;
   }
 
   return (
@@ -211,38 +213,31 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     <div className="space-y-8">
       {recordView && <Button asChild variant="outline"><Link href="/emergency-preparedness">Back to Emergency Preparedness</Link></Button>}
       <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <Siren className="h-8 w-8"/> {recordView ? ({"plans": "Emergency Plans", "resources": "Resource Inventory", "drills": "Mock Drill Logbook"} as const)[recordView] : "Emergency Preparedness"}
-        </h1>
+        <PageHeading className="font-headline flex items-center gap-2">
+          {recordView ? ({"plans": "Emergency Plans", "resources": "Resource Inventory", "drills": "Mock Drill Logbook"} as const)[recordView] : "Emergency Preparedness"}
+        </PageHeading>
       </div>
 
-       {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>Quick Access</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/emergency-preparedness/plans">Emergency Plans</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/emergency-preparedness/resources">Resource Inventory</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/emergency-preparedness/drills">Mock Drill Logbook</Link>
-          </Button>
-        </CardContent>
-      </Card>
-      )}
-      
-      {!recordView && <Separator />}
+      {!recordView && <div className="grid min-w-0 gap-6 md:grid-cols-3">
+        {[
+          { title: "Emergency Plans", description: "Response procedures and plan review dates.", href: "/emergency-preparedness/plans", count: plans.length, loading: isLoadingPlans, error: plansError, retry: reloadPlans, action: "Open plans" },
+          { title: "Resource Inventory", description: "Emergency equipment, stock and inspection dates.", href: "/emergency-preparedness/resources", count: resources.length, loading: isLoadingResources, error: resourcesError, retry: reloadResources, action: "Open resources" },
+          { title: "Mock Drill Logbook", description: "Scheduled drills, completed exercises and follow-up actions.", href: "/emergency-preparedness/drills", count: drills.length, loading: isLoadingDrills, error: drillsError, retry: reloadDrills, action: "Open drills" },
+        ].map(section => <Card key={section.href} className="flex flex-col">
+          <CardHeader><CardTitle>{section.title}</CardTitle><CardDescription>{section.description}</CardDescription></CardHeader>
+          <CardContent className="flex flex-1 flex-col gap-4">
+            {section.loading ? <p role="status" className="text-muted-foreground">Loading summary.</p> : section.error ? <div className="space-y-2"><p role="alert">Summary unavailable.</p><Button variant="outline" onClick={() => void section.retry()}>Retry summary</Button></div> : <p className="text-muted-foreground"><strong className="text-2xl font-semibold text-foreground">{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>}
+            <Button asChild variant="outline" className="mt-auto w-full"><Link href={section.href}>{section.action}</Link></Button>
+          </CardContent>
+        </Card>)}
+      </div>}
 
       {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
-      
+
       {recordView === "plans" && (
 <Card id="emergency-plans">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><CardTitle>Emergency Plans</CardTitle><CardDescription>Manage emergency plans. Monitor review dates.</CardDescription></div>
+          <CardTitle>Emergency Plans</CardTitle>
           <Tooltip>
             <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -261,11 +256,10 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       )}
       {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} className="bg-primary hover:bg-primary/90"><Edit2 className="mr-2 h-4 w-4"/>Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
 
-      {!recordView && <Separator className="my-8"/>}
       {recordView === "resources" && (
 <Card id="resource-inventory">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div><CardTitle>Resource Inventory</CardTitle><CardDescription>Track emergency equipment and check dates.</CardDescription></div>
+          <CardTitle>Resource Inventory</CardTitle>
           <Tooltip>
             <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -284,13 +278,12 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       )}
       {viewingResource && <EmergencyResourceDetailsDialog resource={viewingResource} onClose={() => setViewingResource(null)} />}
 
-      {!recordView && <Separator className="my-8"/>}
       {recordView === "drills" && (
 <Card id="drill-logbook">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle>Mock Drill Logbook</CardTitle>
-                <CardDescription>Schedule, log, and review mock drills.</CardDescription>
+
             </div>
             <Tooltip>
                 <TooltipTrigger asChild>
@@ -311,7 +304,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
       </Card>
       )}
       {viewingDrill && <MockDrillDetailsDialog drill={viewingDrill} planName={viewingDrill.linkedPlanId ? plans.find(p=>p.id === viewingDrill.linkedPlanId)?.planName : undefined} onClose={() => setViewingDrill(null)} />}
-      
+
     </div>
     </TooltipProvider>
   );

@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
@@ -84,13 +86,13 @@ export default function NewRiskRegisterEntryPage() {
 
   return (
     <div className="space-y-6">
-        <div className="flex items-center gap-4">
+        <div className="flex min-w-0 flex-wrap items-center gap-3">
             <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Risk Management">
                 <ArrowLeft className="h-4 w-4" />
             </Button>
-            <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-                 <BookOpen className="h-6 w-6 text-green-600" /> Add New Risk to Register
-            </h1>
+            <PageHeading className="flex items-center gap-2">
+                 Add New Risk to Register
+            </PageHeading>
         </div>
       <Card className="shadow-card">
         <CardHeader>

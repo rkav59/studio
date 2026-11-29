@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -80,9 +82,9 @@ export default function NewIncidentPage() {
         <Button variant="outline" size="icon" onClick={handleCancel} aria-label="Back to Risk Management">
           <ArrowLeft className="h-4 w-4" />
         </Button>
-        <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <Megaphone className="h-6 w-6 text-orange-500" /> Log New Incident / Event
-        </h1>
+        <PageHeading className="flex items-center gap-2">
+          Log New Incident / Event
+        </PageHeading>
       </div>
       {receipt ? <section className="space-y-4 rounded-xl border bg-card p-5 [overflow-wrap:anywhere]"><h2 className="text-xl font-semibold">{receipt.pending?"Saved on this device":"Synced report"}</h2><p>Report ID: {receipt.id}</p><p>{receipt.location} · {new Date(receipt.time).toLocaleString()}</p><p>{receipt.description}</p><p role="status">{receipt.pending?"Awaiting server sync. Keep this browser’s data until upload is confirmed.":"Saved on the server."}</p><div className="flex flex-wrap gap-2">{!receipt.pending && <Button asChild><Link href={"/records/incidents/"+receipt.id}>View report</Link></Button>}<Button variant="outline" onClick={()=>setReceipt(null)}>Log another report</Button></div></section> : <IncidentForm onSave={handleSaveIncident} onCancel={handleCancel} isSubmitting={isSubmitting} />}
     </div>

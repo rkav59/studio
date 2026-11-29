@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
 
 import { useDeferredValue, useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -90,7 +92,7 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
     <div className="min-w-0 space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">SHE notifications</h1>
+          <PageHeading className="">SHE notifications</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">Share safety, health and environmental updates within your organisation.</p>
         </div>
         {canPublish && <Button ref={composeButton} className={touchButton} aria-expanded={composing} disabled={composing} onClick={() => {
@@ -196,3 +198,4 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
     </div>
   );
 }
+

@@ -1,5 +1,7 @@
-
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+
+
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSupabase } from "@/lib/supabase/client";
 
@@ -64,7 +66,7 @@ export default function UserManagementPage() {
         },
         enabled: !!userProfile?.organizationId && canAccessManagement,
     });
-    
+
     const updateUserRoleMutation = useMutation({
         mutationFn: async ({ userId, role }: { userId: string; role: UserRole }) => {
             if (!canManageUsers) throw new Error("Permission denied.");
@@ -81,7 +83,7 @@ export default function UserManagementPage() {
             toast({ title: "Error Updating Role", description: error.message, variant: "destructive" });
         }
     });
-    
+
     const removeUserMutation = useMutation({
         mutationFn: async (userIdToRemove: string) => {
             if (!canManageUsers) throw new Error("Permission denied.");
@@ -110,7 +112,7 @@ export default function UserManagementPage() {
             u.email.toLowerCase().includes(searchTerm.toLowerCase())
         );
     }, [organizationUsers, searchTerm]);
-    
+
     const handleSendInvite = async () => {
         if (!canManageUsers) return;
         if (!inviteEmail || !inviteRole) {
@@ -157,17 +159,17 @@ export default function UserManagementPage() {
             </div>
         );
     }
-    
+
     return (
         <TooltipProvider>
         <div className="space-y-6">
             <div className="space-y-2">
-                <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2"><Users className="h-8 w-8"/> User Management</h1>
+                <PageHeading className="font-headline flex items-center gap-2">User Management</PageHeading>
             </div>
             <Alert><Mail className="h-4 w-4" /><AlertTitle>Organisation invitations</AlertTitle><AlertDescription>Invited colleagues join using a verified email address. Invitations expire after seven days.</AlertDescription></Alert>
             <Card>
                 <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <div><CardTitle>Organization Users</CardTitle><CardDescription>Manage users in your organization.</CardDescription></div>
+                    <CardTitle>Organization Users</CardTitle>
                      <div className="flex w-full md:w-auto items-center gap-2">
                         <div className="relative flex-grow"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search users by name or email" className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
                         <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
@@ -259,3 +261,4 @@ export default function UserManagementPage() {
         </TooltipProvider>
     );
 }
+
