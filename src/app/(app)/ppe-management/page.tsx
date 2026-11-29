@@ -405,7 +405,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       {!recordView && <Card id="inspection-schedule">
         <CardHeader>
           <CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Inspection Schedule & Reminders</CardTitle>
-          <CardDescription>A list of all planned inspections, highlighting those that are due soon or overdue.</CardDescription>
+
         </CardHeader>
         <CardContent>
           {allScheduledInspections.length === 0 ? (

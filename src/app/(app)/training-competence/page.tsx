@@ -507,7 +507,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
         <CardHeader className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2"><Briefcase className="h-6 w-6 text-indigo-600"/>Job Role Training Matrix</CardTitle>
-            <CardDescription>Define standard training requirements for different job roles (Training Needs Analysis).</CardDescription>
+
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search training job roles" type="search" className="pl-8 w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} /></div>

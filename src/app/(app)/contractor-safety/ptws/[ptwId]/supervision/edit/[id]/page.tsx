@@ -25,7 +25,7 @@ export default function EditPtwSupervisionPage() {
   const { toast } = useToast();
   const { user } = useAuth();
   const queryClient = useQueryClient();
-  
+
   const ptwId = params.ptwId as string;
   const supervisionId = params.id as string;
 
@@ -124,7 +124,6 @@ export default function EditPtwSupervisionPage() {
             <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2"><Search className="h-6 w-6 text-blue-500" /> Edit Supervision for PTW: {ptw.ptwNumber}</h1>
         </div>
       <Card className="shadow-card">
-         <CardHeader><CardDescription>Modify the details for this on-site supervision record.</CardDescription></CardHeader>
         <PtwSupervisionForm 
             ptwNumber={ptw.ptwNumber}
             initialData={recordToEdit}
@@ -137,4 +136,3 @@ export default function EditPtwSupervisionPage() {
   );
 }
 
-    

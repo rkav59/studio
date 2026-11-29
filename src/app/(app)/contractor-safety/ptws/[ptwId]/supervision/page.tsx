@@ -171,7 +171,7 @@ export default function PtwSupervisionListPage() {
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle>Supervision Log</CardTitle>
-            <CardDescription>Manage on-site supervision and performance for this Permit to Work.</CardDescription>
+
           </div>
           <Button onClick={handleAddNewSupervision} className="bg-primary hover:bg-primary/90 text-primary-foreground">
             <PlusCircle className="mr-2 h-4 w-4" /> Add New Supervision Record
@@ -228,4 +228,4 @@ export default function PtwSupervisionListPage() {
   );
 }
 
-    
+

@@ -36,7 +36,7 @@ export default function AiRecommendationsPage() {
       <Card className="shadow-card">
         <CardHeader>
           <CardTitle>Generate safety recommendations</CardTitle>
-          <CardDescription>Provide incident and inspection summaries for contextual, actionable suggestions.</CardDescription>
+
         </CardHeader>
         <CardContent>
           <RecommendationGenerator />

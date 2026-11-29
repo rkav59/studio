@@ -98,7 +98,6 @@ export default function NewPtwSupervisionPage() {
             <h1 className="text-2xl font-semibold tracking-tight flex items-center gap-2"><Search className="h-6 w-6 text-blue-500" /> New Supervision for PTW: {ptw.ptwNumber}</h1>
         </div>
       <Card className="shadow-card">
-        <CardHeader><CardDescription>Fill in the details for the on-site supervision record.</CardDescription></CardHeader>
         <PtwSupervisionForm 
           ptwNumber={ptw.ptwNumber}
           onSave={handleSave} 
@@ -110,4 +109,3 @@ export default function NewPtwSupervisionPage() {
   );
 }
 
-    
