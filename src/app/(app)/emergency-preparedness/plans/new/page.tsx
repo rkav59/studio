@@ -36,7 +36,7 @@ export default function NewEmergencyPlanPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PLANS_COLLECTION, user?.uid] });
       toast({ title: "Emergency Plan Created", description: "The new emergency plan has been successfully added." });
-      router.push('/emergency-preparedness');
+      router.push('/emergency-preparedness/plans');
     },
     onError: (e: Error) => toast({ title: "Error Creating Plan", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -46,7 +46,7 @@ export default function NewEmergencyPlanPage() {
   };
 
   const handleCancel = () => {
-    router.push('/emergency-preparedness');
+    router.push('/emergency-preparedness/plans');
   };
 
   return (

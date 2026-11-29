@@ -36,7 +36,7 @@ export default function NewEmergencyResourcePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [RESOURCES_COLLECTION, user?.uid] });
       toast({ title: "Emergency Resource Added", description: "The new resource has been successfully added to inventory." });
-      router.push('/emergency-preparedness');
+      router.push('/emergency-preparedness/resources');
     },
     onError: (e: Error) => toast({ title: "Error Adding Resource", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -46,7 +46,7 @@ export default function NewEmergencyResourcePage() {
   };
 
   const handleCancel = () => {
-    router.push('/emergency-preparedness');
+    router.push('/emergency-preparedness/resources');
   };
 
   return (

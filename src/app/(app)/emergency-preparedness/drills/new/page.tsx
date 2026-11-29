@@ -53,7 +53,7 @@ export default function NewMockDrillPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [DRILLS_COLLECTION, user?.uid] });
       toast({ title: "Mock Drill Scheduled/Logged", description: "The new mock drill has been successfully added." });
-      router.push('/emergency-preparedness');
+      router.push('/emergency-preparedness/drills');
     },
     onError: (e: Error) => toast({ title: "Error Logging Drill", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -63,7 +63,7 @@ export default function NewMockDrillPage() {
   };
 
   const handleCancel = () => {
-    router.push('/emergency-preparedness');
+    router.push('/emergency-preparedness/drills');
   };
 
   if (isLoadingPlans) {

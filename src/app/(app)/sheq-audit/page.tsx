@@ -56,7 +56,7 @@ const getDefaultObservationEntry = (): AuditObservationEntry => ({
 });
 
 
-export default function SheqAuditPage() {
+export default function SheqAuditPage({ recordView }: { recordView?: "program" | "completed" | "archived" }) {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
@@ -519,7 +519,7 @@ export default function SheqAuditPage() {
   };
 
 
-  if (isLoadingAudits || isLoadingUserTemplates) {
+  if (isLoadingAudits || ((!recordView || recordView === "program") && isLoadingUserTemplates)) {
     return (
       <div className="flex justify-center items-center h-screen">
         <PageLoadingSkeleton />
@@ -528,18 +528,19 @@ export default function SheqAuditPage() {
     );
   }
 
-  if (auditsError || userTemplatesError) {
+  if (auditsError || ((!recordView || recordView === "program") && userTemplatesError)) {
     return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
   }
 
   return (
     <div className="space-y-6">
+      {recordView && <Button asChild variant="outline"><Link href="/sheq-audit">Back to SHEQ Audits</Link></Button>}
       {!currentAudit ? (
         <>
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-                  <FileCheck2 className="h-8 w-8"/> SHEQ Audits
+                  <FileCheck2 className="h-8 w-8"/> {recordView ? ({"program": "Audit Program", "completed": "Completed Audits", "archived": "Archived Audits"} as const)[recordView] : "SHEQ Audits"}
               </h1>
               <Button onClick={handleGenerateAiInsights} disabled={isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
                   <Sparkles className="mr-2 h-4 w-4" />
@@ -548,26 +549,28 @@ export default function SheqAuditPage() {
             </div>
           </div>
 
-           <Card>
+           {!recordView && (
+<Card>
             <CardHeader>
               <CardTitle>Quick Access</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
               <Button asChild variant="outline" size="sm">
-                <Link href="#audit-program">Audit Program</Link>
+                <Link href="/sheq-audit/program">Audit Program</Link>
               </Button>
               <Button asChild variant="outline" size="sm">
-                <Link href="#completed-audits">Completed Audits</Link>
+                <Link href="/sheq-audit/completed">Completed Audits</Link>
               </Button>
               <Button asChild variant="outline" size="sm">
-                <Link href="#archived-audits">Archived Audits</Link>
+                <Link href="/sheq-audit/archived">Archived Audits</Link>
               </Button>
             </CardContent>
           </Card>
+      )}
 
           <Separator />
           
-          <div id="audit-program">
+          {recordView === "program" && <div id="audit-program">
             <AuditScheduler
               scheduledAudits={audits.filter(a => a.status === 'Planned' || a.status === 'In Progress')}
               allChecklistTemplates={allChecklistTemplatesForScheduler} 
@@ -576,10 +579,11 @@ export default function SheqAuditPage() {
               canSchedule={!!canScheduleAndManage}
               canExecute={!!canExecute}
             />
-          </div>
+          </div>}
           
           
-            <Card id="completed-audits" className="shadow-card mt-6">
+            {recordView === "completed" && (
+<Card id="completed-audits" className="shadow-card mt-6">
               <CardHeader>
                 <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
@@ -617,10 +621,10 @@ export default function SheqAuditPage() {
               </CardHeader>
               <CardContent>
                 {filteredActiveCompletedAudits.length === 0 ? (
-                    <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="#audit-program">Schedule an audit</Link></Button>}</div>             ) : (
+                    <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="/sheq-audit/program">Schedule an audit</Link></Button>}</div>             ) : (
                 <ul className="space-y-3">
                   {filteredActiveCompletedAudits.map(audit => (
-                    <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-secondary/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+                    <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                         <p className="text-sm text-muted-foreground">Scope: {audit.scope}</p>
@@ -644,8 +648,10 @@ export default function SheqAuditPage() {
                 )}
               </CardContent>
             </Card>
+      )}
 
-            <Accordion type="single" collapsible className="w-full" id="archived-audits">
+            {recordView === "archived" && (
+<Accordion type="single" collapsible defaultValue={recordView === "archived" ? "archived-audits" : undefined} className="w-full" id="archived-audits">
               <AccordionItem value="archived-audits">
                 <Card className="shadow-card mt-6">
                   <AccordionTrigger className="p-6 w-full">
@@ -665,12 +671,12 @@ export default function SheqAuditPage() {
                         </div>
 
                         {filteredArchivedAudits.length === 0 ? (
-                            <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="#audit-program">Open audit programme</Link></Button>}</div>
+                            <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="/sheq-audit/program">Open audit programme</Link></Button>}</div>
                         ) : (
                           <ScrollArea className="max-h-[60vh]">
                             <ul className="space-y-3 pr-4">
                               {filteredArchivedAudits.map(audit => (
-                                <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-muted/50 p-3 sm:flex-row sm:items-center sm:justify-between">
+                                <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                     <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                                     <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>
@@ -691,6 +697,7 @@ export default function SheqAuditPage() {
                 </Card>
               </AccordionItem>
             </Accordion>
+      )}
         </>
       ) : (
         <Card className="shadow-card">
@@ -875,3 +882,4 @@ export default function SheqAuditPage() {
     </div>
   );
 }
+

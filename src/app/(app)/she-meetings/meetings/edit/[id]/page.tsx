@@ -85,7 +85,7 @@ export default function EditSheMeetingPage() {
       queryClient.invalidateQueries({ queryKey: [MEETINGS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [MEETINGS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Meeting Updated", description: `SHE Meeting "${variables.title}" has been updated.` });
-      router.push('/she-meetings');
+      router.push('/she-meetings/meetings');
     },
     onError: (e: Error) => toast({ title: "Error Updating Meeting", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -100,7 +100,7 @@ export default function EditSheMeetingPage() {
   };
 
   const handleCancel = () => {
-    router.push('/she-meetings');
+    router.push('/she-meetings/meetings');
   };
 
   if (isLoadingPrograms || isLoadingMeeting) {

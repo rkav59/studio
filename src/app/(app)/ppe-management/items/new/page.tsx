@@ -35,7 +35,7 @@ export default function NewPpeItemPage() {
         title: "PPE Item Added", 
         description: `"${variables.name}" has been successfully added to inventory.` 
       });
-      router.push('/ppe-management');
+      router.push('/ppe-management/items');
     },
     onError: (error: Error) => {
       toast({ 
@@ -63,7 +63,7 @@ export default function NewPpeItemPage() {
   };
 
   const handleCancel = () => {
-    router.push('/ppe-management');
+    router.push('/ppe-management/items');
   };
 
   return (
@@ -76,3 +76,4 @@ export default function NewPpeItemPage() {
     </div>
   );
 }
+

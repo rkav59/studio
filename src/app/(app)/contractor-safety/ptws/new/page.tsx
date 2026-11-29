@@ -53,7 +53,7 @@ export default function NewPtwPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PTWS_COLLECTION, user?.uid] });
       toast({ title: "Permit Created", description: "The new Permit to Work has been successfully created." });
-      router.push('/contractor-safety');
+      router.push('/contractor-safety/ptws');
     },
     onError: (e: Error) => toast({ title: "Error Creating PTW", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -63,7 +63,7 @@ export default function NewPtwPage() {
   };
 
   const handleCancel = () => {
-    router.push('/contractor-safety');
+    router.push('/contractor-safety/ptws');
   };
   
   if (isLoadingContractors) {
@@ -128,3 +128,4 @@ export default function NewPtwPage() {
     </div>
   );
 }
+

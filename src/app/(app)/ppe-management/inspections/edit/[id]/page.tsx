@@ -100,7 +100,7 @@ export default function EditPpeInspectionPage() {
         title: "PPE Inspection Updated", 
         description: `Inspection record for PPE Item ID ${variables.ppeItemId} has been successfully updated.` 
       });
-      router.push('/ppe-management');
+      router.push('/ppe-management/inspections');
     },
     onError: (error: Error) => {
       toast({ 
@@ -117,7 +117,7 @@ export default function EditPpeInspectionPage() {
   };
 
   const handleCancel = () => {
-    router.push('/ppe-management');
+    router.push('/ppe-management/inspections');
   };
 
   const isLoading = isLoadingPpeItems || isLoadingInspection;
@@ -152,7 +152,7 @@ export default function EditPpeInspectionPage() {
           </CardHeader>
           <CardContent>
             <p>The PPE inspection record or related data could not be found.</p>
-            <Button onClick={() => router.push('/ppe-management')} className="mt-4">
+            <Button onClick={() => router.push('/ppe-management/inspections')} className="mt-4">
               Back to PPE Management
             </Button>
           </CardContent>

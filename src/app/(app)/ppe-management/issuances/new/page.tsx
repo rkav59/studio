@@ -76,7 +76,7 @@ export default function NewPpeIssuancePage() {
         title: "PPE Issuance Logged", 
         description: `The new issuance has been successfully logged.` 
       });
-      router.push('/ppe-management');
+      router.push('/ppe-management/issuances');
     },
     onError: (error: Error) => {
       toast({ 
@@ -92,7 +92,7 @@ export default function NewPpeIssuancePage() {
   };
 
   const handleCancel = () => {
-    router.push('/ppe-management');
+    router.push('/ppe-management/issuances');
   };
   
   const isLoading = isLoadingPpeItems || isLoadingJobRoleMatrix;

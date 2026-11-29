@@ -105,7 +105,7 @@ export default function EditPpeIssuancePage() {
         title: "PPE Issuance Updated", 
         description: `Issuance for ${variables.employeeName} has been successfully updated.` 
       });
-      router.push('/ppe-management');
+      router.push('/ppe-management/issuances');
     },
     onError: (error: Error) => {
       toast({ 
@@ -123,7 +123,7 @@ export default function EditPpeIssuancePage() {
 
 
   const handleCancel = () => {
-    router.push('/ppe-management');
+    router.push('/ppe-management/issuances');
   };
 
   const isLoading = isLoadingPpeItems || isLoadingIssuance || isLoadingJobRoleMatrix;
@@ -144,7 +144,7 @@ export default function EditPpeIssuancePage() {
       <div className="h-full flex items-center justify-center">
         <Card className="w-full max-w-md shadow-card">
           <CardHeader><CardTitle>Record Not Found</CardTitle></CardHeader>
-          <CardContent><p>The PPE issuance record or related data could not be found.</p><Button onClick={() => router.push('/ppe-management')} className="mt-4">Back to PPE Management</Button></CardContent>
+          <CardContent><p>The PPE issuance record or related data could not be found.</p><Button onClick={() => router.push('/ppe-management/issuances')} className="mt-4">Back to PPE Management</Button></CardContent>
         </Card>
       </div>
     );

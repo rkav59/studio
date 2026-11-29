@@ -34,7 +34,7 @@ const MEETINGS_COLLECTION = 'sheMeetings';
 const UPCOMING_MEETING_DAYS_THRESHOLD = 7;
 const ACTION_ITEM_DUE_SOON_DAYS = 3;
 
-export default function SheMeetingsPage() {
+export default function SheMeetingsPage({ recordView }: { recordView?: "programs" | "meetings" }) {
   const router = useRouter();
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
@@ -384,8 +384,10 @@ export default function SheMeetingsPage() {
     return events.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
   }, [programs, meetings]);
 
-  const isLoading = isLoadingPrograms || isLoadingMeetings;
-  const anyError = programsError || meetingsError;
+  const isLoading = (!recordView || recordView === "programs") && isLoadingPrograms
+    || (!recordView || recordView === "meetings") && isLoadingMeetings;
+  const anyError = ((!recordView || recordView === "programs") && programsError)
+    || ((!recordView || recordView === "meetings") && meetingsError);
 
   if (isLoading) {
     return (
@@ -402,29 +404,32 @@ export default function SheMeetingsPage() {
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {recordView && <Button asChild variant="outline"><Link href="/she-meetings">Back to SHE Meetings & Programs</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <CalendarRange className="h-8 w-8"/> SHE Meetings & Programs
+          <CalendarRange className="h-8 w-8"/> {recordView ? ({"programs": "SHE Programs", "meetings": "SHE Meetings"} as const)[recordView] : "SHE Meetings & Programs"}
         </h1>
       </div>
       
-       <Card>
+       {!recordView && (
+<Card>
         <CardHeader>
           <CardTitle>Quick Access</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href="#timeline-section">Timeline</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#she-programs">SHE Programs</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#she-meetings">SHE Meetings</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/programs">SHE Programs</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/meetings">SHE Meetings</Link></Button>
         </CardContent>
       </Card>
+      )}
 
 
-      <Separator/>
+      {!recordView && <Separator/>}
 
       {/* Reminders Section */}
-      <div id="reminders-section" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      {!recordView && <div id="reminders-section" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <CardTitle className="flex items-center gap-2">Upcoming Meetings (Next {UPCOMING_MEETING_DAYS_THRESHOLD} Days)</CardTitle>
@@ -509,11 +514,11 @@ export default function SheMeetingsPage() {
             )}
           </CardContent>
         </Card>
-      </div>
-      <Separator/>
+      </div>}
+      {!recordView && <Separator/>}
 
       {/* Timeline Section */}
-      <Card id="timeline-section">
+      {!recordView && <Card id="timeline-section">
         <CardHeader>
             <CardTitle>Program & Meeting Timeline</CardTitle>
             <CardDescription>A chronological overview of all scheduled programs and meetings.</CardDescription>
@@ -549,13 +554,14 @@ export default function SheMeetingsPage() {
                 </ScrollArea>
             )}
         </CardContent>
-      </Card>
+      </Card>}
 
 
-      <Separator/>
+      {!recordView && <Separator/>}
 
       {/* SHE Programs Section */}
-      <Card id="she-programs">
+      {recordView === "programs" && (
+<Card id="she-programs">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <CardTitle className="flex items-center gap-2">SHE Programs</CardTitle>
@@ -621,12 +627,14 @@ export default function SheMeetingsPage() {
           )}
         </CardContent>
       </Card>
+      )}
       {viewingProgram && <SheProgramDetailsDialog program={viewingProgram} onClose={() => setViewingProgram(null)} />}
 
-      <Separator />
+      {!recordView && <Separator />}
 
       {/* SHE Meetings Section */}
-      <Card id="she-meetings">
+      {recordView === "meetings" && (
+<Card id="she-meetings">
         <CardHeader className="flex flex-col gap-4">
           <div>
             <CardTitle className="flex items-center gap-2">
@@ -716,9 +724,11 @@ export default function SheMeetingsPage() {
           )}
         </CardContent>
       </Card>
+      )}
       {viewingMeeting && <SheMeetingDetailsDialog meeting={viewingMeeting} onClose={() => setViewingMeeting(null)} />}
 
     </div>
     </TooltipProvider>
   );
 }
+

@@ -64,7 +64,7 @@ export default function EditWellnessProgramPage() {
       queryClient.invalidateQueries({ queryKey: [WELLNESS_PROGRAMS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [WELLNESS_PROGRAMS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Wellness Program Updated", description: `Program "${variables.programName}" has been updated.` });
-      router.push('/health-monitoring');
+      router.push('/health-monitoring/wellness-programs');
     },
     onError: (e: Error) => toast({ title: "Error Updating Wellness Program", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -81,7 +81,7 @@ export default function EditWellnessProgramPage() {
   };
 
   const handleCancel = () => {
-    router.push('/health-monitoring');
+    router.push('/health-monitoring/wellness-programs');
   };
 
   if (isLoadingProgram) {

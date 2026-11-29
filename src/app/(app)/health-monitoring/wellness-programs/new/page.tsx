@@ -36,7 +36,7 @@ export default function NewWellnessProgramPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [WELLNESS_PROGRAMS_COLLECTION, user?.uid] });
       toast({ title: "Wellness Program Added", description: "The new Wellness Program has been added." });
-      router.push('/health-monitoring');
+      router.push('/health-monitoring/wellness-programs');
     },
     onError: (e: Error) => toast({ title: "Error Adding Wellness Program", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -46,7 +46,7 @@ export default function NewWellnessProgramPage() {
   };
 
   const handleCancel = () => {
-    router.push('/health-monitoring');
+    router.push('/health-monitoring/wellness-programs');
   };
 
   return (

@@ -130,7 +130,7 @@ export default function EditContractorPage() {
       queryClient.invalidateQueries({ queryKey: [CONTRACTORS_COLLECTION, contractorId, user?.uid] });
       setUploadProgress(new Map());
       toast({ title: "Contractor Updated", description: `Details for ${contractorToEdit?.companyName || 'the contractor'} updated.` });
-      router.push('/contractor-safety');
+      router.push('/contractor-safety/contractors');
     },
     onError: (e: Error) => {
         setUploadProgress(new Map());
@@ -143,7 +143,7 @@ export default function EditContractorPage() {
   };
 
   const handleCancel = () => {
-    router.push('/contractor-safety');
+    router.push('/contractor-safety/contractors');
   };
 
   if (isLoadingContractor) {
@@ -203,3 +203,4 @@ export default function EditContractorPage() {
     </div>
   );
 }
+

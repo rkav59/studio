@@ -50,7 +50,7 @@ export default function EditSegPage() {
       queryClient.invalidateQueries({ queryKey: [SEGS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [SEGS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "SEG Updated", description: `SEG "${variables.name}" has been updated.` });
-      router.push('/health-monitoring');
+      router.push('/health-monitoring/segs');
     },
     onError: (e: Error) => toast({ title: "Error Updating SEG", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -65,7 +65,7 @@ export default function EditSegPage() {
   };
 
   const handleCancel = () => {
-    router.push('/health-monitoring');
+    router.push('/health-monitoring/segs');
   };
 
   if (isLoadingSeg) {

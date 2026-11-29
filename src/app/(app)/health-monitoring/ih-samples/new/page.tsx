@@ -48,7 +48,7 @@ export default function NewIhSamplePage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [IH_SAMPLES_COLLECTION, user?.uid] });
       toast({ title: "IH Sample Logged", description: "The new Industrial Hygiene Sample has been added." });
-      router.push('/health-monitoring');
+      router.push('/health-monitoring/ih-samples');
     },
     onError: (e: Error) => toast({ title: "Error Logging IH Sample", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -58,7 +58,7 @@ export default function NewIhSamplePage() {
   };
 
   const handleCancel = () => {
-    router.push('/health-monitoring');
+    router.push('/health-monitoring/ih-samples');
   };
   
   if (isLoadingSegs) {

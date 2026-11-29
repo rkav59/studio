@@ -64,7 +64,7 @@ export default function EditEmergencyResourcePage() {
       queryClient.invalidateQueries({ queryKey: [RESOURCES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [RESOURCES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Resource Updated", description: `Emergency Resource "${variables.name}" has been updated.` });
-      router.push('/emergency-preparedness');
+      router.push('/emergency-preparedness/resources');
     },
     onError: (e: Error) => toast({ title: "Error Updating Resource", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -79,7 +79,7 @@ export default function EditEmergencyResourcePage() {
   };
 
   const handleCancel = () => {
-    router.push('/emergency-preparedness');
+    router.push('/emergency-preparedness/resources');
   };
 
   if (isLoadingResource) {

@@ -74,7 +74,7 @@ export default function EditIhSamplePage() {
       queryClient.invalidateQueries({ queryKey: [IH_SAMPLES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [IH_SAMPLES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "IH Sample Updated", description: `Sample for "${variables.agent}" has been updated.` });
-      router.push('/health-monitoring');
+      router.push('/health-monitoring/ih-samples');
     },
     onError: (e: Error) => toast({ title: "Error Updating IH Sample", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -90,7 +90,7 @@ export default function EditIhSamplePage() {
   };
 
   const handleCancel = () => {
-    router.push('/health-monitoring');
+    router.push('/health-monitoring/ih-samples');
   };
 
   if (isLoadingSegs || isLoadingSample) {

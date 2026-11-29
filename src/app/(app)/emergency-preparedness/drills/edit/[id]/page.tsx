@@ -84,7 +84,7 @@ export default function EditMockDrillPage() {
       queryClient.invalidateQueries({ queryKey: [DRILLS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [DRILLS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Drill Updated", description: `Mock Drill "${variables.drillName}" has been updated.` });
-      router.push('/emergency-preparedness');
+      router.push('/emergency-preparedness/drills');
     },
     onError: (e: Error) => toast({ title: "Error Updating Drill", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -99,7 +99,7 @@ export default function EditMockDrillPage() {
   };
 
   const handleCancel = () => {
-    router.push('/emergency-preparedness');
+    router.push('/emergency-preparedness/drills');
   };
 
   if (isLoadingPlans || isLoadingDrill) {

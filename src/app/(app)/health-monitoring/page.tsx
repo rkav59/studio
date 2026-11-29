@@ -37,7 +37,7 @@ const MEDICAL_TESTS_COLLECTION = 'medicalTestRecords';
 const WELLNESS_PROGRAMS_COLLECTION = 'wellnessPrograms';
 const CERT_EXPIRY_REMINDER_LEAD_DAYS = 30;
 
-export default function HealthMonitoringPage() {
+export default function HealthMonitoringPage({ recordView }: { recordView?: "segs" | "ih-samples" | "medical-tests" | "wellness-programs" }) {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
@@ -216,8 +216,14 @@ export default function HealthMonitoringPage() {
     }
   };
   
-  const isLoading = isLoadingSegs || isLoadingIhSamples || isLoadingMedicalTests || isLoadingWellnessPrograms;
-  const anyError = segsError || ihSamplesError || medicalTestsError || wellnessProgramsError;
+  const isLoading = (!recordView || recordView === "segs" || recordView === "ih-samples") && isLoadingSegs
+    || (!recordView || recordView === "ih-samples") && isLoadingIhSamples
+    || (!recordView || recordView === "medical-tests") && isLoadingMedicalTests
+    || (!recordView || recordView === "wellness-programs") && isLoadingWellnessPrograms;
+  const anyError = ((!recordView || recordView === "segs" || recordView === "ih-samples") && segsError)
+    || ((!recordView || recordView === "ih-samples") && ihSamplesError)
+    || ((!recordView || recordView === "medical-tests") && medicalTestsError)
+    || ((!recordView || recordView === "wellness-programs") && wellnessProgramsError);
 
   if (isLoading) return (<div className="flex justify-center items-center h-screen"><PageLoadingSkeleton /></div>);
   if (anyError) return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
@@ -225,13 +231,15 @@ export default function HealthMonitoringPage() {
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {recordView && <Button asChild variant="outline"><Link href="/health-monitoring">Back to Health Monitoring</Link></Button>}
       <div className="space-y-2">
         <h1 className="text-3xl font-bold tracking-tight font-headline flex items-center gap-2">
-          <HeartPulse className="h-8 w-8"/> Proactive Health Management
+          <HeartPulse className="h-8 w-8"/> {recordView ? ({"segs": "Similar Exposure Groups", "ih-samples": "Industrial Hygiene Sampling", "medical-tests": "Medical Test Records", "wellness-programs": "Wellness Programs"} as const)[recordView] : "Proactive Health Management"}
         </h1>
       </div>
 
-       <Card>
+       {!recordView && (
+<Card>
         <CardHeader>
           <CardTitle>Quick Access</CardTitle>
         </CardHeader>
@@ -240,33 +248,35 @@ export default function HealthMonitoringPage() {
             <Link href="#certificate-expiries">Certificate Expiries</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#segs">Similar Exposure Groups</Link>
+            <Link href="/health-monitoring/segs">Similar Exposure Groups</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#ih-sampling">IH Sampling</Link>
+            <Link href="/health-monitoring/ih-samples">IH Sampling</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
-            <Link href="#medical-tests">Medical Tests</Link>
+            <Link href="/health-monitoring/medical-tests">Medical Tests</Link>
           </Button>
            <Button asChild variant="outline" size="sm">
-            <Link href="#wellness-programs">Wellness Programs</Link>
+            <Link href="/health-monitoring/wellness-programs">Wellness Programs</Link>
           </Button>
         </CardContent>
       </Card>
+      )}
       
-      <Separator/>
+      {!recordView && <Separator/>}
 
-      <Card id="certificate-expiries">
+      {!recordView && <Card id="certificate-expiries">
         <CardHeader><CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Upcoming/Overdue Certificate Expiries</CardTitle><CardDescription>Medical test certificates requiring attention.</CardDescription></CardHeader>
         <CardContent>{upcomingOrOverdueCerts.length === 0 ? <p className="text-muted-foreground text-center py-4">No certificates currently due or overdue.</p> : (
             <ScrollArea className="max-h-[300px] pr-3"><div className="space-y-3">{upcomingOrOverdueCerts.map(test => { const { textClass } = getCertStatusStyling(test.certificateStatus); return (
               <Card key={`due-cert-${test.id}`} className={`p-3 shadow-sm border-l-4 ${test.certificateStatus === 'Expired' ? 'border-red-500' : 'border-yellow-500'}`}><div className="flex flex-col sm:flex-row justify-between items-start"><div className="mb-1 sm:mb-0"><h4 className="font-semibold text-md">{test.employeeName} - {test.testType}</h4><p className={`text-xs font-semibold ${textClass}`}>Status: {test.certificateStatus}{test.certificateExpiryDate && ` (Expires: ${format(parseISO(test.certificateExpiryDate), "PPP")})`}</p><p className="text-xs text-muted-foreground">Test Date: {format(parseISO(test.testDate), "PPP")}</p></div><Button variant="outline" size="sm" onClick={() => setViewingMedicalTest(test)}>View Record</Button></div></Card>
             )})}</div></ScrollArea>
         )}</CardContent>
-      </Card>
-      <Separator/>
+      </Card>}
+      {!recordView && <Separator/>}
 
-      <Card id="segs">
+      {recordView === "segs" && (
+<Card id="segs">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Similar Exposure Groups (SEGs)</CardTitle>
@@ -279,10 +289,12 @@ export default function HealthMonitoringPage() {
         </CardHeader>
         <CardContent>{filteredSegs.length === 0 ? <p className="text-muted-foreground text-center py-4">{segSearchTerm ? "No matching SEGs found." : "No SEGs defined."}</p> : (<ScrollArea className="max-h-[300px] pr-3"><div className="space-y-3">{filteredSegs.map(seg => (<Card key={seg.id} className="p-3 shadow-card"><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{seg.name}</h4><p className="text-xs text-muted-foreground truncate max-w-md">{seg.description || "No description"}</p></div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingSeg(seg)} aria-label="View exposure group"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditSeg(seg)} disabled={!canManage} aria-label="Edit exposure group"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteSegMutation.isPending && deleteSegMutation.variables === seg.id)} aria-label="Delete exposure group"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete SEG?</AlertDialogTitle><AlertDialogDescription>Delete "{seg.name}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteSeg(seg.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>))}</div></ScrollArea>)}</CardContent>
       </Card>
+      )}
       {viewingSeg && <SegDetailsDialog seg={viewingSeg} onClose={() => setViewingSeg(null)} />}
-      <Separator/>
+      {!recordView && <Separator/>}
 
-      <Card id="ih-sampling">
+      {recordView === "ih-samples" && (
+<Card id="ih-sampling">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div><CardTitle className="flex items-center gap-2"><FlaskConical className="h-6 w-6 text-accent"/>Industrial Hygiene Sampling</CardTitle><CardDescription>Log and track exposure monitoring data.</CardDescription></div>
             <div className="flex items-center gap-2">
@@ -292,10 +304,12 @@ export default function HealthMonitoringPage() {
         </CardHeader>
         <CardContent>{filteredIhSamples.length === 0 ? <p className="text-muted-foreground text-center py-4">{ihSampleSearchTerm ? "No matching samples found." : "No IH samples logged."}</p> : (<ScrollArea className="max-h-[400px] pr-3"><div className="space-y-3">{filteredIhSamples.map(sample => (<Card key={sample.id} className={`p-3 shadow-sm ${sample.oel !== undefined && sample.exposureLevel > sample.oel ? 'border-l-4 border-red-500' : ''}`}><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{sample.agent}{sample.specificAgentName ? ` (${sample.specificAgentName})` : ''} - {format(parseISO(sample.sampleDate), "PPP")}</h4><p className="text-xs text-muted-foreground">Level: {sample.exposureLevel} {sample.units} {sample.oel !== undefined && `(OEL: ${sample.oel} ${sample.oelUnits || sample.units})`} | SEG: {getSegName(sample.segId)}</p>{sample.oel !== undefined && sample.exposureLevel > sample.oel && <p className="text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>EXPOSURE EXCEEDS OEL!</p>}</div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingIhSample(sample)} aria-label="View industrial hygiene sample"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditIhSample(sample)} disabled={!canManage} aria-label="Edit industrial hygiene sample"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteIhSampleMutation.isPending && deleteIhSampleMutation.variables === sample.id)} aria-label="Delete industrial hygiene sample"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete IH Sample?</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteIhSample(sample.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>))}</div></ScrollArea>)}</CardContent>
       </Card>
+      )}
       {viewingIhSample && <IhSampleDetailsDialog sample={viewingIhSample} segName={getSegName(viewingIhSample.segId)} onClose={() => setViewingIhSample(null)} />}
-      <Separator/>
+      {!recordView && <Separator/>}
 
-      <Card id="medical-tests">
+      {recordView === "medical-tests" && (
+<Card id="medical-tests">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div><CardTitle className="flex items-center gap-2"><ClipboardPlus className="h-6 w-6 text-blue-500"/>Medical Test & Screening Records</CardTitle><CardDescription>Track employee medical tests and certificate expiries.</CardDescription></div>
             <div className="flex items-center gap-2">
@@ -305,10 +319,12 @@ export default function HealthMonitoringPage() {
         </CardHeader>
         <CardContent>{filteredMedicalTests.length === 0 ? <p className="text-muted-foreground text-center py-4">{medicalTestSearchTerm ? "No matching records found." : "No medical records logged."}</p> : (<ScrollArea className="max-h-[400px] pr-3"><div className="space-y-3">{filteredMedicalTests.map(test => { const { textClass, bgClass } = getCertStatusStyling(test.certificateStatus); return (<Card key={test.id} className={`p-3 shadow-sm ${test.certificateStatus === 'Expired' ? 'border-l-4 border-red-500' : test.certificateStatus === 'Expiring Soon' ? 'border-l-4 border-yellow-500' : '' }`}><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{test.employeeName} - {test.testType}{test.specificTestName ? ` (${test.specificTestName})` : ''}</h4><p className="text-xs text-muted-foreground">Date: {format(parseISO(test.testDate), "PPP")} | Fit: {test.isFitForWork === undefined ? 'N/A' : test.isFitForWork ? 'Yes' : 'No'}</p>{test.certificateExpiryDate && (<p className={`text-xs flex items-center gap-1 ${textClass}`}><ClockIcon className="h-3 w-3"/>Cert. Expiry: {format(parseISO(test.certificateExpiryDate), "PPP")} {test.certificateStatus && test.certificateStatus !== 'N/A' && <span className={`px-1.5 py-0.5 rounded-full text-xs ${bgClass}`}>{test.certificateStatus}</span>}</p>)}{test.followUpRequired && <p className="text-xs text-yellow-600 font-semibold flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>Follow-up Required</p>}</div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingMedicalTest(test)} aria-label="View medical test"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditMedicalTest(test)} disabled={!canManage} aria-label="Edit medical test"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteMedicalTestMutation.isPending && deleteMedicalTestMutation.variables === test.id)} aria-label="Delete medical test"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Medical Test Record?</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteMedicalTest(test.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>)})}</div></ScrollArea>)}</CardContent>
       </Card>
+      )}
       {viewingMedicalTest && <MedicalTestDetailsDialog record={viewingMedicalTest} segName={getSegName(viewingMedicalTest.segId)} onClose={() => setViewingMedicalTest(null)} />}
-      <Separator/>
+      {!recordView && <Separator/>}
 
-      <Card id="wellness-programs">
+      {recordView === "wellness-programs" && (
+<Card id="wellness-programs">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div><CardTitle className="flex items-center gap-2"><Users2Icon className="h-6 w-6 text-purple-500"/>Employee Wellness Programs</CardTitle><CardDescription>Manage and track wellness initiatives.</CardDescription></div>
             <div className="flex items-center gap-2">
@@ -318,8 +334,10 @@ export default function HealthMonitoringPage() {
         </CardHeader>
         <CardContent>{filteredWellnessPrograms.length === 0 ? <p className="text-muted-foreground text-center py-4">{wellnessProgramSearchTerm ? "No matching programs found." : "No wellness programs defined."}</p> : (<ScrollArea className="max-h-[300px] pr-3"><div className="space-y-3">{filteredWellnessPrograms.map(program => (<Card key={program.id} className="p-3 shadow-card"><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{program.programName}</h4><p className="text-xs text-muted-foreground">Status: {program.status} | Start: {format(parseISO(program.startDate), "PPP")}</p></div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingWellnessProgram(program)} aria-label="View wellness program"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditWellnessProgram(program)} disabled={!canManage} aria-label="Edit wellness program"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteWellnessProgramMutation.isPending && deleteWellnessProgramMutation.variables === program.id)} aria-label="Delete wellness program"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Wellness Program?</AlertDialogTitle><AlertDialogDescription>Delete "{program.programName}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteWellnessProgram(program.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>))}</div></ScrollArea>)}</CardContent>
       </Card>
+      )}
       {viewingWellnessProgram && <WellnessProgramDetailsDialog program={viewingWellnessProgram} onClose={() => setViewingWellnessProgram(null)} />}
     </div>
     </TooltipProvider>
   );
 }
+

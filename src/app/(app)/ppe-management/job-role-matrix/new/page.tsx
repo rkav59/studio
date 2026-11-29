@@ -66,7 +66,7 @@ export default function NewJobRoleMatrixPage() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [PPE_JOB_ROLE_MATRIX_COLLECTION, user?.uid] });
       toast({ title: "Job Role PPE Defined", description: "The new job role requirements have been saved." });
-      router.push('/ppe-management');
+      router.push('/ppe-management/job-role-matrix');
     },
     onError: (e: Error) => toast({ title: "Error Defining Job Role PPE", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -76,7 +76,7 @@ export default function NewJobRoleMatrixPage() {
   };
 
   const handleCancel = () => {
-    router.push('/ppe-management');
+    router.push('/ppe-management/job-role-matrix');
   };
 
   const isLoading = isLoadingPpeItems || isLoadingRiskAssessments;
@@ -129,3 +129,4 @@ export default function NewJobRoleMatrixPage() {
     </div>
   );
 }
+

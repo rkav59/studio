@@ -64,7 +64,7 @@ export default function EditPpeItemPage() {
         title: "PPE Item Updated", 
         description: `"${variables.name}" has been successfully updated.` 
       });
-      router.push('/ppe-management');
+      router.push('/ppe-management/items');
     },
     onError: (error: Error) => {
       toast({ 
@@ -94,7 +94,7 @@ export default function EditPpeItemPage() {
   };
 
   const handleCancel = () => {
-    router.push('/ppe-management');
+    router.push('/ppe-management/items');
   };
 
   if (isLoading) {
@@ -113,7 +113,7 @@ export default function EditPpeItemPage() {
       <div className="h-full flex items-center justify-center">
         <Card className="w-full max-w-md shadow-card">
           <CardHeader><CardTitle>PPE Item Not Found</CardTitle></CardHeader>
-          <CardContent><p>The PPE item could not be found or you don't have permission to edit it.</p><Button onClick={() => router.push('/ppe-management')} className="mt-4">Back to PPE Management</Button></CardContent>
+          <CardContent><p>The PPE item could not be found or you don't have permission to edit it.</p><Button onClick={() => router.push('/ppe-management/items')} className="mt-4">Back to PPE Management</Button></CardContent>
         </Card>
       </div>
     );
@@ -137,3 +137,4 @@ export default function EditPpeItemPage() {
     </div>
   );
 }
+
