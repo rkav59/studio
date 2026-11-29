@@ -65,17 +65,17 @@ export function PreferencesForm({ initial, section }: { initial: WorkspacePrefer
       <Stack spacing={3}>
         {(!section || section === "workspace") && <Section id="workspace" title="My workspace" description="Choose where you start and keep your most-used pages close.">
           <TextField select fullWidth label="Default landing page" value={draft.landingPage} onChange={e => patch({ landingPage: e.target.value })} sx={{ mb: 2 }}>{workspacePages.map(([path, label]) => <MenuItem key={path} value={path}>{label}</MenuItem>)}</TextField>
-          <Typography component="h3" fontWeight={700} fontSize={14}>Quick Access pages (up to six)</Typography>
+          <Typography component="h3" fontWeight={700} fontSize={9.1}>Quick Access pages (up to six)</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, mt: 1 }}>{workspacePages.map(([path, label]) => <FormControlLabel key={path} sx={{ minWidth: 0, "& .MuiFormControlLabel-label": { overflowWrap: "anywhere" } }} label={label} control={<Checkbox checked={draft.favourites.includes(path)} disabled={!draft.favourites.includes(path) && draft.favourites.length >= 6} onChange={() => patch({ favourites: toggle(draft.favourites, path) })} />} />)}</Box>
-          <Divider sx={{ my: 2 }} /><Typography component="h3" fontWeight={700} fontSize={14}>Dashboard cards</Typography>
+          <Divider sx={{ my: 2 }} /><Typography component="h3" fontWeight={700} fontSize={9.1}>Dashboard cards</Typography>
           <Typography variant="body2" color="text.secondary">Keep at least one card. The first selected KPI is highlighted and given more space; use the arrows to set the priority.</Typography>
           <Stack>{metricOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardMetrics.includes(key)} disabled={draft.dashboardMetrics.length === 1 && draft.dashboardMetrics.includes(key)} onChange={() => patch({ dashboardMetrics: toggle(draft.dashboardMetrics, key) })} />} />)}</Stack>
           <Stack spacing={1} sx={{ mt: 1 }}>{draft.dashboardMetrics.map((key, index) => <Stack key={key} direction="row" spacing={0.5} alignItems="center" sx={{ p: 1, border: 1, borderColor: "divider", borderRadius: 2 }}>
-            <Typography sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", fontSize: 14 }}>{index + 1}. {metricOptions.find(([id]) => id === key)?.[1]}</Typography>
+            <Typography sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", fontSize: 9.1 }}>{index + 1}. {metricOptions.find(([id]) => id === key)?.[1]}</Typography>
             <IconButton aria-label={`Move ${metricOptions.find(([id]) => id === key)?.[1]} up`} disabled={index === 0} onClick={() => moveMetric(index, -1)}><ArrowUpwardRounded fontSize="small" /></IconButton>
             <IconButton aria-label={`Move ${metricOptions.find(([id]) => id === key)?.[1]} down`} disabled={index === draft.dashboardMetrics.length - 1} onClick={() => moveMetric(index, 1)}><ArrowDownwardRounded fontSize="small" /></IconButton>
           </Stack>)}</Stack>
-          <Typography component="h3" fontWeight={700} fontSize={14} sx={{ mt: 3 }}>Dashboard sections</Typography>
+          <Typography component="h3" fontWeight={700} fontSize={9.1} sx={{ mt: 3 }}>Dashboard sections</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>{sectionOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardSections.includes(key)} onChange={() => patch({ dashboardSections: toggle(draft.dashboardSections, key) })} />} />)}</Box>
         </Section>}
         {(!section || section === "guide") && <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. After your first sign-in, turn Guide Mode on or off here.">

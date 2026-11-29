@@ -117,12 +117,12 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
   const PdfReportContent = () => (
     <div id={`pdf-report-${incident.id}`} style={{ width: '800px', padding: '40px', fontFamily: 'var(--font-app)', color: '#000', backgroundColor: '#fff', position: 'absolute', left: '-9999px', top: 0 }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '2px solid #3498DB', paddingBottom: '10px' }}>
-             <h1 style={{ fontSize: '28px', color: '#2C3E50', margin: 0 }}>Incident Report</h1>
+             <h1 style={{ fontSize: "18.2px", color: '#2C3E50', margin: 0 }}>Incident Report</h1>
              <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#3498DB" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" /><path d="m9 12 2 2 4-4" /></svg>
         </div>
         <div style={{ marginTop: '20px' }}>
-            <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Event Overview</h2>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+            <h2 style={{ fontSize: "13px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Event Overview</h2>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "9.1px" }}>
                 <tbody>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Report ID:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.id}</td></tr>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Event Type:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.type}</td></tr>
@@ -134,12 +134,12 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
             </table>
         </div>
         <div style={{ marginTop: '20px' }}>
-            <h3 style={{ fontSize: '16px', color: '#34495E' }}>Description of Event:</h3>
-            <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{incident.description}</p>
+            <h3 style={{ fontSize: "10.4px", color: '#34495E' }}>Description of Event:</h3>
+            <p style={{ fontSize: "9.1px", whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{incident.description}</p>
         </div>
         <div style={{ marginTop: '20px' }}>
-            <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Classification & Impact</h2><p>{classificationState(incident)} · Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+            <h2 style={{ fontSize: "13px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Classification & Impact</h2><p>{classificationState(incident)} · Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "9.1px" }}>
                 <tbody>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Classification:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.classification || 'N/A'}</td></tr>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Severity:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.severityLevel || 'N/A'}</td></tr>
@@ -150,8 +150,8 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
             </table>
         </div>
         <div style={{ marginTop: '20px' }}>
-             <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Status & Follow-up</h2>
-             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px' }}>
+             <h2 style={{ fontSize: "13px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Status & Follow-up</h2>
+             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "9.1px" }}>
                 <tbody>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Current Status:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.status || 'N/A'}</td></tr>
                     <tr><td style={{ padding: '8px', border: '1px solid #ddd', fontWeight: 'bold' }}>Root Cause Analysis Done:</td><td style={{ padding: '8px', border: '1px solid #ddd' }}>{incident.rootCauseAnalyzed ? 'Yes' : 'No'}</td></tr>
@@ -159,8 +159,8 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
              </table>
         </div>
         {spillRows.length > 0 && <div style={{ marginTop: '20px' }}>
-          <h2 style={{ fontSize: '20px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Environmental spill response</h2>
-          <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: '14px' }}>
+          <h2 style={{ fontSize: "13px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginBottom: '15px' }}>Environmental spill response</h2>
+          <table style={{ width: '100%', tableLayout: 'fixed', borderCollapse: 'collapse', fontSize: "9.1px" }}>
             <tbody>{spillRows.map(([label, value]) => (
               <tr key={label}>
                 <th scope="row" style={{ width: '33%', padding: '8px', border: '1px solid #ddd', textAlign: 'left' }}>{label}</th>
@@ -169,7 +169,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
             ))}</tbody>
           </table>
         </div>}
-        <div style={{ marginTop: '40px', fontSize: '12px', color: '#777', textAlign: 'center' }}>
+        <div style={{ marginTop: '40px', fontSize: "7.8px", color: '#777', textAlign: 'center' }}>
             Report generated by SHEiQpro on {format(new Date(), 'PPP')}
         </div>
     </div>

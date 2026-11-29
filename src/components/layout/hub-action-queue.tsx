@@ -29,8 +29,8 @@ export function HubActionQueue({ items, isPending, isError, warningCount = 0, on
 
   return <Box component="section" aria-label="Items requiring your action or approval">
     <Stack direction="row" spacing={1} alignItems="center" justifyContent="space-between" sx={{ mb: 1.5 }}>
-      <Typography component="h3" sx={{ fontWeight: 750, fontSize: 14 }}>
-        <AssignmentLateOutlined sx={{ fontSize: 18, verticalAlign: "middle", mr: 1 }} />Your action queue
+      <Typography component="h3" sx={{ fontWeight: 750, fontSize: 9.1 }}>
+        <AssignmentLateOutlined sx={{ fontSize: 11.7, verticalAlign: "middle", mr: 1 }} />Your action queue
       </Typography>
       {items.length > 0 && <Chip size="small" label={items.length} aria-label={`${items.length} items require your attention`} />}
     </Stack>
@@ -53,7 +53,7 @@ export function HubActionQueue({ items, isPending, isError, warningCount = 0, on
               <Chip size="small" color={palette} variant={item.urgency === "critical" || item.urgency === "high" ? "filled" : "outlined"} label={urgencyLabel[item.urgency]} />
               <Chip size="small" variant="outlined" label={item.kind === "approval" ? "Approval" : "Action"} />
             </Stack>
-            <Typography fontWeight={700} fontSize={13} sx={wrap}>{item.title}</Typography>
+            <Typography fontWeight={700} fontSize={8.45} sx={wrap}>{item.title}</Typography>
             <Typography variant="caption" color="text.secondary" component="p" sx={wrap}>{item.context}</Typography>
             <Typography variant="caption" component="p" sx={{ mt: 0.5, fontWeight: 650, color: `${palette}.dark`, ...wrap }}>
               {item.source} · {actionDueLabel(item.dueDate)}

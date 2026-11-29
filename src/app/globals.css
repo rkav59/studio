@@ -51,7 +51,7 @@ html[data-workspace-motion="reduced"] .skeleton-shimmer { animation: none; }
 html[data-workspace-motion="reduced"] .workspace-view-transition { animation: none; }
 
 html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper, .MuiPopover-paper, .MuiAutocomplete-popper) :is(p, label, input, textarea, select, button, td, th, .MuiTypography-body1, .MuiTypography-body2, .MuiTypography-caption, .MuiListItemText-primary, .MuiChip-label, .MuiSelect-select, .MuiMenuItem-root, .MuiAutocomplete-option) {
-  font-size: 18px !important;
+  font-size: 11.700000000000001px !important;
   line-height: 1.5 !important;
   overflow-wrap: anywhere;
 }
@@ -78,13 +78,13 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
 @layer base {
   :root {
     --font-app: var(--font-geist), Arial, sans-serif;
-    --type-display-size: 1.875rem;
+    --type-display-size: 1.21875rem;
     --type-display-weight: 750;
-    --type-title-size: 1.25rem;
+    --type-title-size: 0.8125rem;
     --type-title-weight: 700;
-    --type-body-size: 1rem;
+    --type-body-size: 0.65rem;
     --type-body-weight: 400;
-    --type-label-size: 0.875rem;
+    --type-label-size: 0.56875rem;
     --type-label-weight: 600;
     --background: 210 40% 98%;
     --foreground: 222 47% 11%;
@@ -275,7 +275,7 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
 @media (max-width: 639px) {
   /* Cover legacy local size overrides without affecting desktop density. */
   .ui-input, .ui-select {
-    font-size: 16px;
+    font-size: 10.4px;
   }
   input.ui-input, .ui-select {
     min-height: 44px;

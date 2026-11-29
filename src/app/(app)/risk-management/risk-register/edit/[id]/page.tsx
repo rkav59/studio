@@ -203,13 +203,13 @@ export default function EditRiskRegisterEntryPage() {
 const RiskRegisterEntryPdfReport = ({ entry }: { entry: RiskRegisterEntry }) => {
     return (
         <div id={`pdf-report-risk-entry-${entry.id}`} style={{ width: '800px', padding: '40px', fontFamily: 'Arial, sans-serif', color: '#000', backgroundColor: '#fff', position: 'absolute', left: '-9999px', top: 0 }}>
-            <PageHeading style={{ fontSize: '24px', color: '#2C3E50', borderBottom: '2px solid #3498DB', paddingBottom: '10px' }}>Risk Register Entry Report</PageHeading>
+            <PageHeading style={{ fontSize: "15.6px", color: '#2C3E50', borderBottom: '2px solid #3498DB', paddingBottom: '10px' }}>Risk Register Entry Report</PageHeading>
             
-            <h2 style={{ fontSize: '18px', color: '#34495E', marginTop: '20px' }}>{entry.riskTitle}</h2>
-            <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap' }}>{entry.riskDescription}</p>
+            <h2 style={{ fontSize: "11.7px", color: '#34495E', marginTop: '20px' }}>{entry.riskTitle}</h2>
+            <p style={{ fontSize: "9.1px", whiteSpace: 'pre-wrap' }}>{entry.riskDescription}</p>
 
-            <h3 style={{ fontSize: '16px', color: '#2980B9', marginTop: '20px' }}>Identification</h3>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            <h3 style={{ fontSize: "10.4px", color: '#2980B9', marginTop: '20px' }}>Identification</h3>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px" }}>
                 <tbody>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Date Identified:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{format(parseISO(entry.dateIdentified), 'PPP')}</td></tr>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Identified By:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{entry.identifiedBy}</td></tr>
@@ -218,8 +218,8 @@ const RiskRegisterEntryPdfReport = ({ entry }: { entry: RiskRegisterEntry }) => 
                 </tbody>
             </table>
 
-            <h3 style={{ fontSize: '16px', color: '#2980B9', marginTop: '20px' }}>Risk Analysis</h3>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+            <h3 style={{ fontSize: "10.4px", color: '#2980B9', marginTop: '20px' }}>Risk Analysis</h3>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px" }}>
                 <thead>
                     <tr style={{ backgroundColor: '#f2f2f2' }}>
                         <th style={{ padding: '6px', border: '1px solid #ddd' }}></th>
@@ -244,9 +244,9 @@ const RiskRegisterEntryPdfReport = ({ entry }: { entry: RiskRegisterEntry }) => 
                 </tbody>
             </table>
             
-            <h3 style={{ fontSize: '16px', color: '#2980B9', marginTop: '20px' }}>Risk Treatment</h3>
-            <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{entry.treatmentPlan}</p>
-             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginTop: '10px' }}>
+            <h3 style={{ fontSize: "10.4px", color: '#2980B9', marginTop: '20px' }}>Risk Treatment</h3>
+            <p style={{ fontSize: "9.1px", whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{entry.treatmentPlan}</p>
+             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px", marginTop: '10px' }}>
                 <tbody>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd', width: '25%' }}><strong>Risk Owner:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{entry.riskOwner}</td></tr>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Status:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{entry.status}</td></tr>
@@ -254,8 +254,8 @@ const RiskRegisterEntryPdfReport = ({ entry }: { entry: RiskRegisterEntry }) => 
                 </tbody>
             </table>
 
-             <h3 style={{ fontSize: '16px', color: '#2980B9', marginTop: '20px' }}>Monitoring & Review</h3>
-             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px' }}>
+             <h3 style={{ fontSize: "10.4px", color: '#2980B9', marginTop: '20px' }}>Monitoring & Review</h3>
+             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px" }}>
                 <tbody>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd', width: '25%' }}><strong>Last Reviewed:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{entry.lastReviewedDate ? format(parseISO(entry.lastReviewedDate), 'PPP') : 'N/A'}</td></tr>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Next Review:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{entry.nextReviewDate ? format(parseISO(entry.nextReviewDate), 'PPP') : 'N/A'}</td></tr>
@@ -264,8 +264,8 @@ const RiskRegisterEntryPdfReport = ({ entry }: { entry: RiskRegisterEntry }) => 
 
             {entry.notes && (
                  <div style={{ marginTop: '20px' }}>
-                    <h3 style={{ fontSize: '16px', color: '#34495E' }}>Notes:</h3>
-                    <p style={{ fontSize: '14px', whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{entry.notes}</p>
+                    <h3 style={{ fontSize: "10.4px", color: '#34495E' }}>Notes:</h3>
+                    <p style={{ fontSize: "9.1px", whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{entry.notes}</p>
                 </div>
             )}
         </div>

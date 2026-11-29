@@ -95,7 +95,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
       <SheiqproLogo className="h-9 w-9 text-primary" />
-      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
+      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 13, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
     </Box>
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
@@ -114,7 +114,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
                 {expanded ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
               </ListItemButton>}
           <Collapse in={expanded} unmountOnExit={!isFavourite}>
-          {isFavourite && !items.length && <Typography sx={{ px: 1.5, py: 0.5, color: "text.secondary", fontSize: 12 }}>Add pages in Settings for quick access</Typography>}
+          {isFavourite && !items.length && <Typography sx={{ px: 1.5, py: 0.5, color: "text.secondary", fontSize: 7.8 }}>Add pages in Settings for quick access</Typography>}
           <List id={listId} disablePadding sx={{ display: "grid", gap: 0.15 }}>
             {items.map(item => {
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
@@ -123,7 +123,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
                 sx={{ borderRadius: 2.5, px: 1.25, py: 0.35, minHeight: 44, color: theme => active ? theme.palette.primary.main : theme.palette.text.secondary, "@media (max-height: 720px)": { minHeight: 44, py: 0.1 },
                   "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
-                <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
+                <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 12.35 }} /></ListItemIcon>
                 <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
               </ListItemButton>;
             })}
@@ -144,12 +144,12 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
       </Box>}
       <Box component={Link} href="/user-profile" onClick={close}
         sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1.25, py: 0.75, mb: 0.5, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "action.hover" } }}>
-        <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 13, fontWeight: 800 }}>
+        <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 8.45, fontWeight: 800 }}>
           {userName.charAt(0).toUpperCase()}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>{userName}</Typography>
-          <Typography noWrap sx={{ fontSize: 10.5, color: "text.secondary" }}>
+          <Typography noWrap sx={{ fontSize: 8.125, fontWeight: 700, lineHeight: 1.3 }}>{userName}</Typography>
+          <Typography noWrap sx={{ fontSize: 6.825, color: "text.secondary" }}>
             {showOrganisation ? (branding.data?.name || "Workspace") : "Personal workspace"}
           </Typography>
         </Box>
@@ -213,7 +213,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
-            <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "text.secondary" } }}>
+            <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 7.15, color: "text.secondary" } }}>
               <Typography>Workspace</Typography><Typography>{title}</Typography>
             </Breadcrumbs>
             <Typography fontWeight={750} fontSize={{ xs: 14, sm: 17 }} noWrap>{title}</Typography>
@@ -223,7 +223,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           <NotificationCentre />
           <Tooltip title="Mimo"><IconButton aria-label="Open Mimo" aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-assistant" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
-            <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
+            <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 9.1, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
             </Avatar>
           </IconButton></Tooltip>

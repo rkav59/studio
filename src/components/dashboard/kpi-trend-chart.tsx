@@ -133,13 +133,13 @@ export function KpiTrendChart() {
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                fontSize={12}
+                fontSize={7.8}
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                fontSize={12}
+                fontSize={7.8}
                 allowDecimals={false}
               />
               <ChartTooltip
