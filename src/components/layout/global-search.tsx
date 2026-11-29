@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { recordTypes } from "@/lib/record-presentation";
 import { recordHref } from "@/lib/audit-workflows";
 import { useAuth } from "@/contexts/auth-context";
 import { useRouter } from "next/navigation";
@@ -11,7 +12,7 @@ import { getSupabase } from "@/lib/supabase/client";
 
 type Page = { href: string; label: string };
 type RecordHit = { id: string; category: string; title: string; details: string };
-type SearchOption = { id: string; kind: "Page" | "Function" | "Record"; title: string; description: string; href: string; keywords?: string };
+type SearchOption = { id: string; kind: "Page" | "Function" | "Record"; title: string; description: string; href: string; keywords?: string; recordType?: string; reference?: string };
 const functions: SearchOption[] = [
   { id: "risk-assessment", kind: "Function", title: "Create a risk assessment", description: "Risk Management", href: "/risk-management/assessments/new", keywords: "risk HIRA hazard assessment" },
   { id: "risk-register", kind: "Function", title: "Open the risk register", description: "Risk Management", href: "/risk-management", keywords: "risk register controls" },
@@ -32,7 +33,7 @@ const recordPages: Record<string, string> = {
 };
 function asOption(hit: RecordHit): SearchOption {
   const href = recordHref(hit.category, hit.id);
-  return { id: hit.category + ":" + hit.id, kind: "Record", title: hit.title, description: hit.category.replace(/([a-z])([A-Z])/g, "$1 $2").replaceAll("_", " ") + " · " + hit.details, href };
+  return { id: hit.category + ":" + hit.id, kind: "Record", title: hit.title === hit.category ? (recordTypes[hit.category]?.label ?? "Record") : hit.title, description: hit.details && hit.details !== hit.id ? "Status: " + hit.details.replaceAll("_", " ") : "Saved workspace record", recordType: recordTypes[hit.category]?.label ?? "Record", reference: hit.id, href };
 }
 export function GlobalSearch({ pages }: { pages: Page[] }) {
   const router = useRouter();
@@ -80,8 +81,8 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
       inputProps={{ ...params.inputProps, "aria-label": "Search pages, functions and records" }}
       InputProps={{ ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment> }} />}
     renderOption={(props, option) => <li {...props} key={option.id}>
-      <Box sx={{ minWidth: 0 }}><Typography fontSize={14} fontWeight={650} sx={{ overflowWrap: "anywhere" }}>{option.title}</Typography>
-        <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{option.description}</Typography></Box>
+      <Box sx={{ minWidth: 0, width: "100%", py: 0.5 }}>{option.recordType && <Typography component="span" sx={{ display: "inline-block", mb: 0.5, px: 1, py: 0.25, borderRadius: 1, bgcolor: "action.hover", color: "text.secondary", fontSize: 11, fontWeight: 650 }}>{option.recordType}</Typography>}<Typography fontSize={14} fontWeight={650} sx={{ overflowWrap: "anywhere" }}>{option.title}</Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{option.description}</Typography>{option.reference && <Typography component="p" variant="caption" color="text.secondary" sx={{ mt: 0.25, overflowWrap: "anywhere" }}>Ref: {option.reference}</Typography>}</Box>
     </li>}
   />;
   return <>

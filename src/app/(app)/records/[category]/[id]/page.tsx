@@ -1,4 +1,7 @@
 "use client";
+import { RecordDocument } from "@/components/records/record-document";
+import { BackButton } from "@/components/ui/back-button";
+import { recordTypes } from "@/lib/record-presentation";
 import { PageHeading } from "@/components/ui/page-heading";
 
 import { useState } from "react";
@@ -15,9 +18,7 @@ import { classificationState } from "@/lib/audit-workflows";
 import { Button } from "@/components/ui/button";
 import { useEffect } from "react";
 
-const categories: Record<string,string> = { incidents:"Incident report", manualHazards:"Hazard", manualRiskAssessments:"Risk assessment", riskRegisterEntries:"Risk register entry", sheqAudits:"Audit", sheMeetings:"Meeting", shePrograms:"Programme", contractors:"Contractor", permitsToWork:"Permit", jobCards:"Job card", ptwSupervisionRecords:"Supervision", emergencyPlans:"Emergency plan", emergencyResources:"Emergency resource", mockDrills:"Drill", ppeItems:"PPE item", ppeIssuances:"PPE issuance", ppeInspections:"PPE inspection", ppeJobRoleMatrix:"PPE role matrix", trainingCourses:"Course", trainingRecords:"Training record", trainingJobRoleMatrix:"Training role matrix", industrialHygieneSamples:"Hygiene sample", similarExposureGroups:"Exposure group", wellnessPrograms:"Wellness programme", kpiThresholds:"KPI target", userChecklistTemplates:"Checklist", medicalTestRecords:"Medical record", environmental_readings:"Environmental reading" };
-const labels: Record<string,string> = { description:"Description", hazardDescription:"Observed hazard", activityDescription:"Activity", location:"Location", timestamp:"Occurrence time", dateIdentified:"Identified on", reportedBy:"Reported by", identifiedBy:"Identified by", status:"Status", classification:"Classification", isRecordable:"Recordable", lostWorkDays:"Lost workdays", isFatality:"Fatality", reportingBasis:"Reporting basis", reviewedBy:"Reviewed by", reviewedAt:"Reviewed on" };
-const hidden = new Set(["userId","organizationId","id","classificationStatus"]);
+const categories = Object.fromEntries(Object.entries(recordTypes).map(([key, value]) => [key, value.label]));
 const field = "block w-full rounded-md border bg-background p-3 text-base focus-visible:ring-2 focus-visible:ring-blue-700";
 export default function RecordDetail() {
   const { category, id } = useParams<{category:string;id:string}>();
@@ -54,14 +55,15 @@ export default function RecordDetail() {
     await cache.invalidateQueries({queryKey:["incidents"]});
     await cache.invalidateQueries({queryKey:["vision-dashboard"]});
   }});
-  const back=category==="incidents"?"/risk-management/incidents":category==="manualHazards"?"/risk-management/hazards":"/workspace";
+  const back = recordTypes[category]?.register ?? "/workspace";
   return <main className="mx-auto max-w-4xl space-y-5 [overflow-wrap:anywhere]">
-    <div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link href={back}>Open register</Link></Button>{["incidents","manualHazards"].includes(category) && <Button asChild variant="outline"><Link href={category==="incidents"?"/risk-management/incidents/new":"/risk-management/hazards/new"}>Log another report</Link></Button>}</div>
-    <PageHeading className="">{categories[category]??"Record"}</PageHeading><p className="text-sm">Report ID: {id}</p>
+    <div className="flex flex-wrap gap-2"><BackButton href={back} label="Back to register" />{["incidents","manualHazards"].includes(category) && <Button asChild variant="outline"><Link href={category==="incidents"?"/risk-management/incidents/new":"/risk-management/hazards/new"}>Log another report</Link></Button>}</div>
+    <PageHeading>{categories[category] ?? "Record"}</PageHeading>
+    {record.data && <Button variant="outline" className="print:hidden" onClick={() => window.print()}>Print record / Save as PDF</Button>}
     {record.isPending?<p role="status">Loading report…</p>:record.isError?<div role="alert"><p>{record.error.message}</p><Button onClick={()=>void record.refetch()}>Retry loading report</Button></div>:<>
       <p role="status" className="rounded-xl border p-4">{record.data.local?"Saved on this device — awaiting sync. Keep this browser’s data until it reaches the server.":"Synced — saved on the server."}{record.data.queuedAt && " Saved "+new Date(record.data.queuedAt).toLocaleString()}{record.data.error && " Last sync attempt failed; retry from the sync banner."}</p>
       {category==="incidents" && <p className="font-semibold">{classificationState(record.data.data)}{record.data.data.reportingBasis ? " · Reporting basis: "+String(record.data.data.reportingBasis):" · Reporting basis not yet confirmed"}</p>}
-      <dl className="grid gap-4 rounded-xl border bg-card p-5">{Object.entries(record.data.data).filter(([name])=>!hidden.has(name)).map(([name,value])=><div key={name}><dt className="font-semibold">{labels[name]??name.replace(/([a-z])([A-Z])/g,"$1 $2")}</dt><dd className="whitespace-pre-wrap">{value===null || value===undefined?"Not provided":value instanceof Timestamp?toIso(value):typeof value==="object"?JSON.stringify(value,null,2):typeof value==="boolean"?(value?"Yes":"No"):String(value)}</dd></div>)}</dl>
+      <RecordDocument category={category} id={id} data={record.data.data} local={record.data.local} />
       {manager && category==="incidents" && !record.data.local && <form onSubmit={e=>{e.preventDefault();if(!review.isPending)review.mutate(e.currentTarget);}} className="grid gap-4 rounded-xl border bg-card p-5">
         <h2 className="text-lg font-semibold">Officer classification review</h2>
         <label>Reporting basis or site procedure<input className={field} name="basis" required defaultValue={String(record.data.data.reportingBasis??"")} /></label>

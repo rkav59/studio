@@ -12,3 +12,4 @@
 
 - All Back navigation must use `BackButton` from `@/components/ui/back-button`: a real button with a left arrow, visible destination label and the shared outline style. Preserve form cancellation/unsaved-change handlers through `onClick`; never render Back as a link, an icon-only control or a locally styled button. The navigation convention test enforces this across pages and components.
 - Module shortcut panels use the shared Card and outline/small Button style and are titled `<Module name> sections`. Keep card surfaces neutral; blue is for actions and selected states.
+- Present searched records through the shared RecordDocument and management reports through the shared report preview/export layout. Use human-readable labels and dates, preserve complete narratives and nested entries, and never use raw JSON as the record presentation.
