@@ -57,7 +57,6 @@ function createAppTheme(mode: "light" | "dark") {
       },
     },
     typography: {
-      fontSize: 9.1,
       fontFamily: "var(--font-app)",
       h1: { fontSize: "var(--type-display-size)", fontWeight: 750, lineHeight: 1.2, letterSpacing: "-0.035em" },
       h2: { fontSize: "var(--type-display-size)", fontWeight: 750, lineHeight: 1.2, letterSpacing: "-0.035em" },
@@ -104,7 +103,7 @@ function createAppTheme(mode: "light" | "dark") {
         },
       },
       MuiTextField: { defaultProps: { size: "small" } },
-      MuiInputBase: { styleOverrides: { root: { minWidth: 0, fontSize: 10.4, "@media (min-width: 600px)": { fontSize: 9.1 } } } },
+      MuiInputBase: { styleOverrides: { root: { minWidth: 0, fontSize: 16, "@media (min-width: 600px)": { fontSize: 14 } } } },
       MuiOutlinedInput: {
         styleOverrides: { root: { minHeight: 44, borderRadius: 10, backgroundColor: colors.paper, "& .MuiOutlinedInput-notchedOutline": { borderColor: colors.border }, "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary }, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary, borderWidth: 2 } } },
       },
@@ -120,7 +119,7 @@ function createAppTheme(mode: "light" | "dark") {
       MuiMenu: { styleOverrides: { paper: { borderRadius: 12, border: "1px solid " + colors.border, boxShadow: "0 12px 28px rgba(15, 23, 42, 0.16)", marginTop: 6 }, list: { padding: 8 } } },
       MuiSelect: { styleOverrides: { icon: { color: colors.muted } } },
       MuiMenuItem: { styleOverrides: { root: {
-        minHeight: 40, borderRadius: 8, marginBottom: 2, fontSize: 9.1,
+        minHeight: 40, borderRadius: 8, marginBottom: 2, fontSize: 14,
         "&.Mui-selected": { backgroundColor: mode === "dark" ? "#1E3A5F" : "#EFF6FF", color: mode === "dark" ? "#DBEAFE" : "#1E3A8A", fontWeight: 650 },
         "&.Mui-selected::after": { content: '"✓"', marginLeft: "auto", paddingLeft: 12, color: colors.primary, fontWeight: 700 },
         "&.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": { backgroundColor: mode === "dark" ? "#1E40AF" : "#DBEAFE" },
@@ -151,4 +150,3 @@ export function VisionThemeProvider({ children }: { children: ReactNode }) {
   const theme = useMemo(() => createAppTheme(mode), [mode]);
   return <MuiThemeProvider theme={theme}>{children}</MuiThemeProvider>;
 }
-

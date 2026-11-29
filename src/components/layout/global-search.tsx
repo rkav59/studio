@@ -78,9 +78,9 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
     sx={{ minWidth: 0, "& .MuiOutlinedInput-root": { bgcolor: "background.paper", borderRadius: 2.5 } }}
     renderInput={params => <TextField {...params} autoFocus={autoFocus} placeholder="Search workspace"
       inputProps={{ ...params.inputProps, "aria-label": "Search pages, functions and records" }}
-      InputProps={{ ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "text.secondary", fontSize: 13 }} /></InputAdornment> }} />}
+      InputProps={{ ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment> }} />}
     renderOption={(props, option) => <li {...props} key={option.id}>
-      <Box sx={{ minWidth: 0 }}><Typography fontSize={9.1} fontWeight={650} sx={{ overflowWrap: "anywhere" }}>{option.title}</Typography>
+      <Box sx={{ minWidth: 0 }}><Typography fontSize={14} fontWeight={650} sx={{ overflowWrap: "anywhere" }}>{option.title}</Typography>
         <Typography variant="caption" color="text.secondary" sx={{ overflowWrap: "anywhere" }}>{option.description}</Typography></Box>
     </li>}
   />;

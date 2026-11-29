@@ -108,7 +108,7 @@ function MetricCard({ label, value, detail, trend, featured = false }: {
     <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
       <Box sx={{ minWidth: 0 }}>
         <Typography sx={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", color: c.muted }}>{label}</Typography>
-        <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 24.7, lg: 29.9 } : { xs: 17.55, lg: 19.5 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
+        <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
       </Box>
     </Stack>
     <Typography variant="caption" color="text.secondary" sx={{ display: "block", minHeight: 20 }}>{detail}</Typography>
@@ -149,17 +149,17 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
             <linearGradient id="nearArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={c.primary} stopOpacity={0.12} /><stop offset="100%" stopColor={c.primary} stopOpacity={0} /></linearGradient>
           </defs>
           <CartesianGrid vertical={false} stroke={c.border} strokeDasharray="4 4" />
-          <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 7.15 }} />
-          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 7.15 }} />
+          <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
+          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
           <ChartTooltip contentStyle={{ border: "1px solid #EEF1F5", borderRadius: 12, boxShadow: "0 8px 20px rgb(15 23 42 / 0.12)" }} />
-          <Legend wrapperStyle={{ fontSize: 7.8, paddingTop: 12 }} />
+          <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
           <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke={c.secondary} strokeWidth={2.6} fill="url(#incidentArea)" />
           <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke={c.primary} strokeWidth={2.4} fill="url(#nearArea)" />
           <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="hazards" name="Hazards" stroke={c.warning} strokeWidth={2.2} fill="none" />
         </AreaChart>
       </ResponsiveContainer>
     </Box> : <Stack alignItems="center" justifyContent="center" sx={{ height: 310, color: c.subtle }}>
-      <HealthAndSafetyOutlined sx={{ fontSize: 23.4, mb: 1 }} /><Typography fontWeight={650} color="text.primary">No reports for this period</Typography>
+      <HealthAndSafetyOutlined sx={{ fontSize: 36, mb: 1 }} /><Typography fontWeight={650} color="text.primary">No reports for this period</Typography>
       <Typography variant="body2">Incident trends will appear after reports are recorded.</Typography>
     </Stack>}
   </CardContent></Card>;
@@ -175,15 +175,15 @@ function EventsPanel({ events }: { events: EventItem[] }) {
           {event.type === "Meeting" ? <CalendarMonthRounded fontSize="small" /> : <EventAvailableRounded fontSize="small" />}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography fontSize={8.45} fontWeight={700} noWrap>{event.title}</Typography>
-          <Typography fontSize={7.475} color="text.secondary">{shortDate.format(event.date)} � {event.type}</Typography>
+          <Typography fontSize={13} fontWeight={700} noWrap>{event.title}</Typography>
+          <Typography fontSize={11.5} color="text.secondary">{shortDate.format(event.date)} � {event.type}</Typography>
         </Box>
-        <IconButton component={Link} href={event.href} aria-label={"Open " + event.title} size="small"><ArrowForwardRounded sx={{ fontSize: 10.4 }} /></IconButton>
+        <IconButton component={Link} href={event.href} aria-label={"Open " + event.title} size="small"><ArrowForwardRounded sx={{ fontSize: 16 }} /></IconButton>
       </Stack>)}
     </Stack> : <Stack alignItems="center" justifyContent="center" sx={{ py: 3, textAlign: "center" }}>
       <CalendarMonthRounded sx={{ color: c.subtle, mb: 1 }} />
-      <Typography fontSize={8.45} fontWeight={650}>No events in the next 7 days</Typography>
-      <Typography fontSize={7.8} color="text.secondary" sx={{ mb: 1.5 }}>Upcoming meetings and programmes will appear here when scheduled.</Typography>
+      <Typography fontSize={13} fontWeight={650}>No events in the next 7 days</Typography>
+      <Typography fontSize={12} color="text.secondary" sx={{ mb: 1.5 }}>Upcoming meetings and programmes will appear here when scheduled.</Typography>
       <Button component={Link} href="/she-meetings" size="small">Schedule an event</Button>
     </Stack>}
   </CardContent></Card>;
@@ -201,8 +201,8 @@ function OpenReportsPanel({ incidents }: { incidents: Incident[] }) {
     {openReports.length ? <Stack spacing={1.5}>
       {openReports.map(incident => <Box key={incident.id} sx={{ minWidth: 0, borderBottom: "1px solid " + c.border, pb: 1.25, "&:last-child": { borderBottom: 0, pb: 0 } }}>
         <Stack direction="row" alignItems="flex-start" justifyContent="space-between" gap={1} sx={{ mb: 0.5 }}>
-          <Typography sx={{ fontSize: 8.45, fontWeight: 700, minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.4 }}>{incident.description}</Typography>
-          <Chip label={incident.type} size="small" variant="outlined" sx={{ flexShrink: 0, borderColor: c.border, color: c.muted, fontSize: 6.5 }} />
+          <Typography sx={{ fontSize: 13, fontWeight: 700, minWidth: 0, overflowWrap: "anywhere", lineHeight: 1.4 }}>{incident.description}</Typography>
+          <Chip label={incident.type} size="small" variant="outlined" sx={{ flexShrink: 0, borderColor: c.border, color: c.muted, fontSize: 10 }} />
         </Stack>
         <Typography variant="caption" color="text.secondary" sx={{ display: "block", overflowWrap: "anywhere" }}>
           {incident.location || "Location not recorded"} · {incident.status || "Open"}
@@ -225,12 +225,12 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
         <CircularProgress variant="determinate" value={100} size={102} thickness={5} sx={{ color: c.border }} />
         <CircularProgress variant="determinate" value={percent ?? 0} size={102} thickness={5} sx={{ color: c.primary, position: "absolute", left: 0, "& .MuiCircularProgress-circle": { strokeLinecap: "round" } }} />
         <Box sx={{ inset: 0, position: "absolute", display: "grid", placeItems: "center" }}>
-          <Typography fontSize={15.6} fontWeight={800}>{percent === null ? "-" : percent + "%"}</Typography>
+          <Typography fontSize={24} fontWeight={800}>{percent === null ? "-" : percent + "%"}</Typography>
         </Box>
       </Box>
       <Box sx={{ minWidth: 0, flex: 1 }}>
-        <Typography fontWeight={700} fontSize={9.1}>{audits.length ? completed + " of " + audits.length + " complete" : "Start your audit programme"}</Typography>
-        <Typography color="text.secondary" sx={{ fontSize: 7.8, mt: 0.75 }}>Track completion through your SHEQ audit workspace.</Typography>
+        <Typography fontWeight={700} fontSize={14}>{audits.length ? completed + " of " + audits.length + " complete" : "Start your audit programme"}</Typography>
+        <Typography color="text.secondary" sx={{ fontSize: 12, mt: 0.75 }}>Track completion through your SHEQ audit workspace.</Typography>
         <Button size="small" component={Link} href="/sheq-audit" endIcon={<ArrowForwardRounded />} sx={{ mt: 1.5, px: 0 }}>{audits.length ? "Open audits" : "Schedule an audit"}</Button>
       </Box>
     </Stack>
@@ -251,22 +251,22 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
     <Stack spacing={1} sx={{ display: { xs: "flex", sm: "none" } }} aria-label="SHEQ KPI performance cards">
       {rows.map(row => <Box component="article" key={row.kpiKey ?? row.name} sx={{ border: "1px solid " + c.border, borderRadius: 2, p: 1.5, bgcolor: c.paper }}>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1} sx={{ mb: 1.25 }}>
-          <Typography component="h3" sx={{ minWidth: 0, fontSize: 8.45, lineHeight: 1.4, fontWeight: 700, overflowWrap: "anywhere" }}>{row.name}</Typography>
+          <Typography component="h3" sx={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 700, overflowWrap: "anywhere" }}>{row.name}</Typography>
           {row.status === "No target" ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.status === "Not available" ? <Button component={Link} href={kpiSourceHref(row.metricKey)} size="small">Add source data</Button> : <StatusChip status={row.status} />}
         </Stack>
         <Grid container spacing={1}>
-          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Current value</Typography><Typography sx={{ fontSize: 8.45, fontWeight: 750, overflowWrap: "anywhere" }}>{row.value}</Typography></Grid>
-          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Target</Typography><Typography sx={{ fontSize: 8.45, fontWeight: 650, overflowWrap: "anywhere" }}>{row.target === null ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.target + row.unit}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Current value</Typography><Typography sx={{ fontSize: 13, fontWeight: 750, overflowWrap: "anywhere" }}>{row.value}</Typography></Grid>
+          <Grid item xs={6}><Typography variant="caption" color="text.secondary">Target</Typography><Typography sx={{ fontSize: 13, fontWeight: 650, overflowWrap: "anywhere" }}>{row.target === null ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.target + row.unit}</Typography></Grid>
         </Grid>
       </Box>)}
     </Stack>
     <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ display: { xs: "none", sm: "block" }, maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "3px solid rgba(37, 99, 235, 0.45)", outlineOffset: 2, borderRadius: 1 } }}>
       <Table size="small" sx={{ minWidth: 520 }} aria-label="SHEQ KPI performance table">
-        <TableHead><TableRow sx={{ bgcolor: c.background }}>{["Indicator", "Current value", "Target", "Status"].map(h => <TableCell key={h} sx={{ fontSize: 9.1, letterSpacing: 0, fontWeight: 600, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
+        <TableHead><TableRow sx={{ bgcolor: c.background }}>{["Indicator", "Current value", "Target", "Status"].map(h => <TableCell key={h} sx={{ fontSize: 14, letterSpacing: 0, fontWeight: 600, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
         <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>
-          <TableCell sx={{ fontSize: 8.45, fontWeight: 700, py: 2 }}>{row.name}</TableCell>
-          <TableCell sx={{ fontSize: 8.45, fontWeight: 750 }}>{row.value}</TableCell>
-          <TableCell sx={{ fontSize: 8.125, color: c.muted }}>{row.target === null ? "Not set" : row.target + row.unit}</TableCell>
+          <TableCell sx={{ fontSize: 13, fontWeight: 700, py: 2 }}>{row.name}</TableCell>
+          <TableCell sx={{ fontSize: 13, fontWeight: 750 }}>{row.value}</TableCell>
+          <TableCell sx={{ fontSize: 12.5, color: c.muted }}>{row.target === null ? "Not set" : row.target + row.unit}</TableCell>
           <TableCell><StatusChip status={row.status} /></TableCell>
         </TableRow>)}</TableBody>
       </Table>
@@ -374,7 +374,7 @@ export default function DashboardPage() {
       <Box><Typography variant="h4">Safety at a glance</Typography><Typography variant="body2" color="text.secondary" sx={{ mt: 0.7 }}>Safety performance and upcoming activities from records available to your account.</Typography></Box>
       <Stack direction="row" alignItems="center" gap={1.5}>
         <Select size="small" value={months} onChange={event => setMonths(Number(event.target.value))} aria-label="Dashboard reporting period"
-          sx={{ bgcolor: "background.paper", borderRadius: 2.5, minWidth: 138, fontSize: 8.45, "& fieldset": { borderColor: c.border } }}>
+          sx={{ bgcolor: "background.paper", borderRadius: 2.5, minWidth: 138, fontSize: 13, "& fieldset": { borderColor: c.border } }}>
           <MenuItem value={6}>Last 6 months</MenuItem><MenuItem value={12}>Last 12 months</MenuItem>
         </Select>
         <Tooltip title="Refresh dashboard"><span><IconButton aria-label="Refresh dashboard" disabled={isFetching} onClick={() => { setNow(Date.now()); refetch(); }}

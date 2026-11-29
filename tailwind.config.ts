@@ -10,22 +10,6 @@ export default {
   ],
   theme: {
     extend: { // Ensure extend is used for custom theme values
-      // Text scales independently from rem-based spacing and touch targets.
-      fontSize: {
-        xs: ['0.4875rem', { lineHeight: '1rem' }],
-        sm: ['0.56875rem', { lineHeight: '1.25rem' }],
-        base: ['0.65rem', { lineHeight: '1.5rem' }],
-        lg: ['0.73125rem', { lineHeight: '1.75rem' }],
-        xl: ['0.8125rem', { lineHeight: '1.75rem' }],
-        '2xl': ['0.975rem', { lineHeight: '2rem' }],
-        '3xl': ['1.21875rem', { lineHeight: '2.25rem' }],
-        '4xl': ['1.4625rem', { lineHeight: '2.5rem' }],
-        '5xl': ['1.95rem', { lineHeight: '1' }],
-        '6xl': ['2.4375rem', { lineHeight: '1' }],
-        '7xl': ['2.925rem', { lineHeight: '1' }],
-        '8xl': ['3.9rem', { lineHeight: '1' }],
-        '9xl': ['5.2rem', { lineHeight: '1' }],
-      },
       colors: {
         background: 'hsl(var(--background))',
         foreground: 'hsl(var(--foreground))',
@@ -135,4 +119,3 @@ export default {
   },
   plugins: [require("tailwindcss-animate")],
 } satisfies Config;
-

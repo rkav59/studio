@@ -189,10 +189,10 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
 const PtwPdfReport = ({ ptw, contractorName }: { ptw: PermitToWork, contractorName: string }) => {
     return (
         <div id={`pdf-report-ptw-${ptw.id}`} style={{ width: '800px', padding: '40px', fontFamily: 'Arial, sans-serif', color: '#000', backgroundColor: '#fff', position: 'absolute', left: '-9999px', top: 0 }}>
-            <h1 style={{ fontSize: "15.6px", color: '#2C3E50', borderBottom: '2px solid #3498DB', paddingBottom: '10px', marginBottom: '20px' }}>Permit to Work - {ptw.ptwNumber}</h1>
+            <h1 style={{ fontSize: '24px', color: '#2C3E50', borderBottom: '2px solid #3498DB', paddingBottom: '10px', marginBottom: '20px' }}>Permit to Work - {ptw.ptwNumber}</h1>
             
-            <h2 style={{ fontSize: "11.7px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px' }}>Permit Details</h2>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px", marginTop: '10px' }}>
+            <h2 style={{ fontSize: '18px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px' }}>Permit Details</h2>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginTop: '10px' }}>
                 <tbody>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd', width: '25%' }}><strong>Contractor:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{contractorName}</td></tr>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Work Description:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{ptw.workDescription}</td></tr>
@@ -201,30 +201,30 @@ const PtwPdfReport = ({ ptw, contractorName }: { ptw: PermitToWork, contractorNa
                 </tbody>
             </table>
 
-            <h2 style={{ fontSize: "11.7px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginTop: '20px' }}>Validity</h2>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px", marginTop: '10px' }}>
+            <h2 style={{ fontSize: '18px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginTop: '20px' }}>Validity</h2>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginTop: '10px' }}>
                 <tbody>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd', width: '25%' }}><strong>Start Date & Time:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{format(parseISO(ptw.startDate), "yyyy-MM-dd, HH:mm")}</td></tr>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>End Date & Time:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{format(parseISO(ptw.endDate), "yyyy-MM-dd, HH:mm")}</td></tr>
                 </tbody>
             </table>
 
-            <h2 style={{ fontSize: "11.7px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginTop: '20px' }}>Scope & Precautions</h2>
-            <h3 style={{ fontSize: "9.1px", color: '#2980B9', marginTop: '15px' }}>Detailed Scope of Work:</h3>
-            <p style={{ fontSize: "7.8px", whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{ptw.scopeOfWork}</p>
-            <h3 style={{ fontSize: "9.1px", color: '#2980B9', marginTop: '15px' }}>Safety Precautions Required:</h3>
-            <p style={{ fontSize: "7.8px", whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{ptw.precautions}</p>
-            {ptw.supervisorOnSite && <p style={{ fontSize: "7.8px", marginTop: '10px' }}><strong>Contractor Supervisor On-Site:</strong> {ptw.supervisorOnSite}</p>}
+            <h2 style={{ fontSize: '18px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginTop: '20px' }}>Scope & Precautions</h2>
+            <h3 style={{ fontSize: '14px', color: '#2980B9', marginTop: '15px' }}>Detailed Scope of Work:</h3>
+            <p style={{ fontSize: '12px', whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{ptw.scopeOfWork}</p>
+            <h3 style={{ fontSize: '14px', color: '#2980B9', marginTop: '15px' }}>Safety Precautions Required:</h3>
+            <p style={{ fontSize: '12px', whiteSpace: 'pre-wrap', border: '1px solid #eee', padding: '10px', borderRadius: '4px' }}>{ptw.precautions}</p>
+            {ptw.supervisorOnSite && <p style={{ fontSize: '12px', marginTop: '10px' }}><strong>Contractor Supervisor On-Site:</strong> {ptw.supervisorOnSite}</p>}
 
-             <h2 style={{ fontSize: "11.7px", color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginTop: '20px' }}>Authorization & Sign-Off</h2>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px", marginTop: '10px' }}>
+             <h2 style={{ fontSize: '18px', color: '#34495E', borderBottom: '1px solid #ccc', paddingBottom: '5px', marginTop: '20px' }}>Authorization & Sign-Off</h2>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginTop: '10px' }}>
                 <tbody>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd', width: '25%' }}><strong>Authorized By:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{ptw.authorizedBy || ''}</td></tr>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Authorization Date:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{ptw.authorizationDate ? format(parseISO(ptw.authorizationDate), 'yyyy-MM-dd, HH:mm') : ''}</td></tr>
                     <tr style={{ height: '40px' }}><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Signature:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}></td></tr>
                 </tbody>
             </table>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: "7.8px", marginTop: '15px' }}>
+            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '12px', marginTop: '15px' }}>
                 <tbody>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd', width: '25%' }}><strong>Closed/Cancelled By:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{ptw.closedBy || ''}</td></tr>
                     <tr><td style={{ padding: '6px', border: '1px solid #ddd' }}><strong>Closure Date:</strong></td><td style={{ padding: '6px', border: '1px solid #ddd' }}>{ptw.closureDate ? format(parseISO(ptw.closureDate), 'yyyy-MM-dd, HH:mm') : ''}</td></tr>
