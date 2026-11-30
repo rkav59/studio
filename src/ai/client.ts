@@ -1,10 +1,9 @@
 "use client";
 import { DraftCancelledError } from "./cancellation";
-import { requestExternalDraft } from '@/components/ai-recommendations/external-draft';
+import { requestAiDraft } from './request-draft';
 import type { ExternalTask } from './external-tasks';
 import type { askMimo as askMimoAction } from './flows/mimo';
 import { reviewAiDraft } from '@/components/ai-recommendations/draft-review';
-import { getSupabase } from "@/lib/supabase/client";
 import type { analyzeSheqAuditData as analyzeSheqAuditDataAction } from './flows/analyze-audit-data-flow';
 export type * from './flows/analyze-audit-data-flow';
 import type { generateDrillScenario as generateDrillScenarioAction } from './flows/generate-drill-scenario-flow';
@@ -27,9 +26,7 @@ import type { vetContractor as vetContractorAction } from './flows/vet-contracto
 export type * from './flows/vet-contractor-flow';
 
 async function draft<I, O>(task: ExternalTask, input: I): Promise<O> {
-  const { data: { session } } = await getSupabase().auth.getSession();
-  if (!session) throw new Error('Sign in to use external drafts.');
-  const result = await requestExternalDraft(task, input);
+  const result = await requestAiDraft(task, input);
   if (!await reviewAiDraft(result)) throw new DraftCancelledError();
   return result as O;
 }

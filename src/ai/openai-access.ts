@@ -1,0 +1,39 @@
+import 'server-only';
+import { verifiedClient } from '@/lib/supabase/server';
+import { billingDb, isEntitled } from '@/lib/billing/server';
+import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
+import { isDeveloperOrganizationMember } from '@/lib/billing/developer-organization';
+import { generateOpenAiDraft } from './openai-provider';
+import type { ExternalTask } from './external-tasks';
+
+export async function runOpenAiDraft(token: string, task: ExternalTask, input: unknown) {
+  const { client, user } = await verifiedClient(token);
+  if (user.is_anonymous || !user.email_confirmed_at) throw new Error('Verify your email before using AI.');
+  const { data: profile, error } = await client.from('profiles')
+    .select('organization_id,active,role').eq('id', user.id).single();
+  if (error || !profile?.active || !profile.organization_id || !['admin', 'she_officer', 'authorizer', 'she_rep'].includes(profile.role)) {
+    throw new Error('An active organisation membership with AI access is required.');
+  }
+  // OAuth connector sessions have their own explicit read/draft scope; they cannot spend API credits.
+  const claims = JSON.parse(Buffer.from(token.split('.')[1], 'base64url').toString('utf8'));
+  if (claims.client_id) throw new Error('Sign in directly to SHEiQpro to use OpenAI.');
+  const apiKey = process.env.OPENAI_API_KEY;
+  if (!apiKey?.trim() || process.env.OPENAI_API_ENABLED !== 'true') throw new Error('OpenAI setup is pending. Ask your administrator to complete API configuration.');
+  const admin = billingDb();
+  if (BILLING_ENABLED && !isDeveloperOrganizationMember(profile, Boolean(user.email_confirmed_at))) {
+    const { data: subscription, error: subscriptionError } = await admin.from('organization_subscriptions')
+      .select('plan_id,status,current_period_end').eq('organization_id', profile.organization_id).maybeSingle();
+    if (subscriptionError) throw new Error('Subscription access could not be verified.');
+    if (!isEntitled(subscription)) throw new Error('An active SHEiQpro subscription is required to use AI.');
+    if (subscription?.plan_id === 'individual_starter') throw new Error('AI is available on Professional and Business plans.');
+  }
+  const { data: reservation, error: quotaError } = await admin.rpc('reserve_ai_request', {
+    member_id: user.id, tenant_id: profile.organization_id,
+  });
+  if (quotaError || reservation === 'disabled') throw new Error('AI usage controls are not enabled. Ask your administrator to complete setup.');
+  if (reservation !== 'allowed') throw new Error(reservation === 'daily_limit'
+    ? 'Your daily AI allowance has been reached. Try again tomorrow (UTC).'
+    : 'The AI request allowance has been reached. Contact your administrator.');
+  // Failed requests remain reserved because the provider may have processed them.
+  return generateOpenAiDraft(task, input, { apiKey, model: process.env.OPENAI_MODEL });
+}
