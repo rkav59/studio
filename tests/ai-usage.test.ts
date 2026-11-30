@@ -11,7 +11,7 @@ before(async()=> {
     create table public.profiles(id uuid primary key, organization_id uuid,active boolean,role text);
     insert into auth.users values('${alice}',now()),('${bob}',now());
     insert into public.profiles values('${alice}','${tenant}',true,'admin'),('${bob}','${tenant}',true,'she_rep');`);
-  await db.exec(readFileSync('docs/ai-usage-controls.sql','utf8'));
+  await db.exec(readFileSync('supabase/migrations/20261130170000_openai_usage_controls.sql','utf8'));
 });
 after(()=>db.close());
 async function reserve(id=alice, org=tenant) {
