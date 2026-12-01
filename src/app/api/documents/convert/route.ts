@@ -1,3 +1,4 @@
+import { reportServerError } from '@/lib/monitoring/report-server-error';
 import { NextResponse } from 'next/server';
 import { verifiedClient } from '@/lib/supabase/server';
 import { convertDocument, DocumentConversionError } from '@/lib/documents/convert-server';
@@ -22,15 +23,17 @@ export async function POST(request:Request){
   if(claimError||!claimed)return NextResponse.json({error:'This document is already being processed. Retry shortly.'},{status:409,headers});
   try{
     const source=await client.storage.from('ai-source-documents').download(document.source_path);
-    if(source.error||!source.data)throw new DocumentConversionError('The original upload is unavailable. Upload the document again.');
+    if(source.error||!source.data){await reportServerError(source.error,'document_conversion','source_download');throw new DocumentConversionError('The original upload is unavailable. Upload the document again.');}
     if(source.data.size!==document.source_bytes||source.data.size>10485760)throw new DocumentConversionError('The uploaded document size is invalid. Upload it again.');
     const result=await convertDocument(Buffer.from(await source.data.arrayBuffer()),document.filename,document.extension,token);
     const {data:saved,error:saveError}=await client.from('converted_documents').update({...result,status:'ready',error:null}).eq('id',id).eq('updated_at',claimed.updated_at).select('*').single();
-    if(saveError||!saved)throw new DocumentConversionError('Converted text could not be saved online. Retry conversion from your saved documents.');
+    if(saveError||!saved){await reportServerError(saveError,'document_conversion','markdown_save');throw new DocumentConversionError('Converted text could not be saved online. Retry conversion from your saved documents.');}
     return NextResponse.json(saved,{headers});
   }catch(cause){
+    if(!(cause instanceof DocumentConversionError))await reportServerError(cause,'document_conversion',cause instanceof AiDraftError?'provider_failure':'unexpected_failure');
     const message=cause instanceof DocumentConversionError||cause instanceof AiDraftError?cause.message:'Conversion could not be completed. Check that the file is readable, or retry shortly. For PDFs and images, check AI access in your account.';
     await client.from('converted_documents').update({status:'failed',error:message}).eq('id',id).eq('updated_at',claimed.updated_at);
     return NextResponse.json({error:message},{status:422,headers});
   }
 }
+
