@@ -561,7 +561,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             </div>
           </div>
 
-<details className="rounded-xl border bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
+<details className="app-card rounded-xl bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
            {!recordView && (
 <Card>
             <CardHeader>
@@ -634,7 +634,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                     <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="/sheq-audit/program">Schedule an audit</Link></Button>}</div>             ) : (
                 <ul className="space-y-3">
                   {filteredActiveCompletedAudits.map(audit => (
-                    <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+                    <li key={audit.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
                       <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                         <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                         <p className="text-sm text-muted-foreground">Scope: {audit.scope}</p>
@@ -686,7 +686,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                           <ScrollArea className="max-h-[60vh]">
                             <ul className="space-y-3 pr-4">
                               {filteredArchivedAudits.map(audit => (
-                                <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+                                <li key={audit.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                     <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                                     <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>

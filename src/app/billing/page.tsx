@@ -137,12 +137,12 @@ export default function BillingPage() {
           <Skeleton className="h-64 w-full rounded-xl" />
         </section>
       ) : billing?.status === "developer_organization" ? (
-        <section className="rounded-2xl border border-slate-200 bg-card p-5 shadow-sm">
+        <section className="app-card rounded-2xl bg-card p-5 shadow-sm">
           <h2 className="text-xl font-semibold text-foreground">Developer workspace access</h2>
           <p className="mt-1 text-muted-foreground">This verified developer organisation is exempt from subscription billing.</p>
         </section>
       ) : billing && billing.status !== "billing_setup" && (billing.active || billing.readOnly) ? (
-        <section className="rounded-2xl border border-slate-200 bg-card p-5 shadow-sm">
+        <section className="app-card rounded-2xl bg-card p-5 shadow-sm">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
               <h2 className="text-xl font-semibold text-foreground">Current subscription</h2>
@@ -156,13 +156,13 @@ export default function BillingPage() {
           </div>
         </section>
       ) : (
-        <section className="rounded-xl border border-slate-200 bg-card p-4 text-sm text-muted-foreground">
+        <section className="app-card rounded-xl bg-card p-4 text-sm text-muted-foreground">
           {billing ? "No subscription is active for this workspace. Choose a plan below." : "Subscription eligibility could not be confirmed."}
           {!billing && <Button variant="outline" onClick={() => void refresh()} className="mt-3">Retry eligibility check</Button>}
         </section>
       )}
 
-      {!loading && <section aria-labelledby="next-billing-date" className="rounded-2xl border border-slate-200 bg-card p-5 shadow-sm"><h2 id="next-billing-date" className="text-xl font-semibold">Next billing date</h2>{upcomingPayment.date && <p className="mt-2 text-lg font-semibold"><time dateTime={upcomingPayment.date}>{fmtDate(upcomingPayment.date)}</time></p>}<p className="mt-1 text-muted-foreground">{upcomingPayment.detail}</p></section>}
+      {!loading && <section aria-labelledby="next-billing-date" className="app-card rounded-2xl bg-card p-5 shadow-sm"><h2 id="next-billing-date" className="text-xl font-semibold">Next billing date</h2>{upcomingPayment.date && <p className="mt-2 text-lg font-semibold"><time dateTime={upcomingPayment.date}>{fmtDate(upcomingPayment.date)}</time></p>}<p className="mt-1 text-muted-foreground">{upcomingPayment.detail}</p></section>}
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Billing interval">
         <span className="mr-2 text-sm font-medium text-muted-foreground">Billing period</span>
@@ -175,7 +175,7 @@ export default function BillingPage() {
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
       <section className="grid gap-5 lg:grid-cols-3" aria-label="Subscription plans">
-        <article className="flex flex-col rounded-2xl border border-slate-200 bg-card p-6 shadow-sm">
+        <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
           <div><h2 className="text-xl font-semibold text-foreground">Starter</h2><p className="mt-1 text-sm text-muted-foreground">Core SHE management for one seat.</p></div>
           <p className="my-5 text-2xl font-bold text-foreground">{price(9)}</p>
           {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$7.65 per month equivalent, billed annually</p>}
@@ -192,7 +192,7 @@ export default function BillingPage() {
           </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_starter" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "individual_starter" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_starter"}>{checkoutLabel}</Button>}
         </article>
 
-        <article className="flex flex-col rounded-2xl border-2 border-blue-600 bg-card p-6 shadow-sm">
+        <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
           <div><h2 className="text-xl font-semibold text-foreground">Professional</h2><p className="mt-1 text-sm text-muted-foreground">All SHEiQpro features for one seat.</p></div>
           <p className="my-5 text-2xl font-bold text-foreground">{price(19)}</p>
           {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$16.15 per month equivalent, billed annually</p>}
@@ -207,7 +207,7 @@ export default function BillingPage() {
           </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_professional" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "individual_professional" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_professional"}>{checkoutLabel}</Button>}
         </article>
 
-        <article className="flex flex-col rounded-2xl border border-slate-200 bg-card p-6 shadow-sm">
+        <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
           <div><h2 className="text-xl font-semibold text-foreground">Business</h2><p className="mt-1 text-sm text-muted-foreground">Full functionality for teams of two or more.</p></div>
           <p className="my-5 text-2xl font-bold text-foreground">{price(29, true)}</p><p className="mb-4 text-sm font-semibold text-muted-foreground">Two-seat minimum: {annual ? "$591.60 / year ($49.30 / month equivalent)" : "$58.00 / month"}</p>
           {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$24.65 per seat/month equivalent, billed annually</p>}

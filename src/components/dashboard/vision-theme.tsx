@@ -1,6 +1,7 @@
 "use client";
 
 import type { ReactNode } from "react";
+import { cardSurfaceSx } from "@/lib/card-surface";
 import { useMemo } from "react";
 import { createTheme, ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
 import { useTheme as useColorScheme } from "next-themes";
@@ -37,7 +38,6 @@ const darkColors = {
 
 function createAppTheme(mode: "light" | "dark") {
   const colors = mode === "dark" ? darkColors : visionColors;
-  const cardShadow = "0 1px 2px 0 rgb(15 23 42 / 0.05)";
   return createTheme({
     palette: {
       mode,
@@ -75,7 +75,7 @@ function createAppTheme(mode: "light" | "dark") {
     components: {
       MuiCard: {
         defaultProps: { elevation: 0 },
-        styleOverrides: { root: { border: "1px solid " + colors.border, borderRadius: 12, boxShadow: cardShadow, backgroundColor: colors.paper } },
+        styleOverrides: { root: { ...cardSurfaceSx, borderRadius: 12, backgroundColor: colors.paper } },
       },
       MuiButton: {
         styleOverrides: {

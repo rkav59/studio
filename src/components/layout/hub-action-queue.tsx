@@ -40,7 +40,7 @@ export function HubActionQueue({ items, isPending, isError, warningCount = 0, on
         {warningCount ? <Alert severity="info">Some action sources are temporarily unavailable. The available items are shown.</Alert> : null}
         {visibleItems.map(item => {
           const palette = urgencyColor(item.urgency);
-          return <Box key={item.id} component={Link} href={item.href} onClick={onNavigate}
+          return <Box className="app-card" key={item.id} component={Link} href={item.href} onClick={onNavigate}
             aria-label={`${urgencyLabel[item.urgency]} urgency ${item.kind}: ${item.title}`}
             sx={theme => { const tone = urgencyTone(theme, item.urgency); return ({ display: "block", minHeight: 44, p: 1.5, color: "text.primary", textDecoration: "none",
               border: 1, borderLeft: 4, borderColor: tone, borderRadius: 2,

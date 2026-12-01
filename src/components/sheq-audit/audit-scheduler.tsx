@@ -205,7 +205,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
         ) : (
           <ul className="space-y-4">
             {filteredPendingAudits.map((audit) => (
-              <li key={audit.id} className="flex min-w-0 flex-col gap-3 rounded-lg border bg-card p-4 transition-shadow hover:shadow-card sm:flex-row sm:items-center sm:justify-between">
+              <li key={audit.id} className="app-card flex min-w-0 flex-col gap-3 rounded-lg bg-card p-4 transition-shadow hover:shadow-card sm:flex-row sm:items-center sm:justify-between">
                 <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <div className="flex items-center gap-2">
                     <BookOpenCheck className="h-5 w-5 text-primary" />

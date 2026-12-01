@@ -2,7 +2,7 @@ import React from "react";
 import { recordDate, recordTypes } from "@/lib/record-presentation";
 import { reportCounts, reportHeading, reportPeriod, type ManagementReport } from "@/lib/management-report";
 export function ManagementReportPreview({ report }: { report: ManagementReport }) {
-  return <article aria-label="Management report preview" className="min-w-0 space-y-6 rounded-xl border bg-card p-4 sm:p-6">
+  return <article aria-label="Management report preview" className="app-card min-w-0 space-y-6 rounded-xl bg-card p-4 sm:p-6">
     <header className="space-y-3 border-b pb-4"><p className="text-xs font-semibold uppercase tracking-widest text-primary">SHEiQpro · Management reporting</p><h2 className="type-title">{reportHeading(report)}</h2>
       <dl className="grid gap-3 text-sm sm:grid-cols-2"><div><dt className="text-muted-foreground">Reporting period</dt><dd className="mt-1 font-medium">{reportPeriod(report)}</dd></div><div><dt className="text-muted-foreground">Generated</dt><dd className="mt-1">{recordDate(report.generated, "timestamp")}</dd></div><div className="sm:col-span-2"><dt className="text-muted-foreground">Scope</dt><dd className="mt-1">{report.scope}</dd></div></dl>
     </header>

@@ -529,7 +529,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
             <div>
               <ul className="space-y-3">
                 {filteredJobRoleMatrix.map(entry => (
-                  <li key={entry.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
+                  <li key={entry.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <h4 className="font-semibold">{entry.jobRole}</h4>
                       <p className="text-xs text-muted-foreground">{entry.requiredCourseIds.length} course(s) required</p>
@@ -589,7 +589,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
             <div>
               <ul className="space-y-3">
                 {filteredCourses.map(course => (
-                  <li key={course.id} className="flex min-w-0 flex-col gap-3 rounded-md border bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
+                  <li key={course.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <h4 className="font-semibold [overflow-wrap:anywhere]">{course.name}</h4>
                       <p className="text-xs text-muted-foreground">{course.category || "Uncategorized"}</p>
