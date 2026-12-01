@@ -42,4 +42,4 @@ const AnalyzeAuditDataOutputSchema = z.object({
 export type AnalyzeAuditDataOutput = z.infer<typeof AnalyzeAuditDataOutputSchema>;
 
 
-export async function analyzeSheqAuditData(input: AnalyzeAuditDataInputType, accessToken: string): Promise<AnalyzeAuditDataOutputType> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function analyzeSheqAuditData(input: AnalyzeAuditDataInputType, accessToken: string): Promise<AnalyzeAuditDataOutputType> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

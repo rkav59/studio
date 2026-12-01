@@ -32,4 +32,4 @@ const SuggestRootCauseOutputSchema = z.object({
 });
 export type SuggestRootCauseOutput = z.infer<typeof SuggestRootCauseOutputSchema>;
 
-export async function suggestRootCause(input: SuggestRootCauseInputType, accessToken: string): Promise<SuggestRootCauseOutputType> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function suggestRootCause(input: SuggestRootCauseInputType, accessToken: string): Promise<SuggestRootCauseOutputType> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

@@ -1,4 +1,6 @@
 "use client";
+import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
+import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -114,6 +116,10 @@ export default function LegalRegisterPage() {
   const [legalRegister, setLegalRegister] = useState<GenerateLegalRegisterOutput | null>(null);
   const [isLoadingProfile, setIsLoadingProfile] = useState(true);
   const [isLoadingRegister, setIsLoadingRegister] = useState(false);
+  const [legalCountry,setLegalCountry]=useState<string|null>(null);
+  const [industry,setIndustry]=useState("");
+  const country=legalCountry ?? userProfile?.country ?? "";
+  const {uploading,onUploadBusyChange}=useAiUploads();
   const [error, setError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
 
@@ -145,15 +151,16 @@ export default function LegalRegisterPage() {
   }, [user?.uid, toast]);
 
   const fetchLegalRegister = async () => {
-    if (!userProfile?.country) {
-      setError("Country information is missing from your profile. Cannot generate legal register.");
+    if (!country) {
+      setError("Enter a country to generate the legal register.");
       toast({ title: "Missing Information", description: "Country is required to generate the legal register.", variant: "destructive" });
       return;
     }
+    if(uploading || isLoadingRegister)return;
     setIsLoadingRegister(true);
     setError(null);
     try {
-      const result = await generateLegalRegister({ country: userProfile.country });
+      const result = await generateLegalRegister({ country, industry: industry || undefined });
       setLegalRegister(result);
     } catch (e) {
       if (isUserCancellation(e)) {
@@ -168,12 +175,7 @@ export default function LegalRegisterPage() {
     }
   };
 
-  useEffect(() => {
-    if (userProfile?.country && !legalRegister && !isLoadingRegister && !error && !isLoadingProfile) {
-      fetchLegalRegister();
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [userProfile, isLoadingProfile]);
+  useEffect(() => { setLegalCountry(null);setIndustry('');setLegalRegister(null); }, [user?.uid]);
   
   const filteredLegalItems = useMemo(() => {
     if (!legalRegister?.legalItems) return [];
@@ -246,10 +248,10 @@ export default function LegalRegisterPage() {
         <CardHeader>
           <CardTitle>Country-Specific Legal Requirements</CardTitle>
           <CardDescription>
-            AI-generated list of potential SHEQ legal and regulatory items for {userProfile?.country || "your country"}.
-            {userProfile?.country ? ` This list is tailored for ${userProfile.country}.` : " Country not found in profile."}
+            AI-generated list of potential SHEQ legal and regulatory items for {country || "your country"}.
+            {country ? ` This list is tailored for ${country}.` : " Enter the relevant jurisdiction above."}
           </CardDescription>
-        </CardHeader>
+        </CardHeader><div className="grid min-w-0 gap-4 px-6 pb-6 sm:grid-cols-2"><div className="space-y-2"><label htmlFor="legal-country" className="text-sm font-medium">Country</label><Input id="legal-country" maxLength={100} value={country} onChange={e=>setLegalCountry(e.target.value)}/><AiDocumentUpload label="country or legal jurisdiction" maxCharacters={100} disabled={isLoadingRegister || uploading} onBusyChange={onUploadBusyChange} onImport={setLegalCountry}/></div><div className="space-y-2"><label htmlFor="legal-industry" className="text-sm font-medium">Industry (optional)</label><Input id="legal-industry" maxLength={100} value={industry} onChange={e=>setIndustry(e.target.value)}/><AiDocumentUpload label="industry or operational sector" maxCharacters={100} disabled={isLoadingRegister || uploading} onBusyChange={onUploadBusyChange} onImport={setIndustry}/></div></div>
         <CardContent>
           {error && !isLoadingRegister && (
             <Alert variant="destructive" className="mb-4 print-hide">
@@ -262,7 +264,7 @@ export default function LegalRegisterPage() {
           {isLoadingRegister && (
             <div className="flex flex-col items-center justify-center py-8">
               <PageLoadingSkeleton />
-              <p className="mt-3 text-muted-foreground">Generating legal register for {userProfile?.country}... This may take a moment.</p>
+              <p className="mt-3 text-muted-foreground">Generating legal register for {country}... This may take a moment.</p>
             </div>
           )}
 
@@ -297,23 +299,23 @@ export default function LegalRegisterPage() {
                 </div>
               </ScrollArea>
               <div className="mt-4 text-center print-hide">
-                <Button onClick={fetchLegalRegister} disabled={isLoadingRegister || !userProfile?.country} variant="default">
+                <Button onClick={fetchLegalRegister} disabled={uploading || isLoadingRegister || !country} variant="default">
                   {isLoadingRegister && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}
                   {legalRegister.legalItems.length > 0 ? 'Refresh Register' : 'Generate Register'}
                 </Button>
               </div>
             </>
           )}
-          {!isLoadingProfile && !userProfile?.country && !isLoadingRegister && !legalRegister && (
+          {!isLoadingProfile && !country && !isLoadingRegister && !legalRegister && (
             <div className="text-muted-foreground text-center py-4 print-hide">
-              <p className="mb-2">Please set your country in your user profile to generate a legal register.</p>
+              <p className="mb-2">Enter a country above or extract it from a document.</p>
               <Button onClick={() => router.push('/user-profile')} variant="secondary">Go to Profile</Button>
             </div>
            )}
-           {!isLoadingProfile && userProfile?.country && !isLoadingRegister && !legalRegister && (
+           {!isLoadingProfile && country && !isLoadingRegister && !legalRegister && (
              <div className="text-center py-4 print-hide">
-                <Button onClick={fetchLegalRegister} disabled={isLoadingRegister} variant="default">
-                    {error ? "Retry Legal Register" : `Generate Legal Register for ${userProfile.country}`}
+                <Button onClick={fetchLegalRegister} disabled={uploading || isLoadingRegister} variant="default">
+                    {error ? "Retry Legal Register" : `Generate Legal Register for ${country}`}
                 </Button>
              </div>
            )}
@@ -322,4 +324,3 @@ export default function LegalRegisterPage() {
     </div>
   );
 }
-

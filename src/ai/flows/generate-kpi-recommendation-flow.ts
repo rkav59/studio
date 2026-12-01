@@ -29,4 +29,4 @@ const KpiRecommendationOutputSchema = z.object({
   reasoning: z.string().describe("A brief overall reasoning explaining why these actions are suggested for this specific KPI and its current performance."),
 });
 
-export async function generateKpiRecommendation(input: KpiRecommendationInputType, accessToken: string): Promise<KpiRecommendationOutputType> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function generateKpiRecommendation(input: KpiRecommendationInputType, accessToken: string): Promise<KpiRecommendationOutputType> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

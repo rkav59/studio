@@ -3,6 +3,9 @@
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
+import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
+import { Label } from "@/components/ui/label";
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,11 +21,13 @@ interface HazardIdentificationFormProps {
 export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdentificationFormProps) {
     const [activityDescription, setActivityDescription] = useState("");
     const [isLoading, setIsLoading] = useState(false);
+    const {uploading,onUploadBusyChange}=useAiUploads();
     const [generatedSuggestions, setGeneratedSuggestions] = useState<string | null>(null);
     const { toast } = useToast();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
+        if(isLoading || uploading)return;
         if (!activityDescription.trim()) {
             toast({ title: "Input Required", description: "Please describe the activity or area.", variant: "destructive" });
             return;
@@ -56,14 +61,16 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
             </CardHeader>
             <CardContent>
                 <form onSubmit={handleSubmit} className="space-y-4">
-                    <Textarea
+                    <Label htmlFor="hazard-activity">Activity or area</Label>
+                    <Textarea id="hazard-activity" maxLength={4000}
                         placeholder="Describe the work activity or area..."
                         value={activityDescription}
                         onChange={(e) => setActivityDescription(e.target.value)}
                         rows={3}
-                        disabled={isLoading}
+                        disabled={isLoading || uploading}
                     />
-                    <Button type="submit" disabled={isLoading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+                    <AiDocumentUpload label="activity or area" maxCharacters={4000} disabled={isLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setActivityDescription} />
+                    <Button type="submit" disabled={isLoading || uploading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
                         {isLoading ? (
                             <>
                                 <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
@@ -89,4 +96,3 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
         </Card>
     );
 }
-

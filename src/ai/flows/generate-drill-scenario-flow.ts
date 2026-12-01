@@ -18,6 +18,7 @@ const drillTypesForSchema: [MockDrill['drillType'], ...MockDrill['drillType'][]]
 
 
 const GenerateDrillScenarioInputSchema = z.object({
+  currentScenario: z.string().optional(),
   drillType: z.enum(drillTypesForSchema).describe('The type of mock drill being planned.'),
   planName: z.string().optional().describe('Optional name of a linked emergency plan for context.'),
   planType: z.string().optional().describe('Optional type of the linked emergency plan (e.g., Evacuation, Fire Response).'),
@@ -33,4 +34,4 @@ const GenerateDrillScenarioOutputSchema = z.object({
 });
 export type GenerateDrillScenarioOutput = z.infer<typeof GenerateDrillScenarioOutputSchema>;
 
-export async function generateDrillScenario(input: GenerateDrillScenarioInput, accessToken: string): Promise<GenerateDrillScenarioOutput> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function generateDrillScenario(input: GenerateDrillScenarioInput, accessToken: string): Promise<GenerateDrillScenarioOutput> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

@@ -1,5 +1,6 @@
 
 "use client";
+import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -43,6 +44,7 @@ interface SuggestRootCauseFormProps {
 export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCauseFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const {uploading,onUploadBusyChange}=useAiUploads();
   const [rootCauseSuggestions, setRootCauseSuggestions] = useState<string | null>(null);
 
   const form = useForm<SuggestRootCauseFormValues>({
@@ -54,6 +56,7 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
   });
 
   async function onSubmit(data: SuggestRootCauseFormValues) {
+    if(uploading || isLoading)return;
     setIsLoading(true);
     setRootCauseSuggestions(null);
     try {
@@ -107,7 +110,8 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
                     Provide a concise title or description of the event/risk.
                   </FormDescription>
                   <FormMessage />
-                </FormItem>
+                <AiFieldUpload name="incidentDescription" label="incident or risk description" maxCharacters={1000} disabled={isLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
               )}
             />
 
@@ -128,11 +132,12 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
                     Provide context and details from your initial investigation or risk assessment.
                   </FormDescription>
                   <FormMessage />
-                </FormItem>
+                <AiFieldUpload name="summaryOfFindings" label="investigation findings and supporting evidence" maxCharacters={3000} disabled={isLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
               )}
             />
             
-            <Button type="submit" disabled={isLoading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button type="submit" disabled={isLoading || uploading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
               {isLoading ? (
                 <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
               ) : (
@@ -165,4 +170,3 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
     </Card>
   );
 }
-

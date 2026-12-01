@@ -1,7 +1,7 @@
 "use client";
 import { DraftCancelledError } from "./cancellation";
 import { requestAiDraft } from './request-draft';
-import type { ExternalTask } from './external-tasks';
+import type { DraftTask } from './draft-tasks';
 import type { askMimo as askMimoAction } from './flows/mimo';
 import { reviewAiDraft } from '@/components/ai-recommendations/draft-review';
 import type { analyzeSheqAuditData as analyzeSheqAuditDataAction } from './flows/analyze-audit-data-flow';
@@ -25,7 +25,7 @@ export type * from './flows/suggest-root-cause-flow';
 import type { vetContractor as vetContractorAction } from './flows/vet-contractor-flow';
 export type * from './flows/vet-contractor-flow';
 
-async function draft<I, O>(task: ExternalTask, input: I): Promise<O> {
+async function draft<I, O>(task: DraftTask, input: I): Promise<O> {
   const result = await requestAiDraft(task, input);
   if (!await reviewAiDraft(result)) throw new DraftCancelledError();
   return result as O;

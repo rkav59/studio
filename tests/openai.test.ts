@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { generateOpenAiDraft } from '../src/ai/openai-provider';
 import { handleOpenAiDraft } from '../src/ai/openai-handler';
-import { externalTasks, type ExternalTask } from '../src/ai/external-tasks';
+import { draftTasks, type DraftTask } from '../src/ai/draft-tasks';
 import { AiDraftError } from '../src/ai/draft-error';
 import { openAiOutputFormat } from '../src/ai/openai-schema';
 
@@ -12,8 +12,9 @@ const result = (draft: unknown, status = 'completed') => Response.json({ status,
 ] });
 
 test('all drafting tools accept their output contract through OpenAI', async () => {
-  for (const task of Object.keys(externalTasks) as ExternalTask[]) {
-    const actual = await generateOpenAiDraft(task, { summary: 'TEST ONLY warehouse traffic' }, {
+  for (const task of Object.keys(draftTasks) as DraftTask[]) {
+    const input = task === 'extractDocumentField' ? { fieldLabel: 'Activity', maxCharacters: 500, documentText: 'TEST ONLY warehouse traffic' } : { summary: 'TEST ONLY warehouse traffic' };
+    const actual = await generateOpenAiDraft(task, input, {
       apiKey: 'test-secret', fetcher: async (url, init) => {
         assert.equal(url, 'https://api.openai.com/v1/responses');
         assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer test-secret');
@@ -24,11 +25,11 @@ test('all drafting tools accept their output contract through OpenAI', async () 
         assert.equal(body.text.format.strict, true);
         assert.equal(body.text.format.name, task);
         assert.ok(init?.signal);
-        assert.equal(body.input, JSON.stringify({ summary: 'TEST ONLY warehouse traffic' }));
-        return result(externalTasks[task].example);
+        assert.equal(body.input, JSON.stringify(input));
+        return result(draftTasks[task].example);
       },
     });
-    assert.deepEqual(actual, externalTasks[task].schema.parse(externalTasks[task].example));
+    assert.deepEqual(actual, draftTasks[task].schema.parse(draftTasks[task].example));
   }
 });
 test('every strict schema closes objects and requires all declared properties', () => {
@@ -41,7 +42,7 @@ test('every strict schema closes objects and requires all declared properties', 
     }
     Object.values(schema).forEach(item => Array.isArray(item) ? item.forEach(check) : check(item));
   }
-  for (const task of Object.keys(externalTasks) as ExternalTask[]) check(openAiOutputFormat(task).schema);
+  for (const task of Object.keys(draftTasks) as DraftTask[]) check(openAiOutputFormat(task).schema);
 });
 test('nullable optional fields from strict output map back to optional app fields', async () => {
   const draft = await generateOpenAiDraft('generateRiskAssessmentSuggestion', { summary: 'TEST ONLY' }, { apiKey: 'test', fetcher: async () => result({

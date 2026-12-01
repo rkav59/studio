@@ -1,4 +1,6 @@
 "use client";
+import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
+import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
 import { BackButton } from "@/components/ui/back-button";
 
 import { isDraftCancellation } from "@/ai/cancellation";
@@ -70,6 +72,9 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
   const [viewingAuditDetails, setViewingAuditDetails] = useState<SheqAudit | null>(null);
   
   const [isAiInsightsLoading, setIsAiInsightsLoading] = useState(false);
+  const [aiDocumentContext,setAiDocumentContext]=useState("");
+  useEffect(()=>{setAiDocumentContext("");},[user?.uid]);
+  const {uploading,onUploadBusyChange}=useAiUploads();
   const [aiInsights, setAiInsights] = useState<AnalyzeAuditDataOutput | null>(null);
   const [isAiInsightsModalOpen, setIsAiInsightsModalOpen] = useState(false);
   const [completedAuditFilterType, setCompletedAuditFilterType] = useState<SheqAudit['auditType'] | 'All'>('All');
@@ -279,6 +284,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
   };
 
   const handleGenerateAiInsights = async () => {
+    if(uploading || isAiInsightsLoading)return;
     if (audits.length === 0) {
       toast({ title: "No Audit Data", description: "Please log some audits before generating AI insights.", variant: "default"});
       return;
@@ -322,7 +328,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
       nonConformanceDescriptions,
       failedChecklistItemsText,
       capaStatusSummary: capaStatusCounts,
-      overallFindingsSummary: overallFindingsSummary.length > 0 ? overallFindingsSummary : undefined,
+      overallFindingsSummary: [...overallFindingsSummary,aiDocumentContext].filter(Boolean),
       overallRecommendationsSummary: overallRecommendationsSummary.length > 0 ? overallRecommendationsSummary : undefined,
     };
 
@@ -548,13 +554,14 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
               <PageHeading className="font-headline flex items-center gap-2">
                   {recordView ? ({"program": "Audit Program", "completed": "Completed Audits", "archived": "Archived Audits"} as const)[recordView] : "SHEQ Audits"}
               </PageHeading>
-              <Button onClick={handleGenerateAiInsights} disabled={isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
+              <Button onClick={handleGenerateAiInsights} disabled={uploading || isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
                   <Sparkles className="mr-2 h-4 w-4" />
                   AI Audit Insights
               </Button>
             </div>
           </div>
 
+<details className="rounded-xl border bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
            {!recordView && (
 <Card>
             <CardHeader>
@@ -883,4 +890,3 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
     </div>
   );
 }
-

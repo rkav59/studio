@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   AppBar, Avatar, Box, Breadcrumbs, Button, Collapse, Divider, Drawer, IconButton,
   List, ListItemButton, ListItemIcon, ListItemText, Toolbar, Tooltip,
-  Typography,
+  Typography, useMediaQuery, useTheme,
 } from "@mui/material";
 import {
   AutoAwesomeOutlined, ConstructionOutlined,
@@ -174,6 +174,10 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     try { localStorage.setItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`, String(hidden)); } catch { /* Session state still works when storage is unavailable. */ }
   }
   const [hubOpen, setHubOpen] = useState(false);
+  const mimoToggle = useRef<HTMLButtonElement>(null);
+  const closeMimo = () => { setHubOpen(false); mimoToggle.current?.focus(); };
+  const theme = useTheme();
+  const wideScreen = useMediaQuery(theme.breakpoints.up("lg"));
 
   const billing = useBillingStatus();
   const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
@@ -208,16 +212,16 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     <GenerateReportButton hideTrigger />
     <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: sidebarHidden ? 0 : width }, flexShrink: { md: 0 } }}>
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
-        sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0 } }}>
+        sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: theme => theme.shadows[16].replace(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g, (_match, r, g, b, alpha) => `rgba(${r},${g},${b},${Number(alpha)*0.5})`) } }}>
         <Box sx={{ display: "flex", justifyContent: "flex-end", pr: 1, pt: 1 }}>
           <IconButton aria-label="Close navigation" onClick={() => setMobileOpen(false)}><CloseRounded /></IconButton>
         </Box>{contents(() => setMobileOpen(false))}
       </Drawer>
-      <Drawer variant="permanent" open={!sidebarHidden} sx={{ display: { xs: "none", md: sidebarHidden ? "none" : "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: "4px 0 24px rgba(33,57,93,0.025)" } }}>
+      <Drawer variant="permanent" open={!sidebarHidden} sx={{ display: { xs: "none", md: sidebarHidden ? "none" : "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: "4px 0 24px rgba(33,57,93,0.0125)" } }}>
         {contents(() => {})}
       </Drawer>
     </Box>
-    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
+    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", mr: { lg: hubOpen ? "400px" : 0 } }}>
       <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <Tooltip title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}><IconButton edge="start" aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"} aria-expanded={!sidebarHidden} onClick={toggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" } }}><MenuRounded /></IconButton></Tooltip>
@@ -231,7 +235,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           {current && <Tooltip title={preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"}><span><IconButton aria-label={preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"} color={preferences.favourites.includes(current.href) ? "primary" : "default"} disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(current.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(current.href) ? preferences.favourites.filter(href => href !== current.href) : [...preferences.favourites, current.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(current.href)}>{preferences.favourites.includes(current.href) ? <PushPinRounded /> : <PushPinOutlined />}</IconButton></span></Tooltip>}
           <GlobalSearch pages={nav} />
           <NotificationCentre />
-          <Tooltip title="AI connections"><IconButton aria-label="Open AI connections" aria-expanded={hubOpen} aria-controls={hubOpen ? "ai-connections-panel" : undefined} onClick={() => setHubOpen(true)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
+          <Tooltip title="Mimo"><IconButton ref={mimoToggle} aria-label={hubOpen ? "Collapse Mimo sidebar" : "Open Mimo sidebar"} aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-sidebar" : undefined} onClick={() => setHubOpen(previous => !previous)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
             <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
@@ -249,12 +253,12 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         </Box>
       </Box>
     </Box>
-    <Drawer anchor="right" variant="temporary" ModalProps={{ keepMounted: true }} open={hubOpen} onClose={() => setHubOpen(false)}
-      PaperProps={{ id: "ai-connections-panel", component: "aside", "aria-label": "AI connections" }}
-      sx={{ "& .MuiDrawer-paper": { width: 600, maxWidth: "calc(100vw - 16px)", boxSizing: "border-box", top: { xs: 0, sm: 16 }, bottom: { xs: 0, sm: 16 }, height: { xs: "100dvh", sm: "calc(100dvh - 32px)" }, borderRadius: { xs: 0, sm: 3 }, boxShadow: 8, border: 1, borderColor: "divider", overflowY: "auto" } }}>
+    <Drawer anchor="right" variant={wideScreen ? "persistent" : "temporary"} ModalProps={{ keepMounted: true }} open={hubOpen} onClose={closeMimo}
+      PaperProps={{ id: "mimo-sidebar", component: "aside", "aria-label": "Mimo", onKeyDown: (event: KeyboardEvent) => { if(event.key === "Escape"){event.stopPropagation();closeMimo();} } }}
+      sx={{ "& .MuiDrawer-paper": { width: 400, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => theme.shadows[8].replace(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g, (_match, r, g, b, alpha) => `rgba(${r},${g},${b},${Number(alpha) * 0.5})`), borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}>
-        <Typography fontWeight={700}>AI connections</Typography>
-        <IconButton aria-label="Close AI connections" onClick={() => setHubOpen(false)}><CloseRounded /></IconButton>
+        <Typography fontWeight={700}>Mimo</Typography>
+        <IconButton aria-label="Collapse Mimo sidebar" onClick={closeMimo}><ChevronRightRounded /></IconButton>
       </Box>
       <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} />
     </Drawer>
@@ -264,7 +268,3 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
 export default function AppLayoutInternal({ children, userProfile }: { children: ReactNode; userProfile: UserProfile | null }) {
   return <Shell userProfile={userProfile}>{children}</Shell>;
 }
-
-
-
-

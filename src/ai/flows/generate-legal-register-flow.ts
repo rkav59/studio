@@ -38,4 +38,4 @@ const GenerateLegalRegisterOutputSchema = z.object({
 export type GenerateLegalRegisterOutput = z.infer<typeof GenerateLegalRegisterOutputSchema>;
 
 
-export async function generateLegalRegister(input: GenerateLegalRegisterInputType, accessToken: string): Promise<GenerateLegalRegisterOutput> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function generateLegalRegister(input: GenerateLegalRegisterInputType, accessToken: string): Promise<GenerateLegalRegisterOutput> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

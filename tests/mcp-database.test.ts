@@ -43,5 +43,10 @@ test("MCP role isolates owners and tenants, excludes clinical records, and canno
     const input={claims:{sub:user,role:"authenticated",aud:"authenticated",user_metadata:{role:"admin"}}};
     const native=await db.query<{value:typeof input}>("select public.mcp_access_token_hook($1::jsonb) as value",[JSON.stringify(input)]);assert.deepEqual(native.rows[0].value,input);
     const delegated=await db.query<{value:any}>("select public.mcp_access_token_hook($1::jsonb) as value",[JSON.stringify({claims:{...input.claims,client_id:"assistant"}})]);assert.equal(delegated.rows[0].value.claims.role,"sheiq_mcp_reader");assert.equal(delegated.rows[0].value.claims.aud,"https://sheiqpro.com/mcp");assert.equal(delegated.rows[0].value.claims.user_metadata,undefined);
+    await db.exec(readFileSync("supabase/migrations/20261201100000_retire_external_assistants.sql","utf8"));
+    const retired=await db.query<{member:boolean,read:boolean}>("select pg_has_role('authenticator','sheiq_mcp_reader','MEMBER') as member,has_table_privilege('sheiq_mcp_reader','public.app_records','SELECT') as read");
+    assert.equal(retired.rows[0].member,false);assert.equal(retired.rows[0].read,false);
+    await assert.rejects(db.query("select public.mcp_access_token_hook($1::jsonb)",[JSON.stringify({claims:{...input.claims,client_id:"assistant"}})]),/disabled/);
+    assert.deepEqual((await db.query<{value:typeof input}>("select public.mcp_access_token_hook($1::jsonb) as value",[JSON.stringify(input)])).rows[0].value,input);
   } finally { await db.close(); }
 });

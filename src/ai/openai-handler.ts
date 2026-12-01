@@ -1,8 +1,8 @@
-import { isExternalTask, type ExternalTask } from './external-tasks';
-import { validateAiInput } from './input-policy';
+import { isDraftTask, type DraftTask } from './draft-tasks';
+import { validateTaskInput, MAX_AI_REQUEST_BYTES } from './document-input';
 import { AiDraftError } from './draft-error';
 
-type Generate = (token: string, task: ExternalTask, input: unknown) => Promise<unknown>;
+type Generate = (token: string, task: DraftTask, input: unknown) => Promise<unknown>;
 const headers = { 'Cache-Control': 'private, no-store' };
 export async function handleOpenAiDraft(request: Request, generate: Generate): Promise<Response> {
   const token = request.headers.get('authorization')?.match(/^Bearer (.+)$/i)?.[1];
@@ -18,12 +18,12 @@ export async function handleOpenAiDraft(request: Request, generate: Generate): P
       const { value, done } = await reader.read();
       if (done) break;
       bytes += value.byteLength;
-      if (bytes > 16384) { await reader.cancel(); throw new Error('Request too large'); }
+      if (bytes > MAX_AI_REQUEST_BYTES) { await reader.cancel(); throw new Error('Request too large'); }
       chunks.push(value);
     }
     body = JSON.parse(await new Blob(chunks).text());
-    if (!isExternalTask(body?.task)) throw new Error('Unknown task');
-    validateAiInput(body.input);
+    if (!isDraftTask(body?.task)) throw new Error('Unknown task');
+    validateTaskInput(body.task, body.input);
   } catch { return Response.json({ error: 'Choose a supported AI task and provide a summary of up to 12 KB.' }, { status: 400, headers }); }
   try { return Response.json({ draft: await generate(token, body.task, body.input) }, { headers }); }
   catch (error) {

@@ -39,4 +39,4 @@ const SheReportOutputSchema = z.object({
 });
 export type SheReportOutput = z.infer<typeof SheReportOutputSchema>;
 
-export async function generateSheReport(input: SheReportInput, accessToken: string): Promise<SheReportOutput> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function generateSheReport(input: SheReportInput, accessToken: string): Promise<SheReportOutput> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

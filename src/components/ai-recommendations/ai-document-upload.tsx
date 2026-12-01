@@ -1,0 +1,47 @@
+'use client';
+import { useEffect, useId, useRef, useState } from 'react';
+import { Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { readSummaryDocument, SUMMARY_DOCUMENT_ACCEPT } from '@/lib/documents/read-summary-document';
+import { MAX_AI_DOCUMENT_BYTES, validateTaskInput } from '@/ai/document-input';
+import { requestAiDraft } from '@/ai/request-draft';
+
+export type AiDocumentUploadProps = { label: string; disabled?: boolean; maxCharacters?: number; context?: string; options?: readonly string[]; onImport: (text: string) => void; onBusyChange?: (busy: boolean) => void };
+type Extraction = { extractedText: string; found: boolean; notes: string };
+export function AiDocumentUpload({ label, disabled, maxCharacters=3000, context, options, onImport, onBusyChange }: AiDocumentUploadProps) {
+  const id=useId(); const input=useRef<HTMLInputElement>(null); const controller=useRef<AbortController>();
+  const [busy,setBusy]=useState(false); const [error,setError]=useState(''); const [name,setName]=useState(''); const [draft,setDraft]=useState<Extraction|null>(null);
+  const active=useRef(true);
+  useEffect(()=>{active.current=true;return()=>{active.current=false;if(controller.current){controller.current.abort();controller.current=undefined;onBusyChange?.(false);}};},[onBusyChange]);
+  async function read(file: File) {
+    if (controller.current) return;
+    const abort=new AbortController(); controller.current=abort;
+    setBusy(true); setError(''); setDraft(null); setName(file.name); onBusyChange?.(true);
+    try {
+      if (file.size > MAX_AI_DOCUMENT_BYTES) throw Error('Choose a document smaller than 3 MB.');
+      let source: {pdfBase64: string} | {documentText: string};
+      if (file.name.toLowerCase().endsWith('.pdf')) {
+        const pdfBase64=await new Promise<string>((resolve,reject)=>{const reader=new FileReader(); reader.onload=()=>resolve(String(reader.result).split(',')[1]); reader.onerror=()=>reject(Error('Could not read this PDF.')); reader.readAsDataURL(file);});
+        source={pdfBase64};
+      } else source={documentText:await readSummaryDocument(file)};
+      const payload={fieldLabel:label,maxCharacters,context:options ? `Return exactly one of: ${options.join(', ')}. ${context||''}` : context,...source};
+      validateTaskInput('extractDocumentField',payload);
+      const result=await requestAiDraft('extractDocumentField',payload,{signal:abort.signal}) as Extraction;
+      if (!active.current) return;
+      if (!result.found || !result.extractedText.trim()) throw Error(`No information relevant to ${label} was found. Your field has not changed.`);
+      if (result.extractedText.length > maxCharacters) throw Error('The extracted text exceeds this field's limit. Choose a more focused document.');
+      if (options && !options.includes(result.extractedText.trim())) throw Error('The document does not identify an available option. Your field has not changed.');
+      setDraft(result);
+    } catch (cause) { if(active.current && !abort.signal.aborted) setError(cause instanceof Error ? cause.message : 'Could not extract information. Please retry.'); }
+    finally { controller.current=undefined; if(active.current){setBusy(false);onBusyChange?.(false);} }
+  }
+  return <div className="min-w-0 space-y-2">
+    <Input ref={input} id={id} type="file" className="sr-only" tabIndex={-1} accept={SUMMARY_DOCUMENT_ACCEPT} disabled={disabled||busy} aria-label={`Upload document for ${label}`} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file) void read(file);}} />
+    <Button type="button" variant="outline" size="sm" disabled={disabled||busy} loading={busy} aria-describedby={`${id}-help`} onClick={()=>input.current?.click()}><Upload className="mr-2 h-4 w-4" aria-hidden="true" />{busy?'Extracting information.':'Upload document'}</Button>
+    <p id={`${id}-help`} className="text-xs text-muted-foreground">Extract information for {label}. PDF (including scans), Word, TXT, CSV or Markdown � up to 3 MB. Content is sent to AI for extraction.</p>
+    {busy && <p role="status" className="break-words text-sm">Reading {name} and finding relevant information.</p>}
+    {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
+    {draft && <section className="min-w-0 space-y-3 rounded-lg border bg-muted/20 p-3" aria-label={`Review extracted ${label}`}><h4 className="text-sm font-semibold">Review extracted information</h4><p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-sm">{draft.extractedText}</p>{draft.notes && <p className="break-words text-xs text-muted-foreground">{draft.notes}</p>}<div className="flex flex-wrap gap-2"><Button type="button" size="sm" disabled={disabled} onClick={()=>{onImport(draft.extractedText);setDraft(null);}}>Use extracted text</Button><Button type="button" variant="outline" size="sm" onClick={()=>setDraft(null)}>Discard</Button></div><p className="text-xs text-muted-foreground">Using this text replaces the field. No business record is saved.</p></section>}
+  </div>;
+}

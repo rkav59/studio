@@ -3,7 +3,7 @@
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { SummaryDocumentUpload } from "./summary-document-upload";
+import { AiFieldUpload, useAiUploads } from './ai-field-upload';
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -46,9 +46,7 @@ type RecommendationFormValues = z.infer<typeof recommendationFormSchema>;
 
 export function RecommendationGenerator() {
   const { toast } = useToast();
-  const [readingIncident, setReadingIncident] = useState(false);
-  const [readingInspection, setReadingInspection] = useState(false);
-  const isReading = readingIncident || readingInspection;
+  const {uploading: isReading,onUploadBusyChange}=useAiUploads();
   const [isLoading, setIsLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<string | null>(null);
   const form = useForm<RecommendationFormValues>({
@@ -100,8 +98,6 @@ export function RecommendationGenerator() {
             name="incidentLogs"
             render={({ field }) => (
               <FormItem>
-                <SummaryDocumentUpload label="incident logs" disabled={isLoading} onBusyChange={setReadingIncident}
-                  onImport={text => form.setValue("incidentLogs", text, { shouldDirty: true, shouldValidate: true })} />
                 <FormLabel>Incident Logs Summary</FormLabel>
                 <FormControl>
                   <Textarea
@@ -114,7 +110,8 @@ export function RecommendationGenerator() {
                   Provide a concise summary of recent incident trends.
                 </FormDescription>
                 <FormMessage />
-              </FormItem>
+              <AiFieldUpload name="incidentLogs" label="incident logs" maxCharacters={5000} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
+</FormItem>
             )}
           />
 
@@ -123,8 +120,6 @@ export function RecommendationGenerator() {
             name="inspectionData"
             render={({ field }) => (
               <FormItem>
-                <SummaryDocumentUpload label="inspection data" disabled={isLoading} onBusyChange={setReadingInspection}
-                  onImport={text => form.setValue("inspectionData", text, { shouldDirty: true, shouldValidate: true })} />
                 <FormLabel>Inspection Data Summary</FormLabel>
                 <FormControl>
                   <Textarea
@@ -137,7 +132,8 @@ export function RecommendationGenerator() {
                   Highlight significant observations from safety inspections.
                 </FormDescription>
                 <FormMessage />
-              </FormItem>
+              <AiFieldUpload name="inspectionData" label="inspection data" maxCharacters={5000} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
+</FormItem>
             )}
           />
 
@@ -155,7 +151,8 @@ export function RecommendationGenerator() {
                     Specify the country for region-specific advice.
                   </FormDescription>
                   <FormMessage />
-                </FormItem>
+                <AiFieldUpload name="country" label="country" maxCharacters={100} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
+</FormItem>
               )}
             />
             <FormField
@@ -171,7 +168,8 @@ export function RecommendationGenerator() {
                     Provide the specific site or operational location.
                   </FormDescription>
                   <FormMessage />
-                </FormItem>
+                <AiFieldUpload name="siteLocation" label="site or location" maxCharacters={100} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
+</FormItem>
               )}
             />
           </div>
@@ -182,7 +180,7 @@ export function RecommendationGenerator() {
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
-            Draft with external assistant
+            Generate safety recommendations
           </Button>
           {isLoading && <div className="max-w-lg space-y-2" role="status" aria-label="Reviewing your safety data and preparing recommendations">
             <Skeleton className="h-4 w-64" aria-hidden="true" />
@@ -217,4 +215,3 @@ export function RecommendationGenerator() {
     </div>
   );
 }
-
