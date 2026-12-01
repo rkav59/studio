@@ -45,7 +45,7 @@ export function Combobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
-          className="min-h-11 w-full justify-between rounded-xl border-slate-200 bg-white font-normal shadow-sm"
+          className="ui-control-surface min-h-11 w-full justify-between rounded-xl border-0 bg-card font-normal"
         >
           {value
             ? options.find((option) => option.value === value)?.label
@@ -53,7 +53,7 @@ export function Combobox({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] rounded-xl border-slate-200 p-1 shadow-xl">
+      <PopoverContent className="w-[--radix-popover-trigger-width] rounded-xl border-0 p-1">
         <Command label={searchLabel}>
           <CommandInput placeholder={searchPlaceholder} aria-label={searchLabel} />
           <CommandEmpty>No option found.</CommandEmpty>
