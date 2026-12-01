@@ -1,3 +1,4 @@
+import { reportServerError } from '@/lib/monitoring/report-server-error';
 import { isDraftTask, type DraftTask } from './draft-tasks';
 import { validateTaskInput, MAX_AI_REQUEST_BYTES } from './document-input';
 import { AiDraftError } from './draft-error';
@@ -27,6 +28,7 @@ export async function handleOpenAiDraft(request: Request, generate: Generate): P
   } catch { return Response.json({ error: 'Choose a supported AI task and provide a summary of up to 12 KB.' }, { status: 400, headers }); }
   try { return Response.json({ draft: await generate(token, body.task, body.input) }, { headers }); }
   catch (error) {
+    await reportServerError(error,'ai_draft',error instanceof AiDraftError?'provider_failure':'unexpected_failure');
     if (error instanceof AiDraftError) {
       console.warn('openai_draft_failed', { task: body.task, code: error.code, providerStatus: error.providerStatus });
       return Response.json({ error: error.message, code: error.code }, { status: 502, headers });
@@ -35,3 +37,4 @@ export async function handleOpenAiDraft(request: Request, generate: Generate): P
     return Response.json({ error: 'AI could not complete this request. Check your session, AI access and API setup, then retry.' }, { status: 503, headers });
   }
 }
+
