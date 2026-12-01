@@ -107,15 +107,16 @@ function SurfaceHeading({ title, subtitle, action }: { title: string; subtitle?:
 function MetricCard({ label, value, detail, trend, featured = false }: {
   label: string; value: string; detail: string; trend?: string; featured?: boolean;
 }) {
-  return <Card className="dashboard-card" sx={cardSx}><CardContent sx={{ p: featured ? { xs: 2.75, sm: 3.5 } : 2.75, "&:last-child": { pb: featured ? 3.5 : 2.75 } }}>
-    <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1}>
-      <Box sx={{ minWidth: 0 }}>
-        <Typography sx={{ fontSize: "var(--type-label-size)", fontWeight: 400, color: c.muted }}>{label}</Typography>
-        <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading }}>{value}</Typography>
-      </Box>
-      <Tooltip title={detail}><IconButton aria-label={"About " + label} sx={{ width: 44, height: 44, flexShrink: 0 }}><InfoOutlined sx={{ fontSize: 18 }} /></IconButton></Tooltip>
-    </Stack>
-    {trend && <Typography sx={{ mt: 1, fontSize: 12, color: c.muted, fontWeight: 400 }}>{trend}</Typography>}
+  return <Card className="dashboard-card" sx={cardSx}><CardContent sx={{
+    position: "relative", p: featured ? 3.5 : 2.75, "&:last-child": { pb: featured ? 3.5 : 2.75 },
+    "&&& .kpi-label, &&& .kpi-comparison": { whiteSpace: "normal", wordBreak: "normal", overflowWrap: "normal", hyphens: "none" },
+  }}>
+    <Tooltip title={detail}><IconButton aria-label={"About " + label} sx={{ position: "absolute", top: 8, right: 8, width: 44, height: 44 }}><InfoOutlined sx={{ fontSize: 18 }} /></IconButton></Tooltip>
+    <Box sx={{ minHeight: 42, pr: 4 }}>
+      <Typography className="kpi-label" sx={{ fontSize: "var(--type-label-size)", fontWeight: 400, color: c.muted }}>{label}</Typography>
+    </Box>
+    <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading, whiteSpace: "nowrap", wordBreak: "normal", overflowWrap: "normal" }}>{value}</Typography>
+    {trend && <Typography className="kpi-comparison" sx={{ mt: 1, fontSize: 12, color: c.muted, fontWeight: 400 }}>{trend}</Typography>}
   </CardContent></Card>;
 }
 function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months: number; now: number }) {
@@ -395,16 +396,16 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
         {!performanceRows.length && <Typography sx={{ mt: 2 }} color="text.secondary">No indicators match these filters.</Typography>}
         <Stack alignItems="center" sx={{ mt: 2 }} spacing={1}><Pagination count={performancePages} page={performancePage} onChange={(_, page) => update({ metricPage: page })} siblingCount={0} boundaryCount={1} aria-label="Performance indicator pages" /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{performanceRows.length} matching indicators</Typography></Stack>
       </> : activeTab === "overview" ? <Stack spacing={3}>
-        <Grid container spacing={2.5}>
-          {keys.map((key, index) => <Grid key={key} item xs={12} sm={6} lg={key === "incidents" && keys.length > 1 ? 6 : keys.includes("incidents") && keys.length === 4 ? 2 : keys.length === 1 ? 12 : 3}>
+        <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", alignItems: "stretch", minWidth: 0 }}>
+          {keys.map(key => <Box key={key} sx={{ minWidth: 0 }}>
             {({
               incidents: <MetricCard featured label="Recordable incidents" value={String(model.recordables)} detail="Incidents classified as recordable or lost time in the selected period. Reports awaiting classification are excluded." trend={changeLabel(model.recordables, model.previousRecordables)} />,
               lostDays: <MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Recorded injury-related workdays lost in the selected period." trend={changeLabel(model.lostDays, model.prevLostDays)} />,
-              nearMisses: <MetricCard label="Near-miss reports" value={String(model.nearMisses)} detail="Near-miss reports recorded in the selected period." trend={changeLabel(model.nearMisses, model.previousNearMisses)} />,
-              audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "Unavailable" : model.auditPct + "%"} detail="Completed or closed audits divided by recorded audits in the selected period." trend={model.audits.length + " audits in period"} />,
+              nearMisses: <MetricCard label="Near misses" value={String(model.nearMisses)} detail="Near-miss reports recorded in the selected period." trend={changeLabel(model.nearMisses, model.previousNearMisses)} />,
+              audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "Unavailable" : model.auditPct + "%"} detail="Completed or closed audits divided by recorded audits in the selected period." trend={model.audits.length + (model.audits.length === 1 ? " audit in period" : " audits in period")} />,
             })[key]}
-          </Grid>)}
-        </Grid>
+          </Box>)}
+        </Box>
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
           <Button component={Link} href={tabHref("reports", { reportStatus: "open", reportPage: "1", reportSearch: null, reportType: "all", reportFrom: null, reportTo: null })}>{model.openIncidentCount} open reports</Button>
           {userProfile?.role !== "visitor" && <Button component={Link} href={tabHref("reports", { urgency: "priority", actionPage: "1", due: "all", actionSearch: null, actionSource: "all", actionKind: "all" })}>{actionCountsReady ? priorityActionCount : "-"} priority actions{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
