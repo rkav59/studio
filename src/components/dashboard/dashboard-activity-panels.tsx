@@ -115,7 +115,7 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
 export function ActionsPanel({ items, isPending, isError, warningCount, onRetry, now }: { items: HubActionItem[]; isPending: boolean; isError: boolean; warningCount: number; onRetry: () => void; now: number }) {
   const { params, update } = useDashboardLocation();
   const q = params.get("actionSearch") || "", urgency = params.get("urgency") || "all", kind = params.get("actionKind") || "all", due = params.get("due") || "all", source = params.get("actionSource") || "all";
-  const start = dateTime(localDay(now)), end = start + 8 * 86400000;
+  const start = dateTime(localDay(now)), end = start + 7 * 86400000;
   const rank = { critical: 0, high: 1, medium: 2, low: 3 };
   const filtered = items.filter(item => {
     const date = dateTime(item.dueDate);
@@ -135,7 +135,8 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
       <Choice label="Due date" value={due} onChange={value => set("due", value)} options={[option("all", "All due dates"), option("overdue", "Overdue"), option("week", "Next 7 days"), option("none", "No due date")]} />
       <Choice label="Source" value={source} onChange={value => set("actionSource", value)} options={[option("all", "All sources"), ...Array.from(new Set(items.map(item => item.source))).sort().map(value => option(value))]} />
     </Box>
-    {isPending ? <Typography role="status">Loading actions...</Typography> : isError ? <Alert severity="warning" action={<Button color="inherit" onClick={onRetry}>Retry</Button>}>Actions could not be loaded.</Alert> : <>
+    {isPending && !items.length ? <Typography role="status">Loading actions...</Typography> : isError && !items.length ? <Alert severity="warning" action={<Button color="inherit" onClick={onRetry}>Retry</Button>}>Actions could not be loaded.</Alert> : <>
+      {isError && <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" onClick={onRetry}>Retry</Button>}>Refresh failed. Previously loaded actions remain visible.</Alert>}
       {warningCount > 0 && <Alert severity="info" sx={{ mb: 2 }}>Some sources are unavailable. Counts and lists cover available sources.</Alert>}
       <PagedList items={filtered} filterKey={[q, urgency, kind, due, source].join("|")} pageKey="actionPage" label="actions" empty="No actions match these filters." render={item => <Box component="article" sx={rowSx}>
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" color={item.urgency === "critical" ? "error" : item.urgency === "high" ? "warning" : "default"} label={item.urgency.charAt(0).toUpperCase() + item.urgency.slice(1)} /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.kind === "approval" ? "Review" : "Action"} / {item.source}</Typography></Stack>
@@ -161,7 +162,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
     const effectiveEnd = item.endDate && Number.isFinite(item.endDate) ? item.endDate : item.date;
     const open = !["Completed", "Cancelled", "Past"].includes(item.status);
     return (!q || item.title.toLowerCase().includes(q.toLowerCase())) && (type === "all" || item.type === type) && (status === "all" || item.status === status)
-      && (range === "all" || (range === "past" ? effectiveEnd < today : range === "week" ? effectiveEnd >= today && item.date < today + 8 * 86400000 && open : effectiveEnd >= today && open));
+      && (range === "all" || (range === "past" ? effectiveEnd < today : range === "week" ? effectiveEnd >= today && item.date < today + 7 * 86400000 && open : effectiveEnd >= today && open));
   }).sort((a, b) => a.date - b.date || a.id.localeCompare(b.id));
   const monthItems = filtered.filter(item => item.date < nextMonth.getTime() && (item.endDate || item.date) >= monthStart.getTime());
   const agenda = view === "calendar" ? monthItems.filter(item => !selectedDay || (item.date < dateTime(selectedDay) + 86400000 && (item.endDate || item.date) >= dateTime(selectedDay))) : filtered;

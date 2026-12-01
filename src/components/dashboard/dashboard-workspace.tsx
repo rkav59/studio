@@ -342,7 +342,7 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
       date: dateTime(item.dueDate), status: dateTime(item.dueDate) < today ? "Overdue" : "Due", href: item.href,
     })),
   ].filter(item => Number.isFinite(item.date)) : [];
-  const weekEvents = events.filter(item => !["Cancelled", "Completed", "Past"].includes(item.status) && (item.endDate || item.date) >= today && item.date < today + 8 * 86400000).length;
+  const weekEvents = events.filter(item => !["Cancelled", "Completed", "Past"].includes(item.status) && (item.endDate || item.date) >= today && item.date < today + 7 * 86400000).length;
   const pendingClassification = model?.inc.filter(item => item.classificationStatus !== "Reviewed").length ?? 0;
   const keys = [...preferences.dashboardMetrics].sort((a, b) => a === "incidents" ? -1 : b === "incidents" ? 1 : 0);
   const tabHref = (tab: string, values: Record<string, string | null> = {}) => {
@@ -408,7 +408,7 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
           <Button component={Link} href={tabHref("reports", { reportStatus: "open", reportPage: "1", reportSearch: null, reportType: "all", reportFrom: null, reportTo: null })}>{model.openIncidentCount} open reports</Button>
           {userProfile?.role !== "visitor" && <Button component={Link} href={tabHref("reports", { urgency: "priority", actionPage: "1", due: "all", actionSearch: null, actionSource: "all", actionKind: "all" })}>{actionCountsReady ? priorityActionCount : "-"} priority actions{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
-          {preferences.dashboardSections.includes("events") && <Button component={Link} href={tabHref("events", { eventRange: "week", eventStatus: "all", eventType: "all", eventPage: "1", eventDay: null, eventView: "agenda", eventSearch: null })}>{weekEvents} events & deadlines this week{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
+          {preferences.dashboardSections.includes("events") && <Button component={Link} href={tabHref("events", { eventRange: "week", eventStatus: "all", eventType: "all", eventPage: "1", eventDay: null, eventView: "agenda", eventSearch: null })}>{weekEvents} events & deadlines in 7 days{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
           <Button component={Link} href={tabHref("reports", { reportStatus: "pending", reportPage: "1", reportSearch: null, reportFrom: localDay(new Date(new Date(now).getFullYear(), new Date(now).getMonth() - months + 1, 1).getTime()), reportTo: localDay(now), reportType: "all" })}>{pendingClassification} reports to classify in period</Button>
         </Stack>
         {workspaceActions.isError && userProfile?.role !== "visitor" && <Alert severity="warning">Action counts are unavailable. Open Reports & actions to retry.</Alert>}
