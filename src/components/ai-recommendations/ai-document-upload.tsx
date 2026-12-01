@@ -42,7 +42,8 @@ export function AiDocumentUpload({ label, disabled, maxCharacters=3000, context,
     const abort=new AbortController();controller.current=abort;
     setBusy(true);setError('');setDraft(null);setName(document.filename);onBusyChange?.(true);
     try {
-      const payload={fieldLabel:label,maxCharacters,context:options ? `Return exactly one of: ${options.join(', ')}. ${context||''}` : context,documentText:document.markdown!};
+      const guidance=options ? `Return exactly one of: ${options.join(', ')}. ${context||''}` : context||'';
+      const payload={fieldLabel:label,maxCharacters,context:(guidance+' Source conversion note: '+(document.warning||'None')).slice(0,4000),documentText:document.markdown!};
       validateTaskInput('extractDocumentField',payload);
       const result=await requestAiDraft('extractDocumentField',payload,{signal:abort.signal}) as Extraction;
       if(!active.current || abort.signal.aborted)return;
