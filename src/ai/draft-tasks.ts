@@ -13,6 +13,7 @@ export const draftTasks = {
   analyzeSheqAuditData: { title: "Review audit findings", schema: schemas.AnalyzeAuditDataOutputSchema, example: { identifiedThemes: "Themes", capaEffectivenessObservations: "Observations", suggestedFocusAreas: "Focus areas", positiveObservations: "Strengths supported by evidence" } },
   vetContractor: { title: "Review contractor evidence", schema: schemas.VetContractorOutputSchema, example: { overallAssessment: "Draft assessment", positivePoints: [], areasForConcern: [], suggestedVettingStatus: "Requires Review", recommendationReasoning: "Evidence and limitations; a person decides approval." } },
   extractDocumentField: { title: "Extract document information for a field", schema: z.object({ extractedText: z.string(), found: z.boolean(), notes: z.string() }), example: { extractedText: "Relevant facts from the document", found: true, notes: "Only source-supported information." } },
+  convertDocument: { title: "Transcribe a document to Markdown", schema: z.object({markdown:z.string().min(1),warning:z.string()}), example:{markdown:"Source document transcribed in Markdown",warning:"Unreadable content or omissions"} },
   askMimo: { title: "Draft SHE materials", schema: z.object({ draft: z.string() }), example: { draft: "Draft in Markdown" } },
 } as const;
 export type DraftTask = keyof typeof draftTasks;
@@ -22,3 +23,4 @@ export function parseAiDraft(task: DraftTask, text: string) {
   const clean = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   return draftTasks[task].schema.parse(JSON.parse(clean));
 }
+

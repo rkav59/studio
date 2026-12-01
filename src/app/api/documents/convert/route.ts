@@ -1,94 +1,36 @@
-import { NextResponse } from "next/server";
-import { verifiedClient } from "@/lib/supabase/server";
-
-export const runtime = "nodejs";
-export const dynamic = "force-dynamic";
-export const maxDuration = 60;
-
-const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const ALLOWED_EXTENSIONS = new Set([
-  "pdf", "docx", "doc", "pptx", "ppt", "xlsx", "xls", "csv", "txt",
-  "html", "htm", "md", "png", "jpg", "jpeg", "tif", "tiff", "bmp",
-]);
-
-export async function POST(request: Request) {
-  const authorization = request.headers.get("authorization") || "";
-  const accessToken = authorization.match(/^Bearer\\s+(.+)$/i)?.[1];
-  if (!accessToken) {
-    return NextResponse.json({ error: "Sign in to process a document." }, { status: 401 });
-  }
-
-  try {
-    await verifiedClient(accessToken);
-  } catch {
-    return NextResponse.json({ error: "Your session has expired. Sign in again." }, { status: 401 });
-  }
-
-  const processorUrl = process.env.DOCUMENT_PROCESSOR_URL;
-  const processorToken = process.env.DOCUMENT_PROCESSOR_SHARED_TOKEN;
-  if (!processorUrl || !processorToken) {
-    return NextResponse.json(
-      { error: "Document processing is not configured yet." },
-      { status: 503 },
-    );
-  }
-
-  const lengthHeader = request.headers.get("content-length");
-  if (!lengthHeader || !/^\\d+$/.test(lengthHeader)) {
-    return NextResponse.json(
-      { error: "The upload size could not be verified. Please retry the upload." },
-      { status: 411 },
-    );
-  }
-  const contentLength = Number(lengthHeader);
-  if (contentLength > MAX_FILE_BYTES + 256 * 1024) {
-    return NextResponse.json({ error: "Documents must be 10 MB or smaller." }, { status: 413 });
-  }
-
-  let form: FormData;
-  try {
-    form = await request.formData();
-  } catch {
-    return NextResponse.json({ error: "Choose a document to process." }, { status: 400 });
-  }
-
-  const file = form.get("file");
-  if (!(file instanceof File) || file.size === 0) {
-    return NextResponse.json({ error: "Choose a document to process." }, { status: 400 });
-  }
-  if (file.size > MAX_FILE_BYTES) {
-    return NextResponse.json({ error: "Documents must be 10 MB or smaller." }, { status: 413 });
-  }
-  const extension = file.name.split(".").pop()?.toLowerCase() || "";
-  if (!ALLOWED_EXTENSIONS.has(extension)) {
-    return NextResponse.json({ error: "This file type is not supported." }, { status: 415 });
-  }
-
-  const upstreamForm = new FormData();
-  upstreamForm.append("file", file, file.name);
-  try {
-    const response = await fetch(new URL("/convert", processorUrl), {
-      method: "POST",
-      headers: { Authorization: "Bearer " + processorToken },
-      body: upstreamForm,
-      cache: "no-store",
-      signal: AbortSignal.timeout(55_000),
-    });
-    const payload = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      const detail =
-        typeof payload.detail === "string"
-          ? payload.detail
-          : "The document could not be processed.";
-      return NextResponse.json({ error: detail }, { status: response.status });
-    }
-    return NextResponse.json(payload, {
-      headers: { "Cache-Control": "no-store" },
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "The document processor is unavailable. Try again shortly." },
-      { status: 503 },
-    );
+import { NextResponse } from 'next/server';
+import { verifiedClient } from '@/lib/supabase/server';
+import { convertDocument, DocumentConversionError } from '@/lib/documents/convert-server';
+import { AiDraftError } from '@/ai/draft-error';
+export const runtime='nodejs';
+export const dynamic='force-dynamic';
+export const maxDuration=60;
+const headers={'Cache-Control':'private, no-store'};
+export async function POST(request:Request){
+  const token=request.headers.get('authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
+  if(!token)return NextResponse.json({error:'Sign in to process a document.'},{status:401,headers});
+  let auth;try{auth=await verifiedClient(token);}catch{return NextResponse.json({error:'Your session has expired. Sign in again.'},{status:401,headers});}
+  let id:string;try{const body=await request.text();if(body.length>1024)throw Error();const input=JSON.parse(body);if(typeof input.documentId!=='string'||! /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.documentId))throw Error();id=input.documentId;}catch{return NextResponse.json({error:'Choose a saved source document to convert.'},{status:400,headers});}
+  const {client}=auth;
+  const profile=await client.from('profiles').select('active,role').eq('id',auth.user.id).single();
+  if(profile.error||!profile.data?.active||!['admin','she_officer','she_rep','authorizer'].includes(profile.data.role))return NextResponse.json({error:'An active account with document access is required.'},{status:403,headers});
+  const {data:document,error}=await client.from('converted_documents').select('*').eq('id',id).single();
+  if(error||!document)return NextResponse.json({error:'This document is unavailable or you do not have access.'},{status:404,headers});
+  if(document.status==='ready')return NextResponse.json(document,{headers});
+  if(document.status==='processing'&&Date.parse(document.updated_at)>Date.now()-120000)return NextResponse.json({error:'This document is already converting. Open it again shortly.'},{status:409,headers});
+  const {data:claimed,error:claimError}=await client.from('converted_documents').update({status:'processing',error:null}).eq('id',id).eq('updated_at',document.updated_at).select('updated_at').maybeSingle();
+  if(claimError||!claimed)return NextResponse.json({error:'This document is already being processed. Retry shortly.'},{status:409,headers});
+  try{
+    const source=await client.storage.from('ai-source-documents').download(document.source_path);
+    if(source.error||!source.data)throw new DocumentConversionError('The original upload is unavailable. Upload the document again.');
+    if(source.data.size!==document.source_bytes||source.data.size>10485760)throw new DocumentConversionError('The uploaded document size is invalid. Upload it again.');
+    const result=await convertDocument(Buffer.from(await source.data.arrayBuffer()),document.filename,document.extension,token);
+    const {data:saved,error:saveError}=await client.from('converted_documents').update({...result,status:'ready',error:null}).eq('id',id).eq('updated_at',claimed.updated_at).select('*').single();
+    if(saveError||!saved)throw new DocumentConversionError('Converted text could not be saved online. Retry conversion from your saved documents.');
+    return NextResponse.json(saved,{headers});
+  }catch(cause){
+    const message=cause instanceof DocumentConversionError||cause instanceof AiDraftError?cause.message:'Conversion could not be completed. Check that the file is readable, or retry shortly. For PDFs and images, check AI access in your account.';
+    await client.from('converted_documents').update({status:'failed',error:message}).eq('id',id).eq('updated_at',claimed.updated_at);
+    return NextResponse.json({error:message},{status:422,headers});
   }
 }
