@@ -4,6 +4,7 @@ import { generateOpenAiDraft } from '../src/ai/openai-provider';
 import { handleOpenAiDraft } from '../src/ai/openai-handler';
 import { externalTasks, type ExternalTask } from '../src/ai/external-tasks';
 import { AiDraftError } from '../src/ai/draft-error';
+import { openAiOutputFormat } from '../src/ai/openai-schema';
 
 const result = (draft: unknown, status = 'completed') => Response.json({ status, output: [
   { type: 'reasoning', summary: [] },
@@ -19,7 +20,9 @@ test('all drafting tools accept their output contract through OpenAI', async () 
         const body = JSON.parse(String(init?.body));
         assert.equal(body.store, false);
         assert.equal(body.max_output_tokens, 4000);
-        assert.equal(body.text.format.type, 'json_object');
+        assert.equal(body.text.format.type, 'json_schema');
+        assert.equal(body.text.format.strict, true);
+        assert.equal(body.text.format.name, task);
         assert.ok(init?.signal);
         assert.equal(body.input, JSON.stringify({ summary: 'TEST ONLY warehouse traffic' }));
         return result(externalTasks[task].example);
@@ -27,6 +30,25 @@ test('all drafting tools accept their output contract through OpenAI', async () 
     });
     assert.deepEqual(actual, externalTasks[task].schema.parse(externalTasks[task].example));
   }
+});
+test('every strict schema closes objects and requires all declared properties', () => {
+  function check(value: unknown) {
+    if (!value || typeof value !== 'object') return;
+    const schema = value as Record<string, unknown>;
+    if (schema.type === 'object') {
+      assert.equal(schema.additionalProperties, false);
+      assert.deepEqual([...(schema.required as string[])].sort(), Object.keys(schema.properties as object).sort());
+    }
+    Object.values(schema).forEach(item => Array.isArray(item) ? item.forEach(check) : check(item));
+  }
+  for (const task of Object.keys(externalTasks) as ExternalTask[]) check(openAiOutputFormat(task).schema);
+});
+test('nullable optional fields from strict output map back to optional app fields', async () => {
+  const draft = await generateOpenAiDraft('generateRiskAssessmentSuggestion', { summary: 'TEST ONLY' }, { apiKey: 'test', fetcher: async () => result({
+    potentialRisks: 'Vehicle contact', recommendedControls: { elimination: null, substitution: null, engineering: ['Pedestrian barriers'], administrative: [], ppe: null }, suggestedMethod: 'JSA',
+  }) });
+  assert.deepEqual(draft, { potentialRisks: 'Vehicle contact', recommendedControls: { engineering: ['Pedestrian barriers'], administrative: [] }, suggestedMethod: 'JSA' });
+  await assert.rejects(generateOpenAiDraft('askMimo', {}, { apiKey: 'test', fetcher: async () => result({ draft: null }) }), /invalid draft/);
 });
 
 test('oversized input and missing credentials never contact OpenAI', async () => {
