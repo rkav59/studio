@@ -14,9 +14,9 @@ function safeRoute(value?: string) {
   if (!value) return undefined;
   try {
     const path = new URL(value, 'https://sheiqpro.com').pathname;
-    const module = path.split('/')[1];
+    const moduleName = path.split('/')[1];
     const modules = ['dashboard','workspace','document-ai','risk-management','sheq-audit','she-meetings','contractor-safety','ppe-management','training-competence','health-monitoring','environmental-monitoring','maintenance','she-notifications','records','settings','billing','api','auth','sign-in','sign-up','forgot-password','reset-password'];
-    return modules.includes(module) ? '/'+module+(path.split('/').filter(Boolean).length>1?'/[redacted]':'') : '/[redacted]';
+    return modules.includes(moduleName) ? '/'+moduleName+(path.split('/').filter(Boolean).length>1?'/[redacted]':'') : '/[redacted]';
   } catch { return undefined; }
 }
 /** Allowlist outgoing error metadata. Never forward arbitrary error messages, request bodies or scope data. */
