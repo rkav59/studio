@@ -24,7 +24,7 @@ export function Mimo({name}:{name?:string|null}) {
       const history=messages.slice(-6).map(m=>`${m.role}: ${m.text}`).join('\n\n').slice(-1000);
       const result=await requestAiDraft('askMimo',{request,...(documentContext?{documentContext}:{}),...(history?{conversation:history}:{})}) as {draft:string};
       setMessages(previous=>[...previous,{role:'user',text:request},{role:'assistant',text:result.draft}]);setText('');setDocumentContext('');
-    } catch(cause){setError(cause instanceof Error?cause.message:'Could not receive Mimo's response. Retry.');}
+    } catch(cause){setError(cause instanceof Error?cause.message:'Could not receive the assistant response. Retry.');}
     finally {locked.current=false;setBusy(false);}
   }
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-4">

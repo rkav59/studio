@@ -30,7 +30,7 @@ export function AiDocumentUpload({ label, disabled, maxCharacters=3000, context,
       const result=await requestAiDraft('extractDocumentField',payload,{signal:abort.signal}) as Extraction;
       if (!active.current) return;
       if (!result.found || !result.extractedText.trim()) throw Error(`No information relevant to ${label} was found. Your field has not changed.`);
-      if (result.extractedText.length > maxCharacters) throw Error('The extracted text exceeds this field's limit. Choose a more focused document.');
+      if (result.extractedText.length > maxCharacters) throw Error('The extracted text exceeds the field limit. Choose a more focused document.');
       if (options && !options.includes(result.extractedText.trim())) throw Error('The document does not identify an available option. Your field has not changed.');
       setDraft(result);
     } catch (cause) { if(active.current && !abort.signal.aborted) setError(cause instanceof Error ? cause.message : 'Could not extract information. Please retry.'); }
