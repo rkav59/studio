@@ -499,3 +499,147 @@ html[data-workspace-motion="reduced"] :is(.ui-card, .MuiCard-root, .app-card):ho
 /* Exact record/action link destinations. */
 [id^="record-"], [id^="investigation-entry-"] { scroll-margin-top: 6rem; }
 [id^="record-"]:focus, [id^="investigation-entry-"]:focus { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; border-radius: .5rem; }
+
+/* Borderless search and dropdown surfaces shared by every module.
+   Focus and validation indicators remain distinct from decorative boundaries. */
+:root {
+  --app-control-shadow: 0 2px 10px rgba(15, 23, 42, 0.09);
+  --app-control-shadow-hover: 0 4px 14px rgba(15, 23, 42, 0.14);
+  --app-menu-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+}
+.dark {
+  --app-control-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+  --app-control-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --app-menu-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+) {
+  border: 0 !important;
+  background-color: hsl(var(--card));
+  box-shadow: var(--app-control-shadow);
+  transition: box-shadow 160ms ease;
+}
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+) > .MuiOutlinedInput-notchedOutline {
+  border: 0 !important;
+}
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+)::before,
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+)::after {
+  border: 0 !important;
+}
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+):focus-visible,
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+):has(:focus-visible),
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+).Mui-focused {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+):is([aria-invalid="true"], .Mui-error),
+:is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+):has([aria-invalid="true"]) {
+  box-shadow: 0 0 0 2px hsl(var(--destructive) / 0.65);
+  outline-color: hsl(var(--destructive));
+}
+:is(.ui-menu-surface, .MuiMenu-paper, .MuiAutocomplete-paper) {
+  border: 0 !important;
+  box-shadow: var(--app-menu-shadow) !important;
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+):not(:disabled):not(.Mui-disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(.Mui-error):not(:has([aria-invalid="true"])):hover {
+    box-shadow: var(--app-control-shadow-hover);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+) { transition: none; }
+}
+html[data-workspace-motion="reduced"] :is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+) { transition: none; }
+@media (forced-colors: active) {
+  :is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+), :is(.ui-menu-surface, .MuiMenu-paper, .MuiAutocomplete-paper) {
+    border: 1px solid ButtonText !important;
+  }
+}
+@media print {
+  :is(
+  .ui-control-surface,
+  select:not(.MuiNativeSelect-select),
+  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
+  .ui-command-search,
+  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
+), :is(.ui-menu-surface, .MuiMenu-paper, .MuiAutocomplete-paper) {
+    box-shadow: none !important;
+  }
+}

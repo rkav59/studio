@@ -15,3 +15,5 @@
 - Present searched records through the shared RecordDocument and management reports through the shared report preview/export layout. Use human-readable labels and dates, preserve complete narratives and nested entries, and never use raw JSON as the record presentation.
 
 - Standard card design: use the shared Card or MUI Card, or mark native card panels with app-card. Cards have no decorative borders; use the shared card shadow and 3px lift on fine-pointer hover. Preserve keyboard focus indicators, reduced-motion settings, print formatting and explicit status text. Do not add local card-border or shadow overrides.
+
+- Search bars, select triggers, dropdown menus and combobox popovers use borderless shared control/menu surfaces and shadows. Preserve keyboard focus indicators, error states, selected options and disabled states; do not add local decorative border overrides.

@@ -77,7 +77,7 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
     onChange={(_, option) => select(option)}
     loading={records.isFetching} noOptionsText={input.length < 2 ? "Enter at least two characters to search records" : records.isFetching ? "Searching…" : "No matching pages or records"}
     sx={{ minWidth: 0, "& .MuiOutlinedInput-root": { bgcolor: "background.paper", borderRadius: 2.5 } }}
-    renderInput={params => <TextField {...params} autoFocus={autoFocus} placeholder="Search workspace"
+    renderInput={params => <TextField type="search" {...params} autoFocus={autoFocus} placeholder="Search workspace"
       inputProps={{ ...params.inputProps, "aria-label": "Search pages, functions and records" }}
       InputProps={{ ...params.InputProps, startAdornment: <InputAdornment position="start"><SearchRounded sx={{ color: "text.secondary", fontSize: 20 }} /></InputAdornment> }} />}
     renderOption={(props, option) => <li {...props} key={option.id}>
