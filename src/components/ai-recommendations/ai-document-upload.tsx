@@ -2,7 +2,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { readSummaryDocument, SUMMARY_DOCUMENT_ACCEPT } from '@/lib/documents/read-summary-document';
 import { MAX_AI_DOCUMENT_BYTES, validateTaskInput } from '@/ai/document-input';
 import { requestAiDraft } from '@/ai/request-draft';
@@ -37,9 +36,9 @@ export function AiDocumentUpload({ label, disabled, maxCharacters=3000, context,
     finally { controller.current=undefined; if(active.current){setBusy(false);onBusyChange?.(false);} }
   }
   return <div className="min-w-0 space-y-2">
-    <Input ref={input} id={id} type="file" className="sr-only" tabIndex={-1} accept={SUMMARY_DOCUMENT_ACCEPT} disabled={disabled||busy} aria-label={`Upload document for ${label}`} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file) void read(file);}} />
+    <input hidden ref={input} id={id} type="file" style={{display:'none'}} tabIndex={-1} accept={SUMMARY_DOCUMENT_ACCEPT} disabled={disabled||busy} aria-label={`Upload document for ${label}`} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file) void read(file);}} />
     <Button type="button" variant="outline" size="sm" disabled={disabled||busy} loading={busy} aria-describedby={`${id}-help`} onClick={()=>input.current?.click()}><Upload className="mr-2 h-4 w-4" aria-hidden="true" />{busy?'Extracting information.':'Upload document'}</Button>
-    <p id={`${id}-help`} className="text-xs text-muted-foreground">Extract information for {label}. PDF (including scans), Word, TXT, CSV or Markdown � up to 3 MB. Content is sent to AI for extraction.</p>
+    <p id={`${id}-help`} className="text-xs text-muted-foreground">Extract information for {label}. PDF (including scans), Word, TXT, CSV or Markdown - up to 3 MB. Content is sent to AI for extraction.</p>
     {busy && <p role="status" className="break-words text-sm">Reading {name} and finding relevant information.</p>}
     {error && <p role="alert" className="break-words text-sm text-destructive">{error}</p>}
     {draft && <section className="min-w-0 space-y-3 rounded-lg border bg-muted/20 p-3" aria-label={`Review extracted ${label}`}><h4 className="text-sm font-semibold">Review extracted information</h4><p className="max-h-48 overflow-y-auto whitespace-pre-wrap break-words text-sm">{draft.extractedText}</p>{draft.notes && <p className="break-words text-xs text-muted-foreground">{draft.notes}</p>}<div className="flex flex-wrap gap-2"><Button type="button" size="sm" disabled={disabled} onClick={()=>{onImport(draft.extractedText);setDraft(null);}}>Use extracted text</Button><Button type="button" variant="outline" size="sm" onClick={()=>setDraft(null)}>Discard</Button></div><p className="text-xs text-muted-foreground">Using this text replaces the field. No business record is saved.</p></section>}
