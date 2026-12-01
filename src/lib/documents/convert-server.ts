@@ -38,7 +38,7 @@ export async function convertDocument(data:Buffer,filename:string,extension:stri
     markdown='# '+filename+'\n\n'+sections.join('\n\n');
   }else if(extension==='docx'){
     await officeZip(data);const mammoth=await import('mammoth');const result=await mammoth.convertToHtml({buffer:data});markdown=fromHtml(result.value);
-    if(result.messages.length)warning='Some Word formatting or embedded objects could not be represented as text. Review against the original.';
+    warning=result.messages.length?'Some Word formatting or embedded objects could not be represented as text. Review against the original.':'Word text and tables extracted. Embedded images are not transcribed.';
   }else if(extension==='pptx'){
     const zip=await officeZip(data);const slides=Object.keys(zip.files).filter(name=>/^ppt\/slides\/slide\d+\.xml$/.test(name)).sort((a,b)=>Number(a.match(/slide(\d+)/)![1])-Number(b.match(/slide(\d+)/)![1]));
     const sections:string[]=[];for(const [index,name] of slides.entries()){const xml=await zip.file(name)!.async('string');const text=Array.from(xml.matchAll(/<a:t(?:\s[^>]*)?>([\s\S]*?)<\/a:t>/g),m=>entities(m[1])).join('\n');sections.push('## Slide '+(index+1)+'\n\n'+text);}markdown=sections.join('\n\n');warning='Slide text extracted. Images, charts and speaker notes are not transcribed.';
