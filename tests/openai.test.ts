@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { generateOpenAiDraft } from '../src/ai/openai-provider';
 import { handleOpenAiDraft } from '../src/ai/openai-handler';
 import { externalTasks, type ExternalTask } from '../src/ai/external-tasks';
+import { AiDraftError } from '../src/ai/draft-error';
 
 const result = (draft: unknown, status = 'completed') => Response.json({ status, output: [
   { type: 'reasoning', summary: [] },
@@ -72,4 +73,12 @@ test('failed access or quota checks cannot leak private errors', async () => {
   const response = await handleOpenAiDraft(request({ task: 'askMimo', input: {} }), async () => { throw new Error('private database credential'); });
   assert.equal(response.status, 503);
   assert.doesNotMatch(await response.text(), /private database credential/);
+});
+test('known provider failures return fixed actionable messages without raw provider data', async () => {
+  const response = await handleOpenAiDraft(request({ task: 'askMimo', input: {} }), async () => { throw new AiDraftError('provider_request', 400); });
+  assert.equal(response.status, 502);
+  const body = await response.json();
+  assert.equal(body.code, 'provider_request');
+  assert.match(body.error, /model configuration/);
+  assert.equal(Object.hasOwn(body, 'providerStatus'), false);
 });

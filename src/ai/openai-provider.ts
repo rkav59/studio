@@ -1,5 +1,6 @@
 import { externalTasks, parseExternalDraft, type ExternalTask } from './external-tasks';
 import { validateAiInput } from './input-policy';
+import { AiDraftError } from './draft-error';
 
 export const DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
 
@@ -26,17 +27,27 @@ export async function generateOpenAiDraft(
   });
   // Never forward provider errors: they can contain submitted data or account details.
   if (!response.ok) {
-    if (response.status === 401 || response.status === 403) throw new Error('OpenAI access failed. Ask the administrator to check the server key and model permissions.');
-    if (response.status === 429) throw new Error('OpenAI capacity or API credits are unavailable. Check API billing or retry later.');
-    throw new Error('OpenAI could not generate this draft. Please try again later.');
+    // Log only allowlisted diagnostic codes, never raw provider messages or submitted data.
+    const detail = await response.json().catch(() => null);
+    const code = detail?.error?.code;
+    const param = detail?.error?.param;
+    console.warn('openai_request_rejected', {
+      status: response.status,
+      code: ['invalid_api_key', 'insufficient_quota', 'model_not_found', 'unsupported_value', 'permission_denied', 'rate_limit_exceeded', 'invalid_request_error'].includes(code) ? code : 'other',
+      param: ['model', 'text.format.type', 'max_output_tokens', 'input', 'instructions'].includes(param) ? param : undefined,
+    });
+    if (response.status === 401 || response.status === 403) throw new AiDraftError('provider_access', response.status);
+    if (response.status === 429) throw new AiDraftError('provider_capacity', response.status);
+    if (response.status === 400 || response.status === 404) throw new AiDraftError('provider_request', response.status);
+    throw new AiDraftError('provider_unavailable', response.status);
   }
   const result = await response.json();
-  if (result.status !== 'completed') throw new Error('The draft was incomplete. Shorten your request and retry.');
+  if (result.status !== 'completed') throw new AiDraftError('incomplete');
   const content = (result.output ?? []).filter((item: { type: string }) => item.type === 'message')
     .flatMap((item: { content?: { type: string; text?: string }[] }) => item.content ?? []);
-  if (content.some((item: { type: string }) => item.type === 'refusal')) throw new Error('OpenAI could not assist with this request. Please revise it.');
+  if (content.some((item: { type: string }) => item.type === 'refusal')) throw new AiDraftError('refused');
   const text = content.filter((item: { type: string }) => item.type === 'output_text')
     .map((item: { text?: string }) => item.text ?? '').join('');
   try { return parseExternalDraft(task, text); }
-  catch { throw new Error('OpenAI returned an invalid draft. Please retry.'); }
+  catch { throw new AiDraftError('invalid_output'); }
 }
