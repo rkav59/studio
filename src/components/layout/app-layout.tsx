@@ -77,8 +77,8 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
 ];
 
-function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut, collapsed = false, onExpand }: {
-  collapsed?: boolean; onExpand: () => void;
+function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut, collapsed = false, onToggleSidebar }: {
+  collapsed?: boolean; onToggleSidebar: () => void;
   currentPath: string; userProfile: UserProfile | null; userName: string; showGuideShortcut: boolean; guideEnabled: boolean;
   guideDisabled: boolean; toggleGuide: () => void; close: () => void; signOut: () => void;
 }) {
@@ -97,11 +97,14 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
   }, [currentPath]);
   const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
   const navGroups = [{ label: "QUICK ACCESS", items: favourites }, ...groups];
-  if (collapsed) return <SidebarIconRail groups={navGroups.map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || (showOrganisation && userProfile?.role === "admin")) }))} currentPath={currentPath} userName={userName} onExpand={onExpand} guideVisible={showGuideShortcut} guideEnabled={guideEnabled} guideDisabled={guideDisabled} onToggleGuide={toggleGuide} />;
+  if (collapsed) return <SidebarIconRail groups={navGroups.map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || (showOrganisation && userProfile?.role === "admin")) }))} currentPath={currentPath} userName={userName} onExpand={onToggleSidebar} guideVisible={showGuideShortcut} guideEnabled={guideEnabled} guideDisabled={guideDisabled} onToggleGuide={toggleGuide} />;
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
-    <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
+    <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 2, flexShrink: 0, "@media (max-height: 720px)": { mb: 1 } }}>
+    <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, flex: 1, minWidth: 0, textDecoration: "none", color: "text.primary" }}>
       <SheiqproLogo className="h-9 w-9 text-primary" />
       <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 500, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ fontSize: 12, fontWeight: 400, color: "text.secondary", display: "block", overflowWrap: "normal", wordBreak: "normal", hyphens: "none" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
+    </Box>
+      <Tooltip title="Collapse sidebar"><IconButton aria-label="Collapse sidebar" aria-expanded={true} onClick={onToggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" }, width: 44, height: 44, flexShrink: 0 }}><MenuRounded /></IconButton></Tooltip>
     </Box>
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
@@ -210,7 +213,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     catch (error) { toast({ title: "Unable to sign out", description: (error as Error).message, variant: "destructive" }); }
   }
   const userName = userProfile?.displayName || user?.displayName || user?.email || "User";
-  const contents = (close: () => void, collapsed = false) => <SideNav collapsed={collapsed} onExpand={toggleSidebar} currentPath={pathname} userProfile={userProfile}
+  const contents = (close: () => void, collapsed = false) => <SideNav collapsed={collapsed} onToggleSidebar={toggleSidebar} currentPath={pathname} userProfile={userProfile}
     userName={userName} showGuideShortcut={showGuideShortcut} guideEnabled={preferences.guide.enabled}
     guideDisabled={isSaving || isLoading || !!preferencesError} toggleGuide={() => void toggleGuide()}
     close={close} signOut={logout} />;
@@ -231,7 +234,6 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", mr: { lg: hubOpen ? "400px" : 0 } }}>
       <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
-          <Tooltip title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}><IconButton edge="start" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} onClick={toggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" } }}><MenuRounded /></IconButton></Tooltip>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
             <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "text.secondary" } }}>
