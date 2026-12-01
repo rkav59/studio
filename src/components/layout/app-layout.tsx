@@ -95,7 +95,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
       <SheiqproLogo className="h-9 w-9 text-primary" />
-      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 800, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
+      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 500, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ fontSize: 12, fontWeight: 400, color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
     </Box>
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
@@ -103,14 +103,15 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
         if (!items.length) return null;
         const isFavourite = group.label === "QUICK ACCESS";
         const expanded = isFavourite || !!openGroups[group.label];
+        const groupLabel = group.label.charAt(0) + group.label.slice(1).toLowerCase();
         const listId = `sidebar-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         return <Box key={group.label} sx={{ mb: 1.5, "@media (max-height: 720px)": { mb: 0.5 } }}>
           {isFavourite
-            ? <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", letterSpacing: 0 }}>{group.label}</Typography>
+            ? <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: "var(--type-label-size)", fontWeight: 500, letterSpacing: 0 }}>{groupLabel}</Typography>
             : <ListItemButton onClick={() => setOpenGroups(previous => ({ ...previous, [group.label]: !previous[group.label] }))}
-                aria-expanded={expanded} aria-controls={listId} aria-label={`${group.label} navigation`}
+                aria-expanded={expanded} aria-controls={listId} aria-label={`${groupLabel} navigation`}
                 sx={{ borderRadius: 2, minHeight: 44, px: 1.5, color: "text.secondary" }}>
-                <ListItemText primary={group.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", letterSpacing: 0 }} />
+                <ListItemText primary={groupLabel} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: 500, letterSpacing: 0 }} />
                 {expanded ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
               </ListItemButton>}
           <Collapse in={expanded} unmountOnExit={!isFavourite}>
@@ -124,7 +125,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
                   "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
                 <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
-                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: "var(--type-label-weight)", noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
+                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: active ? 500 : 400, noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
               </ListItemButton>;
             })}
             {group.label === "ADMINISTRATION" && <Button onClick={() => { close(); window.dispatchEvent(new Event("sheiqpro:generate-report")); }}>Prepare management report</Button>}
@@ -144,12 +145,12 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
       </Box>}
       <Box component={Link} href="/user-profile" onClick={close}
         sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1.25, py: 0.75, mb: 0.5, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "action.hover" } }}>
-        <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 13, fontWeight: 800 }}>
+        <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 13, fontWeight: 500 }}>
           {userName.charAt(0).toUpperCase()}
         </Avatar>
         <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 700, lineHeight: 1.3 }}>{userName}</Typography>
-          <Typography noWrap sx={{ fontSize: 10.5, color: "text.secondary" }}>
+          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 500, lineHeight: 1.3 }}>{userName}</Typography>
+          <Typography noWrap sx={{ fontSize: 11, fontWeight: 400, color: "text.secondary" }}>
             {showOrganisation ? (branding.data?.name || "Workspace") : "Personal workspace"}
           </Typography>
         </Box>
@@ -257,7 +258,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
       PaperProps={{ id: "mimo-sidebar", component: "aside", "aria-label": "Mimo", onKeyDown: (event: KeyboardEvent) => { if(event.key === "Escape"){event.stopPropagation();closeMimo();} } }}
       sx={{ "& .MuiDrawer-paper": { width: 400, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => theme.shadows[8].replace(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g, (_match, r, g, b, alpha) => `rgba(${r},${g},${b},${Number(alpha) * 0.5})`), borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}>
-        <Typography fontWeight={700}>Mimo</Typography>
+        <Typography fontWeight={500}>Mimo</Typography>
         <IconButton aria-label="Collapse Mimo sidebar" onClick={closeMimo}><ChevronRightRounded /></IconButton>
       </Box>
       <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} />
