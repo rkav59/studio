@@ -6,7 +6,7 @@ export function RecordValue({ value, name }: { value: unknown; name: string }) {
   const date = recordDate(value, name);
   if (date) return <span>{date}</span>;
   if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
-  if (Array.isArray(value)) return value.length ? <ol className="space-y-3">{value.map((item, index) => <li key={index} className="rounded-lg border border-border bg-card p-3 sm:p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Entry {index + 1}</p><RecordValue value={item} name={name} /></li>)}</ol> : <span className="text-muted-foreground">None recorded</span>;
+  if (Array.isArray(value)) return value.length ? <ol className="space-y-3">{value.map((item, index) => <li key={index} className="app-card rounded-lg bg-card p-3 sm:p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Entry {index + 1}</p><RecordValue value={item} name={name} /></li>)}</ol> : <span className="text-muted-foreground">None recorded</span>;
   if (typeof value === "object") {
     const fields = Object.entries(value).filter(([key]) => visibleField(key));
     return fields.length ? <dl className="grid min-w-0 gap-3">{fields.map(([key, item]) => <div key={key} className="min-w-0"><dt className="mb-1 text-sm font-medium text-muted-foreground">{fieldLabel(key)}</dt><dd className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]"><RecordValue value={item} name={key} /></dd></div>)}</dl> : <span className="text-muted-foreground">No displayable details</span>;
@@ -18,7 +18,7 @@ export function RecordValue({ value, name }: { value: unknown; name: string }) {
 export function RecordDocument({ category, id, data, local = false }: { category: string; id: string; data: Record<string, unknown>; local?: boolean }) {
   const type = recordTypes[category]?.label ?? "Record";
   const sections = recordSections(data);
-  return <article className="printable-area print:border-0 print:shadow-none min-w-0 space-y-6 rounded-xl border border-border bg-card p-4 text-card-foreground shadow-sm sm:p-8" aria-label={`${type} document`}>
+  return <article className="app-card printable-area print:border-0 print:shadow-none min-w-0 space-y-6 rounded-xl bg-card p-4 text-card-foreground shadow-sm sm:p-8" aria-label={`${type} document`}>
     <header className="space-y-4 border-b border-border pb-6">
       <p className="text-xs font-semibold uppercase tracking-widest text-primary">SHEiQpro · {type}</p>
       <h2 className="type-title whitespace-pre-wrap [overflow-wrap:anywhere]">{recordTitle(data, type)}</h2>

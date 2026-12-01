@@ -11,5 +11,5 @@ export function AiStatus({ compact = false }: { compact?: boolean }) {
     finally { setBusy(false); }
   },[]);
   useEffect(()=>{void reload();},[reload]);
-  return <div className={compact ? 'text-sm text-muted-foreground' : 'space-y-3 rounded-xl border bg-card p-4'}><p role="status">{status}</p>{!compact && <><p className="text-sm text-muted-foreground">Your questions and uploaded document content are processed by OpenAI. Review extracted information and generated drafts before use.</p><Button variant="outline" loading={busy} onClick={()=>void reload()}>Check AI status</Button></>}</div>;
+  return <div className={compact ? 'text-sm text-muted-foreground' : 'app-card space-y-3 rounded-xl bg-card p-4'}><p role="status">{status}</p>{!compact && <><p className="text-sm text-muted-foreground">Your questions and uploaded document content are processed by OpenAI. Review extracted information and generated drafts before use.</p><Button variant="outline" loading={busy} onClick={()=>void reload()}>Check AI status</Button></>}</div>;
 }
