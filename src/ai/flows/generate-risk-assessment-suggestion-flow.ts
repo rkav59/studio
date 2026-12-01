@@ -47,7 +47,7 @@ const RiskAssessmentSuggestionOutputSchema = z.object({
 });
 export type RiskAssessmentSuggestionOutput = z.infer<typeof RiskAssessmentSuggestionOutputSchema>;
 
-export async function generateRiskAssessmentSuggestion(input: RiskAssessmentSuggestionInput, accessToken: string): Promise<RiskAssessmentSuggestionOutput> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function generateRiskAssessmentSuggestion(input: RiskAssessmentSuggestionInput, accessToken: string): Promise<RiskAssessmentSuggestionOutput> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }
 
 // Extract just the names for the prompt
 const methodNamesForPrompt = (riskAssessmentMethodsList as DescriptiveRiskAssessmentMethod[]).map(method => method.name);

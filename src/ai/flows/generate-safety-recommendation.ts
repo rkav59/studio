@@ -39,4 +39,4 @@ const SafetyRecommendationOutputSchema = z.object({
 
 export type SafetyRecommendationOutput = z.infer<typeof SafetyRecommendationOutputSchema>;
 
-export async function generateSafetyRecommendation(input: SafetyRecommendationInput, accessToken: string): Promise<SafetyRecommendationOutput> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function generateSafetyRecommendation(input: SafetyRecommendationInput, accessToken: string): Promise<SafetyRecommendationOutput> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

@@ -1,4 +1,4 @@
-import { AiConnections } from "@/components/ai-recommendations/ai-connections";
+import { AiStatus } from "@/components/ai-recommendations/ai-status";
 import { PageHeading } from "@/components/ui/page-heading";
 import Link from "next/link";
 import { RecommendationGenerator } from "@/components/ai-recommendations/recommendation-generator";
@@ -21,7 +21,7 @@ export default function AiRecommendationsPage() {
         </PageHeading>
       </div>
 
-      <AiConnections />
+      <AiStatus />
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Specialist AI tools">
         {capabilities.map(({ name, description, href, icon: Icon }) => (
           <Link href={href} key={href} className="group rounded-2xl bg-card p-5 shadow-sm transition-shadow hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">

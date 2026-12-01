@@ -4,9 +4,9 @@ import { billingDb, isEntitled } from '@/lib/billing/server';
 import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
 import { isDeveloperOrganizationMember } from '@/lib/billing/developer-organization';
 import { generateOpenAiDraft } from './openai-provider';
-import type { ExternalTask } from './external-tasks';
+import type { DraftTask } from './draft-tasks';
 
-export async function runOpenAiDraft(token: string, task: ExternalTask, input: unknown) {
+export async function runOpenAiDraft(token: string, task: DraftTask, input: unknown) {
   const { client, user } = await verifiedClient(token);
   if (user.is_anonymous || !user.email_confirmed_at) throw new Error('Verify your email before using AI.');
   const { data: profile, error } = await client.from('profiles')

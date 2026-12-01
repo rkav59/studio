@@ -18,6 +18,7 @@ import type { ContractorVettingStatus } from '@/lib/types';
 const vettingStatusesForSchema: [ContractorVettingStatus, ...ContractorVettingStatus[]] = ['Approved', 'Pending', 'Rejected', 'Requires Review'];
 
 const VetContractorInputSchema = z.object({
+  supportingEvidence: z.string().optional(),
   contractorName: z.string().describe('The name of the contractor being vetted.'),
   tradeOrService: z.string().describe('The trade or service the contractor provides.'),
   ptwSummary: z.object({
@@ -52,4 +53,4 @@ export type VetContractorInput = z.infer<typeof VetContractorInputSchema>;
 export type VetContractorOutput = z.infer<typeof VetContractorOutputSchema>;
 
 // Exported wrapper function
-export async function vetContractor(input: VetContractorInput, accessToken: string): Promise<VetContractorOutput> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function vetContractor(input: VetContractorInput, accessToken: string): Promise<VetContractorOutput> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

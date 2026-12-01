@@ -1,5 +1,6 @@
 
 "use client";
+import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 import { DocumentLink } from "@/components/storage/document-link";
@@ -102,6 +103,7 @@ export function ContractorForm({ initialData, onSave, onCancel, isSubmitting, up
   const [documentFiles, setDocumentFiles] = useState<Map<string, File>>(new Map());
   const [documentsToRemove, setDocumentsToRemove] = useState<string[]>([]);
   const [isAiVettingLoading, setIsAiVettingLoading] = useState(false);
+  const {uploading,onUploadBusyChange}=useAiUploads();
 
   const form = useForm<ContractorFormValues>({
     resolver: zodResolver(contractorFormSchema),
@@ -175,6 +177,7 @@ export function ContractorForm({ initialData, onSave, onCancel, isSubmitting, up
         toast({ title: "Error", description: "Cannot get suggestion without a saved contractor.", variant: "destructive" });
         return;
     }
+    if(uploading || isAiVettingLoading)return;
     setIsAiVettingLoading(true);
 
     try {
@@ -217,8 +220,9 @@ export function ContractorForm({ initialData, onSave, onCancel, isSubmitting, up
         
         // 4. Call AI Flow
         const aiInput: VetContractorInput = {
-            contractorName: initialData.companyName,
-            tradeOrService: initialData.tradeOrService,
+            contractorName: form.getValues("companyName"),
+            supportingEvidence: form.getValues("vettingNotes")?.slice(0,3000),
+            tradeOrService: form.getValues("tradeOrService"),
             ptwSummary,
             jobCardSummary,
             supervisionSummary,
@@ -274,14 +278,16 @@ ${result.recommendationReasoning}
             <CardContent className="space-y-6 p-4 md:p-6">
             <div className="space-y-4">
               <FormField control={form.control} name="companyName" render={({ field }) => (
-                <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input placeholder="Contractor Company Ltd." {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input placeholder="Contractor Company Ltd." {...field} /></FormControl><FormMessage /><AiFieldUpload name="companyName" label="contractor company name" maxCharacters={200} disabled={isAiVettingLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
               )}/>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="contactPerson" render={({ field }) => (
                   <FormItem><FormLabel>Contact Person</FormLabel><FormControl><Input placeholder="Jane Doe" {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="tradeOrService" render={({ field }) => (
-                  <FormItem><FormLabel>Trade/Service Provided</FormLabel><FormControl><Input placeholder="e.g., Electrical, Plumbing, Scaffolding" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Trade/Service Provided</FormLabel><FormControl><Input placeholder="e.g., Electrical, Plumbing, Scaffolding" {...field} /></FormControl><FormMessage /><AiFieldUpload name="tradeOrService" label="contractor trade or service" maxCharacters={200} disabled={isAiVettingLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
                 )}/>
               </div>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -327,7 +333,7 @@ ${result.recommendationReasoning}
                                     variant="outline"
                                     size="sm"
                                     onClick={handleGetAiVettingSuggestion}
-                                    disabled={!initialData?.id || isAiVettingLoading}
+                                    disabled={uploading || !initialData?.id || isAiVettingLoading}
                                     className="text-primary border-primary/30 hover:bg-accent/10 h-8"
                                 >
                                     {isAiVettingLoading ? <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" /> : <Sparkles className="mr-2 h-4 w-4" />}
@@ -339,7 +345,8 @@ ${result.recommendationReasoning}
                             </FormControl>
                              <FormDescription>Click the AI button to analyze historical performance and generate a summary here.</FormDescription>
                             <FormMessage />
-                        </FormItem>
+                        <AiFieldUpload name="vettingNotes" label="contractor safety evidence and performance notes" maxCharacters={3000} disabled={isAiVettingLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
                     )}
                 />
                 {form.watch("inductionCompleted") && (
@@ -429,10 +436,10 @@ ${result.recommendationReasoning}
             </CardContent>
           </ScrollArea>
           <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
+            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting || uploading}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
+            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting || uploading} loading={isSubmitting}>
               <Save className="mr-2 h-4 w-4" /> {initialData ? "Save contractor" : "Add Contractor"}
             </Button>
           </div>
@@ -441,4 +448,3 @@ ${result.recommendationReasoning}
     </Card>
   );
 }
-

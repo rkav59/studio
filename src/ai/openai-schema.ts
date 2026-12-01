@@ -1,8 +1,8 @@
 import { zodToJsonSchema } from 'zod-to-json-schema';
-import { externalTasks, type ExternalTask } from './external-tasks';
+import { draftTasks, type DraftTask } from './draft-tasks';
 
-export function openAiOutputFormat(task: ExternalTask) {
-  const { $schema: _dialect, ...schema } = zodToJsonSchema(externalTasks[task].schema, { target: 'openAi', $refStrategy: 'none' });
+export function openAiOutputFormat(task: DraftTask) {
+  const { $schema: _dialect, ...schema } = zodToJsonSchema(draftTasks[task].schema, { target: 'openAi', $refStrategy: 'none' });
   return { type: 'json_schema', name: task, strict: true, schema };
 }
 

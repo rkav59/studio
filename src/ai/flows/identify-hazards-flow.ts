@@ -27,4 +27,4 @@ const IdentifyHazardsOutputSchema = z.object({
 });
 export type IdentifyHazardsOutput = z.infer<typeof IdentifyHazardsOutputSchema>;
 
-export async function identifyHazards(input: IdentifyHazardsInput, accessToken: string): Promise<IdentifyHazardsOutput> { throw new Error("AI drafting has moved to external assistants. Open AI connections in SHEiQpro."); }
+export async function identifyHazards(input: IdentifyHazardsInput, accessToken: string): Promise<IdentifyHazardsOutput> { throw new Error("Use the authenticated OpenAI drafting endpoint in SHEiQpro."); }

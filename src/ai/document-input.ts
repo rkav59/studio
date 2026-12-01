@@ -1,0 +1,19 @@
+import { z } from 'zod';
+import { validateAiInput } from './input-policy';
+export const MAX_AI_DOCUMENT_BYTES = 3 * 1024 * 1024;
+export const MAX_AI_DOCUMENT_TEXT_BYTES = 192000;
+export const MAX_AI_REQUEST_BYTES = 4300000;
+export const DocumentFieldInput = z.object({
+  fieldLabel: z.string().trim().min(1).max(200),
+  context: z.string().max(4000).optional(),
+  maxCharacters: z.number().int().min(1).max(5000),
+  documentText: z.string().min(1).optional(),
+  pdfBase64: z.string().min(1).optional(),
+}).strict();
+export function validateTaskInput(task: string, input: unknown) {
+  if (task !== 'extractDocumentField') { validateAiInput(input); return; }
+  const data = DocumentFieldInput.parse(input);
+  if (Boolean(data.documentText) === Boolean(data.pdfBase64)) throw Error('Choose one document source.');
+  if (data.documentText && new TextEncoder().encode(data.documentText).length > MAX_AI_DOCUMENT_TEXT_BYTES) throw Error('Choose a shorter document (maximum 192 KB of text).');
+  if (data.pdfBase64 && (data.pdfBase64.length > 4 * Math.ceil(MAX_AI_DOCUMENT_BYTES / 3) || data.pdfBase64.length % 4 !== 0 || !/^[A-Za-z0-9+/]+={0,2}$/.test(data.pdfBase64) || !atob(data.pdfBase64.slice(0,8)).startsWith('%PDF-'))) throw Error('Choose a valid PDF smaller than 3 MB.');
+}

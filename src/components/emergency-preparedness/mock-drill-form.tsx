@@ -1,5 +1,6 @@
 
 "use client";
+import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -88,6 +89,7 @@ const newActionItemDefault = (): DrillActionItem => ({
 export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitting }: MockDrillFormProps) {
   const { toast } = useToast();
   const [isScenarioLoading, setIsScenarioLoading] = React.useState(false);
+  const {uploading,onUploadBusyChange}=useAiUploads();
 
   const form = useForm<MockDrillFormValues>({
     resolver: zodResolver(mockDrillFormSchema),
@@ -136,6 +138,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
       return;
     }
 
+    if(uploading || isScenarioLoading)return;
     setIsScenarioLoading(true);
     let planContext: Partial<GenerateDrillScenarioInput> = {};
     if (linkedPlanIdValue && linkedPlanIdValue !== NO_PLAN_VALUE) {
@@ -153,6 +156,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
       drillType,
       ...planContext,
       currentDrillName: currentDrillName || undefined,
+      currentScenario: form.getValues("scenario")?.slice(0,3000),
     };
 
     try {
@@ -182,7 +186,8 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
             <ScrollArea className="flex-1">
               <div className="p-6 space-y-4">
                 <FormField control={form.control} name="drillName" render={({ field }) => (
-                  <FormItem><FormLabel>Drill Name/Title</FormLabel><FormControl><Input placeholder="e.g., Q3 Fire Evacuation Drill - Main Office" {...field} /></FormControl><FormMessage /></FormItem>
+                  <FormItem><FormLabel>Drill Name/Title</FormLabel><FormControl><Input placeholder="e.g., Q3 Fire Evacuation Drill - Main Office" {...field} /></FormControl><FormMessage /><AiFieldUpload name="drillName" label="emergency drill name" maxCharacters={200} disabled={isScenarioLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
                 )}/>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -191,7 +196,8 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
                       <Select onValueChange={field.onChange} value={field.value || undefined}>
                           <FormControl><SelectTrigger><SelectValue placeholder="Select drill type" /></SelectTrigger></FormControl>
                           <SelectContent>{drillTypes.map(type => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent>
-                      </Select><FormMessage /></FormItem>
+                      </Select><FormMessage /><AiFieldUpload name="drillType" label="emergency drill type" maxCharacters={200} disabled={isScenarioLoading || uploading} onBusyChange={onUploadBusyChange} options={drillTypes}/>
+</FormItem>
                   )}/>
                   <FormField control={form.control} name="status" render={({ field }) => (
                       <FormItem><FormLabel>Drill Status</FormLabel>
@@ -247,7 +253,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
                           variant="outline"
                           size="sm"
                           onClick={handleSuggestScenario}
-                          disabled={isScenarioLoading || !form.watch("drillType")}
+                          disabled={uploading || isScenarioLoading || !form.watch("drillType")}
                           className="text-primary border-primary/30 hover:bg-accent/10"
                         >
                           {isScenarioLoading ? (
@@ -262,7 +268,8 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
                         <Textarea placeholder="Describe the scenario being simulated..." rows={3} {...field} />
                       </FormControl>
                       <FormMessage />
-                    </FormItem>
+                    <AiFieldUpload name="scenario" label="emergency drill scenario and relevant plan context" maxCharacters={3000} disabled={isScenarioLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
                   )}
                 />
 
@@ -323,4 +330,3 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
       </Form>
   );
 }
-

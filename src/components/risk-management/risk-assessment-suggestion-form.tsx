@@ -1,5 +1,6 @@
 
 "use client";
+import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -51,6 +52,7 @@ interface RiskAssessmentSuggestionFormProps {
 export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAssessmentSuggestionFormProps) {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const {uploading,onUploadBusyChange}=useAiUploads();
   const [suggestions, setSuggestions] = useState<RiskAssessmentSuggestionOutput | null>(null);
 
   const form = useForm<SuggestionFormValues>({
@@ -63,6 +65,7 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
   });
 
   async function onSubmit(data: SuggestionFormValues) {
+    if(uploading || isLoading)return;
     setIsLoading(true);
     setSuggestions(null);
     try {
@@ -116,7 +119,8 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
                     />
                   </FormControl>
                   <FormMessage />
-                </FormItem>
+                <AiFieldUpload name="activityDescription" label="activity or process description" maxCharacters={2000} disabled={isLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
               )}
             />
 
@@ -134,7 +138,8 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
                     />
                   </FormControl>
                   <FormMessage />
-                </FormItem>
+                <AiFieldUpload name="identifiedHazards" label="identified hazards" maxCharacters={2000} disabled={isLoading || uploading} onBusyChange={onUploadBusyChange} />
+</FormItem>
               )}
             />
             
@@ -144,14 +149,14 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Preferred Assessment Method (Optional)</FormLabel>
-                  <Select onValueChange={field.onChange} value={field.value}>
+                  <Select onValueChange={value=>field.onChange(value === "__auto__" ? "" : value)} value={field.value || "__auto__"}>
                     <FormControl>
                       <SelectTrigger>
                         <SelectValue placeholder="Select a preferred method or leave blank for AI recommendation" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="">Let AI Suggest</SelectItem>
+                      <SelectItem value="__auto__">Let AI Suggest</SelectItem>
                       {riskAssessmentMethodsList.map(method => (
                         <SelectItem key={method.name} value={method.name}>{method.name}</SelectItem>
                       ))}
@@ -161,11 +166,12 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
                     AI will consider your preference but may suggest a more suitable method.
                   </FormDescription>
                   <FormMessage />
-                </FormItem>
+                <AiFieldUpload name="preferredMethod" label="preferred risk assessment method" maxCharacters={200} disabled={isLoading || uploading} onBusyChange={onUploadBusyChange} options={riskAssessmentMethodsList.map(method=>method.name)}/>
+</FormItem>
               )}
             />
             
-            <Button type="submit" disabled={isLoading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
+            <Button type="submit" disabled={isLoading || uploading} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
               {isLoading ? (
                 <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
               ) : (
@@ -220,5 +226,3 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
     </Card>
   );
 }
-
-
