@@ -24,6 +24,9 @@ import { GenerateReportButton } from "@/components/layout/generate-report-button
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 
+import { SidebarIconRail } from "@/components/layout/sidebar-icon-rail";
+import { sidebarShadow } from "@/components/layout/sidebar-shadow";
+
 import { Mimo } from "@/components/layout/mimo";
 
 import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
@@ -39,6 +42,7 @@ import { organisationFeaturesVisible } from "@/lib/plan-visibility";
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 
 const width = 264;
+const railWidth = 72;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
 const groups: { label: string; items: NavItem[] }[] = [
   { label: "OVERVIEW", items: [
@@ -73,7 +77,8 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
 ];
 
-function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut }: {
+function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut, collapsed = false, onExpand }: {
+  collapsed?: boolean; onExpand: () => void;
   currentPath: string; userProfile: UserProfile | null; userName: string; showGuideShortcut: boolean; guideEnabled: boolean;
   guideDisabled: boolean; toggleGuide: () => void; close: () => void; signOut: () => void;
 }) {
@@ -92,10 +97,11 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
   }, [currentPath]);
   const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
   const navGroups = [{ label: "QUICK ACCESS", items: favourites }, ...groups];
+  if (collapsed) return <SidebarIconRail groups={navGroups.map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || (showOrganisation && userProfile?.role === "admin")) }))} currentPath={currentPath} userName={userName} onExpand={onExpand} guideVisible={showGuideShortcut} guideEnabled={guideEnabled} guideDisabled={guideDisabled} onToggleGuide={toggleGuide} />;
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, mb: 2, flexShrink: 0, textDecoration: "none", color: "text.primary", "@media (max-height: 720px)": { mb: 1 } }}>
       <SheiqproLogo className="h-9 w-9 text-primary" />
-      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 500, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ fontSize: 12, fontWeight: 400, color: "text.secondary", display: "block", overflowWrap: "anywhere" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
+      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 500, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ fontSize: 12, fontWeight: 400, color: "text.secondary", display: "block", overflowWrap: "normal", wordBreak: "normal", hyphens: "none" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
     </Box>
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
@@ -125,7 +131,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
                   "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
                 <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
-                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: active ? 500 : 400, noWrap: false, sx: { overflowWrap: "anywhere", lineHeight: 1.35 } }} />
+                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: active ? 500 : 400, noWrap: false, sx: { overflowWrap: "normal", wordBreak: "normal", hyphens: "none", lineHeight: 1.35 } }} />
               </ListItemButton>;
             })}
             {group.label === "ADMINISTRATION" && <Button onClick={() => { close(); window.dispatchEvent(new Event("sheiqpro:generate-report")); }}>Prepare management report</Button>}
@@ -165,13 +171,13 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [sidebarHidden, setSidebarHidden] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   useEffect(() => {
-    try { setSidebarHidden(localStorage.getItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`) === "true"); } catch { setSidebarHidden(false); }
+    try { setSidebarCollapsed(localStorage.getItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`) === "true"); } catch { setSidebarCollapsed(false); }
   }, [user?.uid]);
   function toggleSidebar() {
-    const hidden = !sidebarHidden;
-    setSidebarHidden(hidden);
+    const hidden = !sidebarCollapsed;
+    setSidebarCollapsed(hidden);
     try { localStorage.setItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`, String(hidden)); } catch { /* Session state still works when storage is unavailable. */ }
   }
   const [hubOpen, setHubOpen] = useState(false);
@@ -204,28 +210,28 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     catch (error) { toast({ title: "Unable to sign out", description: (error as Error).message, variant: "destructive" }); }
   }
   const userName = userProfile?.displayName || user?.displayName || user?.email || "User";
-  const contents = (close: () => void) => <SideNav currentPath={pathname} userProfile={userProfile}
+  const contents = (close: () => void, collapsed = false) => <SideNav collapsed={collapsed} onExpand={toggleSidebar} currentPath={pathname} userProfile={userProfile}
     userName={userName} showGuideShortcut={showGuideShortcut} guideEnabled={preferences.guide.enabled}
     guideDisabled={isSaving || isLoading || !!preferencesError} toggleGuide={() => void toggleGuide()}
     close={close} signOut={logout} />;
 
   return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: "background.default", color: "text.primary" }}>
     <GenerateReportButton hideTrigger />
-    <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: sidebarHidden ? 0 : width }, flexShrink: { md: 0 } }}>
+    <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: sidebarCollapsed ? railWidth : width }, flexShrink: { md: 0 } }}>
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
-        sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: theme => theme.shadows[16].replace(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g, (_match, r, g, b, alpha) => `rgba(${r},${g},${b},${Number(alpha)*0.5})`) } }}>
+        sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: theme => sidebarShadow(theme, "left") } }}>
         <Box sx={{ display: "flex", justifyContent: "flex-end", pr: 1, pt: 1 }}>
           <IconButton aria-label="Close navigation" onClick={() => setMobileOpen(false)}><CloseRounded /></IconButton>
         </Box>{contents(() => setMobileOpen(false))}
       </Drawer>
-      <Drawer variant="permanent" open={!sidebarHidden} sx={{ display: { xs: "none", md: sidebarHidden ? "none" : "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: "4px 0 24px rgba(33,57,93,0.0125)" } }}>
-        {contents(() => {})}
+      <Drawer variant="permanent" open sx={{ display: { xs: "none", md: "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: sidebarCollapsed ? railWidth : width, border: 0, boxShadow: theme => sidebarShadow(theme, "left") } }}>
+        {contents(() => {}, sidebarCollapsed)}
       </Drawer>
     </Box>
     <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", mr: { lg: hubOpen ? "400px" : 0 } }}>
       <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
-          <Tooltip title={sidebarHidden ? "Show sidebar" : "Hide sidebar"}><IconButton edge="start" aria-label={sidebarHidden ? "Show sidebar" : "Hide sidebar"} aria-expanded={!sidebarHidden} onClick={toggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" } }}><MenuRounded /></IconButton></Tooltip>
+          <Tooltip title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}><IconButton edge="start" aria-label={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"} aria-expanded={!sidebarCollapsed} onClick={toggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" } }}><MenuRounded /></IconButton></Tooltip>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
             <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "text.secondary" } }}>
@@ -256,7 +262,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     </Box>
     <Drawer anchor="right" variant={wideScreen ? "persistent" : "temporary"} ModalProps={{ keepMounted: true }} open={hubOpen} onClose={closeMimo}
       PaperProps={{ id: "mimo-sidebar", component: "aside", "aria-label": "Mimo", onKeyDown: (event: KeyboardEvent) => { if(event.key === "Escape"){event.stopPropagation();closeMimo();} } }}
-      sx={{ "& .MuiDrawer-paper": { width: 400, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => theme.shadows[8].replace(/rgba\((\d+),\s*(\d+),\s*(\d+),\s*([\d.]+)\)/g, (_match, r, g, b, alpha) => `rgba(${r},${g},${b},${Number(alpha) * 0.5})`), borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
+      sx={{ "& .MuiDrawer-paper": { width: 400, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => sidebarShadow(theme, "right"), borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
       <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}>
         <Typography fontWeight={500}>Mimo</Typography>
         <IconButton aria-label="Collapse Mimo sidebar" onClick={closeMimo}><ChevronRightRounded /></IconButton>
