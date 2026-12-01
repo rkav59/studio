@@ -116,7 +116,7 @@ function createAppTheme(mode: "light" | "dark") {
         minHeight: 44,
         "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
       } } },
-      MuiMenu: { styleOverrides: { paper: { borderRadius: 12, border: "1px solid " + colors.border, boxShadow: "0 12px 28px rgba(15, 23, 42, 0.16)", marginTop: 6 }, list: { padding: 8 } } },
+      MuiMenu: { styleOverrides: { paper: { borderRadius: 12, border: 0, boxShadow: "var(--app-menu-shadow)", marginTop: 6 }, list: { padding: 8 } } },
       MuiSelect: { styleOverrides: { icon: { color: colors.muted } } },
       MuiMenuItem: { styleOverrides: { root: {
         minHeight: 40, borderRadius: 8, marginBottom: 2, fontSize: 14,
@@ -126,7 +126,7 @@ function createAppTheme(mode: "light" | "dark") {
         "&.Mui-focusVisible": { outline: "2px solid rgba(37, 99, 235, 0.5)", outlineOffset: -2 },
       } } },
       MuiAutocomplete: { styleOverrides: {
-        paper: { borderRadius: 12, border: "1px solid " + colors.border, boxShadow: "0 12px 28px rgba(15, 23, 42, 0.16)" },
+        paper: { borderRadius: 12, border: 0, boxShadow: "var(--app-menu-shadow)" },
         option: { "&[aria-selected='true']": { backgroundColor: mode === "dark" ? "#1E3A5F" : "#EFF6FF", color: mode === "dark" ? "#DBEAFE" : "#1E3A8A", fontWeight: 650 } },
       } },
       MuiDialog: { styleOverrides: { paper: { margin: 16, maxWidth: "calc(100% - 32px)", maxHeight: "calc(100dvh - 32px)", backgroundColor: colors.paper, border: "1px solid " + colors.border } } },
