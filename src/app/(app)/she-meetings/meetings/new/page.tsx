@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -55,10 +56,10 @@ export default function NewSheMeetingPage() {
       };
       return addDoc(collection(db, MEETINGS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [MEETINGS_COLLECTION, user?.uid] });
       toast({ title: "SHE Meeting Created", description: "The new SHE meeting has been successfully logged." });
-      router.push('/she-meetings/meetings');
+      router.push(recordHref("sheMeetings", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Creating Meeting", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

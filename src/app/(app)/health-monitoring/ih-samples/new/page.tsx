@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -49,10 +50,10 @@ export default function NewIhSamplePage() {
       };
       return addDoc(collection(db, IH_SAMPLES_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [IH_SAMPLES_COLLECTION, user?.uid] });
       toast({ title: "IH Sample Logged", description: "The new Industrial Hygiene Sample has been added." });
-      router.push('/health-monitoring/ih-samples');
+      router.push(recordHref("industrialHygieneSamples", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Logging IH Sample", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

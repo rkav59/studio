@@ -1,5 +1,6 @@
 
 "use client";
+import { recordHref } from "@/lib/resource-links";
 
 import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -56,7 +57,7 @@ function NewPpeInspectionPageContent() {
                 title: "PPE Inspection Logged",
                 description: `Inspection for PPE Item ID ${variables.ppeItemId} has been successfully logged.`
             });
-            router.push('/ppe-management/inspections');
+            router.push(recordHref("ppeInspections", docRef.id));
         },
         onError: (error: Error) => {
             toast({

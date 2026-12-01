@@ -1,5 +1,6 @@
 
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { toIso } from "@/lib/supabase/serialization";
@@ -102,7 +103,7 @@ export default function EditPpeInspectionPage() {
         title: "PPE Inspection Updated", 
         description: `Inspection record for PPE Item ID ${variables.ppeItemId} has been successfully updated.` 
       });
-      router.push('/ppe-management/inspections');
+      router.push(recordHref("ppeInspections", inspectionId));
     },
     onError: (error: Error) => {
       toast({ 

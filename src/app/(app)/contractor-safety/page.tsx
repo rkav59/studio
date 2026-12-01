@@ -1,4 +1,5 @@
 "use client";
+import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -351,6 +352,8 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
   return (
     <TooltipProvider>
     <div className="space-y-8">
+      {recordView === "ptws" && <LinkedRecordTarget category="permitsToWork" onOpen={record => setViewingPtw(record as unknown as PermitToWork)} />}
+      {recordView === "contractors" && <LinkedRecordTarget category="contractors" onOpen={(record, mode) => { if (mode === "review" && canManage && record.userId === user?.uid) handleEditContractor(record.id); else setViewingContractor(record as unknown as Contractor); }} />}
       {recordView && <BackButton href="/contractor-safety" label="Back to Contractor Safety" />}
       <div className="space-y-2">
         <PageHeading className="font-headline flex items-center gap-2">
@@ -691,4 +694,3 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
     </TooltipProvider>
   );
 }
-

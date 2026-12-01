@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -53,7 +54,7 @@ export default function EditCoursePage() {
       queryClient.invalidateQueries({ queryKey: [COURSES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [COURSES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Course Updated", description: `Course "${variables.name}" has been updated.` });
-      router.push('/training-competence/courses');
+      router.push(recordHref("trainingCourses", courseId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Course", description: e.message, variant: "destructive" }),
   });

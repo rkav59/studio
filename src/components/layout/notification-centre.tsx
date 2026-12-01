@@ -1,4 +1,5 @@
 "use client";
+import { noticeHref } from "@/lib/resource-links";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { Alert, Badge, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, IconButton, Snackbar, Stack, Typography } from "@mui/material";
@@ -78,7 +79,7 @@ export function NotificationCentre() {
       return !seenState.ids.includes(notice.id) && Date.now() - new Date(notice.published_at).getTime() < 5 * 60_000;
     });
     if (fresh) {
-      setPopup({ id: "notice:" + fresh.id, title: fresh.title, href: sheNoticePath, urgent: fresh.priority === "urgent" });
+      setPopup({ id: "notice:" + fresh.id, title: fresh.title, href: noticeHref(fresh.id), urgent: fresh.priority === "urgent" });
       return;
     }
     if (!agenda.isSuccess || error) return;
@@ -89,7 +90,7 @@ export function NotificationCentre() {
       const date = new Date(event.date).getTime();
       return date >= Date.now() && date <= Date.now() + 24 * 60 * 60_000;
     });
-    if (upcoming) setPopup({ id: "event:" + upcoming.id, title: upcoming.title, href: "/she-meetings", urgent: false });
+    if (upcoming) setPopup({ id: "event:" + upcoming.id, title: upcoming.title, href: upcoming.href, urgent: false });
   }, [profile, preferences.notifications.popups, quiet, open, notices.data, seenState, seenStorageKey, agenda.isSuccess, events, error, popup]);
 
   const unreadNotices = useMemo(
@@ -102,7 +103,7 @@ export function NotificationCentre() {
 
   return <>
     <Snackbar open={!!popup} autoHideDuration={8000} onClose={(_, reason) => { if (reason !== "clickaway") setPopup(null); }} anchorOrigin={{ vertical: "top", horizontal: "right" }} sx={{ maxWidth: "calc(100vw - 32px)", mt: 7, zIndex: theme => theme.zIndex.snackbar }}>
-      <Alert severity={popup?.urgent ? "warning" : "info"} onClose={() => setPopup(null)} sx={{ width: "100%", boxShadow: 3 }} action={<Button component={Link} href={popup?.href ?? sheNoticePath} onClick={() => { setPopup(null); setOpen(true); }} size="small" color="inherit">View</Button>}>
+      <Alert severity={popup?.urgent ? "warning" : "info"} onClose={() => setPopup(null)} sx={{ width: "100%", boxShadow: 3 }} action={<Button component={Link} href={popup?.href ?? sheNoticePath} onClick={() => { setPopup(null); setOpen(false); }} size="small" color="inherit">View</Button>}>
         <Typography fontWeight={700} variant="body2">New SHEiQpro notification</Typography>
         <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{popup?.title}</Typography>
       </Alert>
@@ -185,7 +186,7 @@ export function NotificationCentre() {
                         <Stack spacing={1}>
                           <Typography component="h4" variant="h6" fontWeight={700}>{event.title}</Typography>
                           <Typography color="text.secondary" variant="body2">{event.kind} · {new Date(event.date).toLocaleDateString()}</Typography>
-                          <Button component={Link} href={"/records/" + (event.kind === "Meeting" ? "sheMeetings/" + event.id.replace(/^meeting-/, "") : "shePrograms/" + event.id.replace(/^programme-/, ""))} onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#2563EB", fontWeight: 600, "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>Open event</Button>
+                          <Button component={Link} href={event.href} onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#2563EB", fontWeight: 600, "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>Open event</Button>
                         </Stack>
                       </Box>
                     )) : <Typography color="text.secondary">No reminders in your selected time window.</Typography>}
@@ -201,4 +202,3 @@ export function NotificationCentre() {
     </Dialog>
   </>;
 }
-

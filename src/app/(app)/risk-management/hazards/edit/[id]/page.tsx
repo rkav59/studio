@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -69,7 +70,7 @@ export default function EditManualHazardPage() {
       queryClient.invalidateQueries({ queryKey: [MANUAL_HAZARDS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [MANUAL_HAZARDS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Hazard Updated", description: `Hazard "${variables.hazardDescription.substring(0,30)}..." has been updated.` });
-      router.push('/risk-management');
+      router.push(recordHref("manualHazards", hazardId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Hazard", description: e.message, variant: "destructive" }),
   });
@@ -138,4 +139,3 @@ export default function EditManualHazardPage() {
     </div>
   );
 }
-

@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -72,10 +73,10 @@ export default function NewTrainingRecordPage() {
       };
       return addDoc(collection(db, RECORDS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [RECORDS_COLLECTION, user?.uid] });
       toast({ title: "Training Record Created", description: "The new training record has been added." });
-      router.push('/training-competence/records');
+      router.push(recordHref("trainingRecords", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Creating Record", description: e.message, variant: "destructive" }),
   });

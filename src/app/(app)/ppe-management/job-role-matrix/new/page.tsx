@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -67,10 +68,10 @@ export default function NewJobRoleMatrixPage() {
       };
       return addDoc(collection(db, PPE_JOB_ROLE_MATRIX_COLLECTION), dataToSave);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [PPE_JOB_ROLE_MATRIX_COLLECTION, user?.uid] });
       toast({ title: "Job Role PPE Defined", description: "The new job role requirements have been saved." });
-      router.push('/ppe-management/job-role-matrix');
+      router.push(recordHref("ppeJobRoleMatrix", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Defining Job Role PPE", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -131,4 +132,3 @@ export default function NewJobRoleMatrixPage() {
     </div>
   );
 }
-

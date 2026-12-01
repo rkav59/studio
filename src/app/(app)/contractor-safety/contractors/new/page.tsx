@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -75,7 +76,7 @@ export default function NewContractorPage() {
       queryClient.invalidateQueries({ queryKey: [CONTRACTORS_COLLECTION, user?.uid] });
       setUploadProgress(new Map());
       toast({ title: "Contractor Added", description: "The new contractor has been successfully registered." });
-      router.push('/contractor-safety/contractors');
+      router.push(recordHref("contractors", newContractorId));
     },
     onError: (e: Error) => {
         setUploadProgress(new Map());

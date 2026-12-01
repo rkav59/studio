@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -79,7 +80,7 @@ export default function EditIncidentPage() {
       queryClient.invalidateQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [INCIDENTS_COLLECTION, incidentToEdit?.id, user?.uid] });
       toast({ title: "Incident Updated", description: `Incident record has been updated.` });
-      router.push('/risk-management');
+      router.push(recordHref("incidents", incidentId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Incident", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -29,10 +30,10 @@ export default function NewCoursePage() {
       if (!user?.uid) throw new Error("User not authenticated.");
       return addDoc(collection(db, COURSES_COLLECTION), { ...newCourseData, userId: user.uid });
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [COURSES_COLLECTION, user?.uid] });
       toast({ title: "Course Created", description: "The new training course has been added." });
-      router.push('/training-competence/courses');
+      router.push(recordHref("trainingCourses", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Creating Course", description: e.message, variant: "destructive" }),
   });

@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -66,10 +67,10 @@ export default function NewPtwSupervisionPage() {
       };
       return addDoc(collection(db, PTW_SUPERVISION_RECORDS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [PTW_SUPERVISION_RECORDS_COLLECTION, ptwId, user?.uid] });
       toast({ title: "Supervision Record Added", description: "The new supervision record has been successfully logged." });
-      router.push(`/contractor-safety/ptws/${ptwId}/supervision`);
+      router.push(recordHref("ptwSupervisionRecords", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Adding Record", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -112,4 +113,3 @@ export default function NewPtwSupervisionPage() {
     </div>
   );
 }
-

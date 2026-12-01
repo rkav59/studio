@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -37,10 +38,10 @@ export default function NewEmergencyPlanPage() {
       };
       return addDoc(collection(db, PLANS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [PLANS_COLLECTION, user?.uid] });
       toast({ title: "Emergency Plan Created", description: "The new emergency plan has been successfully added." });
-      router.push('/emergency-preparedness/plans');
+      router.push(recordHref("emergencyPlans", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Creating Plan", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

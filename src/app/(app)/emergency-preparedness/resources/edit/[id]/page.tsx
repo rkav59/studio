@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -68,7 +69,7 @@ export default function EditEmergencyResourcePage() {
       queryClient.invalidateQueries({ queryKey: [RESOURCES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [RESOURCES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Resource Updated", description: `Emergency Resource "${variables.name}" has been updated.` });
-      router.push('/emergency-preparedness/resources');
+      router.push(recordHref("emergencyResources", resourceId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Resource", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

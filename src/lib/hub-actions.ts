@@ -1,3 +1,4 @@
+import { recordHref, reviewHref, investigationHref } from "@/lib/resource-links";
 import type {
   Contractor,
   ManualRiskAssessment,
@@ -107,21 +108,21 @@ export function buildHubActionItems(data: HubActionData, profile: UserProfile) {
   for (const meeting of data.meetings) for (const action of meeting.actionItems ?? []) {
     if (openStatus(action.status) && isAssignedToUser(action.assignedTo, profile)) add(items, {
       id: `meeting-${meeting.id}-${action.id}`, kind: "action", title: action.description,
-      context: meeting.title, source: "Meeting action", href: "/she-meetings", dueDate: action.dueDate,
+      context: meeting.title, source: "Meeting action", href: recordHref("sheMeetings", meeting.id, {section: "actionItems", itemId: action.id}), dueDate: action.dueDate,
     });
   }
 
   for (const drill of data.drills) for (const action of drill.actionItems ?? []) {
     if (openStatus(action.status) && isAssignedToUser(action.assignedTo, profile)) add(items, {
       id: `drill-${drill.id}-${action.id}`, kind: "action", title: action.description,
-      context: drill.drillName, source: "Drill action", href: "/emergency-preparedness", dueDate: action.dueDate,
+      context: drill.drillName, source: "Drill action", href: recordHref("mockDrills", drill.id, {section: "actionItems", itemId: action.id}), dueDate: action.dueDate,
     });
   }
 
   for (const assessment of data.assessments) for (const control of assessment.additionalControls ?? []) {
     if (openStatus(control.status) && isAssignedToUser(control.responsiblePerson, profile)) add(items, {
       id: `risk-control-${assessment.id}-${control.id}`, kind: "action", title: control.description,
-      context: assessment.activityOrProcess, source: "Risk control", href: "/risk-management", dueDate: control.dueDate,
+      context: assessment.activityOrProcess, source: "Risk control", href: recordHref("manualRiskAssessments", assessment.id, {section: "additionalControls", itemId: control.id}), dueDate: control.dueDate,
       baseline: assessment.initialRiskLevel === "Extreme" ? "critical" : assessment.initialRiskLevel === "High" ? "high" : "low",
     });
   }
@@ -129,7 +130,7 @@ export function buildHubActionItems(data: HubActionData, profile: UserProfile) {
   for (const risk of data.riskRegister) {
     if (openStatus(risk.status) && isAssignedToUser(risk.riskOwner, profile)) add(items, {
       id: `risk-${risk.id}`, kind: "action", title: risk.riskTitle,
-      context: risk.treatmentPlan, source: "Risk treatment", href: "/risk-management", dueDate: risk.treatmentDueDate,
+      context: risk.treatmentPlan, source: "Risk treatment", href: recordHref("riskRegisterEntries", risk.id, {section: "treatmentPlan"}), dueDate: risk.treatmentDueDate,
       baseline: risk.initialRiskLevel === "Extreme" ? "critical" : risk.initialRiskLevel === "High" ? "high" : "low",
     });
   }
@@ -138,34 +139,34 @@ export function buildHubActionItems(data: HubActionData, profile: UserProfile) {
     for (const nonConformance of audit.nonConformances ?? []) {
       if (openStatus(nonConformance.actionStatus) && isAssignedToUser(nonConformance.actionAssignedTo, profile)) add(items, {
         id: `audit-action-${audit.id}-${nonConformance.id}`, kind: "action", title: nonConformance.description,
-        context: audit.auditName, source: "Audit action", href: "/sheq-audit", dueDate: nonConformance.actionDueDate,
+        context: audit.auditName, source: "Audit action", href: recordHref("sheqAudits", audit.id, {section: "nonConformances", itemId: nonConformance.id}), dueDate: nonConformance.actionDueDate,
         baseline: nonConformance.severity === "Critical" ? "critical" : nonConformance.severity === "Major" ? "high" : "low",
       });
     }
     if (audit.status === "Awaiting Review" && ["admin", "she_officer"].includes(profile.role)) add(items, {
       id: `audit-review-${audit.id}`, kind: "approval", title: `Review ${audit.auditName}`,
-      context: `${audit.auditType} audit awaiting review`, source: "Audit approval", href: "/sheq-audit", dueDate: audit.auditDate, baseline: "medium",
+      context: `${audit.auditType} audit awaiting review`, source: "Audit approval", href: reviewHref("sheqAudits", audit.id), dueDate: audit.auditDate, baseline: "medium",
     });
   }
 
   for (const action of data.investigationActions) add(items, {
     id: `investigation-action-${action.id}`, kind: "action", title: action.title,
     context: `IN-${action.investigation_number} · ${action.investigation_title}`, source: "Investigation action",
-    href: `/risk-management/investigations/${action.investigation_id}`, dueDate: action.due_date ?? undefined,
+    href: investigationHref(action.investigation_id, "Actions", action.id), dueDate: action.due_date ?? undefined,
   });
 
   for (const review of data.investigationReviews) {
     if (review.reviewer_id === profile.id) add(items, {
       id: `investigation-review-${review.id}`, kind: "approval", title: `Review ${review.title}`,
       context: `IN-${review.number} is awaiting your decision`, source: "Investigation approval",
-      href: `/risk-management/investigations/${review.id}`, dueDate: review.due_date ?? undefined, baseline: "high",
+      href: investigationHref(review.id, "Approvals"), dueDate: review.due_date ?? undefined, baseline: "high",
     });
   }
 
   if (profile.role === "authorizer") for (const permit of data.permits) {
     if (permit.status === "Requested") add(items, {
       id: `permit-${permit.id}`, kind: "approval", title: `Authorise permit ${permit.ptwNumber}`,
-      context: `${permit.workDescription} · ${permit.location}`, source: "Permit approval", href: "/contractor-safety",
+      context: `${permit.workDescription} · ${permit.location}`, source: "Permit approval", href: reviewHref("permitsToWork", permit.id),
       dueDate: permit.startDate, baseline: "high",
     });
   }
@@ -173,7 +174,7 @@ export function buildHubActionItems(data: HubActionData, profile: UserProfile) {
   if (["admin", "she_officer"].includes(profile.role)) for (const contractor of data.contractors) {
     if (["Pending", "Requires Review"].includes(contractor.vettingStatus)) add(items, {
       id: `contractor-${contractor.id}`, kind: "approval", title: `Review ${contractor.companyName}`,
-      context: `${contractor.tradeOrService} contractor vetting`, source: "Contractor approval", href: "/contractor-safety",
+      context: `${contractor.tradeOrService} contractor vetting`, source: "Contractor approval", href: reviewHref("contractors", contractor.id),
       baseline: contractor.vettingStatus === "Requires Review" ? "high" : "medium",
     });
   }

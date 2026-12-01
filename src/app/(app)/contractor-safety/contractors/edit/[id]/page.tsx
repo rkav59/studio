@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -134,7 +135,7 @@ export default function EditContractorPage() {
       queryClient.invalidateQueries({ queryKey: [CONTRACTORS_COLLECTION, contractorId, user?.uid] });
       setUploadProgress(new Map());
       toast({ title: "Contractor Updated", description: `Details for ${contractorToEdit?.companyName || 'the contractor'} updated.` });
-      router.push('/contractor-safety/contractors');
+      router.push(recordHref("contractors", contractorId));
     },
     onError: (e: Error) => {
         setUploadProgress(new Map());
@@ -205,4 +206,3 @@ export default function EditContractorPage() {
     </div>
   );
 }
-

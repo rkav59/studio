@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 
 import { kpiSourceHref } from "@/lib/empty-state-actions";
 
@@ -331,12 +332,12 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
   const events: DashboardEvent[] = data ? [
     ...data.meetings.map(item => ({
       id: "meeting-" + item.id, title: item.title, type: "Meeting" as const,
-      date: ms(item.meetingDate), status: ms(item.meetingDate) < today ? "Past" : "Planned", href: "/she-meetings",
+      date: ms(item.meetingDate), status: ms(item.meetingDate) < today ? "Past" : "Planned", href: recordHref("sheMeetings", item.id),
     })),
     ...data.programs.map(item => ({
       id: "program-" + item.id, title: item.programName, type: "Programme" as const,
       date: ms(item.startDate), endDate: item.endDate ? ms(item.endDate) : item.status === "Ongoing" ? Math.max(today, ms(item.startDate)) : undefined,
-      status: item.status, href: "/she-meetings",
+      status: item.status, href: recordHref("shePrograms", item.id),
     })),
     ...actionItems.filter(item => Number.isFinite(dateTime(item.dueDate))).map(item => ({
       id: "deadline-" + item.id, title: item.title, type: "Deadline" as const,

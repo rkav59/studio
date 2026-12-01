@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
@@ -6,7 +7,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Alert, Box, Button, Card, CardContent, Chip, FormControl, InputLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
 import type { Incident } from "@/lib/types";
 import { actionDueLabel, type HubActionItem } from "@/lib/hub-actions";
-import { IncidentDetailsDialog } from "@/components/risk-management/incident-details-dialog";
+
 import { dashboardCardSx } from "./dashboard-surfaces";
 
 export type DashboardEvent = {
@@ -81,7 +82,7 @@ function PanelTitle({ title, action }: { title: string; action?: ReactNode }) {
 }
 export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
   const { params, update } = useDashboardLocation();
-  const [selected, setSelected] = useState<Incident | null>(null);
+
   const q = params.get("reportSearch") || "", status = params.get("reportStatus") || "open", type = params.get("reportType") || "all";
   const from = params.get("reportFrom") || "", to = params.get("reportTo") || "";
   const filterKey = [q, status, type, from, to].join("|");
@@ -107,9 +108,9 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
       <Stack direction="row" alignItems="center" justifyContent="space-between" useFlexGap flexWrap="wrap" gap={1}><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.type} / {formatDate(dateTime(item.timestamp))}</Typography><Chip size="small" label={item.status || "Open"} /></Stack>
       <Typography sx={{ ...clampText, mt: 1 }}>{item.description}</Typography>
       <Typography sx={{ fontSize: 12, fontWeight: 400, mt: 0.5, overflowWrap: "anywhere" }} color="text.secondary">{item.location || "Location not recorded"}</Typography>
-      <Button size="small" onClick={() => setSelected(item)}>Read report</Button>
+      <Button component={Link} href={recordHref("incidents", item.id)} size="small">Read report</Button>
     </Box>} />
-    {selected && <IncidentDetailsDialog incident={selected} onClose={() => setSelected(null)} />}
+
   </CardContent></Card>;
 }
 export function ActionsPanel({ items, isPending, isError, warningCount, onRetry, now }: { items: HubActionItem[]; isPending: boolean; isError: boolean; warningCount: number; onRetry: () => void; now: number }) {

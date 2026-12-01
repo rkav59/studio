@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -78,7 +79,7 @@ export default function EditIhSamplePage() {
       queryClient.invalidateQueries({ queryKey: [IH_SAMPLES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [IH_SAMPLES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "IH Sample Updated", description: `Sample for "${variables.agent}" has been updated.` });
-      router.push('/health-monitoring/ih-samples');
+      router.push(recordHref("industrialHygieneSamples", sampleId));
     },
     onError: (e: Error) => toast({ title: "Error Updating IH Sample", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -89,7 +90,7 @@ export default function EditPtwSupervisionPage() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: [PTW_SUPERVISION_RECORDS_COLLECTION, ptwId, user?.uid] });
       toast({ title: "Supervision Record Updated", description: `Record for PTW #${variables.ptwNumber} has been updated.` });
-      router.push(`/contractor-safety/ptws/${ptwId}/supervision`);
+      router.push(recordHref("ptwSupervisionRecords", supervisionId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Record", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -139,4 +140,3 @@ export default function EditPtwSupervisionPage() {
     </div>
   );
 }
-

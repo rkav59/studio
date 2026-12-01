@@ -1,5 +1,6 @@
 
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { toIso } from "@/lib/supabase/serialization";
@@ -107,7 +108,7 @@ export default function EditPpeIssuancePage() {
         title: "PPE Issuance Updated", 
         description: `Issuance for ${variables.employeeName} has been successfully updated.` 
       });
-      router.push('/ppe-management/issuances');
+      router.push(recordHref("ppeIssuances", issuanceId));
     },
     onError: (error: Error) => {
       toast({ 

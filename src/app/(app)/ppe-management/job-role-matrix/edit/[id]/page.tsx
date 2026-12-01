@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -91,7 +92,7 @@ export default function EditJobRoleMatrixPage() {
       queryClient.invalidateQueries({ queryKey: [PPE_JOB_ROLE_MATRIX_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [PPE_JOB_ROLE_MATRIX_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Job Role Matrix Updated", description: `Requirements for "${variables.jobRole}" updated.` });
-      router.push('/ppe-management/job-role-matrix');
+      router.push(recordHref("ppeJobRoleMatrix", entryId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Job Role Matrix", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

@@ -1,5 +1,6 @@
 
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 
@@ -78,7 +79,7 @@ export default function NewPpeIssuancePage() {
         title: "PPE Issuance Logged", 
         description: `The new issuance has been successfully logged.` 
       });
-      router.push('/ppe-management/issuances');
+      router.push(recordHref("ppeIssuances", docRef.id));
     },
     onError: (error: Error) => {
       toast({ 

@@ -1,4 +1,5 @@
 "use client";
+import { recordEditHref } from "@/lib/resource-links";
 import { RecordDocument } from "@/components/records/record-document";
 import { BackButton } from "@/components/ui/back-button";
 import { recordTypes } from "@/lib/record-presentation";
@@ -35,11 +36,16 @@ export default function RecordDetail() {
       if(receipt) return {data:receipt.payload as Record<string,unknown>,local:true,queuedAt:receipt.queuedAt,error:receipt.error};
       if (["admin","she_officer"].includes(userProfile!.role)) { const match=(await reviewIncidents(id))[0]; if(!match) throw Error("Report unavailable."); return {data:match as unknown as Record<string,unknown>,local:false,queuedAt:"",error:""}; }
     }
-    if(category === "environmental_readings") { const response=await getSupabase().from("environmental_readings").select("*").eq("id",id).single(); if(response.error) throw response.error; return {data:response.data as Record<string,unknown>,local:false,queuedAt:"",error:""}; }
+    if(category === "environmental_readings" || category === "maintenance_assets") { const response=await getSupabase().from(category).select("*").eq("id",id).single(); if(response.error) throw response.error; return {data:response.data as Record<string,unknown>,local:false,queuedAt:"",error:""}; }
     const result=await getDoc(doc(db,category,id));
     if(!result.exists()) throw Error("Record unavailable or you do not have access.");
     return {data:result.data() as Record<string,unknown>,local:false,queuedAt:"",error:""};
   }});
+  useEffect(() => {
+    if (!record.data || !window.location.hash) return;
+    const target = document.getElementById(window.location.hash.slice(1));
+    target?.scrollIntoView({ block: "center" }); target?.focus({ preventScroll: true });
+  }, [record.data, category, id]);
   const manager=["admin","she_officer"].includes(userProfile?.role??"");
   const review=useMutation({mutationFn:async(form:HTMLFormElement)=>{
     if(!manager || !record.data || record.data.local) throw Error("An officer must review a synced record.");
@@ -55,10 +61,13 @@ export default function RecordDetail() {
     await cache.invalidateQueries({queryKey:["incidents"]});
     await cache.invalidateQueries({queryKey:["vision-dashboard"]});
   }});
+  const editHref = recordEditHref(category, id);
+  const mayEdit = !!record.data && !record.data.local && record.data.data.userId === user?.uid && !!userProfile && ["admin", "she_officer", "she_rep"].includes(userProfile.role);
   const back = recordTypes[category]?.register ?? "/workspace";
   return <main className="mx-auto max-w-4xl space-y-5 [overflow-wrap:anywhere]">
     <div className="flex flex-wrap gap-2"><BackButton href={back} label="Back to register" />{["incidents","manualHazards"].includes(category) && <Button asChild variant="outline"><Link href={category==="incidents"?"/risk-management/incidents/new":"/risk-management/hazards/new"}>Log another report</Link></Button>}</div>
     <PageHeading>{categories[category] ?? "Record"}</PageHeading>
+    {mayEdit && editHref && <Button asChild><Link href={editHref}>Edit this record</Link></Button>}
     {record.data && <Button variant="outline" className="print:hidden" onClick={() => window.print()}>Print record / Save as PDF</Button>}
     {record.isPending?<p role="status">Loading report…</p>:record.isError?<div role="alert"><p>{record.error.message}</p><Button onClick={()=>void record.refetch()}>Retry loading report</Button></div>:<>
       <p role="status" className="rounded-xl border p-4">{record.data.local?"Saved on this device — awaiting sync. Keep this browser’s data until it reaches the server.":"Synced — saved on the server."}{record.data.queuedAt && " Saved "+new Date(record.data.queuedAt).toLocaleString()}{record.data.error && " Last sync attempt failed; retry from the sync banner."}</p>
@@ -77,4 +86,3 @@ export default function RecordDetail() {
     </>}
   </main>;
 }
-

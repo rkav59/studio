@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -61,7 +62,7 @@ function NewJobCard() {
       queryClient.invalidateQueries({ queryKey: [JOB_CARDS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: ["maintenance-work"] });
       toast({ title: "Job Card Created", description: "The new job card has been successfully created." });
-      router.push(assetId && saved.assetId ? assetHref(saved.assetId) : '/contractor-safety');
+      router.push(recordHref("jobCards", _record.id));
     },
     onError: error => toast({ title: "Error Creating Job Card", description: maintenanceError(error, "Please try again."), variant: "destructive" }),
   });
@@ -119,4 +120,3 @@ function NewJobCard() {
     </div>
   );
 }
-

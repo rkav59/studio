@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -37,10 +38,10 @@ export default function NewWellnessProgramPage() {
       };
       return addDoc(collection(db, WELLNESS_PROGRAMS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [WELLNESS_PROGRAMS_COLLECTION, user?.uid] });
       toast({ title: "Wellness Program Added", description: "The new Wellness Program has been added." });
-      router.push('/health-monitoring/wellness-programs');
+      router.push(recordHref("wellnessPrograms", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Adding Wellness Program", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

@@ -495,3 +495,7 @@ html[data-workspace-motion="reduced"] :is(.ui-card, .MuiCard-root, .app-card):ho
     box-shadow: none !important;
   }
 }
+
+/* Exact record/action link destinations. */
+[id^="record-"], [id^="investigation-entry-"] { scroll-margin-top: 6rem; }
+[id^="record-"]:focus, [id^="investigation-entry-"]:focus { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; border-radius: .5rem; }

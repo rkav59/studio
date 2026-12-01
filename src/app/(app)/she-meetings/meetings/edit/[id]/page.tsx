@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -89,7 +90,7 @@ export default function EditSheMeetingPage() {
       queryClient.invalidateQueries({ queryKey: [MEETINGS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [MEETINGS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Meeting Updated", description: `SHE Meeting "${variables.title}" has been updated.` });
-      router.push('/she-meetings/meetings');
+      router.push(recordHref("sheMeetings", meetingId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Meeting", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

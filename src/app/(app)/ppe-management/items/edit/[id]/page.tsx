@@ -1,5 +1,6 @@
 
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { toIso } from "@/lib/supabase/serialization";
@@ -66,7 +67,7 @@ export default function EditPpeItemPage() {
         title: "PPE Item Updated", 
         description: `"${variables.name}" has been successfully updated.` 
       });
-      router.push('/ppe-management/items');
+      router.push(recordHref("ppeItems", itemId));
     },
     onError: (error: Error) => {
       toast({ 
@@ -139,4 +140,3 @@ export default function EditPpeItemPage() {
     </div>
   );
 }
-

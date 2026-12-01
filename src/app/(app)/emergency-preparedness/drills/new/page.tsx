@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -54,10 +55,10 @@ export default function NewMockDrillPage() {
       };
       return addDoc(collection(db, DRILLS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [DRILLS_COLLECTION, user?.uid] });
       toast({ title: "Mock Drill Scheduled/Logged", description: "The new mock drill has been successfully added." });
-      router.push('/emergency-preparedness/drills');
+      router.push(recordHref("mockDrills", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Logging Drill", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

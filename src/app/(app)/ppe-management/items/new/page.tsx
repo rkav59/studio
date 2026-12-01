@@ -1,5 +1,6 @@
 
 "use client";
+import { recordHref } from "@/lib/resource-links";
 
 import { useRouter } from 'next/navigation';
 import type { PpeItem } from "@/lib/types";
@@ -35,7 +36,7 @@ export default function NewPpeItemPage() {
         title: "PPE Item Added", 
         description: `"${variables.name}" has been successfully added to inventory.` 
       });
-      router.push('/ppe-management/items');
+      router.push(recordHref("ppeItems", docRef.id));
     },
     onError: (error: Error) => {
       toast({ 
@@ -76,4 +77,3 @@ export default function NewPpeItemPage() {
     </div>
   );
 }
-
