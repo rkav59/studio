@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -37,10 +38,10 @@ export default function NewEmergencyResourcePage() {
       };
       return addDoc(collection(db, RESOURCES_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [RESOURCES_COLLECTION, user?.uid] });
       toast({ title: "Emergency Resource Added", description: "The new resource has been successfully added to inventory." });
-      router.push('/emergency-preparedness/resources');
+      router.push(recordHref("emergencyResources", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Adding Resource", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

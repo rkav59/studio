@@ -4,9 +4,9 @@ import { BackButton } from "@/components/ui/back-button";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
-import { useState, type FormEvent } from "react";
+import { Suspense, useEffect, useState, type FormEvent } from "react";
 import Link from "next/link";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
@@ -124,6 +124,17 @@ function Overview({ item, members, canEdit, manager, pending, onSave }: {
   );
 }
 
+function InvestigationTarget({ ready, onSection }: { ready: boolean; onSection: (section: Section) => void }) {
+  const params = useSearchParams();
+  const section = params.get("section"), entry = params.get("entry");
+  useEffect(() => { if (tabs.includes(section as Section)) onSection(section as Section); }, [section, onSection]);
+  useEffect(() => {
+    if (!ready || !entry) return;
+    const frame = requestAnimationFrame(() => { const element = document.getElementById("investigation-entry-" + encodeURIComponent(entry)); element?.scrollIntoView({block: "center"}); element?.focus({preventScroll: true}); });
+    return () => cancelAnimationFrame(frame);
+  }, [ready, entry, section]);
+  return null;
+}
 export default function InvestigationPage() {
   const { id } = useParams<{ id: string }>();
   const { userProfile: profile } = useAuth();
@@ -168,6 +179,7 @@ export default function InvestigationPage() {
   function selectSection(next: Section) {
     if (mutation.isPending) return;
     setSection(next);
+    const url = new URL(window.location.href); url.searchParams.set("section", next); url.searchParams.delete("entry"); url.hash = ""; window.history.replaceState(null, "", url);
     setEdit(null);
     setCompletion(null);
     setConfirmRemove(null);
@@ -217,7 +229,7 @@ export default function InvestigationPage() {
     const canComplete = actionKind(entry.kind) && !entry.completed_at && ["open", "approved"].includes(item!.status)
       && (editor || entry.assignee_id === profile!.id);
     return (
-      <li key={entry.id} className="min-w-0 space-y-2 rounded-lg border p-3 [overflow-wrap:anywhere]">
+      <li key={entry.id} id={"investigation-entry-" + encodeURIComponent(entry.id)} tabIndex={-1} className="min-w-0 space-y-2 rounded-lg border p-3 [overflow-wrap:anywhere]">
         {showTitle && <h3 className="font-semibold">{entry.position ? `Why ${entry.position} · ` : ""}{entry.title}</h3>}
         {entry.occurred_at && <p className="text-sm text-muted-foreground">{displayDate(entry.occurred_at)}</p>}
         {actionKind(entry.kind) && (
@@ -267,6 +279,7 @@ export default function InvestigationPage() {
 
   return (
     <div className="min-w-0 space-y-6">
+      <Suspense fallback={null}><InvestigationTarget ready={!entriesQuery.isPending} onSection={setSection} /></Suspense>
       <BackButton href={investigationPath} label="Back to investigations" />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 [overflow-wrap:anywhere]">
@@ -363,4 +376,3 @@ export default function InvestigationPage() {
     </div>
   );
 }
-

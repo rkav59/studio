@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -79,7 +80,7 @@ export default function EditJobCardPage() {
       queryClient.invalidateQueries({ queryKey: [JOB_CARDS_COLLECTION, jobCardId, user?.uid] });
       queryClient.invalidateQueries({ queryKey: ["maintenance-work"] });
       toast({ title: "Job Card Updated", description: `Job Card "${jobCardToEdit?.jobCardNumber || ''}" has been successfully updated.` });
-      router.push('/contractor-safety/job-cards');
+      router.push(recordHref("jobCards", jobCardId));
     },
     onError: (error: Error) => {
       toast({ title: "Error Updating Job Card", description: maintenanceError(error, "Please try again."), variant: "destructive" });
@@ -133,4 +134,3 @@ export default function EditJobCardPage() {
     </div>
   );
 }
-

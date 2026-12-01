@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -93,7 +94,7 @@ export default function EditTrainingRecordPage() {
       queryClient.invalidateQueries({ queryKey: [RECORDS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [RECORDS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Record Updated", description: `Training record for ${variables.employeeName} has been updated.` });
-      router.push('/training-competence/records');
+      router.push(recordHref("trainingRecords", recordId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Record", description: e.message, variant: "destructive" }),
   });

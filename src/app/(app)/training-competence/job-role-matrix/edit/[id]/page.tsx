@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -66,7 +67,7 @@ export default function EditTrainingJobRoleMatrixPage() {
       queryClient.invalidateQueries({ queryKey: [TRAINING_JOB_ROLE_MATRIX_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [TRAINING_JOB_ROLE_MATRIX_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Job Role Requirements Updated", description: `Requirements for "${variables.jobRole}" updated.` });
-      router.push('/training-competence/job-role-matrix');
+      router.push(recordHref("trainingJobRoleMatrix", entryId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Job Role", description: e.message, variant: "destructive" }),
   });

@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -93,7 +94,7 @@ export default function EditRiskRegisterEntryPage() {
       queryClient.invalidateQueries({ queryKey: [RISK_REGISTER_ENTRIES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [RISK_REGISTER_ENTRIES_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Risk Entry Updated", description: `Risk "${variables.riskTitle}" has been updated.` });
-      router.push('/risk-management/risk-register');
+      router.push(recordHref("riskRegisterEntries", entryId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Risk Entry", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

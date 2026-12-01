@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -68,7 +69,7 @@ export default function EditWellnessProgramPage() {
       queryClient.invalidateQueries({ queryKey: [WELLNESS_PROGRAMS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [WELLNESS_PROGRAMS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Wellness Program Updated", description: `Program "${variables.programName}" has been updated.` });
-      router.push('/health-monitoring/wellness-programs');
+      router.push(recordHref("wellnessPrograms", programId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Wellness Program", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

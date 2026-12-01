@@ -1,17 +1,21 @@
+import { recordAnchor, relatedRecordHref } from "@/lib/resource-links";
+import Link from "next/link";
 import React from "react";
 import { fieldLabel, recordDate, recordSections, recordTitle, recordTypes, safeRecordLink, visibleField } from "@/lib/record-presentation";
 
 export function RecordValue({ value, name }: { value: unknown; name: string }) {
   if (value === null || value === undefined || value === "") return <span className="text-muted-foreground">Not provided</span>;
+  const related = relatedRecordHref(name, value);
+  if (related) return <Link className="inline-flex min-h-11 items-center text-primary underline" href={related}>Open {fieldLabel(name).replace(/ Id$/, "").toLowerCase()}</Link>;
   const date = recordDate(value, name);
   if (date) return <span>{date}</span>;
   if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
-  if (Array.isArray(value)) return value.length ? <ol className="space-y-3">{value.map((item, index) => <li key={index} className="app-card rounded-lg bg-card p-3 sm:p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Entry {index + 1}</p><RecordValue value={item} name={name} /></li>)}</ol> : <span className="text-muted-foreground">None recorded</span>;
+  if (Array.isArray(value)) return value.length ? <ol className="space-y-3">{value.map((item, index) => <li key={index} id={typeof item === "object" && item !== null && "id" in item ? recordAnchor(name, String(item.id)) : undefined} tabIndex={-1} className="app-card rounded-lg bg-card p-3 sm:p-4"><p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">Entry {index + 1}</p><RecordValue value={item} name={name} /></li>)}</ol> : <span className="text-muted-foreground">None recorded</span>;
   if (typeof value === "object") {
     const fields = Object.entries(value).filter(([key]) => visibleField(key));
     return fields.length ? <dl className="grid min-w-0 gap-3">{fields.map(([key, item]) => <div key={key} className="min-w-0"><dt className="mb-1 text-sm font-medium text-muted-foreground">{fieldLabel(key)}</dt><dd className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]"><RecordValue value={item} name={key} /></dd></div>)}</dl> : <span className="text-muted-foreground">No displayable details</span>;
   }
-  if (typeof value === "string" && safeRecordLink(value)) return <a className="inline-flex min-h-11 max-w-full items-center break-all text-primary underline underline-offset-4" href={value} target="_blank" rel="noopener noreferrer">Open {fieldLabel(name).toLowerCase()}</a>;
+  if (typeof value === "string" && safeRecordLink(value)) return <a className="inline-flex min-h-11 max-w-full items-center break-all text-primary underline underline-offset-4" href={value} target={value.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">Open {fieldLabel(name).toLowerCase()}</a>;
   return <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{String(value)}</span>;
 }
 
@@ -30,7 +34,7 @@ export function RecordDocument({ category, id, data, local = false }: { category
     </header>
     {sections.length ? sections.map(section => <section key={section.title} className="min-w-0 space-y-4" aria-label={section.title}>
       <h3 className="border-b border-border pb-2 text-base font-semibold">{section.title}</h3>
-      <dl className="grid min-w-0 gap-5 sm:grid-cols-2 print:block">{section.fields.map(([name, value]) => <div key={name} className={`min-w-0 print:mb-4 ${typeof value === "object" || (typeof value === "string" && value.length > 100) || /description|notes|summary|basis/i.test(name) ? "sm:col-span-2" : ""}`}>
+      <dl className="grid min-w-0 gap-5 sm:grid-cols-2 print:block">{section.fields.map(([name, value]) => <div key={name} id={recordAnchor(name)} tabIndex={-1} className={`min-w-0 print:mb-4 ${typeof value === "object" || (typeof value === "string" && value.length > 100) || /description|notes|summary|basis/i.test(name) ? "sm:col-span-2" : ""}`}>
         <dt className="mb-1.5 text-sm font-medium text-muted-foreground">{fieldLabel(name)}</dt>
         <dd className="min-w-0 text-sm leading-6"><RecordValue value={value} name={name} /></dd>
       </div>)}</dl>

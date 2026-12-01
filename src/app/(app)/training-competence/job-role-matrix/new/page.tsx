@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -44,10 +45,10 @@ export default function NewTrainingJobRoleMatrixPage() {
       const dataToSave = { ...newEntryData, userId: user.uid };
       return addDoc(collection(db, TRAINING_JOB_ROLE_MATRIX_COLLECTION), dataToSave);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [TRAINING_JOB_ROLE_MATRIX_COLLECTION, user?.uid] });
       toast({ title: "Job Role Requirements Defined", description: "The new job role matrix entry has been saved." });
-      router.push('/training-competence/job-role-matrix');
+      router.push(recordHref("trainingJobRoleMatrix", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Defining Job Role", description: "An unexpected error occurred.", variant: "destructive" }),
   });

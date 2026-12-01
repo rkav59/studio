@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -123,7 +124,7 @@ export default function EditManualRiskAssessmentPage() {
       queryClient.invalidateQueries({ queryKey: [RISK_REGISTER_ENTRIES_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [MANUAL_RISK_ASSESSMENTS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Assessment Updated", description: `Risk assessment for "${variables.activityOrProcess}" and the linked register entry have been updated.` });
-      router.push('/risk-management/assessments');
+      router.push(recordHref("riskRegisterEntries", assessmentId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Assessment", description: e.message, variant: "destructive" }),
   });

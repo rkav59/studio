@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -57,10 +58,10 @@ export default function NewRiskRegisterEntryPage() {
       };
       return addDoc(collection(db, RISK_REGISTER_ENTRIES_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [RISK_REGISTER_ENTRIES_COLLECTION, user?.uid] });
       toast({ title: "Risk Entry Created", description: "The new risk has been added to the register." });
-      router.push('/risk-management/risk-register');
+      router.push(recordHref("riskRegisterEntries", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Creating Risk Entry", description: e.message, variant: "destructive" }),
   });
@@ -110,4 +111,3 @@ export default function NewRiskRegisterEntryPage() {
     </div>
   );
 }
-

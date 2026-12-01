@@ -1,4 +1,5 @@
 "use client";
+import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
 import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
 import { BackButton } from "@/components/ui/back-button";
@@ -546,6 +547,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
 
   return (
     <div className="space-y-6">
+      <LinkedRecordTarget category="sheqAudits" onOpen={(record, mode) => { const audit = record as unknown as SheqAudit; if (mode === "review" && canScheduleAndManage) setCurrentAudit(audit); else setViewingAuditDetails(audit); }} />
       {recordView && <BackButton href="/sheq-audit" label="Back to SHEQ Audits" />}
       {!currentAudit ? (
         <>

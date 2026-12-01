@@ -1,5 +1,6 @@
 
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { toIso } from "@/lib/supabase/serialization";
@@ -86,7 +87,7 @@ export default function EditMockDrillPage() {
       queryClient.invalidateQueries({ queryKey: [DRILLS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [DRILLS_COLLECTION, variables.id, user?.uid] });
       toast({ title: "Drill Updated", description: `Mock Drill "${variables.drillName}" has been updated.` });
-      router.push('/emergency-preparedness/drills');
+      router.push(recordHref("mockDrills", drillId));
     },
     onError: (e: Error) => toast({ title: "Error Updating Drill", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });

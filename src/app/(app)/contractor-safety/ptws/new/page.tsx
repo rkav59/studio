@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -54,10 +55,10 @@ export default function NewPtwPage() {
       };
       return addDoc(collection(db, PTWS_COLLECTION), dataForDb);
     },
-    onSuccess: () => {
+    onSuccess: (savedRecord) => {
       queryClient.invalidateQueries({ queryKey: [PTWS_COLLECTION, user?.uid] });
       toast({ title: "Permit Created", description: "The new Permit to Work has been successfully created." });
-      router.push('/contractor-safety/ptws');
+      router.push(recordHref("permitsToWork", savedRecord.id));
     },
     onError: (e: Error) => toast({ title: "Error Creating PTW", description: "An unexpected error occurred. Please try again.", variant: "destructive" }),
   });
@@ -128,4 +129,3 @@ export default function NewPtwPage() {
     </div>
   );
 }
-

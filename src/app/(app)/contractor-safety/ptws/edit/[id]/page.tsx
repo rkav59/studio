@@ -1,4 +1,5 @@
 "use client";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -85,7 +86,7 @@ export default function EditPtwPage() {
       queryClient.invalidateQueries({ queryKey: [PTWS_COLLECTION, user?.uid] });
       queryClient.invalidateQueries({ queryKey: [PTWS_COLLECTION, ptwId, user?.uid] });
       toast({ title: "Permit Updated", description: `PTW "${ptwToEdit?.ptwNumber || ''}" has been successfully updated.` });
-      router.push('/contractor-safety/ptws');
+      router.push(recordHref("permitsToWork", ptwId));
     },
     onError: (error: Error) => {
       toast({ 
@@ -157,4 +158,3 @@ export default function EditPtwPage() {
     </div>
   );
 }
-
