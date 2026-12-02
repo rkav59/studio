@@ -6,7 +6,7 @@ export const workspacePages = [
   ["/she-notifications", "SHE notifications"],
   ["/training-competence", "Training and competence"], ["/emergency-preparedness", "Emergency preparedness"],
   ["/ppe-management", "PPE management"], ["/contractor-safety", "Contractor safety"],
-  ["/maintenance", "Asset maintenance"], ["/laboratory-safety", "Laboratory safety"], ["/crane-hoist-safety", "Crane and hoist safety"], ["/environmental-monitoring", "Environmental monitoring"], ["/document-ai", "Document AI"],
+  ["/maintenance", "Asset maintenance"], ["/laboratory-safety", "Laboratory safety"], ["/crane-hoist-safety", "Crane and hoist safety"], ["/environmental-monitoring", "Environmental monitoring"], ["/library", "Library"],
   ["/health-monitoring", "Health monitoring"], ["/checklist-templates", "Checklist templates"],
   ["/ai-recommendations", "Ask Mimo"],
 ] as const;
@@ -18,11 +18,12 @@ export const metricOptions = [
 export const sectionOptions = [["trends", "Reporting trends"], ["events", "Upcoming events"], ["auditProgress", "Audit progress"], ["performance", "Performance table"]] as const;
 const unique = (items: string[]) => new Set(items).size === items.length;
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
+const pagePath = z.preprocess(value => value === "/document-ai" ? "/library" : value, z.enum(paths));
 export const preferenceSchema = z.object({
   // Explicit setup completion is independent of Guide Mode or other preference writes.
   setupCompleted: z.boolean().default(false),
-  landingPage: z.enum(paths).default("/dashboard"),
-  favourites: z.array(z.enum(paths)).max(6).refine(unique, "Choose each page once.").default([]),
+  landingPage: pagePath.default("/dashboard"),
+  favourites: z.array(pagePath).max(6).refine(unique, "Choose each page once.").default([]),
   dashboardMetrics: z.array(z.enum(["incidents", "lostDays", "nearMisses", "audits"])).min(1, "Keep at least one dashboard card.").max(4).refine(unique).default(["incidents", "lostDays", "nearMisses", "audits"]),
   dashboardSections: z.array(z.enum(["trends", "events", "auditProgress", "performance"])).max(4).refine(unique).default(["trends", "events", "auditProgress", "performance"]),
   guide: z.object({ enabled: z.boolean().default(false), firstSignInAt: z.string().max(64).default("") }).default({}),
