@@ -15,7 +15,7 @@ function safeRoute(value?: string) {
   try {
     const path = new URL(value, 'https://sheiqpro.com').pathname;
     const moduleName = path.split('/')[1];
-    const modules = ['dashboard','workspace','document-ai','risk-management','sheq-audit','she-meetings','contractor-safety','ppe-management','training-competence','health-monitoring','environmental-monitoring','maintenance','she-notifications','records','settings','billing','api','auth','sign-in','sign-up','forgot-password','reset-password'];
+    const modules = ['dashboard','workspace','document-ai','library','risk-management','sheq-audit','she-meetings','contractor-safety','ppe-management','training-competence','health-monitoring','environmental-monitoring','maintenance','she-notifications','records','settings','billing','api','auth','sign-in','sign-up','forgot-password','reset-password'];
     return modules.includes(moduleName) ? '/'+moduleName+(path.split('/').filter(Boolean).length>1?'/[redacted]':'') : '/[redacted]';
   } catch { return undefined; }
 }

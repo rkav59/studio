@@ -1,4 +1,6 @@
 "use client";
+import { listDeletionRequests } from "@/lib/documents/library";
+import { canDeleteLibraryItems } from "@/lib/documents/categories";
 import { noticeHref } from "@/lib/resource-links";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -34,6 +36,13 @@ export function NotificationCentre() {
     staleTime: 30_000,
     refetchInterval: 60_000,
   });
+  const libraryRequests = useQuery({
+    queryKey:["library-deletion-requests",profile?.organizationId,profile?.id,profile?.role,"notification-count"],
+    queryFn:()=>listDeletionRequests(0,"pending"),
+    enabled:!!profile&&canDeleteLibraryItems(profile.role),
+    staleTime:5000,refetchInterval:5000,
+  });
+  const pendingLibraryRequests=libraryRequests.data?.count??0;
   const seenStorageKey = profile ? noticeSeenStorageKey(profile.organizationId, profile.id) : null;
   const [seenState, setSeenState] = useState<{ key: string | null; ids: string[] }>({ key: null, ids: [] });
 
@@ -98,7 +107,7 @@ export function NotificationCentre() {
     [notices.data, seenState, seenStorageKey],
   );
   const eventCount = error || quiet ? 0 : events.length;
-  const notificationCount = unreadNotices;
+  const notificationCount = unreadNotices + pendingLibraryRequests;
   const hasUnread = notificationCount > 0;
 
   return <>
@@ -140,6 +149,7 @@ export function NotificationCentre() {
       </IconButton>
       <DialogContent dividers sx={{ minHeight: 0, flex: 1, overflowY: "auto", bgcolor: "#F8FAFC", color: "#0F172A", p: { xs: 1.5, sm: 3 } }}>
         <Stack spacing={2}>
+          {pendingLibraryRequests>0&&<Box component="section" className="app-card" sx={{p:2,bgcolor:"background.paper",borderRadius:2}}><Typography component="h3" fontWeight={500}>Library deletion requests · {pendingLibraryRequests} pending</Typography><Typography variant="body2">A user has requested removal of a Library document.</Typography><Button component={Link} href="/library?view=requests" onClick={()=>setOpen(false)}>Review deletion requests</Button></Box>}
           <Box component="section" aria-labelledby="she-notices-heading">
             <Typography id="she-notices-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>SHE notices · {unreadNotices} unread on this device</Typography><Button onClick={() => markNoticesSeen()} disabled={!unreadNotices}>Mark all as read</Button>
             <Stack spacing={1.5}>

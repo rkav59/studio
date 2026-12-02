@@ -68,7 +68,7 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
   { label: "TOOLS & INSIGHTS", items: [
     { href: "/ai-recommendations", label: "Ask Mimo", icon: AutoAwesomeOutlined },
-    { href: "/document-ai", label: "Document AI", icon: DescriptionOutlined },
+    { href: "/library", label: "Library", icon: DescriptionOutlined },
   ] },
   { label: "ADMINISTRATION", items: [
     { href: "/user-management", label: "User Management", icon: GroupsOutlined, adminOnly: true },
