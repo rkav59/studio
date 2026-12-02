@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --require ./tests/server-only.cjs --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
     "@emotion/cache": "^11.14.0",
