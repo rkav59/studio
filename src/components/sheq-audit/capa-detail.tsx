@@ -27,7 +27,7 @@ export function CapaDetail({id}:{id:string}) {
  const [pending,setPending]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const scope=[user?.uid,userProfile?.organizationId].join(":");
  const enabled=!!user&&!!userProfile;
- const record=useQuery({queryKey:["auditCapas",scope,id],queryFn:()=>getCapa(id),enabled});
+ const record=useQuery({queryKey:["auditCapas",scope,id],queryFn:()=>getCapa(id),refetchOnWindowFocus:false,refetchOnReconnect:false,enabled});
  const people=useQuery({queryKey:["capaMembers",scope],queryFn:()=>listMembers(userProfile!.organizationId!),enabled});
  const evidence=useQuery({queryKey:["auditCapas",scope,id,"evidence"],queryFn:()=>listCapaEvidence(id),enabled});
  const history=useQuery({queryKey:["auditCapas",scope,id,"history"],queryFn:()=>listCapaHistory(id),enabled});
@@ -40,7 +40,7 @@ export function CapaDetail({id}:{id:string}) {
  }
  const c=record.data,members=people.data||[];
  if(!enabled||record.isLoading)return <PageLoadingSkeleton/>;
- if(record.error||!c)return <div className="space-y-4"><BackButton href={capaPath} label="Back to CAPA register"/><p role="alert">{record.error?messageFor(record.error):"This CAPA is unavailable or you do not have access."}</p><Button variant="outline" onClick={()=>record.refetch()}>Retry</Button></div>;
+ if(!c)return <div className="space-y-4"><BackButton href={capaPath} label="Back to CAPA register"/><p role="alert">{record.error?messageFor(record.error):"This CAPA is unavailable or you do not have access."}</p><Button variant="outline" onClick={()=>record.refetch()}>Retry</Button></div>;
  const manager=["admin","she_officer"].includes(userProfile!.role);
  const sole=members.length===1&&userProfile!.role==="admin"&&!people.isLoading&&!people.error;
  const editor=(manager||user!.uid===c.lead_id)&&(user!.uid!==c.reviewer_id||sole);
@@ -73,6 +73,7 @@ export function CapaDetail({id}:{id:string}) {
   <BackButton href={capaPath} label="Back to CAPA register"/>
   <header className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.severity}</p><h1 className="break-words">{c.title}</h1><p className="mt-2 font-medium">{capaStatuses[c.status]}{isCapaOverdue(c)?" · Overdue":""}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={downloadReport} disabled={!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Download report</Button><Button variant="outline" onClick={()=>window.print()} disabled={!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Print / save PDF</Button></div></header>
   <div aria-live="polite">{notice&&<p role="status">{notice}</p>}{error&&<div role="alert" className="space-y-2"><p className="text-destructive">{error}</p><p className="text-sm">Your unsaved inputs are retained. If the record changed elsewhere, copy your draft before reloading the saved version.</p><Button variant="outline" onClick={()=>window.location.reload()}>Reload saved version</Button></div>}</div>
+  {record.error&&<p role="alert" className="text-destructive">The saved CAPA could not be refreshed: {messageFor(record.error)}. Your current draft is retained.</p>}
   {(people.error||history.error||evidence.error)&&<div role="alert" className="space-y-2"><p className="text-destructive">Some CAPA details could not load: {messageFor(people.error||history.error||evidence.error)}</p><Button variant="outline" onClick={()=>{void people.refetch();void evidence.refetch();void history.refetch();}}>Retry details</Button></div>}
   <Card><CardHeader><CardTitle>Source audit finding</CardTitle></CardHeader><CardContent className="space-y-3"><p className="font-medium">{c.source.auditName}</p><p className="whitespace-pre-wrap break-words">{c.source.finding.description}</p><p className="text-sm text-muted-foreground">Original audit date: {displayDate(c.source.auditDate)} · Finding reference: {c.finding_id}</p>
    {c.source.finding.correctiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed correction:</strong> {c.source.finding.correctiveActionsProposed}</p>}
@@ -108,7 +109,7 @@ export function CapaDetail({id}:{id:string}) {
   </CardContent></Card>
   <Card><CardHeader><CardTitle>Objective evidence</CardTitle></CardHeader><CardContent className="space-y-4">
    <p className="text-sm text-muted-foreground">Private PDF, JPEG, PNG, WebP or text files, up to 10 MB. Registered evidence is retained with its upload history.</p>
-   {evidence.isLoading?<p role="status">Loading evidence…</p>:<ul className="space-y-3">{evidence.data?.map(f=><li key={f.id} className="space-y-2"><p className="break-words font-medium">{f.name}</p><p className="text-sm">{name(f.uploaded_by)} · {displayDate(f.created_at)}</p><p className="whitespace-pre-wrap break-words">{f.notes}</p><Button variant="outline" disabled={pending} onClick={()=>run(()=>downloadCapaEvidence(f))}>Download {f.name}</Button></li>)}</ul>}
+   {evidence.isLoading?<p role="status">Loading evidence…</p>:<ul className="space-y-3">{evidence.data?.map(f=><li key={f.id} className="space-y-2"><p className="break-words font-medium">{f.name}</p><p className="text-sm">{name(f.uploaded_by)} · {displayDate(f.created_at)}</p><p className="whitespace-pre-wrap break-words">{f.notes}</p><Button variant="outline" aria-label={"Download evidence "+f.name} disabled={pending} onClick={()=>run(()=>downloadCapaEvidence(f))}>Download evidence</Button></li>)}</ul>}
    {!evidence.isLoading&&!evidence.error&&!evidence.data?.length&&<p>No evidence attached.</p>}
    {["open","in_progress","verification"].includes(c.status)&&(editor||user!.uid===c.reviewer_id||c.audit_capa_actions.some(a=>a.assignee_id===user!.uid))&&<form onSubmit={e=>{e.preventDefault();const form=e.currentTarget,data=new FormData(form),file=data.get("file");if(file instanceof File)void run(()=>attachCapaEvidence(c,user!.uid,file,String(data.get("note")||"")),form);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><label className="block space-y-2"><span>Evidence file *</span><Input name="file" type="file" required accept={capaEvidenceTypes.join(",")} className="h-auto min-h-12 max-w-full"/></label><Field label="What does this evidence demonstrate?" name="note" multiline maxLength={4000}/><Button type="submit" loading={pending} disabled={pending}>Attach evidence</Button></fieldset></form>}
   </CardContent></Card>
