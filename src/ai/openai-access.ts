@@ -10,7 +10,7 @@ export async function runOpenAiDraft(token: string, task: DraftTask, input: unkn
   const { client, user } = await verifiedClient(token);
   if (user.is_anonymous || !user.email_confirmed_at) throw new Error('Verify your email before using AI.');
   const { data: profile, error } = await client.from('profiles')
-    .select('organization_id,active,role').eq('id', user.id).single();
+    .select('organization_id,active,role,country').eq('id', user.id).single();
   if (error || !profile?.active || !profile.organization_id || !['admin', 'she_officer', 'authorizer', 'she_rep'].includes(profile.role)) {
     throw new Error('An active organisation membership with AI access is required.');
   }
@@ -34,6 +34,9 @@ export async function runOpenAiDraft(token: string, task: DraftTask, input: unkn
   if (reservation !== 'allowed') throw new Error(reservation === 'daily_limit'
     ? 'Your daily AI allowance has been reached. Try again tomorrow (UTC).'
     : 'The AI request allowance has been reached. Contact your administrator.');
+  if (task === 'generateSafetyRecommendation' && input && typeof input === 'object' && !Array.isArray(input)) {
+    input = { ...input, country: profile.country?.trim() || 'Not specified; use general guidance without assuming a jurisdiction.' };
+  }
   // Failed requests remain reserved because the provider may have processed them.
   return generateOpenAiDraft(task, input, { apiKey, model: process.env.OPENAI_MODEL });
 }

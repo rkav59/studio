@@ -17,7 +17,8 @@ import {z} from "zod";
 const SafetyRecommendationInputSchema = z.object({
   incidentLogs: z
     .string()
-    .describe('A summary of recent incident logs, including location and timestamp.'),
+    .optional()
+    .describe('Optional incident context, only when explicitly supplied.'),
   inspectionData: z
     .string()
     .describe('A summary of recent inspection data, including checklists and findings.'),

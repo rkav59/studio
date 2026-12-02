@@ -1,5 +1,7 @@
 
 "use client";
+import { useAuth } from "@/contexts/auth-context";
+import Link from "next/link";
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -8,7 +10,7 @@ import { AiFieldUpload, useAiUploads } from './ai-field-upload';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,15 +30,9 @@ import { useToast } from "@/hooks/use-toast";
 import { generateSafetyRecommendation, type SafetyRecommendationInput, type SafetyRecommendationOutput } from "@/ai/client";
 
 const recommendationFormSchema = z.object({
-  incidentLogs: z.string().min(20, {
-    message: "Incident logs summary must be at least 20 characters.",
-  }).max(5000, { message: "Incident logs summary must be less than 5000 characters."}),
   inspectionData: z.string().min(20, {
     message: "Inspection data summary must be at least 20 characters.",
   }).max(5000, { message: "Inspection data summary must be less than 5000 characters."}),
-  country: z.string().min(2, {
-    message: "Country must be at least 2 characters.",
-  }).max(100, { message: "Country must be less than 100 characters."}),
   siteLocation: z.string().min(2, {
     message: "Site/Location must be at least 2 characters.",
   }).max(100, { message: "Site/Location must be less than 100 characters."}),
@@ -46,28 +42,27 @@ type RecommendationFormValues = z.infer<typeof recommendationFormSchema>;
 
 export function RecommendationGenerator() {
   const { toast } = useToast();
+  const { userProfile, isLoadingProfile } = useAuth();
+  const country = userProfile?.country?.trim() || "";
   const {uploading: isReading,onUploadBusyChange}=useAiUploads();
   const [isLoading, setIsLoading] = useState(false);
   const [recommendations, setRecommendations] = useState<string | null>(null);
   const form = useForm<RecommendationFormValues>({
     resolver: zodResolver(recommendationFormSchema),
     defaultValues: {
-      incidentLogs: "",
       inspectionData: "",
-      country: "",
       siteLocation: "",
     },
   });
 
   async function onSubmit(data: RecommendationFormValues) {
-    if (isReading || isLoading) return;
+    if (isReading || isLoading || isLoadingProfile || !userProfile) return;
     setIsLoading(true);
     setRecommendations(null);
     try {
       const input: SafetyRecommendationInput = {
-        incidentLogs: data.incidentLogs,
         inspectionData: data.inspectionData,
-        country: data.country,
+        country: country || "Not specified",
         siteLocation: data.siteLocation,
       };
       const result: SafetyRecommendationOutput = await generateSafetyRecommendation(input);
@@ -92,35 +87,13 @@ export function RecommendationGenerator() {
   return (
     <div className="space-y-6">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-          <FormField
-            control={form.control}
-            name="incidentLogs"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Incident Logs Summary</FormLabel>
-                <FormControl>
-                  <Textarea
-                    placeholder="Paste or summarize relevant incident logs here (e.g., types of incidents, common causes, frequencies)."
-                    rows={5}
-                    {...field}
-                  />
-                </FormControl>
-                <FormDescription>
-                  Provide a concise summary of recent incident trends.
-                </FormDescription>
-                <FormMessage />
-              <AiFieldUpload name="incidentLogs" label="incident logs" maxCharacters={5000} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
-</FormItem>
-            )}
-          />
-
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <FormField
             control={form.control}
             name="inspectionData"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Inspection Data Summary</FormLabel>
+                <FormLabel>Inspection findings</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder="Summarize key findings from recent inspections (e.g., common non-conformities, areas needing improvement)."
@@ -137,24 +110,8 @@ export function RecommendationGenerator() {
             )}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormField
-              control={form.control}
-              name="country"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Country</FormLabel>
-                  <FormControl>
-                    <Input placeholder="e.g., United States, Germany" {...field} />
-                  </FormControl>
-                  <FormDescription>
-                    Specify the country for region-specific advice.
-                  </FormDescription>
-                  <FormMessage />
-                <AiFieldUpload name="country" label="country" maxCharacters={100} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
-</FormItem>
-              )}
-            />
+          <div className="space-y-3">
+            
             <FormField
               control={form.control}
               name="siteLocation"
@@ -168,13 +125,13 @@ export function RecommendationGenerator() {
                     Provide the specific site or operational location.
                   </FormDescription>
                   <FormMessage />
-                <AiFieldUpload name="siteLocation" label="site or location" maxCharacters={100} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
 </FormItem>
               )}
             />
           </div>
           
-          <Button type="submit" disabled={isLoading || isReading} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
+          <p className="text-sm text-muted-foreground">{country ? `Country: ${country} · from your profile.` : <>No country is set in your profile. Recommendations will use general guidance. <Link href="/user-profile" className="text-primary underline">Update profile</Link></>}</p>
+          <Button type="submit" disabled={isLoading || isReading || isLoadingProfile || !userProfile} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
             {isLoading ? (
               <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
             ) : (
@@ -197,11 +154,11 @@ export function RecommendationGenerator() {
               AI-Powered Safety Recommendations
             </CardTitle>
             <CardDescription>
-              Based on the provided data, here are some suggested safety improvements for {form.getValues("siteLocation")} in {form.getValues("country")}.
+              Based on the provided data, here are some suggested safety improvements for {form.getValues("siteLocation")} {country ? `in ${country}` : ""}.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <pre className="whitespace-pre-wrap rounded-md bg-secondary p-4 text-sm font-mono leading-relaxed">
+            <pre className="whitespace-pre-wrap rounded-md bg-muted/30 p-4 text-sm leading-relaxed">
               {recommendations}
             </pre>
           </CardContent>
