@@ -1,5 +1,6 @@
 import { reportServerError } from '@/lib/monitoring/report-server-error';
-import { NextResponse } from 'next/server';
+import { NextResponse, after } from 'next/server';
+import { syncLibraryDocuments } from '@/lib/mimo/sync';
 import { verifiedClient } from '@/lib/supabase/server';
 import { convertDocument, DocumentConversionError } from '@/lib/documents/convert-server';
 import { billingDb } from '@/lib/billing/server';
@@ -31,6 +32,7 @@ export async function POST(request:Request){
     const result=await convertDocument(Buffer.from(await source.data.arrayBuffer()),document.filename,document.extension,token);
     const {data:saved,error:saveError}=await admin.from('converted_documents').update({...result,status:'ready',error:null}).eq('id',id).is('deleted_at',null).eq('updated_at',claimed.updated_at).select('*').single();
     if(saveError||!saved){await reportServerError(saveError,'document_conversion','markdown_save');throw new DocumentConversionError('Converted text could not be saved online. Retry conversion from your saved documents.');}
+    after(async()=>{await syncLibraryDocuments(saved.organization_id,saved.id).catch(()=>{});});
     return NextResponse.json(saved,{headers});
   }catch(cause){
     if(!(cause instanceof DocumentConversionError))await reportServerError(cause,'document_conversion',cause instanceof AiDraftError?'provider_failure':'unexpected_failure');

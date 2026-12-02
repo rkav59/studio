@@ -1,4 +1,5 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
+import { syncLibraryDocuments } from "@/lib/mimo/sync";
 import { z } from "zod";
 import { verifiedClient } from "@/lib/supabase/server";
 import { billingDb } from "@/lib/billing/server";
@@ -30,6 +31,7 @@ export async function POST(request:Request){
    const removal=await admin.storage.from("ai-source-documents").remove([document.source_path]);
    if(removal.error){await reportServerError(removal.error,"library_deletion","source_cleanup");return NextResponse.json({error:"The document is no longer visible, but file removal did not finish. Retry this deletion to complete it."},{status:503,headers});}
   }
+  if(input.decision==="delete")after(async()=>{await syncLibraryDocuments(profile.organization_id,input.documentId).catch(()=>{});});
   return NextResponse.json({ok:true},{headers});
  }catch(cause){await reportServerError(cause,"library_deletion","unexpected_failure");return NextResponse.json({error:"The Library action could not be completed. Check your session and try again."},{status:503,headers});}
 }

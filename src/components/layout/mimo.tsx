@@ -1,5 +1,7 @@
 'use client';
 import * as React from 'react';
+import Link from 'next/link';
+import { useAuth } from '@/contexts/auth-context';
 import { SendHorizontal } from 'lucide-react';
 import { AiStatus } from '@/components/ai-recommendations/ai-status';
 import { AiDocumentUpload } from '@/components/ai-recommendations/ai-document-upload';
@@ -9,8 +11,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 
-type Message={role:'user'|'assistant';text:string};
+type Source={id:string;title:string;href:string;reference:string};
+type Message={role:'user'|'assistant';text:string;sources?:Source[];retrievalState?:string};
 export function Mimo({name}:{name?:string|null}) {
+  const {user,userProfile}=useAuth();
+  const scope=[user?.uid,userProfile?.organizationId].join(':');
+  const currentScope=React.useRef(scope);currentScope.current=scope;
+  React.useEffect(()=>{setMessages([]);setText('');setDocumentContext('');setError('');},[scope]);
   const [messages,setMessages]=React.useState<Message[]>([]);
   const [text,setText]=React.useState(''); const [documentContext,setDocumentContext]=React.useState('');
   const [busy,setBusy]=React.useState(false); const [error,setError]=React.useState('');
@@ -19,19 +26,20 @@ export function Mimo({name}:{name?:string|null}) {
   React.useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'});},[messages]);
   async function send(event:React.FormEvent) {
     event.preventDefault(); const request=text.trim(); if(!request||locked.current||uploading)return;
-    locked.current=true;setBusy(true);setError('');
+    locked.current=true;setBusy(true);setError('');const requestScope=scope;
     try {
       const history=messages.slice(-6).map(m=>`${m.role}: ${m.text}`).join('\n\n').slice(-1000);
-      const result=await requestAiDraft('askMimo',{request,...(documentContext?{documentContext}:{}),...(history?{conversation:history}:{})}) as {draft:string};
-      setMessages(previous=>[...previous,{role:'user',text:request},{role:'assistant',text:result.draft}]);setText('');setDocumentContext('');
-    } catch(cause){setError(cause instanceof Error?cause.message:'Could not receive the assistant response. Retry.');}
+      const result=await requestAiDraft('askMimo',{request,...(documentContext?{documentContext}:{}),...(history?{conversation:history}:{})}) as {draft:string;librarySources?:Source[];retrievalState?:string};
+      if(currentScope.current!==requestScope)return;
+      setMessages(previous=>[...previous,{role:'user',text:request},{role:'assistant',text:result.draft,sources:result.librarySources,retrievalState:result.retrievalState}]);setText('');setDocumentContext('');
+    } catch(cause){if(currentScope.current===requestScope)setError(cause instanceof Error?cause.message:'Could not receive the assistant response. Retry.');}
     finally {locked.current=false;setBusy(false);}
   }
   return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-4">
     <AiStatus compact />
     <div role="log" aria-label="Mimo conversation" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto">
       {!messages.length&&<div className="space-y-3 py-4"><h2 className="text-lg font-semibold">How can I help{name?`, ${name.split(' ')[0]}`:''}?</h2><p className="text-sm text-muted-foreground">Ask a SHE question or upload supporting documents. Review guidance before use.</p><div className="flex flex-wrap gap-2">{['Draft a toolbox talk','Help identify hazards','Review incident causes'].map(s=><Button key={s} variant="outline" className="h-auto whitespace-normal" onClick={()=>setText(s)}>{s}</Button>)}</div></div>}
-      {messages.map((m,i)=><article key={i} className={`min-w-0 rounded-xl p-4 ${m.role==='user'?'ml-3 bg-blue-50 dark:bg-blue-950':'border bg-card'}`}><h3 className="mb-2 text-sm font-medium">{m.role==='user'?'You':'Mimo'}</h3><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{m.text}</p></article>)}<div ref={bottom}/>
+      {messages.map((m,i)=><article key={i} className={`min-w-0 rounded-xl p-4 ${m.role==='user'?'ml-3 bg-blue-50 dark:bg-blue-950':'border bg-card'}`}><h3 className="mb-2 text-sm font-medium">{m.role==='user'?'You':'Mimo'}</h3><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{m.text}</p>{m.sources?.length ? <nav aria-label="Library sources supplied to Mimo" className="mt-3 space-y-2"><h4 className="text-sm font-medium">Library sources</h4><ul className="space-y-2">{m.sources.map((source,index)=><li key={source.id+':'+index}><Link className="text-sm text-primary underline underline-offset-4" href={source.href}>{source.reference}: {source.title}</Link></li>)}</ul></nav>:m.retrievalState==='unavailable'?<p className="mt-3 text-xs text-muted-foreground">Library search was unavailable. This response uses the information supplied in this conversation.</p>:m.retrievalState==='empty'?<p className="mt-3 text-xs text-muted-foreground">No relevant indexed Library passages were found.</p>:null}</article>)}<div ref={bottom}/>
     </div>
     <form onSubmit={send} className="max-h-[60dvh] shrink-0 space-y-3 overflow-y-auto p-1">
       <Label htmlFor="mimo-message">Message Mimo</Label><Textarea id="mimo-message" value={text} maxLength={4000} disabled={busy} onChange={e=>setText(e.target.value)} className="min-h-24 text-base" placeholder="Ask a SHE question."/>
