@@ -8,7 +8,7 @@ import type { DraftTask } from './draft-tasks';
 import { retrieveWorkspaceContext } from '@/lib/mimo/knowledge';
 import { syncOperationalRecords } from '@/lib/mimo/record-sync';
 
-export async function runOpenAiDraft(token: string, task: DraftTask, input: unknown) {
+export async function authorizeOpenAiRequest(token: string, reserve = true) {
   const { client, user } = await verifiedClient(token);
   if (user.is_anonymous || !user.email_confirmed_at) throw new Error('Verify your email before using AI.');
   const { data: profile, error } = await client.from('profiles')
@@ -29,13 +29,21 @@ export async function runOpenAiDraft(token: string, task: DraftTask, input: unkn
     if (!isEntitled(subscription)) throw new Error('An active SHEiQpro subscription is required to use AI.');
     if (subscription?.plan_id === 'individual_starter') throw new Error('AI is available on Professional and Business plans.');
   }
+  if (reserve) await reserveOpenAiUsage(user.id, profile.organization_id);
+  return {client,user,profile,apiKey,model:process.env.OPENAI_MODEL};
+}
+export async function reserveOpenAiUsage(member: string, tenant: string) {
+  const admin=billingDb();
   const { data: reservation, error: quotaError } = await admin.rpc('reserve_ai_request', {
-    member_id: user.id, tenant_id: profile.organization_id,
+    member_id: member, tenant_id: tenant,
   });
   if (quotaError || reservation === 'disabled') throw new Error('AI usage controls are not enabled. Ask your administrator to complete setup.');
   if (reservation !== 'allowed') throw new Error(reservation === 'daily_limit'
     ? 'Your daily AI allowance has been reached. Try again tomorrow (UTC).'
     : 'The AI request allowance has been reached. Contact your administrator.');
+}
+export async function runOpenAiDraft(token: string, task: DraftTask, input: unknown) {
+  const {client,user,profile,apiKey}=await authorizeOpenAiRequest(token);
   if (task === 'generateSafetyRecommendation' && input && typeof input === 'object' && !Array.isArray(input)) {
     input = { ...input, country: profile.country?.trim() || 'Not specified; use general guidance without assuming a jurisdiction.' };
   }
