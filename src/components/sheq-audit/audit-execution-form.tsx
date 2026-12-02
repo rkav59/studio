@@ -35,6 +35,8 @@ import type { SheqAudit, AuditChecklistItem, NonConformance, AuditObservationEnt
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Calendar } from "../ui/calendar";
 import { cn } from "@/lib/utils";
+import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
+import type { AiDocumentUploadProps } from '@/components/ai-recommendations/ai-document-upload';
 import { requiredEvidenceFor } from "@/lib/checklist-evidence";
 
 const auditObservationEntrySchema = z.object({
@@ -108,6 +110,7 @@ const getDefaultObservationEntry = (): AuditObservationEntry => ({
 
 export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormProps) {
   const { toast } = useToast();
+  const { uploading, onUploadBusyChange } = useAiUploads();
   
   const form = useForm<AuditExecutionFormValues>({
     resolver: zodResolver(auditExecutionFormSchema),
@@ -149,6 +152,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
   });
 
   async function handleSave(data: AuditExecutionFormValues, status: 'In Progress' | 'Completed') {
+    if (uploading) return;
     const updatedAuditData: SheqAudit = {
       ...audit,
       status, // Use the new status
@@ -191,11 +195,12 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
             <CardDescription>Go through each item, edit as needed, update status, and add relevant notes and observations.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {checklistFields.map((item, checklistIndex) => <ChecklistItemEditor key={`${item.id}-${checklistIndex}`} item={item} checklistIndex={checklistIndex} form={form} removeChecklistItem={removeChecklistItem} />)}
+            {checklistFields.map((item, checklistIndex) => <ChecklistItemEditor key={`${item.id}-${checklistIndex}`} item={item} checklistIndex={checklistIndex} form={form} removeChecklistItem={removeChecklistItem} uploading={uploading} onUploadBusyChange={onUploadBusyChange} />)}
             <Button
                 type="button"
                 variant="outline"
                 size="sm"
+                disabled={uploading}
                 onClick={handleAddNewChecklistItem}
                 className="mt-4"
             >
@@ -220,7 +225,8 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                       type="button" 
                       variant="ghost" 
                       size="icon" 
-                      onClick={() => removeNc(index)} 
+                      disabled={uploading}
+                onClick={() => removeNc(index)} 
                       className="absolute top-2 right-2 text-destructive hover:bg-destructive/20"
                     >
                       <Trash2 className="h-4 w-4" />
@@ -235,6 +241,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                         <FormControl>
                           <Textarea placeholder="Describe the non-conformance observed..." {...field} />
                         </FormControl>
+                        <AiFieldUpload name={`nonConformances.${index}.description`} label="Non-conformance description" maxCharacters={1000} context="Extract only the non-conformance relevant to this entry." disabled={uploading} onBusyChange={onUploadBusyChange} />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -315,6 +322,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                         <FormControl>
                           <Textarea placeholder="Detail proposed corrective actions..." rows={2} {...field} />
                         </FormControl>
+                        <AiFieldUpload name={`nonConformances.${index}.correctiveActionsProposed`} label="Proposed corrective actions" maxCharacters={2000} context="Extract proposed corrective actions relevant to this non-conformance." disabled={uploading} onBusyChange={onUploadBusyChange} />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -328,6 +336,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                         <FormControl>
                           <Textarea placeholder="Detail proposed preventive actions..." rows={2} {...field} />
                         </FormControl>
+                        <AiFieldUpload name={`nonConformances.${index}.preventiveActionsProposed`} label="Proposed preventive actions" maxCharacters={2000} context="Extract proposed preventive actions relevant to this non-conformance." disabled={uploading} onBusyChange={onUploadBusyChange} />
                         <FormMessage />
                       </FormItem>
                     )}
@@ -450,7 +459,8 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                             <FormControl>
                               <Textarea placeholder="Notes on verification of action completion..." rows={2} {...field} />
                             </FormControl>
-                            <FormMessage />
+                            <AiFieldUpload name={`nonConformances.${index}.actionVerificationNotes`} label="Action verification notes" maxCharacters={2000} context="Extract verification evidence relevant to this action." disabled={uploading} onBusyChange={onUploadBusyChange} />
+                        <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -462,7 +472,8 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
             <Button
               type="button"
               variant="outline"
-              onClick={handleAddNewNc}
+              disabled={uploading}
+                onClick={handleAddNewNc}
               className="border-destructive text-destructive hover:bg-destructive/10"
             >
               <AlertTriangle className="mr-2 h-4 w-4" /> Add Non-Conformance
@@ -486,7 +497,8 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                     <FormControl>
                         <Textarea placeholder="Summarize the key findings of the audit..." rows={4} {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <AiFieldUpload name={"overallFindings"} label="Overall audit findings" maxCharacters={5000} context="Extract the audit findings recorded in this document. Do not invent findings." disabled={uploading} onBusyChange={onUploadBusyChange} />
+                        <FormMessage />
                     </FormItem>
                 )}
                 />
@@ -499,7 +511,8 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                     <FormControl>
                         <Textarea placeholder="List any recommendations for improvement..." rows={4} {...field} />
                     </FormControl>
-                    <FormMessage />
+                    <AiFieldUpload name={"recommendations"} label="Audit recommendations" maxCharacters={5000} context="Extract audit recommendations recorded in this document." disabled={uploading} onBusyChange={onUploadBusyChange} />
+                        <FormMessage />
                     </FormItem>
                 )}
                 />
@@ -507,10 +520,10 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
         </Card>
         
         <div className="flex justify-end pt-4 gap-2">
-            <Button type="button" variant="secondary" onClick={form.handleSubmit(data => handleSave(data, 'In Progress'))}>
+            <Button type="button" disabled={uploading} variant="secondary" onClick={form.handleSubmit(data => handleSave(data, 'In Progress'))}>
                 Save Progress
             </Button>
-            <Button type="button" className="bg-primary hover:bg-primary/90" onClick={form.handleSubmit(data => handleSave(data, 'Completed'))}>
+            <Button type="button" disabled={uploading} className="bg-primary hover:bg-primary/90" onClick={form.handleSubmit(data => handleSave(data, 'Completed'))}>
                 <Save className="mr-2 h-4 w-4" /> Save and Complete Audit
             </Button>
         </div>
@@ -521,10 +534,11 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
 
     
 
-function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
+function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem,uploading,onUploadBusyChange}:{
  item:AuditExecutionFormValues['checklist'][number]; checklistIndex:number;
  form:import('react-hook-form').UseFormReturn<AuditExecutionFormValues>;
  removeChecklistItem:(index:number)=>void;
+ uploading:boolean; onUploadBusyChange:AiDocumentUploadProps['onBusyChange'];
 }) {
  const {fields:observationFields,append:appendObservation,remove:removeObservation}=useFieldArray({control:form.control,name:`checklist.${checklistIndex}.observations`});
  const requiredObjectiveEvidence = requiredEvidenceFor(item);
@@ -556,7 +570,8 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                         type="button"
                         variant="ghost"
                         size="icon"
-                        onClick={() => removeChecklistItem(checklistIndex)}
+                        disabled={uploading}
+                onClick={() => removeChecklistItem(checklistIndex)}
                         className="text-destructive hover:bg-destructive/10 mt-1"
                     >
                         <Trash2 className="h-4 w-4" />
@@ -628,7 +643,8 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                       <FormControl>
                         <Textarea placeholder="Record objective evidence found..." rows={2} {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <AiFieldUpload name={`checklist.${checklistIndex}.evidenceNotes`} label="Audit evidence notes" maxCharacters={2000} context={`Extract only information relevant to checklist item: ${item.text}. Criteria: ${item.auditCriteriaReference || "Not specified"}.`} disabled={uploading} onBusyChange={onUploadBusyChange} />
+                        <FormMessage />
                     </FormItem>
                   )}
                 />
@@ -646,7 +662,8 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                             <FormControl>
                               <Textarea placeholder={`Observation ${observationIndex + 1}...`} rows={2} {...field} className="bg-background"/>
                             </FormControl>
-                            <FormMessage />
+                            <AiFieldUpload name={`checklist.${checklistIndex}.observations.${observationIndex}.text`} label="Audit observation" maxCharacters={2000} context={`Extract only information relevant to checklist item: ${item.text}. Criteria: ${item.auditCriteriaReference || "Not specified"}.`} disabled={uploading} onBusyChange={onUploadBusyChange} />
+                        <FormMessage />
                           </FormItem>
                         )}
                       />
@@ -654,7 +671,8 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                         type="button"
                         variant="ghost"
                         size="icon"
-                        onClick={() => removeObservation(observationIndex)}
+                        disabled={uploading}
+                onClick={() => removeObservation(observationIndex)}
                         className="text-destructive hover:bg-destructive/10 mt-1 shrink-0"
                       >
                         <Trash2 className="h-3 w-3" />
@@ -666,7 +684,8 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                     type="button"
                     variant="outline"
                     size="sm"
-                    onClick={() => appendObservation(getDefaultObservationEntry())}
+                    disabled={uploading}
+                onClick={() => appendObservation(getDefaultObservationEntry())}
                     className="text-primary border-primary hover:bg-primary/10"
                   >
                     <ListPlus className="mr-2 h-4 w-4" /> Add Observation
@@ -684,7 +703,8 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem}:{
                       <FormControl>
                         <Textarea placeholder="Additional comments or context..." rows={2} {...field} />
                       </FormControl>
-                      <FormMessage />
+                      <AiFieldUpload name={`checklist.${checklistIndex}.comments`} label="Audit comments" maxCharacters={2000} context={`Extract only information relevant to checklist item: ${item.text}. Criteria: ${item.auditCriteriaReference || "Not specified"}.`} disabled={uploading} onBusyChange={onUploadBusyChange} />
+                        <FormMessage />
                     </FormItem>
                   )}
                 />
