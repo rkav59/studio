@@ -14,3 +14,11 @@ Official API references:
 - https://docs.pinecone.io/guides/search/integrated-embedding
 - https://docs.pinecone.io/reference/api/2026-07/data-plane/search_documents
 - https://docs.pinecone.io/reference/api/2026-07/data-plane/delete_documents
+
+## Operational records
+
+Mimo also indexes 31 allowed app-record collections and eight typed operational tables: investigations and their entries/history, Mimo incident reports, environmental readings, maintenance assets/history and SHE notices. Personal UI settings, credentials, invitations, billing controls and restricted clinical records are excluded. Secret/contact fields, signed file links and clinical fields are omitted from indexed operational projections.
+
+Records use a separate server-derived records namespace per organisation. Creator-private app records also carry an owner filter; incident reviewers use the existing authorised incident-review RPC. Every search match is reloaded under the requesting user's database permissions and compared against the current safe projection fingerprint. No source text is trusted directly from Pinecone. Each citation opens the exact current record through a read-only, permission-checked source view.
+
+A service-only record queue captures insert/update/delete operations and initial backfill across all workspaces. New revisions preserve active worker leases; deletion tombstones survive source and retention removal. Background record-save hooks, bounded pre-retrieval processing, the Sync workspace action and the existing daily cron drain queued work. The cron processes multiple bounded batches. Semantic excerpts are selected evidence, not a complete dataset; exact totals must not be inferred from search hits.
