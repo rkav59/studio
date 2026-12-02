@@ -8,7 +8,7 @@ export const workspacePages = [
   ["/ppe-management", "PPE management"], ["/contractor-safety", "Contractor safety"],
   ["/maintenance", "Asset maintenance"], ["/laboratory-safety", "Laboratory safety"], ["/crane-hoist-safety", "Crane and hoist safety"], ["/environmental-monitoring", "Environmental monitoring"], ["/document-ai", "Document AI"],
   ["/health-monitoring", "Health monitoring"], ["/checklist-templates", "Checklist templates"],
-  ["/ai-recommendations", "AI Safety Hub"],
+  ["/ai-recommendations", "Ask Mimo"],
 ] as const;
 const paths = workspacePages.map(([path]) => path) as [string, ...string[]];
 export const metricOptions = [

@@ -19,9 +19,11 @@ const SafetyRecommendationInputSchema = z.object({
     .string()
     .optional()
     .describe('Optional incident context, only when explicitly supplied.'),
+  incidentDetails: z.string().optional().describe("Factual incident details and supporting evidence for analysis."),
   inspectionData: z
     .string()
-    .describe('A summary of recent inspection data, including checklists and findings.'),
+    .optional()
+    .describe('Optional inspection context supplied by legacy callers.'),
   country: z
     .string()
     .describe('The country where the safety recommendations will be applied.'),

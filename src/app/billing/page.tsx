@@ -199,7 +199,7 @@ export default function BillingPage() {
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>One user with online web access</li>
             <li>Everything in Starter: dashboard, risk, incident, audit, training, PPE, contractor and operational modules</li>
-            <li>AI Safety Hub, document AI and OCR processing where configured</li>
+            <li>Ask Mimo, document AI and OCR processing where configured</li>
             <li>Advanced and custom reporting with bulk exports</li>
             <li>Starter's 250 MB document storage cap does not apply</li>
             <li>Available integrations and API features</li>

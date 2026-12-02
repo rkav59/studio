@@ -30,9 +30,9 @@ import { useToast } from "@/hooks/use-toast";
 import { generateSafetyRecommendation, type SafetyRecommendationInput, type SafetyRecommendationOutput } from "@/ai/client";
 
 const recommendationFormSchema = z.object({
-  inspectionData: z.string().min(20, {
-    message: "Inspection data summary must be at least 20 characters.",
-  }).max(5000, { message: "Inspection data summary must be less than 5000 characters."}),
+  incidentDetails: z.string().min(20, {
+    message: "Incident details must be at least 20 characters.",
+  }).max(5000, { message: "Incident details must be less than 5000 characters."}),
   siteLocation: z.string().min(2, {
     message: "Site/Location must be at least 2 characters.",
   }).max(100, { message: "Site/Location must be less than 100 characters."}),
@@ -50,7 +50,7 @@ export function RecommendationGenerator() {
   const form = useForm<RecommendationFormValues>({
     resolver: zodResolver(recommendationFormSchema),
     defaultValues: {
-      inspectionData: "",
+      incidentDetails: "",
       siteLocation: "",
     },
   });
@@ -61,15 +61,15 @@ export function RecommendationGenerator() {
     setRecommendations(null);
     try {
       const input: SafetyRecommendationInput = {
-        inspectionData: data.inspectionData,
+        incidentDetails: data.incidentDetails,
         country: country || "Not specified",
         siteLocation: data.siteLocation,
       };
       const result: SafetyRecommendationOutput = await generateSafetyRecommendation(input);
       setRecommendations(result.recommendations);
       toast({
-        title: "Recommendations Generated",
-        description: "AI has provided safety recommendations based on your input.",
+        title: "Mimo response ready",
+        description: "Review Mimo’s draft findings and recommendations against the incident evidence.",
       });
     } catch (error) {
       if (isDraftCancellation(error)) return;
@@ -90,22 +90,22 @@ export function RecommendationGenerator() {
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
           <FormField
             control={form.control}
-            name="inspectionData"
+            name="incidentDetails"
             render={({ field }) => (
               <FormItem>
-                <FormLabel>Inspection findings</FormLabel>
+                <FormLabel>Incident details</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Summarize key findings from recent inspections (e.g., common non-conformities, areas needing improvement)."
+                    placeholder="Describe what happened, when and where it happened, the sequence of events, and any supporting evidence."
                     rows={5}
                     {...field}
                   />
                 </FormControl>
                 <FormDescription>
-                  Highlight significant observations from safety inspections.
+                  Provide the facts or attach an existing incident report. Mimo will develop draft findings and recommendations from the available evidence.
                 </FormDescription>
                 <FormMessage />
-              <AiFieldUpload name="inspectionData" label="inspection data" maxCharacters={5000} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
+              <AiFieldUpload name="incidentDetails" label="incident details" maxCharacters={5000} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
 </FormItem>
             )}
           />
@@ -137,9 +137,9 @@ export function RecommendationGenerator() {
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
-            Generate safety recommendations
+            Ask Mimo
           </Button>
-          {isLoading && <div className="max-w-lg space-y-2" role="status" aria-label="Reviewing your safety data and preparing recommendations">
+          {isLoading && <div className="max-w-lg space-y-2" role="status" aria-label="Mimo is reviewing incident details and preparing findings and recommendations">
             <Skeleton className="h-4 w-64" aria-hidden="true" />
             <Skeleton className="h-2 w-full" aria-hidden="true" />
           </div>}
@@ -151,7 +151,7 @@ export function RecommendationGenerator() {
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Sparkles className="h-6 w-6 text-primary" />
-              AI-Powered Safety Recommendations
+              Mimo’s findings and recommendations
             </CardTitle>
             <CardDescription>
               Based on the provided data, here are some suggested safety improvements for {form.getValues("siteLocation")} {country ? `in ${country}` : ""}.
@@ -164,7 +164,7 @@ export function RecommendationGenerator() {
           </CardContent>
           <CardFooter>
             <p className="text-xs text-muted-foreground">
-              Note: These recommendations are AI-generated and should be reviewed by a qualified safety professional before implementation.
+              Note: Mimo’s findings and recommendations are AI-generated and should be reviewed by a qualified safety professional before implementation.
             </p>
           </CardFooter>
         </Card>
