@@ -554,7 +554,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
               <CardDescription>A register of manually identified hazards. These can be linked to risk assessments.</CardDescription>
           </div>
           <div className="flex w-full md:w-auto items-center gap-2">
-              {recordView && <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search hazards" type="search" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>}
+              {recordView && <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search hazards" aria-label="Search hazards" type="search" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>}
               <Tooltip>
                   <TooltipTrigger asChild><div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className=""><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
                   {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -607,7 +607,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
              <div className="flex w-full md:w-auto items-center gap-2">
                 <div className="relative flex-grow sm:flex-grow-0">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input aria-label="Search risk assessments"
+                    <Input placeholder="Search risk assessments" aria-label="Search risk assessments"
                         type="search"
 
                         className="pl-8 w-full sm:w-[250px]"

@@ -2,7 +2,10 @@
 "use client";
 import { useAuth } from "@/contexts/auth-context";
 import Link from "next/link";
-import { isDraftCancellation } from "@/ai/cancellation";
+import { useQueryClient } from "@tanstack/react-query";
+import { generateMimoIncidentReport } from "@/lib/supabase/mimo-reports";
+import { mimoReportPath, type MimoIncidentReport } from "@/lib/investigations/mimo-report";
+import { MimoIncidentReportPreview, MimoReportDownloads } from "@/components/risk-management/mimo-incident-report";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { AiFieldUpload, useAiUploads } from './ai-field-upload';
@@ -10,7 +13,7 @@ import { AiFieldUpload, useAiUploads } from './ai-field-upload';
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,10 +27,10 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { Sparkles } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { generateSafetyRecommendation, type SafetyRecommendationInput, type SafetyRecommendationOutput } from "@/ai/client";
+
 
 const recommendationFormSchema = z.object({
   incidentDetails: z.string().min(20, {
@@ -46,7 +49,11 @@ export function RecommendationGenerator() {
   const country = userProfile?.country?.trim() || "";
   const {uploading: isReading,onUploadBusyChange}=useAiUploads();
   const [isLoading, setIsLoading] = useState(false);
-  const [recommendations, setRecommendations] = useState<string | null>(null);
+  const [report, setReport] = useState<MimoIncidentReport | null>(null);
+  const [reportError, setReportError] = useState("");
+  const generation=useRef(0);
+  const queryClient=useQueryClient();
+  useEffect(()=>{generation.current++;setReport(null);setReportError("");setIsLoading(false);return()=>{generation.current++;};},[userProfile?.id,userProfile?.organizationId]);
   const form = useForm<RecommendationFormValues>({
     resolver: zodResolver(recommendationFormSchema),
     defaultValues: {
@@ -57,30 +64,20 @@ export function RecommendationGenerator() {
 
   async function onSubmit(data: RecommendationFormValues) {
     if (isReading || isLoading || isLoadingProfile || !userProfile) return;
-    setIsLoading(true);
-    setRecommendations(null);
+    const request=++generation.current;
+    setIsLoading(true);setReportError("");setReport(null);
     try {
-      const input: SafetyRecommendationInput = {
-        incidentDetails: data.incidentDetails,
-        country: country || "Not specified",
-        siteLocation: data.siteLocation,
-      };
-      const result: SafetyRecommendationOutput = await generateSafetyRecommendation(input);
-      setRecommendations(result.recommendations);
-      toast({
-        title: "Mimo response ready",
-        description: "Review Mimo’s draft findings and recommendations against the incident evidence.",
-      });
+      const saved = await generateMimoIncidentReport(data);
+      if(request!==generation.current)return;
+      setReport(saved);
+      await queryClient.invalidateQueries({queryKey:["mimo-reports"]});
+      toast({title:"Incident report saved",description:"Mimo’s draft analysis has been submitted to Investigations."});
     } catch (error) {
-      if (isDraftCancellation(error)) return;
-      console.error("Error generating recommendations:", error);
-      toast({
-        title: "Error",
-        description: "Failed to generate recommendations. Please try again.",
-        variant: "destructive",
-      });
+      if(request!==generation.current)return;
+      const message=error instanceof Error?error.message:"The report could not be created.";
+      setReportError(message+" Check Investigations before retrying; a completed report may already be saved.");
     } finally {
-      setIsLoading(false);
+      if(request===generation.current)setIsLoading(false);
     }
   }
 
@@ -102,7 +99,7 @@ export function RecommendationGenerator() {
                   />
                 </FormControl>
                 <FormDescription>
-                  Provide the facts or attach an existing incident report. Mimo will develop draft findings and recommendations from the available evidence.
+                  Provide the facts or attach an existing incident report. Mimo will analyse the evidence and prepare a downloadable draft report, saved online in Investigations.
                 </FormDescription>
                 <FormMessage />
               <AiFieldUpload name="incidentDetails" label="incident details" maxCharacters={5000} disabled={isLoading || isReading} onBusyChange={onUploadBusyChange} />
@@ -137,37 +134,22 @@ export function RecommendationGenerator() {
             ) : (
               <Sparkles className="mr-2 h-4 w-4" />
             )}
-            Ask Mimo
+            Generate incident report
           </Button>
-          {isLoading && <div className="max-w-lg space-y-2" role="status" aria-label="Mimo is reviewing incident details and preparing findings and recommendations">
+          {isLoading && <div className="max-w-lg space-y-2" role="status" aria-label="Mimo is analysing the incident and saving a report to Investigations">
             <Skeleton className="h-4 w-64" aria-hidden="true" />
             <Skeleton className="h-2 w-full" aria-hidden="true" />
           </div>}
         </form>
       </Form>
 
-      {recommendations && (
-        <Card className="mt-8 shadow-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-6 w-6 text-primary" />
-              Mimo’s findings and recommendations
-            </CardTitle>
-            <CardDescription>
-              Based on the provided data, here are some suggested safety improvements for {form.getValues("siteLocation")} {country ? `in ${country}` : ""}.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <pre className="whitespace-pre-wrap rounded-md bg-muted/30 p-4 text-sm leading-relaxed">
-              {recommendations}
-            </pre>
-          </CardContent>
-          <CardFooter>
-            <p className="text-xs text-muted-foreground">
-              Note: Mimo’s findings and recommendations are AI-generated and should be reviewed by a qualified safety professional before implementation.
-            </p>
-          </CardFooter>
-        </Card>
+      {reportError&&<p role="alert" className="break-words text-destructive">{reportError} <Link href="/risk-management/investigations?view=mimo" className="underline">Open saved reports</Link></p>}
+      {report && report.created_by===userProfile?.id && report.organization_id===userProfile?.organizationId && (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center gap-3"><Button asChild variant="outline"><Link href={mimoReportPath(report.id)}>Open report in Investigations</Link></Button></div>
+          <MimoReportDownloads report={report}/>
+          <MimoIncidentReportPreview report={report}/>
+        </div>
       )}
     </div>
   );

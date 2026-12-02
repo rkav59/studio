@@ -97,7 +97,7 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
   return <Card className="dashboard-card" sx={dashboardCardSx}><CardContent>
     <PanelTitle title="Reports" action={<Button component={Link} href="/risk-management/incidents" size="small">View all reports</Button>} />
     <Box sx={filtersSx}>
-      <TextField type="search" size="small" label="Search reports" value={q} onChange={e => set("reportSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
+      <TextField placeholder="Search reports" type="search" size="small" label="Search reports" value={q} onChange={e => set("reportSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
       <Choice label="Report status" value={status} onChange={value => set("reportStatus", value)} options={[option("open", "Unresolved"), option("all", "All statuses"), option("pending", "Awaiting classification"), ...["Open", "Under Investigation", "Actions Pending", "Closed"].map(value => option(value))]} />
       <Choice label="Report type" value={type} onChange={value => set("reportType", value)} options={[option("all", "All types"), ...["Incident", "Near Miss", "Hazard"].map(value => option(value))]} />
       <TextField size="small" type="date" label="Reported from" InputLabelProps={{ shrink: true }} value={from} onChange={e => set("reportFrom", e.target.value)} />
@@ -130,7 +130,7 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
     <PanelTitle title="Your actions & reviews" action={<Button size="small" onClick={() => update({ actionSearch: null, urgency: null, actionKind: null, due: null, actionSource: null, actionPage: 1 })}>View all actions</Button>} />
     <Typography sx={{ fontSize: 12, fontWeight: 400, mb: 2 }} color="text.secondary">Assigned to you. Open work across all dates.</Typography>
     <Box sx={filtersSx}>
-      <TextField type="search" label="Search actions" size="small" value={q} onChange={e => set("actionSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
+      <TextField placeholder="Search actions" type="search" label="Search actions" size="small" value={q} onChange={e => set("actionSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
       <Choice label="Urgency" value={urgency} onChange={value => set("urgency", value)} options={[option("all", "All urgency levels"), option("priority", "Critical & high"), ...["critical", "high", "medium", "low"].map(value => option(value, value.charAt(0).toUpperCase() + value.slice(1)))]} />
       <Choice label="Action type" value={kind} onChange={value => set("actionKind", value)} options={[option("all", "Actions & reviews"), option("action", "Actions"), option("approval", "Pending reviews")]} />
       <Choice label="Due date" value={due} onChange={value => set("due", value)} options={[option("all", "All due dates"), option("overdue", "Overdue"), option("week", "Next 7 days"), option("none", "No due date")]} />
@@ -174,7 +174,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
     <PanelTitle title="Events & deadlines" action={<Button component={Link} href="/she-meetings" size="small">Manage events</Button>} />
     {partial && <Alert severity="info" sx={{ mb: 2 }}>Some deadline sources are unavailable.</Alert>}
     <Box sx={filtersSx}>
-      <TextField type="search" label="Search events & deadlines" size="small" value={q} onChange={e => set("eventSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
+      <TextField placeholder="Search events & deadlines" type="search" label="Search events & deadlines" size="small" value={q} onChange={e => set("eventSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
       <Choice label="Event type" value={type} onChange={value => set("eventType", value)} options={[option("all", "All types"), ...["Meeting", "Programme", "Deadline"].map(value => option(value))]} />
       <Choice label="Event period" value={range} onChange={value => set("eventRange", value)} options={[option("upcoming", "Upcoming"), option("week", "Next 7 days"), option("all", "All dates"), option("past", "Past")]} />
       <Choice label="Event status" value={status} onChange={value => update({ eventStatus: value, eventRange: ["Completed", "Cancelled", "Past"].includes(value) ? "all" : range, eventPage: 1, eventDay: null })} options={[option("all", "All statuses"), ...["Planned", "Ongoing", "On Hold", "Completed", "Cancelled", "Past", "Due", "Overdue"].map(value => option(value))]} />

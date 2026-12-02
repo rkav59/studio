@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { db } from "@/lib/supabase/client";
 import { collection, getDocs, orderBy, query } from "@/lib/supabase/records";
 import { canStart, displayDate, investigationPath, listInvestigations, messageFor, startInvestigation, statuses } from "@/lib/supabase/investigations";
+import { MimoReportRegister } from "@/components/risk-management/mimo-report-register";
 import type { Incident } from "@/lib/types";
 
 const selectStyle = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
@@ -30,11 +31,13 @@ export default function InvestigationsPage() {
 }
 
 function InvestigationRegister() {
-  const source = useSearchParams().get("incident") ?? "";
-  return <InvestigationList key={source} source={source} />;
+  const params = useSearchParams();
+  const source = params.get("incident") ?? "";
+  const view = params.get("view") === "mimo" ? "mimo" : "investigations";
+  return <InvestigationList key={source+view} source={source} view={view} />;
 }
 
-function InvestigationList({ source }: { source: string }) {
+function InvestigationList({ source, view }: { source: string; view: "mimo" | "investigations" }) {
   const { userProfile: profile } = useAuth();
   const router = useRouter();
   const [status, setStatus] = useState("");
@@ -45,7 +48,7 @@ function InvestigationList({ source }: { source: string }) {
   const scope = [profile?.organizationId, profile?.id, profile?.role];
   const list = useQuery({
     queryKey: ["investigations", ...scope, page, status, deferredSearch],
-    enabled: !!profile && profile.role !== "visitor",
+    enabled: view === "investigations" && !!profile && profile.role !== "visitor",
     queryFn: () => listInvestigations(page, status, deferredSearch),
   });
   const incidents = useQuery({
@@ -76,12 +79,18 @@ function InvestigationList({ source }: { source: string }) {
           <PageHeading className="">Incident investigations</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">Track findings, review decisions and follow-up actions.</p>
         </div>
-        {canStart(profile.role) && (
+        {view === "investigations" && canStart(profile.role) && (
           <Button className="min-h-11 w-full sm:w-auto" aria-expanded={showCreate} onClick={() => setShowCreate(value => !value)}>
             {showCreate ? "Cancel new investigation" : "New investigation"}
           </Button>
         )}
       </header>
+
+      <nav aria-label="Investigation sections" className="flex flex-wrap gap-2">
+        <Button asChild variant={view==="investigations"?"default":"outline"}><Link href={investigationPath} aria-current={view==="investigations"?"page":undefined}>Investigations</Link></Button>
+        <Button asChild variant={view==="mimo"?"default":"outline"}><Link href={investigationPath+"?view=mimo"} aria-current={view==="mimo"?"page":undefined}>Mimo reports</Link></Button>
+      </nav>
+      {view==="mimo"?<MimoReportRegister key={scope.join(":")} />:<>
 
       {showCreate && canStart(profile.role) && (
         <Card>
@@ -115,7 +124,7 @@ function InvestigationList({ source }: { source: string }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="investigation-search">Search by title</Label>
-          <Input id="investigation-search" className="h-11 text-base" value={search} maxLength={180} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+          <Input placeholder="Search investigations by title" id="investigation-search" className="h-11 text-base" value={search} maxLength={180} onChange={event => { setSearch(event.target.value); setPage(0); }} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="investigation-status">Status</Label>
@@ -154,6 +163,7 @@ function InvestigationList({ source }: { source: string }) {
           )}
         </section>
       )}
+      </>}
     </div>
   );
 }

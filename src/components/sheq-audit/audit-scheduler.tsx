@@ -117,7 +117,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input
+                    <Input placeholder="Search planned audits"
                         type="search"
                         aria-label="Search planned audits"
 

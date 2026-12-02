@@ -50,6 +50,7 @@ const CommandInput = React.forwardRef<
         className
       )}
       {...props}
+      placeholder={props.placeholder?.trim() || props["aria-label"] || "Search options…"}
     />
   </div>
 ))
