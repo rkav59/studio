@@ -34,6 +34,7 @@ export async function GET(request: NextRequest) {
     const active = isEntitled(data);
     const readOnly = !active && Boolean(data?.retain_until && Date.parse(data.retain_until) > Date.now());
     return NextResponse.json({
+      canManageBilling: identity.role === "admin",
       active, readOnly, status: data?.status ?? "inactive", plan: data?.plan_id ?? null, trialAvailable,
       interval: data?.billing_interval ?? null, seatCount: data?.seat_count ?? null,
       currentPeriodEnd: data?.current_period_end ?? null, trialStartedAt: data?.trial_started_at ?? null,
