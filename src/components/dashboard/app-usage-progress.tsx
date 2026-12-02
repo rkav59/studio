@@ -77,7 +77,7 @@ export function AppUsageProgress({ usageData }: AppUsageProgressProps) {
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {features.map((feature) => (
-            <div key={feature.name} className={cn("p-4 rounded-lg flex flex-col justify-between border", feature.isUsed ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800" : "bg-secondary/50")}>
+            <div key={feature.name} className={cn("p-4 rounded-lg flex flex-col justify-between border", feature.isUsed ? "bg-green-50 dark:bg-green-900/20 border-green-200 dark:border-green-800" : "bg-muted")}>
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <h4 className="font-semibold flex items-center gap-2">

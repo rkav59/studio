@@ -87,7 +87,7 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
                 {generatedSuggestions && (
                     <div className="mt-6">
                         <h3 className="text-md font-semibold mb-2">Potential Hazards Identified by AI:</h3>
-                        <pre className="whitespace-pre-wrap text-sm text-muted-foreground p-3 bg-secondary/50 rounded-md">
+                        <pre className="whitespace-pre-wrap text-sm text-muted-foreground p-3 bg-muted rounded-md">
                             {generatedSuggestions}
                         </pre>
                     </div>

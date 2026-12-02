@@ -593,7 +593,7 @@ export default function ContractorSafetyPage({ recordView }: { recordView?: "con
 <Card id="ptw-log">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <CardTitle className="flex items-center gap-2"><FileText className="h-6 w-6 text-accent"/>Permit to Work (PTW) Log</CardTitle>
+                <CardTitle className="flex items-center gap-2"><FileText className="h-6 w-6 text-accent-foreground"/>Permit to Work (PTW) Log</CardTitle>
 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">

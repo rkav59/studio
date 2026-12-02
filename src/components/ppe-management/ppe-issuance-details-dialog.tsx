@@ -28,7 +28,7 @@ export function PpeIssuanceDetailsDialog({ issuance, ppeItemName, onClose }: Ppe
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent">
+          <DialogTitle className="flex items-center gap-2 text-accent-foreground">
             <Package className="h-6 w-6" /> PPE Issuance Details
           </DialogTitle>
           <DialogDescription>
@@ -49,7 +49,7 @@ export function PpeIssuanceDetailsDialog({ issuance, ppeItemName, onClose }: Ppe
                         <div className="flex items-start pt-2"><StickyNote className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong>Issuance Notes:</strong>
-                                <p className="whitespace-pre-wrap text-muted-foreground bg-secondary/50 p-2 rounded-md text-xs">{issuance.notes}</p>
+                                <p className="whitespace-pre-wrap text-muted-foreground bg-muted p-2 rounded-md text-xs">{issuance.notes}</p>
                             </div>
                         </div>
                     </>
@@ -69,7 +69,7 @@ export function PpeIssuanceDetailsDialog({ issuance, ppeItemName, onClose }: Ppe
                         <div className="flex items-start pt-2"><HelpCircle className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong>Return Notes:</strong>
-                                <p className="whitespace-pre-wrap text-muted-foreground bg-secondary/50 p-2 rounded-md text-xs">{issuance.returnNotes}</p>
+                                <p className="whitespace-pre-wrap text-muted-foreground bg-muted p-2 rounded-md text-xs">{issuance.returnNotes}</p>
                             </div>
                         </div>
                     </>

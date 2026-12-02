@@ -33,7 +33,7 @@ export function IhSampleDetailsDialog({ sample, segName, onClose }: IhSampleDeta
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent">
+          <DialogTitle className="flex items-center gap-2 text-accent-foreground">
             <Thermometer className="h-6 w-6" /> IH Sample Details
           </DialogTitle>
           <DialogDescription>
@@ -78,7 +78,7 @@ export function IhSampleDetailsDialog({ sample, segName, onClose }: IhSampleDeta
                         <div className="flex items-start"><FileText className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Notes:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{sample.notes}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{sample.notes}</p>
                             </div>
                         </div>
                     </>

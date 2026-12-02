@@ -97,7 +97,7 @@ export function PtwSupervisionDetailsDialog({ record, onClose }: PtwSupervisionD
                         <div className="flex items-start"><FileText className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Summary Notes:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{record.summaryNotes}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{record.summaryNotes}</p>
                             </div>
                         </div>
                     </>
@@ -108,7 +108,7 @@ export function PtwSupervisionDetailsDialog({ record, onClose }: PtwSupervisionD
                         <div className="flex items-start"><AlertTriangle className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Action Items Required:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{record.actionItemsRequired}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{record.actionItemsRequired}</p>
                             </div>
                         </div>
                     </>

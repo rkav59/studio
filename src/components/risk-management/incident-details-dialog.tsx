@@ -212,7 +212,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
                     </div>
                      <div className="mt-2">
                         <strong className="text-muted-foreground">Description:</strong>
-                        <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{incident.description}</p>
+                        <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{incident.description}</p>
                     </div>
                 </section>
 

@@ -65,13 +65,13 @@ export function MedicalTestDetailsDialog({ record, segName, onClose }: MedicalTe
                 
                 <div>
                     <strong className="text-muted-foreground">Result Summary:</strong>
-                    <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{record.resultSummary}</p>
+                    <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{record.resultSummary}</p>
                 </div>
                  {record.referenceRange && (
                     <div className="flex items-start"><AlignLeft className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                         <div>
                             <strong className="text-muted-foreground">Reference Range:</strong>
-                            <p className="text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{record.referenceRange}</p>
+                            <p className="text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{record.referenceRange}</p>
                         </div>
                     </div>
                 )}
@@ -104,7 +104,7 @@ export function MedicalTestDetailsDialog({ record, segName, onClose }: MedicalTe
                         <div className="flex items-start"><Info className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Additional Notes:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{record.notes}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{record.notes}</p>
                             </div>
                         </div>
                     </>

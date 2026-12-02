@@ -48,7 +48,7 @@ export function SegDetailsDialog({ seg, onClose }: SegDetailsDialogProps) {
                             <Info className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Description:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{seg.description}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{seg.description}</p>
                             </div>
                         </div>
                     </>
@@ -61,7 +61,7 @@ export function SegDetailsDialog({ seg, onClose }: SegDetailsDialogProps) {
                             <Activity className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Risk Profile Notes:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{seg.riskProfileNotes}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{seg.riskProfileNotes}</p>
                             </div>
                         </div>
                     </>

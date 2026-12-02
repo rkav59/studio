@@ -234,7 +234,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         </Card>)}
       </div>}
 
-      {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
+      {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent-foreground">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
 
       {recordView === "plans" && (
 <Card id="emergency-plans">
