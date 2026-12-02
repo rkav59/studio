@@ -13,19 +13,25 @@ const result = (draft: unknown, status = 'completed') => Response.json({ status,
 
 test('all drafting tools accept their output contract through OpenAI', async () => {
   for (const task of Object.keys(draftTasks) as DraftTask[]) {
-    const input = task === 'extractDocumentField' ? { fieldLabel: 'Activity', maxCharacters: 500, documentText: 'TEST ONLY warehouse traffic' } : { summary: 'TEST ONLY warehouse traffic' };
+    const input = task === 'convertDocument' ? { filename: 'test.pdf', mimeType: 'application/pdf', fileBase64: Buffer.from('%PDF-1.4\nTEST ONLY\n%%EOF').toString('base64') } : task === 'extractDocumentField' ? { fieldLabel: 'Activity', maxCharacters: 500, documentText: 'TEST ONLY warehouse traffic' } : { summary: 'TEST ONLY warehouse traffic' };
     const actual = await generateOpenAiDraft(task, input, {
       apiKey: 'test-secret', fetcher: async (url, init) => {
         assert.equal(url, 'https://api.openai.com/v1/responses');
         assert.equal(new Headers(init?.headers).get('Authorization'), 'Bearer test-secret');
         const body = JSON.parse(String(init?.body));
         assert.equal(body.store, false);
-        assert.equal(body.max_output_tokens, 4000);
+        assert.equal(body.max_output_tokens, task === 'convertDocument' ? 12000 : 4000);
         assert.equal(body.text.format.type, 'json_schema');
         assert.equal(body.text.format.strict, true);
         assert.equal(body.text.format.name, task);
         assert.ok(init?.signal);
-        assert.equal(body.input, JSON.stringify(input));
+        if (task === 'convertDocument') {
+          assert.equal(body.input[0].role, 'user');
+          assert.equal(body.input[0].content[1].type, 'input_file');
+          assert.equal(body.input[0].content[1].file_data, 'data:application/pdf;base64,' + input.fileBase64);
+        } else {
+          assert.equal(body.input, JSON.stringify(input));
+        }
         return result(draftTasks[task].example);
       },
     });
