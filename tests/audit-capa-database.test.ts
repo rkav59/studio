@@ -119,7 +119,8 @@ test("future effectiveness reviews cannot close prematurely and can be withdrawn
  assert.equal(await scalar("select status as value from public.audit_capas where id=$1",[f.id]),"in_progress");
 });
 test("registered evidence remains private, immutable and tied to a real upload",async()=>{
- const f=await fixture();const path=await evidence(f.id);
+ const f=await fixture();const path=await evidence(f.id);await plan(f.id);
+ assert.equal(await asUser(bob,()=>scalar("select count(*)::int as value from storage.objects where name=$1",[path])),1);
  await assert.rejects(cmd(f.id,alice,"evidence",{name:"fake.pdf",object_path:f.id+"/"+alice+"/"+randomUUID()}),/Upload evidence/);
  assert.equal(await asUser(outsider,()=>scalar("select count(*)::int as value from storage.objects where name=$1",[path])),0);
  await asUser(alice,()=>db.query("delete from storage.objects where name=$1",[path]));

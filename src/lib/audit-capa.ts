@@ -74,6 +74,6 @@ export function saveText(name:string,text:string,type="text/plain") {
  const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 export function capaCsv(rows:Capa[]) {
- const cell=(value:unknown)=>'"'+String(value??"").replace(/^(\\s*[=+@-])/,"'$1").replaceAll('"','""')+'"';
+ const cell=(value:unknown)=>'"'+String(value??"").replace(/^(\s*[=+@-])/,"'$1").replaceAll('"','""')+'"';
  return [["Reference","Title","Audit","Severity","Status","Review date","Open actions","Overdue"],...rows.map(c=>["CAPA-"+c.number,c.title,c.source.auditName,c.severity,capaStatuses[c.status],c.verification_due,c.audit_capa_actions.filter(a=>!a.completed_at).length,isCapaOverdue(c)?"Yes":"No"])].map(row=>row.map(cell).join(",")).join("\r\n");
 }

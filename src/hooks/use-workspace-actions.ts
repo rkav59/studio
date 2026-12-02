@@ -1,5 +1,6 @@
 "use client";
 
+import { listCapas } from "@/lib/audit-capa";
 import { useEffect } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
@@ -76,6 +77,7 @@ export function useWorkspaceActions(enabled = true) {
       if (reviews.status === "fulfilled" && !reviews.value.error) data.investigationReviews = (reviews.value.data ?? []) as InvestigationReviewRecord[];
       else warnings.push("investigation reviews");
 
+      try { data.capas = await listCapas(); } catch { warnings.push("audit CAPA"); }
       return { items: buildHubActionItems(data, profile!), warningCount: warnings.length };
     },
   });

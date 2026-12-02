@@ -1,3 +1,4 @@
+import type { Capa } from "@/lib/audit-capa";
 import { recordHref, reviewHref, investigationHref } from "@/lib/resource-links";
 import type {
   Contractor,
@@ -42,6 +43,7 @@ export type InvestigationReviewRecord = {
 };
 
 export type HubActionData = {
+  capas?: Capa[];
   meetings: SheMeeting[];
   drills: MockDrill[];
   assessments: ManualRiskAssessment[];
@@ -176,6 +178,23 @@ export function buildHubActionItems(data: HubActionData, profile: UserProfile) {
       id: `contractor-${contractor.id}`, kind: "approval", title: `Review ${contractor.companyName}`,
       context: `${contractor.tradeOrService} contractor vetting`, source: "Contractor approval", href: reviewHref("contractors", contractor.id),
       baseline: contractor.vettingStatus === "Requires Review" ? "high" : "medium",
+    });
+  }
+
+  for (const capa of data.capas ?? []) {
+    if (["closed","cancelled"].includes(capa.status)) continue;
+    for (const action of capa.audit_capa_actions) {
+      if (!action.completed_at && action.assignee_id === profile.id) add(items, {
+        id: "capa-action-"+action.id, kind: "action", title: action.description,
+        context: "CAPA-"+capa.number+" · "+capa.title, source: "Audit CAPA action",
+        href: "/sheq-audit/capa/"+encodeURIComponent(capa.id)+"#capa-action-"+encodeURIComponent(action.id),
+        dueDate: action.due_date, baseline: capa.severity==="Critical"?"high":"low",
+      });
+    }
+    if (capa.status==="verification" && capa.reviewer_id===profile.id) add(items, {
+      id: "capa-review-"+capa.id, kind: "approval", title: "Verify effectiveness: "+capa.title,
+      context: "CAPA-"+capa.number+" requires your review", source: "CAPA effectiveness review",
+      href: "/sheq-audit/capa/"+encodeURIComponent(capa.id), dueDate: capa.verification_due??undefined, baseline: "high",
     });
   }
 
