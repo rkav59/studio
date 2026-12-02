@@ -5,6 +5,8 @@ import { RecommendationGenerator } from "@/components/ai-recommendations/recomme
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowUpRight, ClipboardCheck, HardHat, ShieldAlert, Sparkles, Siren } from "lucide-react";
 
+export const metadata = { title: "Ask Mimo | SHEiQpro" };
+
 const capabilities = [
   { name: "Hazards & risk assessments", description: "Identify hazards and suggest practical controls.", href: "/risk-management", icon: ShieldAlert },
   { name: "SHEQ audits", description: "Review findings, nonconformances and corrective actions.", href: "/sheq-audit", icon: ClipboardCheck },
@@ -17,12 +19,12 @@ export default function AiRecommendationsPage() {
     <div className="mx-auto max-w-6xl space-y-7">
       <div className="space-y-2">
         <PageHeading className="flex items-center gap-2">
-          <Sparkles className="h-7 w-7 text-primary" aria-hidden="true" /> AI Safety Hub
+          <Sparkles className="h-7 w-7 text-primary" aria-hidden="true" /> Ask Mimo
         </PageHeading>
       </div>
 
       <AiStatus />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Specialist AI tools">
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Mimo tools across modules">
         {capabilities.map(({ name, description, href, icon: Icon }) => (
           <Link href={href} key={href} className="app-card group rounded-2xl bg-card p-5 shadow-sm transition-shadow hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
             <div className="flex items-start justify-between gap-2">
@@ -37,7 +39,7 @@ export default function AiRecommendationsPage() {
 
       <Card className="shadow-card">
         <CardHeader>
-          <CardTitle>Generate safety recommendations</CardTitle>
+          <CardTitle>Ask Mimo about an incident</CardTitle>
 
         </CardHeader>
         <CardContent>
@@ -45,7 +47,7 @@ export default function AiRecommendationsPage() {
         </CardContent>
       </Card>
       <p className="text-xs leading-relaxed text-muted-foreground">
-        AI-generated guidance is advisory, not a substitute for qualified SHEQ judgement, site verification
+        Mimo’s guidance is advisory, not a substitute for qualified SHEQ judgement, site verification
         or applicable regulations. Remove unnecessary personal or medical information before submitting reports.
       </p>
     </div>

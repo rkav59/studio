@@ -67,7 +67,7 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/environmental-monitoring", label: "Environmental Monitoring", icon: NatureOutlined },
   ] },
   { label: "TOOLS & INSIGHTS", items: [
-    { href: "/ai-recommendations", label: "AI Safety Hub", icon: AutoAwesomeOutlined },
+    { href: "/ai-recommendations", label: "Ask Mimo", icon: AutoAwesomeOutlined },
     { href: "/document-ai", label: "Document AI", icon: DescriptionOutlined },
   ] },
   { label: "ADMINISTRATION", items: [
