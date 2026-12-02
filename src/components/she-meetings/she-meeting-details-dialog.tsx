@@ -25,15 +25,15 @@ interface SheMeetingDetailsDialogProps {
 export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsDialogProps) {
 
   const getMeetingTypeColor = (type: SheMeeting['meetingType']) => ({
-    'Safety Committee': 'text-orange-500', 'Management Review': 'text-purple-500', 'Toolbox Talk': 'text-blue-500', 'Program Kick-off': 'text-blue-500', 'Program Review': 'text-indigo-500', 'Other': 'text-gray-500'
+    'Safety Committee': 'text-orange-700 dark:text-orange-300', 'Management Review': 'text-purple-700 dark:text-purple-300', 'Toolbox Talk': 'text-blue-700 dark:text-blue-300', 'Program Kick-off': 'text-blue-700 dark:text-blue-300', 'Program Review': 'text-indigo-700 dark:text-indigo-300', 'Other': 'text-muted-foreground'
   }[type] || 'text-muted-foreground');
 
   const getActionItemStatusIcon = (status: MeetingActionItemStatus) => {
     switch (status) {
-      case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case 'In Progress': return <ClockIcon className="h-4 w-4 text-blue-500" />;
-      case 'Completed': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'Deferred': return <ListChecks className="h-4 w-4 text-gray-500" />;
+      case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-700 dark:text-yellow-300" />;
+      case 'In Progress': return <ClockIcon className="h-4 w-4 text-blue-700 dark:text-blue-300" />;
+      case 'Completed': return <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-300" />;
+      case 'Deferred': return <ListChecks className="h-4 w-4 text-muted-foreground" />;
       default: return null;
     }
   };
@@ -44,7 +44,7 @@ export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsD
     const formattedDate = format(date, "PPP");
 
     if (isBefore(date, today)) {
-        return { textClass: 'text-red-600 font-semibold', icon: <AlertTriangle className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Overdue)` };
+        return { textClass: 'text-red-700 dark:text-red-300 font-semibold', icon: <AlertTriangle className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Overdue)` };
     }
     return { textClass: 'text-muted-foreground', icon: <ClockIcon className="h-3 w-3 mr-1"/>, displayText: formattedDate };
   };
@@ -54,8 +54,8 @@ export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsD
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent">
-            <Users className="h-6 w-6" /> {meeting.title}
+          <DialogTitle className="flex items-center gap-2 text-card-foreground">
+            <Users className="h-6 w-6 shrink-0 text-primary" /> {meeting.title}
           </DialogTitle>
           <DialogDescription>
             <span className={`font-medium ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span>
@@ -73,19 +73,19 @@ export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsD
                 
                 <section>
                     <h3 className="text-md font-semibold mb-1 text-muted-foreground">Attendees:</h3>
-                    <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs">{meeting.attendees || "Not specified."}</p>
+                    <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs">{meeting.attendees || "Not specified."}</p>
                 </section>
 
                 {meeting.agenda && (<> <Separator />
                 <section>
                     <h3 className="text-md font-semibold mb-1 text-muted-foreground">Agenda / Topics:</h3>
-                    <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs">{meeting.agenda}</p>
+                    <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs">{meeting.agenda}</p>
                 </section> </>)}
 
                 {meeting.minutes && (<> <Separator />
                 <section>
                     <h3 className="text-md font-semibold mb-1 text-muted-foreground">Minutes / Key Discussion Points:</h3>
-                    <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs">{meeting.minutes}</p>
+                    <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs">{meeting.minutes}</p>
                 </section> </>)}
 
                 {meeting.actionItems && meeting.actionItems.length > 0 && (
@@ -96,16 +96,16 @@ export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsD
                             {meeting.actionItems.map(item => {
                                 const dueDateInfo = getActionItemDateStatusInfo(item.dueDate, item.status);
                                 return (
-                                <li key={item.id} className="p-2.5 border rounded-md bg-secondary/50">
+                                <li key={item.id} className="p-2.5 border rounded-md bg-muted">
                                     <p className="font-medium text-sm">{item.description}</p>
-                                    <div className="grid grid-cols-2 gap-x-2 text-xs text-muted-foreground/90 mt-1">
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1 text-xs text-muted-foreground mt-1">
                                         <p><strong>Assigned:</strong> {item.assignedTo}</p>
                                         <p className="flex items-center">
                                             {getActionItemStatusIcon(item.status)}
                                             <strong className="ml-1">Status:</strong> {item.status}
                                         </p>
                                         {item.dueDate && (
-                                            <p className={`flex items-center col-span-2 ${dueDateInfo?.textClass || ''}`}>
+                                            <p className={`flex items-center sm:col-span-2 ${dueDateInfo?.textClass || ''}`}>
                                                {dueDateInfo?.icon || <ClockIcon className="h-3 w-3 mr-1"/>}
                                                <strong>Due:</strong> {dueDateInfo?.displayText || format(parseISO(item.dueDate), "PPP")}
                                             </p>

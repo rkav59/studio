@@ -83,7 +83,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent">
+          <DialogTitle className="flex items-center gap-2 text-accent-foreground">
             <FileText className="h-6 w-6" /> Permit to Work: {ptw.ptwNumber}
           </DialogTitle>
           <DialogDescription>

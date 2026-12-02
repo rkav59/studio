@@ -123,7 +123,7 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
      <Card className="flex-1 flex flex-col min-h-0 shadow-card">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-            <PackagePlus className="h-6 w-6 text-accent" />
+            <PackagePlus className="h-6 w-6 text-accent-foreground" />
             {isEditing ? "Edit PPE Issuance Record" : "Log New PPE Issuance"}
         </CardTitle>
         <CardDescription>

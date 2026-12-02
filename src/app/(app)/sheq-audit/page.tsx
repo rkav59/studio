@@ -850,7 +850,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
         <Dialog open={isAiInsightsModalOpen} onOpenChange={setIsAiInsightsModalOpen}>
           <DialogContent className="sm:max-w-2xl max-h-[80vh] flex flex-col">
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-accent">
+              <DialogTitle className="flex items-center gap-2 text-accent-foreground">
                 <Sparkles className="h-6 w-6" /> AI-Powered Audit Insights
               </DialogTitle>
               <DialogDescription>
@@ -860,20 +860,20 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             <ScrollArea className="flex-grow my-4 pr-3 space-y-4">
               <div>
                 <h3 className="font-semibold text-primary mb-1">Identified Themes & Patterns:</h3>
-                <pre className="whitespace-pre-wrap text-sm p-3 bg-secondary/50 rounded-md">{aiInsights.identifiedThemes}</pre>
+                <pre className="whitespace-pre-wrap text-sm p-3 bg-muted rounded-md">{aiInsights.identifiedThemes}</pre>
               </div>
               <div>
                 <h3 className="font-semibold text-primary mb-1">CAPA Effectiveness Observations:</h3>
-                <pre className="whitespace-pre-wrap text-sm p-3 bg-secondary/50 rounded-md">{aiInsights.capaEffectivenessObservations}</pre>
+                <pre className="whitespace-pre-wrap text-sm p-3 bg-muted rounded-md">{aiInsights.capaEffectivenessObservations}</pre>
               </div>
               <div>
                 <h3 className="font-semibold text-primary mb-1">Suggested Focus Areas:</h3>
-                <pre className="whitespace-pre-wrap text-sm p-3 bg-secondary/50 rounded-md">{aiInsights.suggestedFocusAreas}</pre>
+                <pre className="whitespace-pre-wrap text-sm p-3 bg-muted rounded-md">{aiInsights.suggestedFocusAreas}</pre>
               </div>
               {aiInsights.positiveObservations && (
                 <div>
                   <h3 className="font-semibold text-primary mb-1">Positive Observations:</h3>
-                  <pre className="whitespace-pre-wrap text-sm p-3 bg-secondary/50 rounded-md">{aiInsights.positiveObservations}</pre>
+                  <pre className="whitespace-pre-wrap text-sm p-3 bg-muted rounded-md">{aiInsights.positiveObservations}</pre>
                 </div>
               )}
                <Alert variant="info" className="mt-4 text-xs">

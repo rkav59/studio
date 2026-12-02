@@ -176,7 +176,7 @@ export function InductionForm({ contractors }: InductionFormProps) {
                 <CardDescription>{inductionContent.description}</CardDescription>
             </CardHeader>
             <CardContent>
-                <div className="prose dark:prose-invert max-w-none mb-6 p-4 border rounded-md bg-secondary/30">
+                <div className="prose dark:prose-invert max-w-none mb-6 p-4 border rounded-md bg-muted">
                     {inductionContent.sections.map(section => (
                         <div key={section.title}>
                             <h3>{section.title}</h3>

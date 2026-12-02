@@ -644,7 +644,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       <Card id="training-records">
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2"><UserCheck className="h-6 w-6 text-accent"/>Training Records</CardTitle>
+            <CardTitle className="flex items-center gap-2"><UserCheck className="h-6 w-6 text-accent-foreground"/>Training Records</CardTitle>
             <CardDescription>Log and track employee training. Status is automatically updated based on expiry dates.</CardDescription>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">

@@ -116,7 +116,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
               <ScrollArea className="h-[min(400px,55dvh)] rounded-md border pr-3">
                 <div className="space-y-3 p-3">
                 {fields.map((item, index) => (
-                  <Card key={item.id} className="p-3 bg-secondary/30 shadow-card space-y-3">
+                  <Card key={item.id} className="p-3 bg-muted shadow-card space-y-3">
                     <div className="flex items-start gap-2">
                       <FormField
                         control={form.control}

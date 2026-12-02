@@ -544,7 +544,7 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem,uploa
  const requiredObjectiveEvidence = requiredEvidenceFor(item);
  const evidenceGatheringPrompt = item.evidenceGatheringPrompt?.trim();
  return (
-              <Card className="p-4 bg-secondary/40 space-y-3">
+              <Card className="p-4 bg-muted space-y-3">
                 <div className="flex justify-between items-start mb-2">
                     <div className="flex-grow mr-2">
                         <FormField

@@ -163,7 +163,7 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
         <ScrollArea className="flex-1">
             <CardContent className="p-6 space-y-6">
                 {/* Risk Identification */}
-                <Card className="p-4 bg-secondary/20">
+                <Card className="p-4 bg-muted">
                     <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-primary"/>Risk Identification</CardTitle></CardHeader>
                     <div className="space-y-4">
                         <FormField control={form.control} name="riskTitle" render={({ field }) => (
@@ -204,7 +204,7 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                 </Card>
 
                 {/* Initial Risk Assessment */}
-                 <Card className="p-4 bg-secondary/20">
+                 <Card className="p-4 bg-muted">
                     <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><BarChart className="h-5 w-5 text-primary"/>Initial Risk Level</CardTitle></CardHeader>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                         <FormField control={form.control} name="initialLikelihood" render={({ field }) => (
@@ -226,7 +226,7 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                 </Card>
                 
                 {/* Risk Treatment */}
-                 <Card className="p-4 bg-secondary/20">
+                 <Card className="p-4 bg-muted">
                     <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><FileSignature className="h-5 w-5 text-primary"/>Risk Treatment</CardTitle></CardHeader>
                      <div className="space-y-4">
                         <FormField control={form.control} name="treatmentPlan" render={({ field }) => (
@@ -256,7 +256,7 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                 </Card>
 
                 {/* Residual Risk Assessment */}
-                <Card className="p-4 bg-secondary/20">
+                <Card className="p-4 bg-muted">
                     <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><BarChart className="h-5 w-5 text-primary"/>Residual Risk Level (Optional)</CardTitle><UiCardDescription>Assess after treatment plan is implemented.</UiCardDescription></CardHeader>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                         <FormField control={form.control} name="residualLikelihood" render={({ field }) => (
@@ -280,7 +280,7 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                 </Card>
 
                 {/* Review & Monitoring */}
-                <Card className="p-4 bg-secondary/20">
+                <Card className="p-4 bg-muted">
                      <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary"/>Review, Monitoring & Links</CardTitle></CardHeader>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormField control={form.control} name="lastReviewedDate" render={({ field }) => (

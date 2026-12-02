@@ -15,10 +15,10 @@ export const visionColors = {
   muted: "#475569",
   subtle: "#475569",
   border: "#E2E8F0",
-  positive: "#16A34A",
-  warning: "#D97706",
+  positive: "#15803D",
+  warning: "#B45309",
   negative: "#DC2626",
-  info: "#0284C7",
+  info: "#0369A1",
 } as const;
 
 const darkColors = {
@@ -134,10 +134,10 @@ function createAppTheme(mode: "light" | "dark") {
       MuiTableCell: { styleOverrides: { root: { borderColor: colors.border, color: colors.muted } } },
       MuiAlert: {
         styleOverrides: {
-          standardSuccess: { color: mode === "dark" ? "#BBF7D0" : "#16A34A", backgroundColor: mode === "dark" ? "#14532D" : "#DCFCE7", border: "1px solid " + (mode === "dark" ? "#166534" : "#BBF7D0") },
-          standardWarning: { color: mode === "dark" ? "#FDE68A" : "#D97706", backgroundColor: mode === "dark" ? "#713F12" : "#FEF3C7", border: "1px solid " + (mode === "dark" ? "#A16207" : "#FDE68A") },
-          standardError: { color: mode === "dark" ? "#FECACA" : "#DC2626", backgroundColor: mode === "dark" ? "#7F1D1D" : "#FEE2E2", border: "1px solid " + (mode === "dark" ? "#991B1B" : "#FECACA") },
-          standardInfo: { color: mode === "dark" ? "#BAE6FD" : "#0284C7", backgroundColor: mode === "dark" ? "#172554" : "#E0F2FE", border: "1px solid " + (mode === "dark" ? "#1E40AF" : "#BAE6FD") },
+          standardSuccess: { color: mode === "dark" ? "#BBF7D0" : "#166534", backgroundColor: mode === "dark" ? "#14532D" : "#DCFCE7", border: "1px solid " + (mode === "dark" ? "#166534" : "#BBF7D0") },
+          standardWarning: { color: mode === "dark" ? "#FDE68A" : "#92400E", backgroundColor: mode === "dark" ? "#713F12" : "#FEF3C7", border: "1px solid " + (mode === "dark" ? "#A16207" : "#FDE68A") },
+          standardError: { color: mode === "dark" ? "#FECACA" : "#991B1B", backgroundColor: mode === "dark" ? "#7F1D1D" : "#FEE2E2", border: "1px solid " + (mode === "dark" ? "#991B1B" : "#FECACA") },
+          standardInfo: { color: mode === "dark" ? "#BAE6FD" : "#075985", backgroundColor: mode === "dark" ? "#172554" : "#E0F2FE", border: "1px solid " + (mode === "dark" ? "#1E40AF" : "#BAE6FD") },
         },
       },
     },

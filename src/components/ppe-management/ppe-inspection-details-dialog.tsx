@@ -104,7 +104,7 @@ export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }:
                         <div className="flex items-start"><StickyNote className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">General Notes:</strong>
-                                <p className="whitespace-pre-wrap text-muted-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{inspection.notes}</p>
+                                <p className="whitespace-pre-wrap text-muted-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{inspection.notes}</p>
                             </div>
                         </div>
                     </>

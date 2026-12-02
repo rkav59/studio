@@ -74,7 +74,7 @@ export function SheProgramDetailsDialog({ program, onClose }: SheProgramDetailsD
                         <Target className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0"/>
                         <div>
                             <strong className="text-muted-foreground">Objective:</strong>
-                            <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{program.objective}</p>
+                            <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{program.objective}</p>
                         </div>
                     </div>
                 </section>
@@ -94,7 +94,7 @@ export function SheProgramDetailsDialog({ program, onClose }: SheProgramDetailsD
                             <ListChecks className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0"/>
                             <div>
                                 <strong className="text-muted-foreground">Key Activities:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{program.keyActivities}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{program.keyActivities}</p>
                             </div>
                         </div>
                     </section> </>
@@ -107,7 +107,7 @@ export function SheProgramDetailsDialog({ program, onClose }: SheProgramDetailsD
                             <CheckSquare className="h-4 w-4 mt-0.5 text-muted-foreground shrink-0"/>
                             <div>
                                 <strong className="text-muted-foreground">KPIs:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{program.kpis}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{program.kpis}</p>
                             </div>
                         </div>
                     </section> </>

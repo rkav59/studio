@@ -102,12 +102,12 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                     <h3 className="text-md font-semibold mb-1">Scenario & Participants</h3>
                     <div>
                         <strong className="text-muted-foreground">Scenario:</strong>
-                        <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{drill.scenario}</p>
+                        <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{drill.scenario}</p>
                     </div>
                     {drill.participants && (
                         <div className="mt-2">
                             <strong className="text-muted-foreground">Participants:</strong>
-                            <p className="text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{drill.participants}</p>
+                            <p className="text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{drill.participants}</p>
                         </div>
                     )}
                 </section>
@@ -117,13 +117,13 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                 {drill.observations && (
                     <section>
                          <strong className="text-muted-foreground flex items-center gap-1"><MessageSquare className="h-4 w-4"/>Observations:</strong>
-                         <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{drill.observations}</p>
+                         <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{drill.observations}</p>
                     </section>
                 )}
                 {drill.lessonsLearned && (
                     <section>
                         <strong className="text-muted-foreground flex items-center gap-1"><BookOpen className="h-4 w-4"/>Lessons Learned:</strong>
-                        <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{drill.lessonsLearned}</p>
+                        <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{drill.lessonsLearned}</p>
                     </section>
                 )}
 

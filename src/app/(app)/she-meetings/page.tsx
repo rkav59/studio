@@ -538,7 +538,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                                         <p className="text-xs text-muted-foreground">{format(parseISO(event.date), "PPP")}</p>
                                         <p className="font-semibold">
                                             {event.title} 
-                                            <span className={`text-xs ml-2 font-normal ${event.type === 'Program' ? 'text-primary' : 'text-accent'}`}>({event.type})</span>
+                                            <span className={`text-xs ml-2 font-normal ${event.type === 'Program' ? 'text-primary' : 'text-accent-foreground'}`}>({event.type})</span>
                                         </p>
                                         {event.type === 'Program' && (
                                             <p className={`text-xs font-medium ${getProgramStatusColor((event.data as SheProgram).status)}`}>Status: {(event.data as SheProgram).status}</p>
@@ -632,7 +632,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         <CardHeader className="flex flex-col gap-4">
           <div>
             <CardTitle className="flex items-center gap-2">
-                <Users className="h-6 w-6 text-accent"/>
+                <Users className="h-6 w-6 text-accent-foreground"/>
                 SHE Meetings
             </CardTitle>
             <p className="text-sm text-muted-foreground mt-1">

@@ -99,7 +99,7 @@ export function WellnessProgramDetailsDialog({ program, onClose }: WellnessProgr
                         <div className="flex items-start"><Info className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Description:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{program.description}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{program.description}</p>
                             </div>
                         </div>
                     </>
@@ -111,7 +111,7 @@ export function WellnessProgramDetailsDialog({ program, onClose }: WellnessProgr
                         <div className="flex items-start"><Users className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <div>
                                 <strong className="text-muted-foreground">Participation Notes:</strong>
-                                <p className="whitespace-pre-wrap text-foreground bg-secondary/50 p-2 rounded-md text-xs mt-0.5">{program.participationNotes}</p>
+                                <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{program.participationNotes}</p>
                             </div>
                         </div>
                     </>

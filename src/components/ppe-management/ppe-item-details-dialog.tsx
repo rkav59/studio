@@ -63,7 +63,7 @@ export function PpeItemDetailsDialog({ item, onClose }: PpeItemDetailsDialogProp
                             <ListChecks className="h-4 w-4 mr-2 mt-0.5 text-muted-foreground shrink-0" />
                             <strong>Specifications:</strong>
                         </div>
-                        <p className="ml-6 whitespace-pre-wrap text-muted-foreground bg-secondary/50 p-2 rounded-md text-xs">{item.specifications}</p>
+                        <p className="ml-6 whitespace-pre-wrap text-muted-foreground bg-muted p-2 rounded-md text-xs">{item.specifications}</p>
                     </div>
                 )}
                 <Separator/>
