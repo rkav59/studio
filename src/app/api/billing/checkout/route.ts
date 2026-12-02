@@ -43,13 +43,11 @@ export async function POST(request: NextRequest) {
       db.from("organization_subscriptions").select("status,dodo_subscription_id,current_period_end").eq("organization_id", identity.organizationId).maybeSingle(),
     ]);
     if (profileError || subscriptionError) throw profileError ?? subscriptionError;
-    const seatCount = seatCountResult ?? 0;
+    const seatCount = planId === "organization" ? Math.max(2, seatCountResult ?? 0) : (seatCountResult ?? 0);
     if (planId.startsWith("individual_") && seatCount !== 1) {
       return NextResponse.json({ error: "Individual plans are available only to a one-seat workspace." }, { status: 409 });
     }
-    if (planId === "organization" && seatCount < 2) {
-      return NextResponse.json({ error: "Organization plans require at least two active seats." }, { status: 409 });
-    }
+
 
     const stillInPaidPeriod = existing?.current_period_end && Date.parse(existing.current_period_end) > Date.now();
     if (existing?.dodo_subscription_id && (

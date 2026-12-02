@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { billingDb } from "@/lib/billing/server";
+import { dodoRequest, productPlan } from "@/lib/billing/products";
 
 export const runtime = "nodejs";
 
@@ -29,10 +30,16 @@ export async function POST(request: NextRequest) {
     const event = String(payload.type ?? "");
     if (!event.startsWith("subscription.")) return NextResponse.json({ received: true });
 
-    const subscription = payload.data ?? {};
+    const subscriptionId = payload.data?.subscription_id;
+    if (typeof subscriptionId !== "string") return NextResponse.json({ received: true });
+    // Read current provider state so late events cannot restore an old tier or checkout metadata.
+    const provider = await dodoRequest("/subscriptions/" + encodeURIComponent(subscriptionId));
+    if (!provider.ok) throw new Error("Subscription reconciliation unavailable");
+    const subscription = await provider.json();
     const metadata = subscription.metadata ?? {};
     const org = metadata.organization_id;
-    const subscriptionId = subscription.subscription_id;
+    const product = productPlan(subscription.product_id);
+    if (!product) throw new Error("Unknown subscription product");
     if (typeof org !== "string" || typeof subscriptionId !== "string") {
       return NextResponse.json({ received: true });
     }
@@ -61,7 +68,7 @@ export async function POST(request: NextRequest) {
     }
 
     const periodEnd = subscription.next_billing_date ?? subscription.current_period_end ?? null;
-    const trialStartedAt = metadata.trial_started_at
+    const trialStartedAt = subscription.trial_period_days && metadata.trial_started_at
       ? (subscription.created_at ?? subscription.start_date ?? metadata.trial_started_at)
       : null;
     const trialEndsAt = trialStartedAt
@@ -77,9 +84,9 @@ export async function POST(request: NextRequest) {
       organization_id: org,
       dodo_subscription_id: subscriptionId,
       dodo_customer_id: subscription.customer?.customer_id ?? subscription.customer_id ?? null,
-      plan_id: metadata.plan_id ?? "individual_professional",
-      billing_interval: metadata.billing_interval ?? "monthly",
-      seat_count: Number(metadata.seat_count ?? 1),
+      plan_id: product.plan,
+      billing_interval: product.interval,
+      seat_count: Number(subscription.quantity ?? 1),
       status,
       current_period_end: periodEnd,
       trial_started_at: trialStartedAt,
@@ -90,6 +97,12 @@ export async function POST(request: NextRequest) {
       updated_at: new Date().toISOString(),
     }, { onConflict: "organization_id" });
     if (error) throw error;
+
+    const { error: changeError } = await db.from("billing_plan_change_requests")
+      .update({ state: "completed" }).eq("subscription_id", subscriptionId)
+      .eq("product_id", subscription.product_id).eq("quantity", Number(subscription.quantity ?? 1))
+      .eq("state", "processing");
+    if (changeError) throw changeError;
 
     const { error: claimLinkError } = await db.from("subscription_trial_claims")
       .update({ subscription_id: subscriptionId })

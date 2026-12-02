@@ -12,8 +12,20 @@ import { Button } from "@/components/ui/button";
 import { nextPayment } from "@/lib/billing/next-payment";
 import { checkoutAction } from "@/lib/audit-workflows";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 
+type PlanId = "individual_starter" | "individual_professional" | "organization";
+type PlanQuote = {
+  token: string; planId: PlanId; interval: "monthly" | "annual"; quantity: number;
+  amount: number; currency: string; recurring: number; recurringCurrency: string;
+  nextBillingDate: string | null; credit: number; creditCurrency: string; discountChanged: boolean; trialEnds: boolean;
+};
+const money = (amount: number, currency: string) => {
+  const formatter = new Intl.NumberFormat(undefined, { style: "currency", currency });
+  return formatter.format(amount / 10 ** (formatter.resolvedOptions().maximumFractionDigits ?? 2));
+};
 type BillingStatus = {
+  canManageBilling?: boolean;
   active: boolean;
   readOnly: boolean;
   status: string;
@@ -41,6 +53,8 @@ export default function BillingPage() {
   const [busy, setBusy] = useState(false);
   const [activeAction, setActiveAction] = useState<string | null>(null);
   const [error, setError] = useState("");
+  const [quote, setQuote] = useState<PlanQuote | null>(null);
+  const [notice, setNotice] = useState("");
 
   async function requestWithAuth(path: string, body?: unknown) {
     const { data } = await getSupabase().auth.getSession();
@@ -76,7 +90,7 @@ export default function BillingPage() {
 
   useEffect(() => {
     if (!isAuthenticating) void refresh();
-  }, [isAuthenticating, user?.uid]);
+  }, [isAuthenticating, user?.uid, userProfile?.organizationId]);
 
   async function startCheckout(planId: "individual_starter" | "individual_professional" | "organization") {
     if (busy) return;
@@ -91,6 +105,26 @@ export default function BillingPage() {
       setBusy(false);
       setActiveAction(null);
     }
+  }
+
+  async function reviewPlan(planId: PlanId) {
+    if (busy) return;
+    setBusy(true); setActiveAction(planId); setError(""); setNotice("");
+    try { setQuote(await requestWithAuth("/api/billing/change-plan", { action: "preview", planId, interval })); }
+    catch (e) { setError((e as Error).message); }
+    finally { setBusy(false); setActiveAction(null); }
+  }
+
+  async function confirmPlan() {
+    if (busy || !quote) return;
+    setBusy(true); setActiveAction("change"); setError("");
+    try {
+      const result = await requestWithAuth("/api/billing/change-plan", { action: "confirm", token: quote.token });
+      setQuote(null); setNotice(result.message);
+      await refresh();
+      await queryClient.invalidateQueries({ queryKey: ["billing-status"] });
+    } catch (e) { setQuote(null); setError((e as Error).message); }
+    finally { setBusy(false); setActiveAction(null); }
   }
 
   async function openPortal() {
@@ -112,7 +146,7 @@ export default function BillingPage() {
   const billingAvailable = process.env.NEXT_PUBLIC_BILLING_ENABLED === "true";
   const upcomingPayment = nextPayment(billing, billingAvailable);
   const eligibilityKnown = !loading && !!billing && typeof billing.trialAvailable === "boolean";
-  const checkoutDisabled = busy || !billingAvailable || !eligibilityKnown;
+  const checkoutDisabled = busy || !billingAvailable || !eligibilityKnown || billing?.canManageBilling !== true;
   const checkoutLabel = checkoutAction({loading,enabled:billingAvailable,trialAvailable:billing?.trialAvailable}).label;
   const price = (monthly: number, perSeat = false) => annual
     ? `$${(monthly * 12 * 0.85).toFixed(2)}${perSeat ? " / seat" : ""} / year`
@@ -150,7 +184,7 @@ export default function BillingPage() {
               {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-amber-800">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
               {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
             </div>
-            <Button type="button" variant="outline" onClick={() => void openPortal()} loading={busy && activeAction === "portal"} disabled={busy || !billingAvailable}>
+            <Button type="button" variant="outline" onClick={() => void openPortal()} loading={busy && activeAction === "portal"} disabled={busy || !billingAvailable || billing?.canManageBilling !== true}>
               Manage subscription
             </Button>
           </div>
@@ -172,6 +206,9 @@ export default function BillingPage() {
 
       {billingAvailable && billing?.trialAvailable === false && !billing.active && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">This person or organisation has already used its free trial. Your selected plan will be charged when checkout completes; review the first charge amount before confirming.</p>}
 
+      {notice && <div role="status" className="app-card rounded-xl bg-card p-4"><p>{notice}</p><Button className="mt-3" variant="outline" disabled={loading || busy} onClick={() => void refresh()}>Refresh subscription</Button></div>}
+      {billing && billing.status !== "developer_organization" && billing.canManageBilling === false && <p className="text-sm text-muted-foreground">An organisation administrator can change this workspace’s subscription.</p>}
+      {billing?.active && billing.status !== "developer_organization" && <p className="text-sm text-muted-foreground">Switch plans at any time. Review prorated charges, credits and renewal details before confirming. Business has a two-seat billing minimum. Starter and Professional require one active workspace user.</p>}
       {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
 
       <section className="grid gap-5 lg:grid-cols-3" aria-label="Subscription plans">
@@ -189,7 +226,7 @@ export default function BillingPage() {
             <li>SHE meetings, programmes, actions and in-app reminders</li>
             <li>Standard reports and 250 MB document storage</li>
             <li>AI, OCR, integrations/API, advanced custom reports, bulk exports and offline mobile are not included</li>
-          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_starter" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "individual_starter" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_starter"}>{checkoutLabel}</Button>}
+          </ul>         {billing?.active ? <Button variant="outline" disabled={(billing.plan === "individual_starter" && billing.interval === interval) || busy || billing.canManageBilling !== true || billing.status === "developer_organization"} onClick={() => void reviewPlan("individual_starter")} loading={busy && activeAction === "individual_starter"}>{billing.plan === "individual_starter" && billing.interval === interval ? "Current plan" : "Switch to Starter"}</Button> : <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_starter"}>{checkoutLabel}</Button>}
         </article>
 
         <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
@@ -204,7 +241,7 @@ export default function BillingPage() {
             <li>Starter's 250 MB document storage cap does not apply</li>
             <li>Available integrations and API features</li>
             <li>Personal settings, Quick Access, guide mode and notifications</li>
-          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "individual_professional" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "individual_professional" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_professional"}>{checkoutLabel}</Button>}
+          </ul>         {billing?.active ? <Button variant="outline" disabled={(billing.plan === "individual_professional" && billing.interval === interval) || busy || billing.canManageBilling !== true || billing.status === "developer_organization"} onClick={() => void reviewPlan("individual_professional")} loading={busy && activeAction === "individual_professional"}>{billing.plan === "individual_professional" && billing.interval === interval ? "Current plan" : "Switch to Professional"}</Button> : <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_professional"}>{checkoutLabel}</Button>}
         </article>
 
         <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
@@ -212,14 +249,14 @@ export default function BillingPage() {
           <p className="my-5 text-2xl font-bold text-foreground">{price(29, true)}</p><p className="mb-4 text-sm font-semibold text-muted-foreground">Two-seat minimum: {annual ? "$591.60 / year ($49.30 / month equivalent)" : "$58.00 / month"}</p>
           {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$24.65 per seat/month equivalent, billed annually</p>}
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-            <li>At least two active users; billed per active seat</li>
+            <li>Billed per active seat, with a two-seat minimum</li>
             <li>Everything in Professional for every seat, including AI, OCR and advanced reports</li>
             <li>Shared organisation workspace with role-based access and user management</li>
             <li>Organisation branding, team presence and collaborative records</li>
             <li>Mobile app access and offline capabilities for every seat</li>
             <li>Available integrations/API and bulk exports</li>
             <li>Individual settings, Quick Access and notifications for each user</li>
-          </ul>         {billing?.active ? <Button variant="outline" disabled={billing.plan === "organization" || busy} onClick={() => void openPortal()} loading={busy && activeAction === "portal"}>{billing.plan === "organization" ? "Current plan" : "Manage plan"}</Button> : <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled} loading={busy && activeAction === "organization"}>{checkoutLabel}</Button>}
+          </ul>         {billing?.active ? <Button variant="outline" disabled={(billing.plan === "organization" && billing.interval === interval) || busy || billing.canManageBilling !== true || billing.status === "developer_organization"} onClick={() => void reviewPlan("organization")} loading={busy && activeAction === "organization"}>{billing.plan === "organization" && billing.interval === interval ? "Current plan" : "Switch to Business"}</Button> : <Button onClick={() => void startCheckout("organization")} disabled={checkoutDisabled} loading={busy && activeAction === "organization"}>{checkoutLabel}</Button>}
         </article>
       </section>
 
@@ -229,6 +266,26 @@ export default function BillingPage() {
         <p className="mt-2">A free trial is limited to one per person and one per organisation. After cancellation or non-renewal, workspace data remains read-only for 90 days for review and export, then operational records and files are scheduled for deletion. Backups may persist for up to 30 additional days. Organisations remain responsible for retaining SHE records required by their applicable laws.</p>
       </section>
 
+      <Dialog open={!!quote} onOpenChange={(open) => { if (!open && !busy) setQuote(null); }}>
+        <DialogContent className="max-h-[90dvh] overflow-y-auto" onEscapeKeyDown={(e) => { if (busy) e.preventDefault(); }} onPointerDownOutside={(e) => { if (busy) e.preventDefault(); }}>
+          <DialogHeader><DialogTitle>Review plan change</DialogTitle><DialogDescription>Confirm the new plan and the payment provider’s price before continuing.</DialogDescription></DialogHeader>
+          {quote && <div className="space-y-3 text-sm">
+            <p className="text-base font-medium">{planName(quote.planId)} · {quote.interval} · {quote.quantity} {quote.quantity === 1 ? "seat" : "seats"}</p>
+            <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+              <dt className="text-muted-foreground">Charge now, including tax</dt><dd className="font-medium">{money(Math.max(0, quote.amount), quote.currency)}</dd>
+              <dt className="text-muted-foreground">Recurring total before tax</dt><dd>{money(quote.recurring, quote.recurringCurrency)} / {quote.interval === "annual" ? "year" : "month"}</dd>
+              <dt className="text-muted-foreground">Next billing date</dt><dd>{fmtDate(quote.nextBillingDate)}</dd>
+              {!!quote.credit && <><dt className="text-muted-foreground">Credit balance adjustment</dt><dd>{money(quote.credit, quote.creditCurrency)}</dd></>}
+            </dl>
+            <p>Changes take effect once the provider confirms them. Any charge uses your subscription’s saved payment method. Credits apply according to the provider’s billing rules.</p>
+            {quote.discountChanged && <p className="font-medium">Your discount changes with this product. Review the charge and recurring total above before confirming.</p>}
+            {quote.trialEnds && <p className="font-medium">This change ends your current trial. The amount above is due now. Plan changes do not start another free trial.</p>}
+            {quote.planId === "individual_starter" && <p>Starter does not include Ask Mimo, OCR, integrations or advanced reports.</p>}
+            <p className="text-muted-foreground">This price review expires after five minutes. If pricing or workspace membership changes, you will be asked to review it again.</p>
+          </div>}
+          <DialogFooter className="gap-2"><Button variant="outline" disabled={busy} onClick={() => setQuote(null)}>Cancel</Button><Button disabled={busy || !quote} loading={busy && activeAction === "change"} onClick={() => void confirmPlan()}>Confirm plan change</Button></DialogFooter>
+        </DialogContent>
+      </Dialog>
     </main>
   );
 }
