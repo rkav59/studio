@@ -2,8 +2,8 @@ import type { init } from '@sentry/nextjs';
 
 type Options = NonNullable<Parameters<typeof init>[0]>;
 type ErrorEvent = Parameters<NonNullable<Options['beforeSend']>>[0];
-const features = new Set(['document_conversion', 'ai_draft']);
-const reasons = new Set(['unexpected_failure', 'provider_failure', 'source_download', 'markdown_save']);
+const features = new Set(['document_conversion', 'ai_draft', 'library_deletion']);
+const reasons = new Set(['unexpected_failure', 'provider_failure', 'source_download', 'markdown_save', 'source_cleanup']);
 const errorTypes = new Set(['Error','TypeError','ReferenceError','RangeError','SyntaxError','URIError','AggregateError','AiDraftError','DocumentConversionError']);
 function safeFilename(filename?: string) {
   if (!filename || /^(data|blob):/i.test(filename)) return undefined;
