@@ -4,6 +4,7 @@ export function recordAnchor(section: string, itemId?: string) {
   return "record-" + encodeURIComponent(section) + (itemId ? "-item-" + encodeURIComponent(itemId) : "");
 }
 export function recordHref(category: string, id: string, target?: { section?: string; itemId?: string; review?: boolean }) {
+  if (category === "auditCapas") return "/sheq-audit/capa/" + encodeURIComponent(id);
   if (category === "maintenance_assets") return "/maintenance?asset=" + encodeURIComponent(id);
   const path = "/records/" + encodeURIComponent(category) + "/" + encodeURIComponent(id);
   return path + (target?.review ? "?review=1" : "") + (target?.section ? "#" + recordAnchor(target.section, target.itemId) : "");

@@ -14,6 +14,7 @@ type Page = { href: string; label: string };
 type RecordHit = { id: string; category: string; title: string; details: string };
 type SearchOption = { id: string; kind: "Page" | "Function" | "Record"; title: string; description: string; href: string; keywords?: string; recordType?: string; reference?: string };
 const functions: SearchOption[] = [
+  { id: "audit-capa", kind: "Function", title: "Manage audit CAPA", description: "SHE Audits", href: "/sheq-audit/capa", keywords: "corrective preventive action nonconformance effectiveness closure" },
   { id: "risk-assessment", kind: "Function", title: "Create a risk assessment", description: "Risk Management", href: "/risk-management/assessments/new", keywords: "risk HIRA hazard assessment" },
   { id: "risk-register", kind: "Function", title: "Open the risk register", description: "Risk Management", href: "/risk-management", keywords: "risk register controls" },
   { id: "report", kind: "Function", title: "Prepare management report", description: "Administration", href: "/dashboard", keywords: "report AI safety" },
@@ -51,7 +52,13 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
     queryFn: async () => {
       const { data, error } = await getSupabase().rpc("search_workspace", { search_term: term });
       if (error) throw error;
-      return (data ?? []) as RecordHit[];
+      const client = getSupabase();
+      const reference = /^CAPA-(\d+)$/i.exec(term);
+      let capaQuery = client.from("audit_capas").select("id,number,title,status").limit(20);
+      capaQuery = reference ? capaQuery.eq("number",Number(reference[1])) : capaQuery.ilike("title","%"+term.replace(/[\\%_]/g, value=>"\\"+value)+"%");
+      const capas = await capaQuery;
+      if (capas.error) throw capas.error;
+      return [...(data ?? []),...(capas.data??[]).map(c=>({id:c.id,category:"auditCapas",title:"CAPA-"+c.number+" · "+c.title,details:c.status.replaceAll("_"," ")}))] as RecordHit[];
     },
   });
   const options = useMemo(() => {

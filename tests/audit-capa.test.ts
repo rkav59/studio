@@ -1,3 +1,5 @@
+import {buildHubActionItems} from "../src/lib/hub-actions";
+import type {UserProfile} from "../src/lib/types";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {capaCsv,filterCapas,isCapaOverdue,todayDate} from "../src/lib/audit-capa";
@@ -20,4 +22,14 @@ test("CSV export escapes quotes, newlines and spreadsheet formulas",()=>{
  assert.ok(csv.includes('"\' =HYPERLINK(""unsafe"")"'));
  assert.ok(csv.startsWith('"Reference","Title"'));
  assert.equal(csv.includes("CAPA-1"),true);
+});
+
+test("workspace reminders deep-link only to assigned CAPA actions and reviews",()=>{
+ const c=item("verification");c.reviewer_id="owner";
+ const data={meetings:[],drills:[],assessments:[],riskRegister:[],audits:[],permits:[],contractors:[],investigationActions:[],investigationReviews:[],capas:[c]};
+ const result=buildHubActionItems(data,{id:"owner",role:"she_rep",email:"owner@test.invalid",displayName:"Owner"} as UserProfile);
+ assert.equal(result.length,2);
+ assert.ok(result.some(r=>r.href.endsWith("#capa-action-action")));
+ assert.ok(result.some(r=>r.kind==="approval"));
+ c.status="closed";assert.equal(buildHubActionItems(data,{id:"owner",role:"she_rep"} as UserProfile).length,0);
 });

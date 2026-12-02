@@ -176,10 +176,10 @@ create policy capa_upload on storage.objects for insert to authenticated with ch
  and (storage.foldername(name))[1] ~ '^[a-f0-9-]{36}$'
  and private.can_upload_capa(((storage.foldername(name))[1])::uuid));
 create policy capa_file_read on storage.objects for select to authenticated using(bucket_id='audit-capa-evidence'
- and exists(select 1 from public.audit_capa_evidence e where e.object_path=name and private.can_read_capa(e.capa_id)));
+ and exists(select 1 from public.audit_capa_evidence e where e.object_path=storage.objects.name and private.can_read_capa(e.capa_id)));
 create policy capa_orphan_read on storage.objects for select to authenticated using(bucket_id='audit-capa-evidence'
  and (storage.foldername(name))[2]=auth.uid()::text and (storage.foldername(name))[1] ~ '^[a-f0-9-]{36}$'
  and private.can_read_capa(((storage.foldername(name))[1])::uuid));
 create policy capa_orphan_delete on storage.objects for delete to authenticated using(bucket_id='audit-capa-evidence'
  and (storage.foldername(name))[2]=auth.uid()::text
- and not exists(select 1 from public.audit_capa_evidence e where e.object_path=name));
+ and not exists(select 1 from public.audit_capa_evidence e where e.object_path=storage.objects.name));
