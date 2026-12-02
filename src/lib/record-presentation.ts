@@ -5,6 +5,7 @@ export const recordTypes: Record<string, { label: string; register: string }> = 
   manualHazards: { label: "Hazard report", register: "/risk-management/hazards" },
   manualRiskAssessments: { label: "Risk assessment", register: "/risk-management/assessments" },
   riskRegisterEntries: { label: "Risk register entry", register: "/risk-management/risk-register" },
+  auditCapas: { label: "Audit CAPA", register: "/sheq-audit/capa" },
   sheqAudits: { label: "SHEQ audit", register: "/sheq-audit/program" },
   sheMeetings: { label: "SHE meeting", register: "/she-meetings/meetings" },
   shePrograms: { label: "SHE programme", register: "/she-meetings/programs" },
