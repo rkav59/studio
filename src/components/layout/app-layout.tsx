@@ -231,7 +231,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         {contents(() => {}, sidebarCollapsed)}
       </Drawer>
     </Box>
-    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", mr: { lg: hubOpen ? "400px" : 0 } }}>
+    <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", mr: { lg: hubOpen ? "440px" : 0 } }}>
       <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
@@ -264,12 +264,8 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     </Box>
     <Drawer anchor="right" variant={wideScreen ? "persistent" : "temporary"} ModalProps={{ keepMounted: true }} open={hubOpen} onClose={closeMimo}
       PaperProps={{ id: "mimo-sidebar", component: "aside", "aria-label": "Mimo", onKeyDown: (event: KeyboardEvent) => { if(event.key === "Escape"){event.stopPropagation();closeMimo();} } }}
-      sx={{ "& .MuiDrawer-paper": { width: 400, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => sidebarShadow(theme, "right"), borderLeft: 1, borderColor: "divider", overflowY: "auto" } }}>
-      <Box sx={{ display: "flex", justifyContent: "space-between", alignItems: "center", px: 2, pt: 1 }}>
-        <Typography fontWeight={500}>Mimo</Typography>
-        <IconButton aria-label="Collapse Mimo sidebar" onClick={closeMimo}><ChevronRightRounded /></IconButton>
-      </Box>
-      <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} />
+      sx={{ "& .MuiDrawer-paper": { width: 440, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => sidebarShadow(theme, "right"), borderLeft: 1, borderColor: "divider", overflow: "hidden", display: "flex", flexDirection: "column" } }}>
+      <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} onClose={closeMimo} />
     </Drawer>
   </Box>;
 }

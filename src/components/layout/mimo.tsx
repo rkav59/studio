@@ -1,52 +1,138 @@
-'use client';
-import * as React from 'react';
-import Link from 'next/link';
-import { useAuth } from '@/contexts/auth-context';
-import { SendHorizontal } from 'lucide-react';
-import { AiStatus } from '@/components/ai-recommendations/ai-status';
-import { AiDocumentUpload } from '@/components/ai-recommendations/ai-document-upload';
-import { useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
-import { requestAiDraft } from '@/ai/request-draft';
-import { Textarea } from '@/components/ui/textarea';
-import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
+"use client";
+import * as React from "react";
+import { ArrowUp,ArrowDown,Plus,Square,PanelLeft,SquarePen,Maximize2,Minimize2,ChevronRight,ChevronLeft,ChevronDown,Copy,Check,RefreshCw,Pencil,ThumbsUp,ThumbsDown,Volume2,X,FileText,MoreHorizontal,Pin,Archive,Trash2,Download,Link2,Search,Library,Loader2 } from "lucide-react";
+import { useAuth } from "@/contexts/auth-context";
+import { Dialog,DialogContent,DialogTitle,DialogDescription } from "@/components/ui/dialog";
+import { DropdownMenu,DropdownMenuTrigger,DropdownMenuContent,DropdownMenuItem,DropdownMenuCheckboxItem,DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { ChatMarkdown } from "@/components/mimo/markdown";
+import { chatApi,uploadChatFile,downloadChatFile,streamChat } from "@/lib/mimo/chat-client";
+import { chatPath,branchLeaf,type Chat,type ChatMessage,type ChatFile,type ChatSource } from "@/lib/mimo/chat-types";
+import { listDocuments,DOCUMENT_ACCEPT,type DocumentSummary } from "@/lib/documents/library";
 
-type Source={id:string;title:string;href:string;reference:string};
-type Message={role:'user'|'assistant';text:string;sources?:Source[];retrievalState?:string};
-export function Mimo({name}:{name?:string|null}) {
-  const {user,userProfile}=useAuth();
-  const scope=[user?.uid,userProfile?.organizationId,userProfile?.role].join(':');
-  const currentScope=React.useRef(scope);currentScope.current=scope;
-  React.useEffect(()=>{setMessages([]);setText('');setDocumentContext('');setError('');},[scope]);
-  const [messages,setMessages]=React.useState<Message[]>([]);
-  const [text,setText]=React.useState(''); const [documentContext,setDocumentContext]=React.useState('');
-  const [busy,setBusy]=React.useState(false); const [error,setError]=React.useState('');
-  const {uploading,onUploadBusyChange}=useAiUploads();
-  const locked=React.useRef(false); const bottom=React.useRef<HTMLDivElement>(null);
-  React.useEffect(()=>{bottom.current?.scrollIntoView({block:'nearest'});},[messages]);
-  async function send(event:React.FormEvent) {
-    event.preventDefault(); const request=text.trim(); if(!request||locked.current||uploading)return;
-    locked.current=true;setBusy(true);setError('');const requestScope=scope;
-    try {
-      const history=messages.slice(-6).map(m=>`${m.role}: ${m.text}`).join('\n\n').slice(-1000);
-      const result=await requestAiDraft('askMimo',{request,...(documentContext?{documentContext}:{}),...(history?{conversation:history}:{})}) as {draft:string;librarySources?:Source[];retrievalState?:string};
-      if(currentScope.current!==requestScope)return;
-      setMessages(previous=>[...previous,{role:'user',text:request},{role:'assistant',text:result.draft,sources:result.librarySources,retrievalState:result.retrievalState}]);setText('');setDocumentContext('');
-    } catch(cause){if(currentScope.current===requestScope)setError(cause instanceof Error?cause.message:'Could not receive the assistant response. Retry.');}
-    finally {locked.current=false;setBusy(false);}
+type Summary=Pick<Chat,"id"|"title"|"pinned"|"archived"|"updated_at">;
+function Icon({label,onClick,children,disabled=false,pressed}:{label:string;onClick?:()=>void;children:React.ReactNode;disabled?:boolean;pressed?:boolean}){
+ return <button type="button" title={label} aria-label={label} aria-pressed={pressed} onClick={onClick} disabled={disabled} className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-40 [&_svg]:h-[18px] [&_svg]:w-[18px]">{children}</button>;
+}
+export function Mimo({name,onClose,fullPage=false}:{name?:string|null;onClose?:()=>void;fullPage?:boolean}){
+ const {user,userProfile}=useAuth(),scope=[user?.uid,userProfile?.organizationId,userProfile?.role].join(":");
+ const scopeRef=React.useRef(scope);scopeRef.current=scope;
+ const [chat,setChat]=React.useState<Chat|null>(null),[files,setFiles]=React.useState<ChatFile[]>([]),[draft,setDraft]=React.useState(""),[selected,setSelected]=React.useState<string[]>([]);
+ const [busy,setBusy]=React.useState(false),[working,setWorking]=React.useState(false),[error,setError]=React.useState(""),[stage,setStage]=React.useState("Thinking…");
+ const [history,setHistory]=React.useState(false),[chats,setChats]=React.useState<Summary[]>([]),[query,setQuery]=React.useState(""),[archived,setArchived]=React.useState(false),[offset,setOffset]=React.useState(0),[historyBusy,setHistoryBusy]=React.useState(false);
+ const [expanded,setExpanded]=React.useState(false),[workspace,setWorkspace]=React.useState(true),[temporary,setTemporary]=React.useState(false),[notice,setNotice]=React.useState("");
+ const [library,setLibrary]=React.useState(false),[libraryQuery,setLibraryQuery]=React.useState(""),[libraryPage,setLibraryPage]=React.useState(0),[libraryRows,setLibraryRows]=React.useState<DocumentSummary[]>([]),[libraryCount,setLibraryCount]=React.useState(0),[libraryBusy,setLibraryBusy]=React.useState(false);
+ const [rename,setRename]=React.useState<Summary|null>(null),[title,setTitle]=React.useState(""),[deleting,setDeleting]=React.useState<Summary|null>(null),[preview,setPreview]=React.useState<ChatFile|null>(null);
+ const [editing,setEditing]=React.useState<string|null>(null),[editText,setEditText]=React.useState(""),[copied,setCopied]=React.useState(""),[speaking,setSpeaking]=React.useState(""),[scrolled,setScrolled]=React.useState(false);
+ const abort=React.useRef<AbortController|null>(null),lock=React.useRef(false),activeChat=React.useRef<Chat|null>(null),fileInput=React.useRef<HTMLInputElement>(null),textarea=React.useRef<HTMLTextAreaElement>(null),viewport=React.useRef<HTMLDivElement>(null),follow=React.useRef(true),loadSequence=React.useRef(0);
+ activeChat.current=chat;
+ const path=chat?chatPath(chat.messages,chat.active_leaf):[];
+ const running=busy||!!(chat?.generating&&Date.parse(chat.run_until||"")>Date.now());
+ const report=(cause:unknown)=>setError(cause instanceof Error?cause.message:"This action could not be completed. Please retry.");
+ const safe=async(work:()=>Promise<void>)=>{setError("");try{await work();}catch(cause){report(cause);}};
+ React.useEffect(()=>{abort.current?.abort();lock.current=false;setChat(null);setFiles([]);setDraft("");setSelected([]);setChats([]);setError("");setBusy(false);setWorking(false);loadSequence.current++;return()=>{abort.current?.abort();if(typeof speechSynthesis!=="undefined")speechSynthesis.cancel();};},[scope]);
+ React.useEffect(()=>{const node=textarea.current;if(node){node.style.height="auto";node.style.height=Math.min(node.scrollHeight,180)+"px";}},[draft,expanded]);
+ React.useEffect(()=>{if(follow.current&&viewport.current)viewport.current.scrollTop=viewport.current.scrollHeight;},[chat?.messages,stage,expanded]);
+ React.useEffect(()=>{if(!history||!user)return;let live=true;const currentScope=scope;setHistoryBusy(true);const timer=setTimeout(()=>{void chatApi("conversations?q="+encodeURIComponent(query)+"&archived="+(archived?"1":"0")+"&offset="+offset).then(r=>{if(live&&scopeRef.current===currentScope)setChats(r.chats);}).catch(c=>{if(live)report(c);}).finally(()=>{if(live)setHistoryBusy(false);});},250);return()=>{live=false;clearTimeout(timer);};},[history,query,archived,offset,scope,user,chat?.updated_at]);
+ React.useEffect(()=>{if(!library)return;let live=true;setLibraryBusy(true);const timer=setTimeout(()=>{void listDocuments(libraryQuery,libraryPage,true).then(r=>{if(live){setLibraryRows(r.rows);setLibraryCount(r.count);}}).catch(c=>{if(live)report(c);}).finally(()=>{if(live)setLibraryBusy(false);});},250);return()=>{live=false;clearTimeout(timer);};},[library,libraryQuery,libraryPage,scope]);
+ React.useEffect(()=>{if(!chat?.generating||busy)return;const id=chat.id,currentScope=scope;const timer=setInterval(()=>{void chatApi("conversations/"+id).then(r=>{if(scopeRef.current===currentScope&&activeChat.current?.id===id){setChat(r.chat);setFiles(r.files);}}).catch(()=>{});},3000);return()=>clearInterval(timer);},[chat?.id,chat?.generating,busy,scope]);
+ async function openChat(id:string){if(running||working)return;const seq=++loadSequence.current,currentScope=scope;setWorking(true);try{const r=await chatApi("conversations/"+id);if(seq!==loadSequence.current||currentScope!==scopeRef.current)return;setChat(r.chat);setFiles(r.files);setSelected([]);setDraft("");setEditing(null);setHistory(false);setError("");follow.current=true;}finally{if(currentScope===scopeRef.current)setWorking(false);}}
+ React.useEffect(()=>{if(!fullPage||!user)return;const id=new URLSearchParams(window.location.search).get("chat");if(id&&/^[a-f0-9-]{36}$/.test(id))void safe(()=>openChat(id));},[fullPage,scope,user]);
+ async function ensureChat(){if(activeChat.current)return activeChat.current;const currentScope=scope,r=await chatApi("conversations","POST",{temporary});if(currentScope!==scopeRef.current)throw Error("Your account changed. Please try again.");activeChat.current=r.chat;setChat(r.chat);return r.chat as Chat;}
+ async function newChat(){if(running||working)return;const old=activeChat.current;if(old?.temporary)await chatApi("conversations/"+old.id,"DELETE");setChat(null);activeChat.current=null;setFiles([]);setSelected([]);setDraft("");setEditing(null);setHistory(false);setError("");if(fullPage)window.history.replaceState(null,"","/mimo");textarea.current?.focus();}
+ async function mutate(target:Summary,body:unknown){await chatApi("conversations/"+target.id,"PATCH",body);if(activeChat.current?.id===target.id){const r=await chatApi("conversations/"+target.id);setChat(r.chat);setFiles(r.files);}setChats(previous=>previous.filter(c=>c.id!==target.id));setOffset(0);setHistory(false);}
+ async function send(text=draft,parentId=chat?.active_leaf??null,attached=selected,regenerateId?:string){
+  if(lock.current||working||running||(!text.trim()&&!attached.length&&!regenerateId))return;
+  lock.current=true;setBusy(true);setError("");setStage("Connecting…");follow.current=true;const currentScope=scope;let accepted=false;
+  const controller=new AbortController();abort.current=controller;
+  try{const target=await ensureChat();await streamChat({chatId:target.id,prompt:text,parentId,attachments:attached,...(regenerateId?{regenerateId}:{}),useWorkspace:workspace},controller.signal,event=>{
+   if(scopeRef.current!==currentScope)return;
+   if(event.type==="meta"){accepted=true;setDraft("");setSelected([]);setEditing(null);const u=event.user as ChatMessage,answerId=event.answerId as string;
+    setChat(previous=>previous?{...previous,title:String(event.title),active_leaf:answerId,generating:answerId,run_until:new Date(Date.now()+240000).toISOString(),messages:[...previous.messages.filter(m=>m.id!==u.id),u,{id:answerId,parentId:u.id,role:"assistant",text:"",sources:[],status:"processing",createdAt:new Date().toISOString()}]}:previous);
+   }else if(event.type==="stage")setStage(String(event.text));
+   else if(event.type==="delta")setChat(previous=>previous?{...previous,messages:previous.messages.map(m=>m.id===previous.generating?{...m,text:m.text+String(event.text)}:m)}:previous);
+   else if(event.type==="sources"){setChat(previous=>previous?{...previous,messages:previous.messages.map(m=>m.id===previous.generating?{...m,sources:event.sources as ChatSource[]}:m)}:previous);if(["partial","unavailable"].includes(String(event.retrievalState)))setNotice("Some workspace sources could not be searched. Review the supplied evidence.");}
+   else if(event.type==="error")setError(String(event.message));
+   else if(event.type==="done")setChat(previous=>previous?{...previous,generating:null,updated_at:new Date().toISOString(),messages:previous.messages.map(m=>m.id===previous.generating?{...m,status:event.status as ChatMessage["status"]}:m)}:previous);
+  });}catch(cause){if(!controller.signal.aborted&&scopeRef.current===currentScope)report(cause);}
+  finally{
+   if(scopeRef.current===currentScope){setBusy(false);lock.current=false;abort.current=null;const id=activeChat.current?.id;if(id)try{const r=await chatApi("conversations/"+id);if(scopeRef.current===currentScope&&activeChat.current?.id===id){setChat(r.chat);setFiles(r.files);}}catch{}if(!accepted&&controller.signal.aborted)setNotice("Response stopped.");}
   }
-  return <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 p-4">
-    <AiStatus compact />
-    <div role="log" aria-label="Mimo conversation" aria-live="polite" className="min-h-0 flex-1 space-y-4 overflow-y-auto">
-      {!messages.length&&<div className="space-y-3 py-4"><h2 className="text-lg font-semibold">How can I help{name?`, ${name.split(' ')[0]}`:''}?</h2><p className="text-sm text-muted-foreground">Ask a SHE question or upload supporting documents. Review guidance before use.</p><div className="flex flex-wrap gap-2">{['Draft a toolbox talk','Help identify hazards','Review incident causes'].map(s=><Button key={s} variant="outline" className="h-auto whitespace-normal" onClick={()=>setText(s)}>{s}</Button>)}</div></div>}
-      {messages.map((m,i)=><article key={i} className={`min-w-0 rounded-xl p-4 ${m.role==='user'?'ml-3 bg-blue-50 dark:bg-blue-950':'app-card bg-card'}`}><h3 className="mb-2 text-sm font-medium">{m.role==='user'?'You':'Mimo'}</h3><p className="whitespace-pre-wrap break-words text-sm leading-relaxed">{m.text}</p>{m.sources?.length ? <nav aria-label="Workspace sources supplied to Mimo" className="mt-3 space-y-2"><h4 className="text-sm font-medium">Sources</h4><ul className="space-y-2">{m.sources.map((source,index)=><li key={source.id+':'+index}><Link className="text-sm text-primary underline underline-offset-4" href={source.href}>{source.reference}: {source.title}</Link></li>)}</ul></nav>:m.retrievalState==='partial'?<p className="mt-3 text-xs text-muted-foreground">Some workspace sources could not be searched. The response uses the available evidence.</p>:m.retrievalState==='unavailable'?<p className="mt-3 text-xs text-muted-foreground">Workspace search was unavailable. This response uses the information supplied in this conversation.</p>:m.retrievalState==='empty'?<p className="mt-3 text-xs text-muted-foreground">No relevant indexed documents or records were found.</p>:null}</article>)}<div ref={bottom}/>
+ }
+ async function stop(){abort.current?.abort();if(chat)await chatApi("conversations/"+chat.id,"PATCH",{action:"stop"});setChat(previous=>previous?{...previous,generating:null,messages:previous.messages.map(m=>m.id===previous.generating?{...m,status:"stopped"}:m)}:previous);}
+ async function upload(picked:FileList|null){if(!picked?.length||working||running)return;const incoming=Array.from(picked);if(selected.length+incoming.length>5)throw Error("Attach up to five files per message.");const bytes=files.filter(f=>selected.includes(f.id)).reduce((n,f)=>n+(f.source_bytes||0),0)+incoming.reduce((n,f)=>n+f.size,0);if(bytes>20*1024*1024)throw Error("Keep attachments under 20 MB per message.");setWorking(true);const currentScope=scope;
+  try{const target=await ensureChat();for(const file of incoming){const result=await uploadChatFile(target.id,file,phase=>{if(scopeRef.current===currentScope)setStage(phase+" "+file.name);});if(currentScope!==scopeRef.current)return;setFiles(previous=>[...previous,result]);setSelected(previous=>[...previous,result.id]);}}finally{if(currentScope===scopeRef.current){setWorking(false);setStage("");}if(fileInput.current)fileInput.current.value="";}
+ }
+ async function addLibrary(doc:DocumentSummary){if(selected.length>=5)throw Error("Attach up to five files per message.");setWorking(true);try{const target=await ensureChat(),r=await chatApi("attachments","POST",{chatId:target.id,libraryId:doc.id});setFiles(previous=>[...previous,r.file]);setSelected(previous=>[...previous,r.file.id]);setLibrary(false);}finally{setWorking(false);}}
+ async function copy(text:string,id:string){await navigator.clipboard.writeText(text);setCopied(id);setTimeout(()=>setCopied(""),1800);}
+ function exportChat(){if(!chat)return;const text="# "+chat.title+"\n\n"+path.map(m=>"## "+(m.role==="user"?"You":"Mimo")+"\n\n"+m.text+(m.sources?.length?"\n\n"+m.sources.map(s=>"- "+s.reference+": "+s.title+" ("+window.location.origin+s.href+")").join("\n"):"")).join("\n\n");const url=URL.createObjectURL(new Blob([text],{type:"text/markdown;charset=utf-8"})),a=document.createElement("a");a.href=url;a.download="Mimo-chat.md";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+ function read(message:ChatMessage){if(typeof speechSynthesis==="undefined"){setNotice("Read aloud is unavailable in this browser.");return;}speechSynthesis.cancel();if(speaking===message.id){setSpeaking("");return;}const utterance=new SpeechSynthesisUtterance(message.text);utterance.onend=()=>setSpeaking("");utterance.onerror=()=>setSpeaking("");setSpeaking(message.id);speechSynthesis.speak(utterance);}
+ async function viewFile(file:ChatFile){const r=await chatApi("attachments/"+file.id);setPreview(r.file);}
+ const menu=(target:Summary)=><DropdownMenu><DropdownMenuTrigger asChild><button type="button" className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-muted focus-visible:ring-2" aria-label={"Options for "+target.title}><MoreHorizontal className="h-4 w-4"/></button></DropdownMenuTrigger><DropdownMenuContent className="z-[1700]" align="end"><DropdownMenuItem onSelect={()=>{setRename(target);setTitle(target.title);}}>Rename</DropdownMenuItem><DropdownMenuItem onSelect={()=>void safe(()=>mutate(target,{action:"pin",value:!target.pinned}))}>{target.pinned?"Unpin":"Pin chat"}</DropdownMenuItem><DropdownMenuItem onSelect={()=>void safe(()=>mutate(target,{action:"archive",value:!target.archived}))}>{target.archived?"Unarchive":"Archive"}</DropdownMenuItem><DropdownMenuSeparator/><DropdownMenuItem onSelect={()=>setDeleting(target)}><Trash2/>Delete</DropdownMenuItem></DropdownMenuContent></DropdownMenu>;
+ const ui=<div className="relative flex h-full min-h-0 min-w-0 flex-1 flex-col bg-background text-foreground">
+  <header className="flex shrink-0 items-center gap-1 px-2 py-2 sm:px-3">
+   <Icon label="Search and view chats" onClick={()=>setHistory(!history)}><PanelLeft/></Icon>
+   <DropdownMenu><DropdownMenuTrigger asChild><button className="flex min-h-11 items-center gap-1 rounded-xl px-2 text-lg font-medium hover:bg-muted focus-visible:ring-2">Mimo<ChevronDown className="h-4 w-4 text-muted-foreground"/></button></DropdownMenuTrigger><DropdownMenuContent className="z-[1700] w-64" align="start"><DropdownMenuCheckboxItem checked={workspace} onCheckedChange={setWorkspace}>Use workspace knowledge</DropdownMenuCheckboxItem><DropdownMenuCheckboxItem disabled={!!chat||running} checked={temporary} onCheckedChange={setTemporary}>Temporary chat</DropdownMenuCheckboxItem><DropdownMenuSeparator/><DropdownMenuItem disabled={!chat} onSelect={exportChat}><Download/>Export conversation</DropdownMenuItem><DropdownMenuItem disabled={!chat||chat.temporary} onSelect={()=>void safe(()=>copy(window.location.origin+"/mimo?chat="+chat!.id,"link")).then(()=>setNotice("Private chat link copied. Only you can open it."))}><Link2/>Copy private chat link</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+   <div className="flex-1"/><Icon label="New chat" disabled={running||working} onClick={()=>void safe(newChat)}><SquarePen/></Icon>
+   {!fullPage&&<Icon label={expanded?"Exit expanded view":"Expand chat"} onClick={()=>setExpanded(!expanded)}>{expanded?<Minimize2/>:<Maximize2/>}</Icon>}
+   {onClose&&!expanded&&<Icon label="Collapse Mimo" onClick={onClose}><ChevronRight/></Icon>}
+  </header>
+  {(chat?.temporary||(!chat&&temporary))&&<p className="px-4 pb-2 text-center text-xs text-muted-foreground">Temporary chat · excluded from history; daily cleanup removes chats inactive for 24 hours.</p>}
+  <div className="relative flex min-h-0 flex-1">
+   {history&&<section aria-label="Chat history" className={"absolute inset-0 z-20 flex min-w-0 flex-col bg-muted/95 p-3 backdrop-blur-sm "+((expanded||fullPage)?"md:relative md:w-64 md:shrink-0":"")}>
+    <div className="flex items-center justify-between"><h2 className="text-sm font-medium">Your chats</h2><Icon label="Close history" onClick={()=>setHistory(false)}><X/></Icon></div>
+    <Input type="search" value={query} placeholder="Search your chats" aria-label="Search your chats" maxLength={160} onChange={e=>{setQuery(e.target.value);setOffset(0);}}/>
+    <label className="my-3 flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={archived} onChange={e=>{setArchived(e.target.checked);setOffset(0);}}/>Show archived chats</label>
+    <div className="min-h-0 flex-1 overflow-y-auto">{historyBusy?<p role="status" className="p-3 text-sm">Loading chats…</p>:chats.length?chats.map(item=><div key={item.id} className={"flex min-w-0 items-center rounded-xl "+(chat?.id===item.id?"bg-background":"hover:bg-background/70")}><button type="button" disabled={running||working} onClick={()=>void safe(()=>openChat(item.id))} className="flex min-h-11 min-w-0 flex-1 items-center gap-2 rounded-lg px-3 text-left text-sm focus-visible:ring-2">{item.pinned&&<Pin className="h-3 w-3 shrink-0"/>}<span className="truncate">{item.title}</span></button>{menu(item)}</div>):<p className="p-3 text-sm text-muted-foreground">{query?"No matching chats.":"No saved chats yet."}</p>}</div>
+    <div className="flex items-center justify-between pt-2"><Button variant="ghost" size="sm" disabled={!offset||historyBusy} onClick={()=>setOffset(Math.max(0,offset-50))}>Previous</Button><Button variant="ghost" size="sm" disabled={chats.length<50||historyBusy} onClick={()=>setOffset(offset+50)}>Next</Button></div>
+   </section>}
+   <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
+    <div ref={viewport} role="log" aria-label="Mimo conversation" aria-live="off" onScroll={()=>{const el=viewport.current;if(el){follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<100;setScrolled(!follow.current);}}} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 sm:px-6">
+     <div className="mx-auto w-full max-w-3xl pb-6">
+      {!path.length?<div className="flex min-h-[35dvh] flex-col items-center justify-center gap-6 px-1 py-10 text-center"><h2 className="text-2xl font-medium tracking-tight">What can I help with{name?", "+name.split(" ")[0]:""}?</h2><div className="flex flex-wrap justify-center gap-2">{["Draft a toolbox talk","Identify workplace hazards","Analyse incident details"].map(prompt=><button type="button" key={prompt} onClick={()=>{setDraft(prompt);textarea.current?.focus();}} className="min-h-11 rounded-full bg-muted/70 px-4 py-2 text-sm hover:bg-muted focus-visible:ring-2">{prompt}</button>)}</div></div>:path.map(message=>{
+       const siblings=chat!.messages.filter(m=>m.role===message.role&&m.parentId===message.parentId),version=siblings.findIndex(m=>m.id===message.id);
+       return <article key={message.id} aria-label={message.role==="user"?"Your message":"Mimo response"} className={"my-6 min-w-0 "+(message.role==="user"?"ml-auto max-w-[90%]":"w-full")}>
+        {message.role==="user"?editing===message.id?<div className="rounded-2xl bg-muted p-3"><textarea aria-label="Edit message" value={editText} maxLength={12000} onChange={e=>setEditText(e.target.value)} className="min-h-28 w-full resize-y rounded-lg bg-background p-3 text-base"/><div className="mt-2 flex justify-end gap-2"><Button variant="ghost" onClick={()=>setEditing(null)}>Cancel</Button><Button disabled={!editText.trim()||running} onClick={()=>void send(editText,message.parentId,message.attachments??[])}>Send</Button></div></div>:<div className="rounded-3xl bg-muted px-5 py-3"><p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{message.text}</p></div>:<><ChatMarkdown text={message.text}/>{message.status==="processing"&&!message.text&&<p role="status" className="flex items-center gap-2 py-3 text-sm text-muted-foreground"><span className="h-2 w-2 rounded-full bg-foreground motion-safe:animate-pulse"/>{stage||"Thinking…"}</p>}{message.status==="failed"&&<p className="text-sm text-destructive">Response interrupted. Retry below.</p>}{message.status==="stopped"&&<p className="text-xs text-muted-foreground">Stopped</p>}</>}
+        {!!message.attachments?.length&&<div className="my-2 flex flex-wrap gap-2">{message.attachments.map(id=>{const file=files.find(f=>f.id===id);return file?<button type="button" key={id} onClick={()=>void safe(()=>viewFile(file))} className="flex min-h-11 max-w-full items-center gap-2 rounded-xl bg-muted px-3 py-2 text-left text-sm focus-visible:ring-2"><FileText className="h-4 w-4 shrink-0"/><span className="truncate">{file.filename}</span></button>:null;})}</div>}
+        {!!message.sources?.length&&<details className="mt-3 rounded-xl bg-muted/40 px-3 text-sm"><summary className="min-h-11 cursor-pointer py-3">{message.sources.length} workspace sources</summary><ul className="space-y-2 pb-3">{message.sources.map(source=><li key={source.reference}><a href={source.href} target="_blank" rel="noopener noreferrer" className="text-primary underline [overflow-wrap:anywhere]">{source.reference}: {source.title}</a></li>)}</ul></details>}
+        <div className={"mt-1 flex flex-wrap items-center "+(message.role==="user"?"justify-end":"")}>
+         <Icon label={copied===message.id?"Copied":"Copy message"} onClick={()=>void safe(()=>copy(message.text,message.id))}>{copied===message.id?<Check/>:<Copy/>}</Icon>
+         {message.role==="user"?<Icon label="Edit message" disabled={running||working} onClick={()=>{setEditing(message.id);setEditText(message.text);}}><Pencil/></Icon>:<>
+          <Icon label="Good response" pressed={message.feedback==="positive"} onClick={()=>void safe(()=>mutate(chat!,{action:"feedback",messageId:message.id,value:message.feedback==="positive"?null:"positive"}))}><ThumbsUp/></Icon>
+          <Icon label="Poor response" pressed={message.feedback==="negative"} onClick={()=>void safe(()=>mutate(chat!,{action:"feedback",messageId:message.id,value:message.feedback==="negative"?null:"negative"}))}><ThumbsDown/></Icon>
+          <Icon label="Regenerate response" disabled={running||working} onClick={()=>void send("",null,[],message.parentId??undefined)}><RefreshCw/></Icon>
+          <Icon label={speaking===message.id?"Stop reading":"Read aloud"} onClick={()=>read(message)}><Volume2/></Icon>
+         </>}
+         {siblings.length>1&&<div className="flex items-center"><Icon label="Previous version" disabled={!version||running} onClick={()=>void safe(()=>mutate(chat!,{action:"select",messageId:branchLeaf(chat!.messages,siblings[version-1].id)}))}><ChevronLeft/></Icon><span className="text-xs text-muted-foreground">{version+1}/{siblings.length}</span><Icon label="Next version" disabled={version===siblings.length-1||running} onClick={()=>void safe(()=>mutate(chat!,{action:"select",messageId:branchLeaf(chat!.messages,siblings[version+1].id)}))}><ChevronRight/></Icon></div>}
+        </div>
+       </article>;
+      })}
+     </div>
     </div>
-    <form onSubmit={send} className="max-h-[60dvh] shrink-0 space-y-3 overflow-y-auto p-1">
-      <Label htmlFor="mimo-message">Message Mimo</Label><Textarea id="mimo-message" value={text} maxLength={4000} disabled={busy} onChange={e=>setText(e.target.value)} className="min-h-24 text-base" placeholder="Ask a SHE question."/>
-      <AiDocumentUpload label="supporting context for Mimo" context={text||'Extract the key operational facts needed to answer a SHE question.'} maxCharacters={3000} disabled={busy||uploading} onBusyChange={onUploadBusyChange} onImport={setDocumentContext}/>
-      {documentContext&&<div className="space-y-2"><Label htmlFor="mimo-document-context">Document context</Label><Textarea id="mimo-document-context" value={documentContext} maxLength={3000} disabled={busy} onChange={e=>setDocumentContext(e.target.value)} className="text-base"/><Button type="button" size="sm" variant="outline" disabled={busy} onClick={()=>setDocumentContext('')}>Remove document context</Button></div>}
-      <div className="flex flex-wrap items-center justify-between gap-2">{messages.length>0?<Button type="button" variant="outline" disabled={busy||uploading} onClick={()=>{setMessages([]);setError('');setDocumentContext('');}}>New conversation</Button>:<span/>}<Button type="submit" size="icon" aria-label={busy?'Sending message':'Send message'} title="Send" disabled={!text.trim()||uploading} loading={busy}><SendHorizontal className="h-5 w-5" aria-hidden="true"/></Button></div>
-      {error&&<p role="alert" className="text-sm text-destructive">{error}</p>}
-    </form>
-  </div>;
+    {scrolled&&<div className="pointer-events-none absolute bottom-4 left-0 right-0 flex justify-center"><button type="button" aria-label="Jump to latest message" onClick={()=>{follow.current=true;viewport.current?.scrollTo({top:viewport.current.scrollHeight});setScrolled(false);}} className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-background shadow-card focus-visible:ring-2"><ArrowDown className="h-4 w-4"/></button></div>}
+   </div>
+  </div>
+  <div className="shrink-0 px-3 pb-2 pt-2 sm:px-5"><div className="mx-auto max-w-3xl">
+   {notice&&<div role="status" className="mb-2 flex items-center gap-2 rounded-xl bg-muted px-3 text-xs"><p className="flex-1 py-2">{notice}</p><Icon label="Dismiss notice" onClick={()=>setNotice("")}><X/></Icon></div>}
+   {error&&<div role="alert" className="mb-2 flex items-start gap-1 rounded-xl bg-destructive/10 px-3 text-sm text-destructive"><p className="min-w-0 flex-1 py-3 [overflow-wrap:anywhere]">{error}</p><Icon label="Dismiss error" onClick={()=>setError("")}><X/></Icon></div>}
+   <form onSubmit={e=>{e.preventDefault();void send();}} className="rounded-[26px] bg-muted/70 px-3 pb-2 pt-3 shadow-control focus-within:ring-2 focus-within:ring-ring/40">
+    {!!selected.length&&<div className="mb-2 flex max-h-28 flex-wrap gap-2 overflow-y-auto">{selected.map(id=>{const file=files.find(f=>f.id===id);return file?<div key={id} className="flex max-w-full items-center rounded-xl bg-background pl-3"><button type="button" onClick={()=>void safe(()=>viewFile(file))} className="min-h-11 min-w-0 max-w-52 truncate text-sm">{file.filename}</button><Icon label={"Remove "+file.filename} disabled={running||working} onClick={()=>setSelected(previous=>previous.filter(value=>value!==id))}><X/></Icon></div>:null;})}</div>}
+    <textarea ref={textarea} aria-label="Message Mimo" value={draft} maxLength={12000} rows={1} disabled={working} placeholder="Ask anything" onChange={e=>setDraft(e.target.value)} onKeyDown={e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();if(!running)void send();}}} className="block max-h-[180px] min-h-12 w-full resize-none bg-transparent px-2 py-2 text-base leading-6 outline-none placeholder:text-muted-foreground disabled:opacity-50"/>
+    <div className="flex items-center gap-1">
+     <DropdownMenu><DropdownMenuTrigger asChild><button type="button" disabled={running||working} aria-label="Add attachments" title="Add attachments" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full hover:bg-background focus-visible:ring-2 disabled:opacity-40"><Plus className="h-5 w-5"/></button></DropdownMenuTrigger><DropdownMenuContent className="z-[1700]" align="start" side="top"><DropdownMenuItem onSelect={()=>fileInput.current?.click()}><FileText/>Upload files</DropdownMenuItem><DropdownMenuItem onSelect={()=>setLibrary(true)}><Library/>Add from Library</DropdownMenuItem></DropdownMenuContent></DropdownMenu>
+     <input ref={fileInput} type="file" accept={DOCUMENT_ACCEPT} multiple className="hidden" tabIndex={-1} onChange={e=>void safe(()=>upload(e.target.files))}/>
+     <span className="min-w-0 flex-1 truncate px-1 text-xs text-muted-foreground" role="status">{working?stage:workspace?"Workspace knowledge on":""}</span>
+     {running?<button type="button" onClick={()=>void safe(stop)} aria-label="Stop response" className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background focus-visible:ring-2"><Square className="h-4 w-4 fill-current"/></button>:<button type="submit" aria-label="Send message" disabled={working||(!draft.trim()&&!selected.length)} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-foreground text-background focus-visible:ring-2 disabled:opacity-30"><ArrowUp className="h-5 w-5"/></button>}
+    </div>
+   </form><p className="pt-2 text-center text-[11px] leading-4 text-muted-foreground">Mimo can make mistakes. Check important information.</p>
+  </div></div>
+ </div>;
+ return <>
+  {expanded&&!fullPage?<Dialog open onOpenChange={setExpanded}><DialogContent className="inset-0 left-0 top-0 z-[1501] flex h-[100dvh] max-h-none w-screen max-w-none translate-x-0 translate-y-0 rounded-none p-0 sm:p-0 [&>button]:hidden" aria-describedby={undefined}><DialogTitle className="sr-only">Mimo expanded chat</DialogTitle>{ui}</DialogContent></Dialog>:ui}
+  <Dialog open={library} onOpenChange={setLibrary}><DialogContent className="z-[1601]"><DialogTitle>Add from Library</DialogTitle><DialogDescription>Choose a document your workspace permits you to read. Chat uploads stay private.</DialogDescription><Input type="search" aria-label="Search Library" placeholder="Search Library documents" value={libraryQuery} maxLength={160} onChange={e=>{setLibraryQuery(e.target.value);setLibraryPage(0);}}/><div className="max-h-[45dvh] space-y-1 overflow-y-auto">{libraryBusy?<p role="status">Loading…</p>:libraryRows.length?libraryRows.map(doc=><button type="button" key={doc.id} disabled={working} onClick={()=>void safe(()=>addLibrary(doc))} className="block min-h-11 w-full rounded-xl px-3 py-3 text-left text-sm hover:bg-muted focus-visible:ring-2 [overflow-wrap:anywhere]">{doc.filename}<span className="block text-xs text-muted-foreground">{doc.category}</span></button>):<p className="text-sm text-muted-foreground">No matching readable documents.</p>}</div><div className="flex justify-between"><Button variant="ghost" disabled={!libraryPage||libraryBusy} onClick={()=>setLibraryPage(libraryPage-1)}>Previous</Button><Button variant="ghost" disabled={(libraryPage+1)*20>=libraryCount||libraryBusy} onClick={()=>setLibraryPage(libraryPage+1)}>Next</Button></div></DialogContent></Dialog>
+  <Dialog open={!!rename} onOpenChange={open=>{if(!open)setRename(null);}}><DialogContent className="z-[1601]"><DialogTitle>Rename chat</DialogTitle><DialogDescription>Choose a title for your private conversation.</DialogDescription><Input aria-label="Chat title" maxLength={160} value={title} onChange={e=>setTitle(e.target.value)}/><Button disabled={!title.trim()} onClick={()=>void safe(async()=>{await mutate(rename!,{action:"rename",title});setRename(null);})}>Save</Button></DialogContent></Dialog>
+  <Dialog open={!!deleting} onOpenChange={open=>{if(!open)setDeleting(null);}}><DialogContent className="z-[1601]"><DialogTitle>Delete chat?</DialogTitle><DialogDescription>This permanently removes this conversation and its private uploads. Shared Library documents remain available.</DialogDescription><p className="text-sm [overflow-wrap:anywhere]">{deleting?.title}</p><div className="flex flex-wrap justify-end gap-2"><Button variant="ghost" onClick={()=>setDeleting(null)}>Cancel</Button><Button variant="destructive" onClick={()=>void safe(async()=>{await chatApi("conversations/"+deleting!.id,"DELETE");setChats(previous=>previous.filter(c=>c.id!==deleting!.id));if(chat?.id===deleting!.id){setChat(null);activeChat.current=null;setFiles([]);setSelected([]);}setDeleting(null);})}>Delete</Button></div></DialogContent></Dialog>
+  <Dialog open={!!preview} onOpenChange={open=>{if(!open)setPreview(null);}}><DialogContent className="z-[1601] max-w-3xl"><DialogTitle className="[overflow-wrap:anywhere]">{preview?.filename}</DialogTitle><DialogDescription>{preview?.warning||"Attachment available to this private conversation."}</DialogDescription>{preview?.markdown?<div className="max-h-[55dvh] overflow-y-auto"><ChatMarkdown text={preview.markdown}/></div>:<p className="text-sm text-muted-foreground">Open the original to view this file.</p>}<Button onClick={()=>void safe(()=>downloadChatFile(preview!))}><Download className="mr-2 h-4 w-4"/>Open original</Button></DialogContent></Dialog>
+ </>;
 }
