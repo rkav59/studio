@@ -68,7 +68,7 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
       <Typography variant="caption" color="text.secondary" component="p" sx={{ mb: 1.5 }}>
         {presence.available ? `${(presence.data ?? []).filter(m => m.online).length} online | ${(presence.data ?? []).filter(m => !m.online).length} offline` : "Presence unavailable"}
       </Typography>
-      <TextField type="search" fullWidth value={filter} onChange={e => setFilter(e.target.value)} inputProps={{ "aria-label": "Filter organisation users" }} sx={{ mb: 1.5, "& input": { fontSize: 16 } }} />
+      <TextField placeholder="Search organisation users by name" type="search" fullWidth value={filter} onChange={e => setFilter(e.target.value)} inputProps={{ "aria-label": "Filter organisation users" }} sx={{ mb: 1.5, "& input": { fontSize: 16 } }} />
       {presence.isPending ? <Skeleton height={100} /> : presence.isError ? <Alert severity="info">The member directory is unavailable. Please try again later.</Alert> : <Box role="region" aria-label="Organisation user list" tabIndex={0} sx={{ maxHeight: 320, overflowY: "auto" }}>
         <Stack spacing={1.5}>{members.map(m => <Stack direction="row" spacing={1.25} key={m.id} alignItems="center">
           <Avatar sx={{ width: 34, height: 34, bgcolor: "action.selected", color: "primary.main", fontSize: 13 }}>{m.display_name.charAt(0).toUpperCase()}</Avatar>

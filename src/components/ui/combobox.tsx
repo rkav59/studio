@@ -55,7 +55,7 @@ export function Combobox({
       </PopoverTrigger>
       <PopoverContent className="w-[--radix-popover-trigger-width] rounded-xl border-0 p-1">
         <Command label={searchLabel}>
-          <CommandInput placeholder={searchPlaceholder} aria-label={searchLabel} />
+          <CommandInput placeholder={searchPlaceholder.trim() || searchLabel} aria-label={searchLabel} />
           <CommandEmpty>No option found.</CommandEmpty>
           <CommandList>
             <CommandGroup>

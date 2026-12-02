@@ -388,7 +388,7 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
       <Box id="dashboard-panel" role={performance ? "region" : "tabpanel"} aria-label={performance ? "SHEQ performance" : undefined} aria-labelledby={performance ? undefined : "dashboard-" + activeTab + "-tab"}>
       {performance ? <>
         <Stack direction={{ xs: "column", sm: "row" }} gap={2} sx={{ mb: 2 }}>
-          <TextField type="search" size="small" label="Search performance indicators" value={performanceSearch} onChange={event => update({ metricSearch: event.target.value, metricPage: 1 })} inputProps={{ maxLength: 200 }} />
+          <TextField placeholder="Search performance indicators" type="search" size="small" label="Search performance indicators" value={performanceSearch} onChange={event => update({ metricSearch: event.target.value, metricPage: 1 })} inputProps={{ maxLength: 200 }} />
           <Select size="small" value={["all", "On target", "Above target", "Below target", "No target", "Not available"].includes(performanceStatus) ? performanceStatus : "all"} inputProps={{ "aria-label": "Performance status" }} onChange={event => update({ metricStatus: event.target.value, metricPage: 1 })}>
             <MenuItem value="all">All statuses</MenuItem>{["On target", "Above target", "Below target", "No target", "Not available"].map(status => <MenuItem key={status} value={status}>{status}</MenuItem>)}
           </Select>

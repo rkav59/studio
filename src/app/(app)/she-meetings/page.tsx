@@ -642,7 +642,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           <div className="flex flex-wrap gap-2 w-full min-w-0">
              <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input aria-label="Search SHE meetings"
+                <Input placeholder="Search SHE meetings" aria-label="Search SHE meetings"
                     type="search"
 
                     className="pl-8 w-full"

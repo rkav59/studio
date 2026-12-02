@@ -203,7 +203,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         <div className="grid gap-3 md:grid-cols-3">
           <div className="space-y-2">
             <Label htmlFor="monitoring-search">Search site, point or parameter</Label>
-            <Input className="h-11 text-base" id="monitoring-search" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+            <Input placeholder="Search monitoring records" className="h-11 text-base" id="monitoring-search" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="monitoring-category-filter">Category</Label>

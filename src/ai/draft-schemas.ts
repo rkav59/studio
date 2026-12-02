@@ -46,7 +46,7 @@ export const RiskAssessmentSuggestionOutputSchema = z.object({
 export const SafetyRecommendationOutputSchema = z.object({
   recommendations: z
     .string()
-    .describe('Draft findings and practical recommendations based on the supplied incident details and evidence. Present Findings, Recommendations and Missing information as separate Markdown sections; distinguish source facts from tentative analysis.'),
+    .describe('Draft findings and practical recommendations based on the supplied incident details and evidence. Present a full incident analysis report with Markdown sections Reported facts, Sequence of events, Findings and potential causes, Recommendations, and Missing information and follow-up; distinguish source facts from tentative analysis.'),
 });
 export const SheReportOutputSchema = z.object({
   reportContent: z

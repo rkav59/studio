@@ -605,7 +605,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                     <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                         <div className="relative w-full sm:w-auto">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input aria-label="Search completed audits"
+                            <Input placeholder="Search completed audits" aria-label="Search completed audits"
                                 type="search"
                                
                                 className="pl-8 w-full sm:w-[250px]"
@@ -673,7 +673,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                     <CardContent>
                         <div className="relative mb-4">
                             <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input aria-label="Search archived audits"
+                            <Input placeholder="Search archived audits" aria-label="Search archived audits"
                                 type="search"
                                
                                 className="pl-8"

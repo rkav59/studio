@@ -39,7 +39,7 @@ export default function AiRecommendationsPage() {
 
       <Card className="shadow-card">
         <CardHeader>
-          <CardTitle>Ask Mimo about an incident</CardTitle>
+          <CardTitle>Ask Mimo for an incident report</CardTitle>
 
         </CardHeader>
         <CardContent>

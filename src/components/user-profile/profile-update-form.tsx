@@ -79,7 +79,7 @@ export function ProfileUpdateForm({ initialDisplayName, initialCountry, onUpdate
                 value={field.value}
                 onChange={(value) => form.setValue("country", value)}
                 placeholder="Select country..."
-                searchPlaceholder=""
+                searchPlaceholder="Search countries by name"
                 searchLabel="Search countries"
                
               />

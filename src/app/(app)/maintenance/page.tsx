@@ -168,7 +168,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
           <h2 id="assets-heading" className="text-lg font-semibold">Asset register</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="asset-search">Search assets</Label>
-              <Input id="asset-search" className="h-11 text-base" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+              <Input placeholder="Search assets by name or reference" id="asset-search" className="h-11 text-base" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
             </div>
             <div className="space-y-2"><Label htmlFor="asset-status-filter">Asset status</Label>
               <select id="asset-status-filter" className={selectClass} value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>

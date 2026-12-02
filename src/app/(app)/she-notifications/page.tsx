@@ -144,7 +144,7 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-2">
             <Label htmlFor="notice-search">Search by title</Label>
-            <Input id="notice-search" className="h-11 text-base" value={search} maxLength={160} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+            <Input placeholder="Search notices by title or message" id="notice-search" className="h-11 text-base" value={search} maxLength={160} onChange={event => { setSearch(event.target.value); setPage(0); }} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="notice-category-filter">Filter by category</Label>
