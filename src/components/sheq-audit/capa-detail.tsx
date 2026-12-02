@@ -42,7 +42,7 @@ export function CapaDetail({id}:{id:string}) {
  if(!enabled||record.isLoading)return <PageLoadingSkeleton/>;
  if(!c)return <div className="space-y-4"><BackButton href={capaPath} label="Back to CAPA register"/><p role="alert">{record.error?messageFor(record.error):"This CAPA is unavailable or you do not have access."}</p><Button variant="outline" onClick={()=>record.refetch()}>Retry</Button></div>;
  const manager=["admin","she_officer"].includes(userProfile!.role);
- const sole=members.length===1&&userProfile!.role==="admin"&&!people.isLoading&&!people.error;
+ const sole=members.filter(m=>m.role!=="visitor").length===1&&userProfile!.role==="admin"&&!people.isLoading&&!people.error;
  const editor=(manager||user!.uid===c.lead_id)&&(user!.uid!==c.reviewer_id||sole);
  const active=["open","in_progress"].includes(c.status);
  const reviewers=members.filter(m=>["admin","she_officer","authorizer"].includes(m.role));
@@ -71,7 +71,7 @@ export function CapaDetail({id}:{id:string}) {
  return <div className="min-w-0 space-y-6">
   <div className="print-hide space-y-6">
   <BackButton href={capaPath} label="Back to CAPA register"/>
-  <header className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.severity}</p><h1 className="break-words">{c.title}</h1><p className="mt-2 font-medium">{capaStatuses[c.status]}{isCapaOverdue(c)?" · Overdue":""}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={downloadReport} disabled={!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Download report</Button><Button variant="outline" onClick={()=>window.print()} disabled={!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Print / save PDF</Button></div></header>
+  <header className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.severity}</p><h1 className="break-words">{c.title}</h1><p className="mt-2 font-medium">{capaStatuses[c.status]}{isCapaOverdue(c)?" · Overdue":""}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={downloadReport} disabled={!!people.error||people.isLoading||!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Download report</Button><Button variant="outline" onClick={()=>window.print()} disabled={!!people.error||people.isLoading||!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Print / save PDF</Button></div></header>
   <div aria-live="polite">{notice&&<p role="status">{notice}</p>}{error&&<div role="alert" className="space-y-2"><p className="text-destructive">{error}</p><p className="text-sm">Your unsaved inputs are retained. If the record changed elsewhere, copy your draft before reloading the saved version.</p><Button variant="outline" onClick={()=>window.location.reload()}>Reload saved version</Button></div>}</div>
   {record.error&&<p role="alert" className="text-destructive">The saved CAPA could not be refreshed: {messageFor(record.error)}. Your current draft is retained.</p>}
   {(people.error||history.error||evidence.error)&&<div role="alert" className="space-y-2"><p className="text-destructive">Some CAPA details could not load: {messageFor(people.error||history.error||evidence.error)}</p><Button variant="outline" onClick={()=>{void people.refetch();void evidence.refetch();void history.refetch();}}>Retry details</Button></div>}
