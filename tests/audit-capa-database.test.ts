@@ -148,3 +148,17 @@ test("sole-member administrators must justify self-review explicitly",async()=>{
  await cmd(f.id,outsider,"close",{note:"Inspections demonstrate lasting effectiveness of guarding.",self_review_reason:"This workspace has one active practitioner; repeat checks were recorded against objective criteria."});
  assert.equal(await scalar("select status as value from public.audit_capas where id=$1",[f.id]),"closed");
 });
+
+test("retention cleanup removes CAPA actions, history and evidence without leaving orphan uploads",async()=>{
+ const owner=randomUUID();
+ await db.query("insert into auth.users(id,email,email_confirmed_at) values($1,'retention@test.invalid',now())",[owner]);
+ const f=await fixture(owner);
+ await cmd(f.id,owner,"add_action",{kind:"corrective",description:"Replace guard",assignee_id:owner,due_date:"2020-01-01"});
+ const path=await evidence(f.id,owner);
+ await assert.rejects(db.query("delete from public.audit_capas where id=$1",[f.id]),/retained/);
+ await db.query("insert into public.organization_subscriptions(organization_id,status,retain_until) select organization_id::text,'expired',now()-interval '1 day' from public.profiles where id=$1",[owner]);
+ await db.exec("select public.purge_expired_subscription_data()");
+ assert.equal(await scalar("select count(*)::int as value from public.audit_capas where id=$1",[f.id]),0);
+ for(const table of ["audit_capa_actions","audit_capa_evidence","audit_capa_history"])assert.equal(await scalar("select count(*)::int as value from public."+table+" where capa_id=$1",[f.id]),0);
+ assert.equal(await scalar("select count(*)::int as value from storage.objects where name=$1",[path]),0);
+});

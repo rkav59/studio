@@ -584,7 +584,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             </CardContent>
           </Card>
       )}
-          {!recordView && <AuditActionItems key={[user?.uid,userProfile?.organizationId].join(":")} audits={audits} />}
+          {!recordView && <AuditActionItems key={[user?.uid,userProfile?.organizationId].join(":")} audits={audits} canCreateCapa={Boolean(canExecute)} />}
           {recordView === "program" && <div id="audit-program">
             <AuditScheduler
               scheduledAudits={audits.filter(a => a.status === 'Planned' || a.status === 'In Progress')}
