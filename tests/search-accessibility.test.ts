@@ -34,12 +34,13 @@ function evaluate(jsx: string, scope: Record<string, unknown>) {
   const code = ts.transpileModule(jsx, { compilerOptions: { target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.React, module: ts.ModuleKind.CommonJS } }).outputText;
   return new Function(...Object.keys(scope), `return ${code}`)(...Object.values(scope));
 }
-function checkName(element: React.ReactElement, expected: string, value: string, role?: string) {
+function checkName(element: React.ReactElement, expected: string, value: string, role?: string, placeholder?: string) {
   const dom = new JSDOM(renderToStaticMarkup(element));
   const input = dom.window.document.querySelector("input")!;
   assert.ok(input, "renders a native input");
   assert.equal(computeAccessibleName(input), expected);
   assert.equal(input.value, value);
+  if (placeholder !== undefined) assert.equal(input.getAttribute("placeholder"), placeholder);
   if (role) assert.equal(input.getAttribute("role"), role);
   dom.window.close();
 }
@@ -63,11 +64,11 @@ for (const [path, names] of Object.entries(cases)) {
       if (names[index] === "Search training courses") {
         assert.equal(literal(input, "placeholder"), "Search courses by name or category", "Course Catalog includes the requested search hint.");
       } else {
-        assert.ok(!literal(input, "placeholder"), "Other searches retain their clean placeholder design.");
+        assert.equal(literal(input, "placeholder"), names[index], "Each search includes its descriptive hint.");
       }
       const attrs = input.attributes.properties.filter(p => !ts.isJsxAttribute(p) || !["value", "onChange"].includes(p.name.getText()));
       const jsx = `<Input ${attrs.map(p => p.getText()).join(" ")} value={value} onChange={() => {}} />`;
-      for (const value of ["", "inspection"]) checkName(evaluate(jsx, { React, Input, value }), names[index], value);
+      for (const value of ["", "inspection"]) checkName(evaluate(jsx, { React, Input, value }), names[index], value, undefined, literal(input, "placeholder"));
     });
   });
 }
@@ -88,17 +89,17 @@ test("desktop and mobile page searches preserve MUI input props and accessible n
     }
   }
 });
-test("country search controls keep a descriptive name without a visible placeholder", () => {
+test("country search hints preserve their accessible name when empty and populated", () => {
   // cmdk uses aria-labelledby; keep its generated hidden label named too.
   assert.match(readFileSync("src/components/ui/combobox.tsx", "utf8"), /<Command label=\{searchLabel\}>/);
   for (const path of ["src/app/(auth)/sign-up/page.tsx", "src/components/user-profile/profile-update-form.tsx"]) {
     const country = elements(path, "Combobox")[0];
     assert.equal(literal(country, "searchLabel"), "Search countries");
-    assert.equal(literal(country, "searchPlaceholder"), "");
+    assert.equal(literal(country, "searchPlaceholder"), "Search countries by name");
     const search = elements("src/components/ui/combobox.tsx", "CommandInput")[0];
     for (const value of ["", "Zimbabwe"]) {
-      const element = evaluate(search.getText(), { React, CommandInput, searchLabel: literal(country, "searchLabel"), searchPlaceholder: "" });
-      checkName(React.createElement(Command, { label: literal(country, "searchLabel") }, React.cloneElement(element, { value })), "Search countries", value, "combobox");
+      const element = evaluate(search.getText(), { React, CommandInput, searchLabel: literal(country, "searchLabel"), searchPlaceholder: literal(country, "searchPlaceholder") });
+      checkName(React.createElement(Command, { label: literal(country, "searchLabel") }, React.cloneElement(element, { value })), "Search countries", value, "combobox", "Search countries by name");
     }
   }
 });
