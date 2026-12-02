@@ -6,6 +6,10 @@ export const RECORD_MUTATION_EVENT = "sheiqpro:record-mutated";
 function notifyRecordMutation(collectionName: string) {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent(RECORD_MUTATION_EVENT, { detail: { collectionName } }));
+    // Indexing is background work and must never delay or fail the user's saved record.
+    void db.client.auth.getSession().then(({data})=>{
+      if(data.session)return fetch("/api/mimo/workspace-sync",{method:"POST",headers:{Authorization:"Bearer "+data.session.access_token}});
+    }).catch(()=>{});
   }
 }
 

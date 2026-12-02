@@ -5,16 +5,16 @@ export type LibrarySource = { id: string; title: string; href: string; reference
 export const pineconeConfigured = () => process.env.PINECONE_ENABLED === "true" &&
   Boolean(process.env.PINECONE_API_KEY?.trim() && process.env.PINECONE_INDEX_HOST?.trim());
 export function fingerprint(markdown: string) { return createHash("sha256").update(markdown).digest("hex"); }
-export function namespace(org: string) {
+export function namespace(org: string, kind: "library" | "records" = "library") {
   if (!/^[a-f0-9-]{36}$/i.test(org)) throw Error("Invalid workspace");
-  return "sheiqpro-library-" + org.toLowerCase();
+  return "sheiqpro-" + kind + "-" + org.toLowerCase();
 }
-export async function pineconeRequest(org: string, action: "upsert" | "search" | "delete", body: unknown) {
+export async function pineconeRequest(org: string, action: "upsert" | "search" | "delete", body: unknown, kind: "library" | "records" = "library") {
   const host = new URL(process.env.PINECONE_INDEX_HOST?.startsWith("https://")
     ? process.env.PINECONE_INDEX_HOST : "https://" + process.env.PINECONE_INDEX_HOST);
   if (host.protocol !== "https:" || !host.hostname.endsWith(".pinecone.io") || host.username ||
       host.password || host.port || host.pathname !== "/" || host.search || host.hash) throw Error("Invalid retrieval host");
-  const response = await fetch(host.origin + "/namespaces/" + encodeURIComponent(namespace(org)) + "/documents/" + action, {
+  const response = await fetch(host.origin + "/namespaces/" + encodeURIComponent(namespace(org, kind)) + "/documents/" + action, {
     method: "POST", headers: { "Api-Key": process.env.PINECONE_API_KEY!, "Content-Type": "application/json", "X-Pinecone-Api-Version": "2026-07" },
     body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(action === "search" ? 5000 : 12000),
   });

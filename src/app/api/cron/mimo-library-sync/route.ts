@@ -1,12 +1,18 @@
 import { NextResponse } from "next/server";
 import { pineconeConfigured } from "@/lib/mimo/pinecone";
-import { syncLibraryDocuments } from "@/lib/mimo/sync";
+import { syncWorkspaceKnowledge } from "@/lib/mimo/workspace-sync";
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 export async function GET(request: Request) {
   if (!process.env.CRON_SECRET || request.headers.get("authorization") !== "Bearer " + process.env.CRON_SECRET)
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   if (!pineconeConfigured()) return NextResponse.json({ configured: false });
-  try { return NextResponse.json(await syncLibraryDocuments()); }
-  catch { return NextResponse.json({ error: "Library sync deferred" }, { status: 503 }); }
+  try {
+    const started=Date.now();let processed=0;
+    for(let batch=0;batch<3&&Date.now()-started<65000;batch++){
+      const result=await syncWorkspaceKnowledge();processed+=result.processed;if(!result.processed)break;
+    }
+    return NextResponse.json({configured:true,processed});
+  }
+  catch { return NextResponse.json({ error: "Workspace sync deferred" }, { status: 503 }); }
 }

@@ -5,7 +5,8 @@ import { BILLING_ENABLED } from '@/lib/billing/feature-flags';
 import { isDeveloperOrganizationMember } from '@/lib/billing/developer-organization';
 import { generateOpenAiDraft } from './openai-provider';
 import type { DraftTask } from './draft-tasks';
-import { retrieveLibraryContext } from '@/lib/mimo/pinecone';
+import { retrieveWorkspaceContext } from '@/lib/mimo/knowledge';
+import { syncOperationalRecords } from '@/lib/mimo/record-sync';
 
 export async function runOpenAiDraft(token: string, task: DraftTask, input: unknown) {
   const { client, user } = await verifiedClient(token);
@@ -39,13 +40,15 @@ export async function runOpenAiDraft(token: string, task: DraftTask, input: unkn
     input = { ...input, country: profile.country?.trim() || 'Not specified; use general guidance without assuming a jurisdiction.' };
   }
   // Failed requests remain reserved because the provider may have processed them.
-  const retrieval = ['askMimo', 'generateSafetyRecommendation'].includes(task)
-    ? await retrieveLibraryContext(client, profile.organization_id, JSON.stringify(input).slice(0, 2000))
+  const usesWorkspace = !['extractDocumentField','convertDocument'].includes(task);
+  if(usesWorkspace) await syncOperationalRecords(profile.organization_id).catch(()=>{});
+  const retrieval = usesWorkspace
+    ? await retrieveWorkspaceContext(client, profile.organization_id, user.id, profile.role, JSON.stringify(input).slice(0, 2000))
     : { context: '', sources: [], state: 'disabled' };
   const draft = await generateOpenAiDraft(task, input, { apiKey, model: process.env.OPENAI_MODEL, libraryContext: retrieval.context });
   if (task === 'askMimo') return { ...draft, librarySources: retrieval.sources, retrievalState: retrieval.state };
   if (task === 'generateSafetyRecommendation' && 'recommendations' in draft && retrieval.sources.length) {
-    return { ...draft, recommendations: draft.recommendations + '\n\n## Library sources supplied for analysis\n' +
+    return { ...draft, recommendations: draft.recommendations + '\n\n## Workspace sources supplied for analysis\n' +
       retrieval.sources.map(source => '- [' + source.reference + ': ' + source.title.replace(/[\[\]\r\n]/g, ' ') + '](' + source.href + ')').join('\n') };
   }
   return draft;
