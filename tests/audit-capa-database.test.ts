@@ -28,7 +28,6 @@ before(async()=>{
     await db.exec(readFileSync(`supabase/migrations/${migration}`, "utf8"));
   }
 
- await db.exec(readFileSync("supabase/features/audit-capa.sql","utf8"));
  await db.query("insert into auth.users(id,email,email_confirmed_at) values ($1,'alice@test.invalid',now()),($2,'bob@test.invalid',now()),($3,'charlie@test.invalid',now()),($4,'outsider@test.invalid',now()),($5,'visitor@test.invalid',now())",[alice,bob,charlie,outsider,visitor]);
  await db.query("update public.profiles set organization_id=(select organization_id from public.profiles where id=$1),role=case when id=$2 then 'authorizer' when id=$3 then 'visitor' else 'she_rep' end where id=any($4::uuid[])",[alice,bob,visitor,[bob,charlie,visitor]]);
  await db.exec("update public.subscription_billing_control set enabled=false");

@@ -24,7 +24,7 @@ export function CapaRegister() {
  const enabled=!!user&&!!userProfile;
  const scope=[user?.uid,userProfile?.organizationId].join(":");
  const canCreate=!!userProfile&&["admin","she_officer","she_rep"].includes(userProfile.role);
- const rows=useQuery({queryKey:["auditCapas",scope],queryFn:listCapas,enabled});
+ const rows=useQuery({queryKey:["auditCapas",scope],queryFn:listCapas,staleTime:30000,refetchInterval:60000,enabled});
  const members=useQuery({queryKey:["capaMembers",scope],queryFn:()=>listMembers(userProfile!.organizationId!),enabled});
  const sources=useQuery({queryKey:["capaSourceAudits",scope],queryFn:async()=>{const s=await getDocs(query(collection(db,"sheqAudits"),where("userId","==",user!.uid)));return s.docs.map(d=>({...d.data(),id:d.id}) as SheqAudit);},enabled:enabled&&canCreate&&creating});
  const create=useMutation({mutationFn:()=>startCapa(auditId,findingId),onSuccess:async id=>{await client.invalidateQueries({queryKey:["auditCapas"]});router.push(capaHref(id));}});
@@ -37,7 +37,7 @@ export function CapaRegister() {
  if(!enabled||rows.isLoading)return <PageLoadingSkeleton/>;
  return <div className="min-w-0 space-y-6">
   <BackButton href="/sheq-audit" label="Back to SHE Audits"/>
-  <header className="flex flex-wrap items-start justify-between gap-4"><div><h1>SHE audit CAPA</h1><p className="mt-2 text-muted-foreground">Corrective and preventive actions from audit findings, through verified closure.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!filtered.length} onClick={()=>saveText("SHEiQpro-CAPA-register.csv",capaCsv(filtered),"text/csv;charset=utf-8")}>Export register</Button>{canCreate&&<Button onClick={()=>setCreating(!creating)}>{creating?"Hide creation form":"Create CAPA"}</Button>}</div></header>
+  <header className="flex flex-wrap items-start justify-between gap-4"><div><h1>SHE audit CAPA</h1><p className="mt-2 text-muted-foreground">Corrective and preventive actions from audit findings, through verified closure. Counts reflect records you can access.</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!filtered.length} onClick={()=>saveText("SHEiQpro-CAPA-register.csv",capaCsv(filtered,id=>memberName(members.data||[],id)),"text/csv;charset=utf-8")}>Export register</Button>{canCreate&&<Button onClick={()=>setCreating(!creating)}>{creating?"Hide creation form":"Create CAPA"}</Button>}</div></header>
   {rows.error&&<div role="alert" className="space-y-2 text-destructive"><p>{messageFor(rows.error)}</p><Button variant="outline" onClick={()=>rows.refetch()}>Retry</Button></div>}
   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["Open CAPAs",open.length],["Overdue",data.filter(c=>isCapaOverdue(c)).length],["Awaiting verification",data.filter(c=>c.status==="verification").length],["Verified closed",data.filter(c=>c.status==="closed").length]].map(([label,value])=><Card key={label}><CardContent className="pt-6"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-semibold">{value}</p></CardContent></Card>)}</div>
   {creating&&canCreate&&<Card><CardHeader><CardTitle>Create from an audit finding</CardTitle></CardHeader><CardContent><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!create.isPending)create.mutate();}}>
