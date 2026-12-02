@@ -18,6 +18,7 @@ export async function pineconeRequest(org: string, action: "upsert" | "search" |
     method: "POST", headers: { "Api-Key": process.env.PINECONE_API_KEY!, "Content-Type": "application/json", "X-Pinecone-Api-Version": "2026-07" },
     body: JSON.stringify(body), cache: "no-store", signal: AbortSignal.timeout(action === "search" ? 5000 : 12000),
   });
+  if (response.status === 404 && action === "delete") return {};
   if (!response.ok) { console.warn("mimo_retrieval_provider_failure", { operation: action, status: response.status }); throw Error("Document retrieval is temporarily unavailable"); }
   return response.status === 204 ? {} : response.json();
 }
