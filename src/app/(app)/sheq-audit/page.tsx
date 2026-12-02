@@ -571,6 +571,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
               <CardTitle>SHEQ Audit sections</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-wrap gap-2">
+              <Button asChild variant="outline" size="sm"><Link href="/sheq-audit/capa">CAPA register</Link></Button>
               <Button asChild variant="outline" size="sm">
                 <Link href="/sheq-audit/program">Audit Program</Link>
               </Button>

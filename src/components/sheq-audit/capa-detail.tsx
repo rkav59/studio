@@ -1,0 +1,131 @@
+"use client";
+import { useRef,useState } from "react";
+import Link from "next/link";
+import { useQuery,useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/auth-context";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card,CardContent,CardHeader,CardTitle } from "@/components/ui/card";
+import { BackButton } from "@/components/ui/back-button";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { RecordDocument } from "@/components/records/record-document";
+import { recordHref } from "@/lib/resource-links";
+import { displayDate,listMembers,memberName,messageFor } from "@/lib/supabase/investigations";
+import { attachCapaEvidence,capaEvents,capaEvidenceTypes,capaPath,capaStatuses,changeCapa,downloadCapaEvidence,getCapa,isCapaOverdue,listCapaEvidence,listCapaHistory,saveText,todayDate } from "@/lib/audit-capa";
+import type { Member } from "@/lib/supabase/investigations";
+
+function Field({label,name,value="",required=false,type="text",multiline=false,maxLength=12000}:{label:string;name:string;value?:string|null;required?:boolean;type?:string;multiline?:boolean;maxLength?:number}) {
+ return <label className="block min-w-0 space-y-2"><span className="text-sm font-medium">{label}{required?" *":""}</span>{multiline?<Textarea name={name} required={required} defaultValue={value||""} maxLength={maxLength} rows={4} className="text-base"/>:<Input name={name} type={type} required={required} defaultValue={value||""} maxLength={maxLength}/>}</label>;
+}
+function Person({label,name,value,members}:{label:string;name:string;value:string|null;members:Member[]}) {
+ return <label className="block space-y-2"><span className="text-sm font-medium">{label} *</span><select name={name} required defaultValue={value||""} className="w-full px-3 text-base"><option value="">Choose a person</option>{members.map(m=><option key={m.id} value={m.id}>{m.display_name||m.email} · {m.role.replaceAll("_"," ")}</option>)}</select></label>;
+}
+const formPayload=(form:HTMLFormElement)=>Object.fromEntries(new FormData(form).entries()) as Record<string,string>;
+export function CapaDetail({id}:{id:string}) {
+ const {user,userProfile}=useAuth(),client=useQueryClient(),busy=useRef(false);
+ const [pending,setPending]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
+ const scope=[user?.uid,userProfile?.organizationId].join(":");
+ const enabled=!!user&&!!userProfile;
+ const record=useQuery({queryKey:["auditCapas",scope,id],queryFn:()=>getCapa(id),enabled});
+ const people=useQuery({queryKey:["capaMembers",scope],queryFn:()=>listMembers(userProfile!.organizationId!),enabled});
+ const evidence=useQuery({queryKey:["auditCapas",scope,id,"evidence"],queryFn:()=>listCapaEvidence(id),enabled});
+ const history=useQuery({queryKey:["auditCapas",scope,id,"history"],queryFn:()=>listCapaHistory(id),enabled});
+ async function run(operation:()=>Promise<unknown>,form?:HTMLFormElement) {
+  if(busy.current)return;
+  busy.current=true;setPending(true);setError("");setNotice("");
+  try {await operation();if(form)form.reset();await client.invalidateQueries({queryKey:["auditCapas"]});setNotice("Saved successfully.");}
+  catch(e){setError(messageFor(e));}
+  finally{busy.current=false;setPending(false);}
+ }
+ const c=record.data,members=people.data||[];
+ if(!enabled||record.isLoading)return <PageLoadingSkeleton/>;
+ if(record.error||!c)return <div className="space-y-4"><BackButton href={capaPath} label="Back to CAPA register"/><p role="alert">{record.error?messageFor(record.error):"This CAPA is unavailable or you do not have access."}</p><Button variant="outline" onClick={()=>record.refetch()}>Retry</Button></div>;
+ const manager=["admin","she_officer"].includes(userProfile!.role);
+ const sole=members.length===1&&userProfile!.role==="admin"&&!people.isLoading&&!people.error;
+ const editor=(manager||user!.uid===c.lead_id)&&(user!.uid!==c.reviewer_id||sole);
+ const active=["open","in_progress"].includes(c.status);
+ const reviewers=members.filter(m=>["admin","she_officer","authorizer"].includes(m.role));
+ const leads=members.filter(m=>["admin","she_officer","she_rep"].includes(m.role));
+ const owners=members.filter(m=>m.role!=="visitor");
+ const change=(command:string,payload:Record<string,unknown>,form?:HTMLFormElement)=>run(()=>changeCapa(c,command,payload),form);
+ const name=(uid:string|null)=>memberName(members,uid);
+ const report={
+  title:"CAPA-"+c.number+" · "+c.title,status:capaStatuses[c.status],auditName:c.source.auditName,auditId:c.audit_id,
+  finding:c.source.finding.description,severity:c.severity,lead:name(c.lead_id),reviewer:name(c.reviewer_id),
+  containment:c.containment,rootCause:c.root_cause,causeMethod:c.cause_method,effectivenessPlan:c.effectiveness_plan,verificationDue:c.verification_due,closureDate:c.closed_at,
+  actions:c.audit_capa_actions.map(a=>({kind:a.kind,description:a.description,owner:name(a.assignee_id),dueDate:a.due_date,completedAt:a.completed_at,completionNotes:a.completion_notes})),
+  evidence:(evidence.data||[]).map(e=>({name:e.name,notes:e.notes,uploadedBy:name(e.uploaded_by),uploadedDate:e.created_at})),
+  history:(history.data||[]).map(h=>({event:capaEvents[h.event]||h.event,actor:name(h.actor_id),date:h.created_at,note:h.note,details:h.detail}))
+ };
+ function downloadReport() {
+  const sections=Object.entries(report).map(([key,value])=>{
+   const label=key.replace(/([A-Z])/g," $1");
+   return "## "+label+"\n\n"+(Array.isArray(value)?value.map(v=>Object.entries(v).map(([k,x])=>k+": "+(typeof x==="object"?JSON.stringify(x):x??"Not provided")).join("\n")).join("\n\n"):String(value??"Not provided"));
+  });
+  saveText("SHEiQpro-CAPA-"+c!.number+".md","# SHEiQpro audit CAPA report\n\n"+sections.join("\n\n")+"\n","text/markdown");
+ }
+ return <div className="min-w-0 space-y-6">
+  <div className="print-hide space-y-6">
+  <BackButton href={capaPath} label="Back to CAPA register"/>
+  <header className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.severity}</p><h1 className="break-words">{c.title}</h1><p className="mt-2 font-medium">{capaStatuses[c.status]}{isCapaOverdue(c)?" · Overdue":""}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={downloadReport} disabled={!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Download report</Button><Button variant="outline" onClick={()=>window.print()} disabled={!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Print / save PDF</Button></div></header>
+  <div aria-live="polite">{notice&&<p role="status">{notice}</p>}{error&&<div role="alert" className="space-y-2"><p className="text-destructive">{error}</p><p className="text-sm">Your unsaved inputs are retained. If the record changed elsewhere, copy your draft before reloading the saved version.</p><Button variant="outline" onClick={()=>window.location.reload()}>Reload saved version</Button></div>}</div>
+  {(people.error||history.error||evidence.error)&&<div role="alert" className="space-y-2"><p className="text-destructive">Some CAPA details could not load: {messageFor(people.error||history.error||evidence.error)}</p><Button variant="outline" onClick={()=>{void people.refetch();void evidence.refetch();void history.refetch();}}>Retry details</Button></div>}
+  <Card><CardHeader><CardTitle>Source audit finding</CardTitle></CardHeader><CardContent className="space-y-3"><p className="font-medium">{c.source.auditName}</p><p className="whitespace-pre-wrap break-words">{c.source.finding.description}</p><p className="text-sm text-muted-foreground">Original audit date: {displayDate(c.source.auditDate)} · Finding reference: {c.finding_id}</p>
+   {c.source.finding.correctiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed correction:</strong> {c.source.finding.correctiveActionsProposed}</p>}
+   {c.source.finding.preventiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed prevention:</strong> {c.source.finding.preventiveActionsProposed}</p>}
+   <Button asChild variant="outline"><Link href={recordHref("sheqAudits",c.audit_id,{section:"nonConformances",itemId:c.finding_id})}>Open source finding</Link></Button>
+   <p className="text-sm text-muted-foreground">The source snapshot is retained even if the original audit changes. Legacy audit action status is separate from CAPA verification.</p>
+  </CardContent></Card>
+  <Card><CardHeader><CardTitle>Containment, root cause and effectiveness plan</CardTitle></CardHeader><CardContent>
+   {editor&&active?<form onSubmit={e=>{e.preventDefault();change("plan",formPayload(e.currentTarget));}}><fieldset disabled={pending||!!people.error||people.isLoading} className="min-w-0 space-y-4">
+    <Field label="CAPA title" name="title" value={c.title} required maxLength={180}/>
+    <div className="grid gap-4 sm:grid-cols-2"><Person label="CAPA lead" name="lead_id" value={c.lead_id} members={manager?leads:leads.filter(m=>m.id===c.lead_id)}/><Person label="Effectiveness reviewer" name="reviewer_id" value={c.reviewer_id} members={reviewers}/></div>
+    <p className="text-sm text-muted-foreground">Select a reviewer who did not create, lead or implement this CAPA. Sole-member administrators may record a justified self-review at closure.</p>
+    <Field label="Immediate correction / containment" name="containment" value={c.containment} multiline required/>
+    <label className="block space-y-2"><span>Root cause method</span><select name="cause_method" defaultValue={c.cause_method} className="w-full px-3 text-base">{["5 Whys","Fishbone","Other"].map(m=><option key={m}>{m}</option>)}</select></label>
+    <Field label="Root cause analysis and supporting facts" name="root_cause" value={c.root_cause} required multiline/>
+    <Field label="Effectiveness criteria and verification method" name="effectiveness_plan" value={c.effectiveness_plan} required multiline/>
+    <Field label="Planned effectiveness review date" name="verification_due" value={c.verification_due} type="date" required/>
+    <Button type="submit" loading={pending} disabled={pending}>Save CAPA plan</Button>
+   </fieldset></form>:<dl className="space-y-4">{[["Lead",name(c.lead_id)],["Reviewer",name(c.reviewer_id)],["Containment",c.containment],["Root cause method",c.cause_method],["Root cause",c.root_cause],["Effectiveness criteria",c.effectiveness_plan],["Review date",displayDate(c.verification_due)]].map(([label,value])=><div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap break-words">{value||"Not provided"}</dd></div>)}</dl>}
+  </CardContent></Card>
+  <Card><CardHeader><CardTitle>Corrective and preventive actions</CardTitle><p className="text-sm text-muted-foreground">Action completion records implementation. CAPA closure requires a separate effectiveness review.</p></CardHeader><CardContent className="space-y-5">
+   {!c.audit_capa_actions.length&&<p className="text-muted-foreground">No actions have been added.</p>}
+   <ul className="space-y-4">{c.audit_capa_actions.map(a=><li key={a.id} id={"capa-action-"+a.id} className="min-w-0 space-y-3 rounded-lg bg-muted p-4">
+    <h3 className="font-semibold capitalize">{a.kind} action</h3><p className="whitespace-pre-wrap break-words">{a.description}</p>
+    <p className="text-sm">{name(a.assignee_id)} · Due {displayDate(a.due_date)} · {a.completed_at?"Completed":a.due_date<todayDate()?"Overdue":"Open"}</p>
+    {a.completed_at&&<p className="whitespace-pre-wrap text-sm">Completed {displayDate(a.completed_at)}: {a.completion_notes}</p>}
+    {active&&(editor||user!.uid===a.assignee_id)&&<form onSubmit={e=>{e.preventDefault();change(a.completed_at?"reopen_action":"complete_action",{id:a.id,...formPayload(e.currentTarget)},e.currentTarget);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><Field label={a.completed_at?"Reason for reopening":"What was done and how is completion evidenced?"} name="note" required maxLength={4000} multiline/><Button type="submit" variant="outline" disabled={pending}>{a.completed_at?"Reopen action":"Mark implemented"}</Button></fieldset></form>}
+    {editor&&active&&!a.completed_at&&<details><summary className="min-h-11 cursor-pointer py-3 font-medium">Edit or remove action</summary><form onSubmit={e=>{e.preventDefault();change("edit_action",{id:a.id,...formPayload(e.currentTarget)});}}><fieldset disabled={pending||!!people.error} className="min-w-0 space-y-3"><Field label="Action description" name="description" value={a.description} multiline required maxLength={4000}/><label className="block space-y-2"><span>Action type</span><select name="kind" defaultValue={a.kind} className="w-full px-3 text-base"><option value="corrective">Corrective</option><option value="preventive">Preventive</option></select></label><Person name="assignee_id" label="Action owner" value={a.assignee_id} members={owners}/><Field name="due_date" label="Due date" value={a.due_date} required type="date"/><Button type="submit" variant="outline" disabled={pending}>Save action</Button></fieldset></form>
+     <form className="mt-4 space-y-3" onSubmit={e=>{e.preventDefault();change("remove_action",{id:a.id,...formPayload(e.currentTarget)});}}><Field label="Reason for removing action" name="note" required maxLength={4000}/><Button type="submit" variant="outline" disabled={pending}>Remove incomplete action</Button></form>
+    </details>}
+   </li>)}</ul>
+   {editor&&active&&<details open={!c.audit_capa_actions.length}><summary className="min-h-11 cursor-pointer py-3 font-medium">Add an action</summary><form onSubmit={e=>{e.preventDefault();change("add_action",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending||!!people.error||people.isLoading} className="min-w-0 space-y-4"><label className="block space-y-2"><span>Action type</span><select name="kind" className="w-full px-3 text-base"><option value="corrective">Corrective — remove the cause</option><option value="preventive">Preventive — prevent recurrence elsewhere</option></select></label><Field label="Specific action and deliverable" name="description" multiline required maxLength={4000}/><div className="grid gap-4 sm:grid-cols-2"><Person label="Action owner" name="assignee_id" value={c.lead_id} members={owners}/><Field label="Due date" name="due_date" type="date" required/></div><Button type="submit" disabled={pending}>Add action</Button></fieldset></form></details>}
+  </CardContent></Card>
+  <Card><CardHeader><CardTitle>Objective evidence</CardTitle></CardHeader><CardContent className="space-y-4">
+   <p className="text-sm text-muted-foreground">Private PDF, JPEG, PNG, WebP or text files, up to 10 MB. Registered evidence is retained with its upload history.</p>
+   {evidence.isLoading?<p role="status">Loading evidence…</p>:<ul className="space-y-3">{evidence.data?.map(f=><li key={f.id} className="space-y-2"><p className="break-words font-medium">{f.name}</p><p className="text-sm">{name(f.uploaded_by)} · {displayDate(f.created_at)}</p><p className="whitespace-pre-wrap break-words">{f.notes}</p><Button variant="outline" disabled={pending} onClick={()=>run(()=>downloadCapaEvidence(f))}>Download {f.name}</Button></li>)}</ul>}
+   {!evidence.isLoading&&!evidence.error&&!evidence.data?.length&&<p>No evidence attached.</p>}
+   {["open","in_progress","verification"].includes(c.status)&&<form onSubmit={e=>{e.preventDefault();const form=e.currentTarget,data=new FormData(form),file=data.get("file");if(file instanceof File)void run(()=>attachCapaEvidence(c,user!.uid,file,String(data.get("note")||"")),form);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><label className="block space-y-2"><span>Evidence file *</span><Input name="file" type="file" required accept={capaEvidenceTypes.join(",")} className="h-auto min-h-12 max-w-full"/></label><Field label="What does this evidence demonstrate?" name="note" multiline maxLength={4000}/><Button type="submit" loading={pending} disabled={pending}>Attach evidence</Button></fieldset></form>}
+  </CardContent></Card>
+  <Card><CardHeader><CardTitle>Effectiveness review and closure</CardTitle></CardHeader><CardContent className="space-y-4">
+   <p>Planned review: {displayDate(c.verification_due)} · Reviewer: {name(c.reviewer_id)}</p>
+   {active&&editor&&<><p className="text-sm text-muted-foreground">Save the plan, implement every action, and attach evidence before requesting verification.</p><Button disabled={pending} onClick={()=>change("submit",{})}>Request effectiveness verification</Button></>}
+   {c.status==="verification"&&user!.uid===c.reviewer_id&&<form onSubmit={e=>{e.preventDefault();change("close",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending} className="min-w-0 space-y-4">
+    <Field label="Effectiveness assessment: evidence reviewed, results against criteria and recurrence checks" name="note" multiline required maxLength={4000}/>
+    {sole&&<Field label="Sole-member self-review justification (at least 20 characters)" name="self_review_reason" multiline required maxLength={4000}/>}
+    <div className="flex flex-wrap gap-3"><Button type="submit" disabled={pending}>Verify effective and close</Button><Button type="button" variant="outline" disabled={pending} onClick={e=>{const form=e.currentTarget.closest("form")!;if(form.reportValidity())change("return",formPayload(form),form);}}>Return for further action</Button></div>
+   </fieldset></form>}
+   {c.status==="verification"&&editor&&<form onSubmit={e=>{e.preventDefault();change("withdraw",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending} className="space-y-3"><Field label="Reason for withdrawing verification" name="note" multiline required maxLength={4000}/><Button type="submit" variant="outline" disabled={pending}>Withdraw verification request</Button></fieldset></form>}
+   {c.status==="verification"&&user!.uid!==c.reviewer_id&&<p className="text-muted-foreground">Awaiting the assigned reviewer. The action plan is locked during review.</p>}
+   {(manager||user!.uid===c.reviewer_id)&&<form onSubmit={e=>{e.preventDefault();change(["closed","cancelled"].includes(c.status)?"reopen":"cancel",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><Field label={["closed","cancelled"].includes(c.status)?"Reason for reopening the CAPA":"Reason for cancelling this CAPA"} name="note" multiline required maxLength={4000}/>{(["closed","cancelled"].includes(c.status)||manager)&&<Button variant="outline" type="submit" disabled={pending}>{["closed","cancelled"].includes(c.status)?"Reopen CAPA":"Cancel CAPA"}</Button>}</fieldset></form>}
+  </CardContent></Card>
+  <Card><CardHeader><CardTitle>Activity and decision history</CardTitle></CardHeader><CardContent className="space-y-4">
+   <form onSubmit={e=>{e.preventDefault();change("comment",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><Field label="Add a progress note or discussion comment" name="note" multiline required maxLength={4000}/><Button type="submit" variant="outline" disabled={pending}>Add comment</Button></fieldset></form>
+   {history.isLoading?<p role="status">Loading history…</p>:<ol className="space-y-4">{history.data?.map(h=><li key={h.id} className="space-y-1 border-l-2 border-border pl-4"><p className="font-medium">{capaEvents[h.event]||h.event}</p><p className="text-sm text-muted-foreground">{name(h.actor_id)} · {displayDate(h.created_at)}</p><p className="whitespace-pre-wrap break-words">{h.note}</p>{Object.keys(h.detail||{}).length>0&&<details><summary className="min-h-11 cursor-pointer py-3 text-sm">Recorded changes</summary><dl className="space-y-2 text-sm">{Object.entries(h.detail).filter(([,v])=>v!==null).map(([k,v])=><div key={k}><dt className="font-medium">{k.replaceAll("_"," ")}</dt><dd className="whitespace-pre-wrap break-words">{String(v)}</dd></div>)}</dl></details>}</li>)}</ol>}
+  </CardContent></Card>
+  </div>
+  <div className="hidden print:block"><RecordDocument category="auditCapas" id={"CAPA-"+c.number} data={report}/></div>
+ </div>;
+}
