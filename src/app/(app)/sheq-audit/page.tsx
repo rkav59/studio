@@ -15,6 +15,7 @@ import { toIso } from "@/lib/supabase/serialization";
 import { useState, useEffect, useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { AuditActionItems } from "@/components/sheq-audit/audit-action-items";
 import { AuditScheduler } from '@/components/sheq-audit/audit-scheduler';
 import { AuditExecutionForm } from '@/components/sheq-audit/audit-execution-form';
 import type { SheqAudit, AuditChecklistItem, ChecklistItemTemplate, NonConformance, AnalyzeAuditDataInput, AnalyzeAuditDataOutput, ChecklistTemplate, AuditObservationEntry } from "@/lib/types";
@@ -108,8 +109,8 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
           nonConformances: (data.nonConformances || []).map((nc: any) => ({
             ...nc,
             id: nc.id || crypto.randomUUID(),
-            actionDueDate: nc.actionDueDate && (nc.actionDueDate as Timestamp)?.toDate ? toIso(nc.actionDueDate) : undefined,
-            actionCompletionDate: nc.actionCompletionDate && (nc.actionCompletionDate as Timestamp)?.toDate ? toIso(nc.actionCompletionDate) : undefined,
+            actionDueDate: nc.actionDueDate ? toIso(nc.actionDueDate) : undefined,
+            actionCompletionDate: nc.actionCompletionDate ? toIso(nc.actionCompletionDate) : undefined,
           })),
         } as SheqAudit;
       });
@@ -582,6 +583,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             </CardContent>
           </Card>
       )}
+          {!recordView && <AuditActionItems key={[user?.uid,userProfile?.organizationId].join(":")} audits={audits} />}
           {recordView === "program" && <div id="audit-program">
             <AuditScheduler
               scheduledAudits={audits.filter(a => a.status === 'Planned' || a.status === 'In Progress')}
