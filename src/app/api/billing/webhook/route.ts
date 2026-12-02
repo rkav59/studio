@@ -28,6 +28,16 @@ export async function POST(request: NextRequest) {
   try {
     const payload = JSON.parse(raw);
     const event = String(payload.type ?? "");
+    if (event === "payment.failed" && payload.data?.charge_type === "plan_change" &&
+        payload.data?.status === "failed" && typeof payload.data?.subscription_id === "string" &&
+        Number.isFinite(Date.parse(payload.data?.created_at))) {
+      // A delayed failure must never unlock a newer attempt. Renewal/setup failures are unrelated.
+      const { error: failureError } = await billingDb().from("billing_plan_change_requests")
+        .update({ state: "failed" }).eq("subscription_id", payload.data.subscription_id)
+        .eq("state", "processing").lte("created_at", payload.data.created_at);
+      if (failureError) throw failureError;
+      return NextResponse.json({ received: true });
+    }
     if (!event.startsWith("subscription.")) return NextResponse.json({ received: true });
 
     const subscriptionId = payload.data?.subscription_id;
