@@ -6,7 +6,7 @@ import { billingDb } from "@/lib/billing/server";
 import { MimoIncidentInput } from "@/lib/investigations/mimo-report";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 90;
 export const POST = (request: Request) => handleOpenAiDraft(request, async (token, task, input) => {
   if (task !== "generateSafetyRecommendation") throw Error("Choose incident analysis.");
   const source = MimoIncidentInput.parse(input);
