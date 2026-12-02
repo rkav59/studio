@@ -54,6 +54,8 @@ export function AiDocumentUpload({ label, disabled, maxCharacters=3000, context,
     } catch(cause){if(active.current&&!abort.signal.aborted)setError(cause instanceof Error?cause.message:'Could not extract information.');}
     finally{controller.current=undefined;if(active.current){setBusy(false);onBusyChange?.(false);}}
   }
+  // Document import is useful for substantial narrative evidence, not short answers or selections.
+  if (options || maxCharacters < 500 || /^(?:country|site(?:\s*\/\s*location|\s+or\s+location)?|location|name|email|phone|date|job role|status|category)$/i.test(label.trim())) return null;
   return <div className="min-w-0 space-y-2">
     <input hidden ref={input} id={id} type="file" style={{display:'none'}} tabIndex={-1} accept={SUMMARY_DOCUMENT_ACCEPT} disabled={disabled||busy} aria-label={`Upload document for ${label}`} onChange={event=>{const file=event.target.files?.[0];event.target.value='';if(file) void read(file);}} />
     <Button type="button" variant="outline" size="sm" disabled={disabled||busy} loading={busy} aria-describedby={`${id}-help`} onClick={()=>input.current?.click()}><Upload className="mr-2 h-4 w-4" aria-hidden="true" />{busy?'Extracting information.':'Upload document'}</Button>
