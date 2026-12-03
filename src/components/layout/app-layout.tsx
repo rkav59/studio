@@ -160,9 +160,6 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
           </Avatar>
           <Box sx={{ minWidth: 0, flex: 1 }}>
             <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 500, lineHeight: 1.3 }}>{userName}</Typography>
-            <Typography noWrap sx={{ fontSize: 11, fontWeight: 400, color: "text.secondary" }}>
-              {showOrganisation ? (branding.data?.name || "Workspace") : "Personal workspace"}
-            </Typography>
           </Box>
         </Box>
         <Tooltip title={signingOut ? "Signing out…" : "Sign out"}>
@@ -172,6 +169,9 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
           </IconButton></span>
         </Tooltip>
       </Box>
+      <Typography noWrap sx={{ pl: 6.75, pr: 6.5, fontSize: 11, fontWeight: 400, lineHeight: 1.4, color: "text.secondary" }}>
+        {showOrganisation ? (branding.data?.name || "Workspace") : "Personal workspace"}
+      </Typography>
     </Box>
   </Box>;
 }
