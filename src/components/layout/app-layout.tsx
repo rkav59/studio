@@ -77,10 +77,10 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
 ];
 
-function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut, collapsed = false, onToggleSidebar }: {
+function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut, signingOut, collapsed = false, onToggleSidebar }: {
   collapsed?: boolean; onToggleSidebar: () => void;
   currentPath: string; userProfile: UserProfile | null; userName: string; showGuideShortcut: boolean; guideEnabled: boolean;
-  guideDisabled: boolean; toggleGuide: () => void; close: () => void; signOut: () => void;
+  guideDisabled: boolean; toggleGuide: () => void; close: () => void; signOut: () => void; signingOut: boolean;
 }) {
   const { preferences } = useWorkspacePreferences();
   const branding = useOrganisationBranding();
@@ -97,7 +97,7 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
   }, [currentPath]);
   const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
   const navGroups = [{ label: "QUICK ACCESS", items: favourites }, ...groups];
-  if (collapsed) return <SidebarIconRail groups={navGroups.map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || (showOrganisation && userProfile?.role === "admin")) }))} currentPath={currentPath} userName={userName} onExpand={onToggleSidebar} guideVisible={showGuideShortcut} guideEnabled={guideEnabled} guideDisabled={guideDisabled} onToggleGuide={toggleGuide} />;
+  if (collapsed) return <SidebarIconRail groups={navGroups.map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || (showOrganisation && userProfile?.role === "admin")) }))} currentPath={currentPath} userName={userName} onExpand={onToggleSidebar} guideVisible={showGuideShortcut} guideEnabled={guideEnabled} guideDisabled={guideDisabled} onToggleGuide={toggleGuide} onSignOut={signOut} signingOut={signingOut} />;
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 2, flexShrink: 0, "@media (max-height: 720px)": { mb: 1 } }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, flex: 1, minWidth: 0, textDecoration: "none", color: "text.primary" }}>
@@ -152,17 +152,25 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
           Guide Mode
         </Button>
       </Box>}
-      <Box component={Link} href="/user-profile" onClick={close}
-        sx={{ display: "flex", alignItems: "center", gap: 1.25, px: 1.25, py: 0.75, mb: 0.5, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "action.hover" } }}>
-        <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 13, fontWeight: 500 }}>
-          {userName.charAt(0).toUpperCase()}
-        </Avatar>
-        <Box sx={{ minWidth: 0, flex: 1 }}>
-          <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 500, lineHeight: 1.3 }}>{userName}</Typography>
-          <Typography noWrap sx={{ fontSize: 11, fontWeight: 400, color: "text.secondary" }}>
-            {showOrganisation ? (branding.data?.name || "Workspace") : "Personal workspace"}
-          </Typography>
+      <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 0.5 }}>
+        <Box component={Link} href="/user-profile" onClick={close}
+          sx={{ display: "flex", alignItems: "center", gap: 1.25, flex: 1, minWidth: 0, px: 1.25, py: 0.75, minHeight: 48, textDecoration: "none", color: "inherit", borderRadius: 2, "&:hover": { bgcolor: "action.hover" } }}>
+          <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", width: 34, height: 34, fontSize: 13, fontWeight: 500, flexShrink: 0 }}>
+            {userName.charAt(0).toUpperCase()}
+          </Avatar>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
+            <Typography noWrap sx={{ fontSize: 12.5, fontWeight: 500, lineHeight: 1.3 }}>{userName}</Typography>
+            <Typography noWrap sx={{ fontSize: 11, fontWeight: 400, color: "text.secondary" }}>
+              {showOrganisation ? (branding.data?.name || "Workspace") : "Personal workspace"}
+            </Typography>
+          </Box>
         </Box>
+        <Tooltip title={signingOut ? "Signing out…" : "Sign out"}>
+          <span><IconButton aria-label="Sign out" aria-busy={signingOut} disabled={signingOut} onClick={signOut}
+            sx={{ width: 48, height: 48, flexShrink: 0, color: "text.secondary", "&:hover": { color: "text.primary" } }}>
+            <LogoutRounded fontSize="small" />
+          </IconButton></span>
+        </Tooltip>
       </Box>
     </Box>
   </Box>;
@@ -171,6 +179,8 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
 function Shell({ children, userProfile }: { children: ReactNode; userProfile: UserProfile | null }) {
   const { user, signOutUser } = useAuth();
   const { toast } = useToast();
+  const [signingOut, setSigningOut] = useState(false);
+  const signOutPending = useRef(false);
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -209,14 +219,18 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     catch { toast({ title: "Guide Mode unavailable", description: "Your preference could not be saved. Try again.", variant: "destructive" }); }
   }
   async function logout() {
+    if (signOutPending.current) return;
+    signOutPending.current = true;
+    setSigningOut(true);
     try { await signOutUser(); router.replace("/sign-in"); }
     catch (error) { toast({ title: "Unable to sign out", description: (error as Error).message, variant: "destructive" }); }
+    finally { signOutPending.current = false; setSigningOut(false); }
   }
   const userName = userProfile?.displayName || user?.displayName || user?.email || "User";
   const contents = (close: () => void, collapsed = false) => <SideNav collapsed={collapsed} onToggleSidebar={toggleSidebar} currentPath={pathname} userProfile={userProfile}
     userName={userName} showGuideShortcut={showGuideShortcut} guideEnabled={preferences.guide.enabled}
     guideDisabled={isSaving || isLoading || !!preferencesError} toggleGuide={() => void toggleGuide()}
-    close={close} signOut={logout} />;
+    close={close} signOut={logout} signingOut={signingOut} />;
 
   return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: "background.default", color: "text.primary" }}>
     <GenerateReportButton hideTrigger />

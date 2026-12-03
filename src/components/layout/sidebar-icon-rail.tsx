@@ -2,18 +2,19 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Avatar, Box, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Tooltip } from "@mui/material";
-import { DescriptionOutlined, HelpOutlineRounded, MenuRounded, PushPinOutlined } from "@mui/icons-material";
+import { Avatar, Box, Divider, IconButton, ListItemIcon, ListItemText, Menu, MenuItem, Popover, Tooltip, Typography } from "@mui/material";
+import { DescriptionOutlined, HelpOutlineRounded, LogoutRounded, MenuRounded, PushPinOutlined } from "@mui/icons-material";
 import type { SvgIconComponent } from "@mui/icons-material";
 
 type RailItem = { href: string; label: string; icon: SvgIconComponent };
 type RailGroup = { label: string; items: RailItem[] };
-export function SidebarIconRail({ groups, currentPath, userName, onExpand, guideVisible, guideEnabled, guideDisabled, onToggleGuide }: {
+export function SidebarIconRail({ groups, currentPath, userName, onExpand, guideVisible, guideEnabled, guideDisabled, onToggleGuide, onSignOut, signingOut }: {
   groups: RailGroup[]; currentPath: string; userName: string; onExpand: () => void;
-  guideVisible: boolean; guideEnabled: boolean; guideDisabled: boolean; onToggleGuide: () => void;
+  guideVisible: boolean; guideEnabled: boolean; guideDisabled: boolean; onToggleGuide: () => void; onSignOut: () => void; signingOut: boolean;
 }) {
   const [menu, setMenu] = useState<{ anchor: HTMLElement; group: string } | null>(null);
-  useEffect(() => { setMenu(null); }, [currentPath]);
+  const [profileAnchor, setProfileAnchor] = useState<HTMLElement | null>(null);
+  useEffect(() => { setMenu(null); setProfileAnchor(null); }, [currentPath]);
   const selectedGroup = groups.find(group => group.label === menu?.group);
   const active = (item: RailItem) => currentPath === item.href || currentPath.startsWith(item.href + "/");
   const label = (value: string) => value.charAt(0) + value.slice(1).toLowerCase();
@@ -36,8 +37,19 @@ export function SidebarIconRail({ groups, currentPath, userName, onExpand, guide
     <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 0.5, pt: 1, flexShrink: 0 }}>
       <Divider flexItem />
       {guideVisible && <Tooltip title="Guide Mode" placement="right"><span><IconButton aria-label="Toggle Guide Mode" aria-pressed={guideEnabled} disabled={guideDisabled} onClick={onToggleGuide} sx={{ ...iconSx, ...(guideEnabled ? selectedSx : {}) }}><HelpOutlineRounded /></IconButton></span></Tooltip>}
-      <Tooltip title={userName + " - Profile"} placement="right"><IconButton component={Link} href="/user-profile" aria-label="Open profile" sx={iconSx}><Avatar sx={{ width: 34, height: 34, bgcolor: "info.light", color: "secondary.main", fontSize: 14, fontWeight: 500 }}>{userName.charAt(0).toUpperCase()}</Avatar></IconButton></Tooltip>
+      <Tooltip title={userName + " - Profile"} placement="right"><IconButton aria-label="Open profile options" aria-haspopup="dialog" aria-expanded={Boolean(profileAnchor)} aria-controls={profileAnchor ? "sidebar-profile-options" : undefined} onClick={event=>setProfileAnchor(event.currentTarget)} sx={iconSx}><Avatar sx={{ width: 34, height: 34, bgcolor: "info.light", color: "secondary.main", fontSize: 14, fontWeight: 500 }}>{userName.charAt(0).toUpperCase()}</Avatar></IconButton></Tooltip>
     </Box>
+    <Popover open={Boolean(profileAnchor)} anchorEl={profileAnchor} onClose={()=>setProfileAnchor(null)}
+      anchorOrigin={{vertical:"bottom",horizontal:"right"}} transformOrigin={{vertical:"bottom",horizontal:"left"}}
+      PaperProps={{sx:{ml:1,width:280,maxWidth:"calc(100vw - 96px)",p:1.5,borderRadius:3}}}>
+      <Box id="sidebar-profile-options" role="dialog" aria-label="Profile options" sx={{minWidth:0}}>
+        <Box sx={{display:"flex",alignItems:"center",gap:1}}>
+          <Typography sx={{flex:1,minWidth:0,fontSize:14,fontWeight:500,overflowWrap:"anywhere"}}>{userName}</Typography>
+          <Tooltip title={signingOut?"Signing out…":"Sign out"}><span><IconButton aria-label="Sign out" aria-busy={signingOut} disabled={signingOut} onClick={()=>{setProfileAnchor(null);onSignOut();}} sx={{...iconSx}}><LogoutRounded fontSize="small"/></IconButton></span></Tooltip>
+        </Box>
+        <MenuItem component={Link} href="/user-profile" onClick={()=>setProfileAnchor(null)} sx={{borderRadius:2,minHeight:48}}>Open profile</MenuItem>
+      </Box>
+    </Popover>
     <Menu id="sidebar-rail-menu" anchorEl={menu?.anchor ?? null} open={Boolean(menu)} onClose={() => setMenu(null)} anchorOrigin={{ vertical: "top", horizontal: "right" }} transformOrigin={{ vertical: "top", horizontal: "left" }} PaperProps={{ sx: { ml: 1, width: 280, maxWidth: "calc(100vw - 96px)", maxHeight: "70dvh" } }} MenuListProps={{ "aria-label": selectedGroup ? label(selectedGroup.label) : "Navigation" }}>
       {selectedGroup?.items.map(item => {
         const Icon = item.icon;
