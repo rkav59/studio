@@ -1,6 +1,6 @@
 "use client"; // Make this a client component to use hooks
 
-import { Skeleton } from "@/components/ui/skeleton";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 
 import type { ReactNode } from 'react';
 import { Button } from "@/components/ui/button";
@@ -39,23 +39,8 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
 
   if (isLoading || (!user && pathname !== '/welcome')) {
     return (
-      <div className="flex min-h-screen bg-background" role="status" aria-label="Loading workspace">
-        <aside className="hidden w-64 shrink-0 space-y-5 border-r bg-white p-5 md:block">
-          <Skeleton className="h-10 w-full rounded-md" aria-hidden="true" />
-          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
-          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
-          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
-          <Skeleton className="h-9 w-full rounded-md" aria-hidden="true" />
-        </aside>
-        <main className="min-w-0 flex-1 space-y-5 p-5 md:p-8">
-          <Skeleton className="h-12 w-full rounded-xl" aria-hidden="true" />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            <Skeleton className="h-24 w-full rounded-xl" aria-hidden="true" />
-            <Skeleton className="h-24 w-full rounded-xl" aria-hidden="true" />
-            <Skeleton className="h-24 w-full rounded-xl" aria-hidden="true" />
-          </div>
-          <Skeleton className="h-64 w-full rounded-xl" aria-hidden="true" />
-        </main>
+      <div className="flex min-h-screen items-center justify-center bg-background p-5">
+        <LoadingSpinner size={96} label="Loading workspace" />
       </div>
     );
   }
