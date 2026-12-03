@@ -130,7 +130,6 @@ export default function UserProfilePage() {
     <div className="space-y-8 max-w-4xl mx-auto">
       <div className="text-center">
         <PageHeading className="font-headline">User Profile</PageHeading>
-        <Button variant="outline" className="mt-4" loading={signingOut} onClick={async () => { setSigningOut(true); try { await signOutUser(); router.replace("/sign-in"); } catch { toast({ title: "Sign out failed", description: "Please try again.", variant: "destructive" }); setSigningOut(false); } }}>Sign out</Button>
       </div>
 
       <Card className="shadow-card">
