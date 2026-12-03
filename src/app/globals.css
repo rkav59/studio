@@ -414,23 +414,9 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     filter: brightness(0.94);
   }
 
-  .ui-button-spinner {
-    width: 16px;
-    height: 16px;
-    border: 2px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: ui-button-spin 0.8s linear infinite;
-  }
 }
 
-@keyframes ui-button-spin {
-  to { transform: rotate(360deg); }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .ui-button-spinner { animation: none; }
-}
 
 /* Preserve the minimum target size when local compact classes or inline styles are used. */
 :is(button, .ui-button, .MuiButton-root, .MuiIconButton-root, [role="button"]):not(.MuiSwitch-switchBase):not(.MuiCheckbox-root):not(.MuiRadio-root) {
@@ -643,3 +629,24 @@ html[data-workspace-motion="reduced"] :is(
     box-shadow: none !important;
   }
 }
+
+/* Uploaded loading animation. Reduced-motion preferences use a static frame. */
+.app-loading-spinner {
+  display: inline-flex;
+  position: relative;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+.app-loading-spinner > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.app-loading-spinner > .app-loading-spinner-static { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .app-loading-spinner > .app-loading-spinner-animated { display: none; }
+  .app-loading-spinner > .app-loading-spinner-static { display: block; }
+}
+html[data-workspace-motion="reduced"] .app-loading-spinner > .app-loading-spinner-animated { display: none; }
+html[data-workspace-motion="reduced"] .app-loading-spinner > .app-loading-spinner-static { display: block; }
