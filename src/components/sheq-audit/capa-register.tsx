@@ -49,7 +49,7 @@ export function CapaRegister() {
    {create.error&&<p role="alert" className="text-destructive">{messageFor(create.error)}</p>}
    <Button type="submit" loading={create.isPending} disabled={create.isPending||!auditId||!findingId||!!sources.error}>Create or open CAPA</Button>
   </form></CardContent></Card>}
-  <Card><CardHeader className="pb-4"><CardTitle>CAPA register</CardTitle></CardHeader><CardContent className="space-y-4">
+  <Card><CardHeader className="pb-4 sm:pb-4"><CardTitle>CAPA register</CardTitle></CardHeader><CardContent className="space-y-4">
    <div className="space-y-3">
    <div className="grid gap-3 sm:grid-cols-3"><Input type="search" aria-label="Search CAPAs" placeholder="Search CAPA, audit or action" value={search} maxLength={200} onChange={e=>{setSearch(e.target.value);reset();}}/>
    <select aria-label="Filter CAPAs by status" className="w-full px-3 text-base" value={status} onChange={e=>{setStatus(e.target.value);reset();}}><option value="">All statuses</option>{Object.entries(capaStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
