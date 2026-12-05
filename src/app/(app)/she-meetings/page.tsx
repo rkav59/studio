@@ -425,6 +425,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           <Button asChild variant="outline" size="sm"><Link href="#timeline-section">Timeline</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href="/she-meetings/programs">SHE Programs</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href="/she-meetings/meetings">SHE Meetings</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/online">Online meetings</Link></Button>
         </CardContent>
       </Card>
       )}
@@ -651,6 +652,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                 />
             </div>
             <div className="flex w-full max-w-full flex-wrap gap-2 sm:w-auto">
+             <Button asChild variant="outline" className="flex-1 min-w-0 sm:flex-none"><Link href="/she-meetings/online">Online meetings</Link></Button>
              <Button onClick={handleDownloadMinutesTemplate} variant="outline" className="flex-1 min-w-0 whitespace-normal h-auto min-h-11">
                 <Download className="mr-2 h-4 w-4" /> Download Minutes Template
              </Button>
