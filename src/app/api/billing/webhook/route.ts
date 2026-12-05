@@ -114,11 +114,15 @@ export async function POST(request: NextRequest) {
       .eq("state", "processing");
     if (changeError) throw changeError;
 
-    const { error: claimLinkError } = await db.from("subscription_trial_claims")
-      .update({ subscription_id: subscriptionId })
-      .eq("organization_id", org)
-      .is("subscription_id", null);
-    if (claimLinkError) throw claimLinkError;
+    // A pending/failed setup has not started a trial. Consume its reservation only
+    // after the provider confirms subscription access, never from a return URL.
+    if (metadata.trial_started_at && ["active", "on_hold"].includes(status)) {
+      const { error: claimLinkError } = await db.from("subscription_trial_claims")
+        .update({ subscription_id: subscriptionId })
+        .eq("organization_id", org)
+        .is("subscription_id", null);
+      if (claimLinkError) throw claimLinkError;
+    }
 
     const { error: eventLogError } = await db.from("billing_webhook_events").insert({
       webhook_id: webhookId,

@@ -9,6 +9,7 @@ import { ArrowLeft } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { checkoutReturnNotice } from "@/lib/billing/trial-checkout";
 import { nextPayment } from "@/lib/billing/next-payment";
 import { checkoutAction } from "@/lib/audit-workflows";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -38,6 +39,7 @@ type BillingStatus = {
   cancelAtPeriodEnd: boolean;
   retainUntil: string | null;
   trialAvailable: boolean;
+  trialCheckoutPending?: boolean;
 };
 
 const fmtDate = (value: string | null) => value
@@ -91,6 +93,18 @@ export default function BillingPage() {
   useEffect(() => {
     if (!isAuthenticating) void refresh();
   }, [isAuthenticating, user?.uid, userProfile?.organizationId]);
+
+  useEffect(() => {
+    setNotice(checkoutReturnNotice(window.location.search));
+    const restore = (event: PageTransitionEvent) => {
+      if (!event.persisted) return;
+      setBusy(false);
+      setActiveAction(null);
+      void refresh();
+    };
+    window.addEventListener("pageshow", restore);
+    return () => window.removeEventListener("pageshow", restore);
+  }, [user?.uid, userProfile?.organizationId]);
 
   async function startCheckout(planId: "individual_starter" | "individual_professional" | "organization") {
     if (busy) return;
@@ -203,6 +217,8 @@ export default function BillingPage() {
         <Button type="button" variant={annual ? "outline" : "default"} onClick={() => setInterval("monthly")} aria-pressed={!annual}>Monthly</Button>
         <Button type="button" variant={annual ? "default" : "outline"} onClick={() => setInterval("annual")} aria-pressed={annual}>Annual · save 15%</Button>
       </div>
+
+      {billingAvailable && billing?.trialCheckoutPending && !billing.active && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Your trial checkout is unfinished or awaiting confirmation. An unfinished checkout has not used your 30-day trial. Select the same plan and billing period to continue setup.</p>}
 
       {billingAvailable && billing?.trialAvailable === false && !billing.active && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">This person or organisation has already used its free trial. Your selected plan will be charged when checkout completes; review the first charge amount before confirming.</p>}
 
