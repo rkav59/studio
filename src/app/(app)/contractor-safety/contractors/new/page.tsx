@@ -1,12 +1,13 @@
 "use client";
 import { recordHref } from "@/lib/resource-links";
+import { onboardingHref } from "@/lib/contractor-onboarding";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
 
 
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { ContractorForm, type ContractorFormDataWithFiles } from "@/components/contractor-safety/contractor-form";
 import { useToast } from '@/hooks/use-toast';
@@ -25,17 +26,21 @@ const CONTRACTORS_COLLECTION = 'contractors';
 export default function NewContractorPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const { user } = useAuth();
+  const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
   const [uploadProgress, setUploadProgress] = useState<Map<string, number>>(new Map());
+  const contractorId = useRef<string | null>(null);
+  const saving = useRef(false);
 
 
   const addContractorMutation = useMutation({
     mutationFn: async (formData: ContractorFormDataWithFiles) => {
       if (!user?.uid) throw new Error("User not authenticated.");
+      if (!['admin', 'she_officer'].includes(userProfile?.role ?? '')) throw new Error("Your role cannot register contractors.");
       
       const { documentFiles, documentsToRemove, ...contractorData } = formData; 
-      const contractorDocRef = doc(collection(db, CONTRACTORS_COLLECTION));
+      contractorId.current ??= crypto.randomUUID();
+      const contractorDocRef = doc(db, CONTRACTORS_COLLECTION, contractorId.current);
 
       const processedDocuments: ContractorDocument[] = await Promise.all(
         (contractorData.documents || []).map(async (docData) => {
@@ -76,7 +81,8 @@ export default function NewContractorPage() {
       queryClient.invalidateQueries({ queryKey: [CONTRACTORS_COLLECTION, user?.uid] });
       setUploadProgress(new Map());
       toast({ title: "Contractor Added", description: "The new contractor has been successfully registered." });
-      router.push(recordHref("contractors", newContractorId));
+      queryClient.invalidateQueries({ queryKey: ["contractor-onboarding"] });
+      router.push(onboardingHref(newContractorId));
     },
     onError: (e: Error) => {
         setUploadProgress(new Map());
@@ -85,7 +91,9 @@ export default function NewContractorPage() {
   });
 
   const handleSaveContractor = (data: ContractorFormDataWithFiles) => {
-    addContractorMutation.mutate(data);
+    if (saving.current) return;
+    saving.current = true;
+    void addContractorMutation.mutateAsync(data).catch(() => {}).finally(() => { saving.current = false; });
   };
 
   const handleCancel = () => {
@@ -109,3 +117,4 @@ export default function NewContractorPage() {
     </div>
   );
 }
+

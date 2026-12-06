@@ -3,6 +3,7 @@ import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { contractorJobStatuses, jobStatusLabel, onboardingHref } from "@/lib/contractor-onboarding";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -75,6 +76,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
   const [viewingPtw, setViewingPtw] = useState<PermitToWork | null>(null);
   const [viewingJobCard, setViewingJobCard] = useState<JobCard | null>(null); // New state
   const [contractorSearchTerm, setContractorSearchTerm] = useState("");
+  const [contractorJobStatusFilter, setContractorJobStatusFilter] = useState("");
   const [ptwSearchTerm, setPtwSearchTerm] = useState("");
   const [jobCardSearchTerm, setJobCardSearchTerm] = useState(""); // New state
 
@@ -242,14 +244,14 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
   const getContractorName = (contractorId: string) => !contractorId ? "Internal work" : contractors.find(c => c.id === contractorId)?.companyName || "Contractor unavailable";
 
   const filteredContractors = useMemo(() => {
-    if (!contractorSearchTerm) return contractors;
     const lowercasedTerm = contractorSearchTerm.toLowerCase();
-    return contractors.filter(c =>
+    return contractors.filter(c => (!contractorJobStatusFilter || (contractorJobStatusFilter === "unrecorded" ? !c.jobStatus : c.jobStatus === contractorJobStatusFilter)) && (
       c.companyName.toLowerCase().includes(lowercasedTerm) ||
       c.tradeOrService.toLowerCase().includes(lowercasedTerm) ||
-      c.contactPerson.toLowerCase().includes(lowercasedTerm)
-    );
-  }, [contractors, contractorSearchTerm]);
+      c.contactPerson.toLowerCase().includes(lowercasedTerm) ||
+      jobStatusLabel(c.jobStatus).toLowerCase().includes(lowercasedTerm)
+    ));
+  }, [contractors, contractorSearchTerm, contractorJobStatusFilter]);
 
   const filteredPtws = useMemo(() => {
     if (!ptwSearchTerm) return ptws;
@@ -330,7 +332,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
     return (
       <div className="flex justify-center items-center h-screen">
         <PageLoadingSkeleton />
-        <p className="ml-3 text-lg text-muted-foreground">Loading records…</p>
+        <p className="ml-3 text-lg text-muted-foreground">Loading records.</p>
       </div>
     );
   }
@@ -371,6 +373,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
           <Button asChild variant="outline" size="sm">
             <Link href="/contractor-safety/contractors">Contractor Register</Link>
           </Button>
+          <Button asChild variant="outline" size="sm"><Link href="/contractor-safety/onboarding">Contractor Onboarding</Link></Button>
           <Button asChild variant="outline" size="sm">
             <Link href="/job-cards">Job Cards</Link>
           </Button>
@@ -415,12 +418,12 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
       {/* Contractor Management Section */}
       {recordView === "contractors" && (
 <Card id="contractor-register">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <CardHeader className="flex min-w-0 flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div>
                 <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Contractor Register</CardTitle>
 
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <div className="flex min-w-0 w-full flex-col flex-wrap gap-3 sm:w-auto sm:flex-row">
                 <div className="relative w-full sm:w-auto">
                     <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input placeholder="Search contractors" aria-label="Search contractors"
@@ -431,6 +434,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                         onChange={(e) => setContractorSearchTerm(e.target.value)}
                     />
                 </div>
+                <label className="grid min-w-0 gap-1 text-xs">Job status filter<select aria-label="Filter contractor job status" className="min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-52" value={contractorJobStatusFilter} onChange={e => setContractorJobStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(status => <option key={status}>{status}</option>)}<option value="unrecorded">Status not recorded</option></select></label>
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -445,7 +449,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
         </CardHeader>
         <CardContent>
             {filteredContractors.length === 0 ? (
-                <div className="py-4 text-center">{contractorSearchTerm ? <Button variant="outline" onClick={() => setContractorSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor</Button>}</div>
+                <div className="py-4 text-center">{contractorSearchTerm || contractorJobStatusFilter ? <Button variant="outline" onClick={() => { setContractorSearchTerm(""); setContractorJobStatusFilter(""); }}>Clear filters</Button> : <Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor</Button>}</div>
             ) : (
                 <ScrollArea className="max-h-[400px] pr-3">
                     <div className="space-y-3">
@@ -456,9 +460,11 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                         <h4 className="font-semibold text-lg">{contractor.companyName}</h4>
                                         <p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p>
                                         <p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p>
+                                        <p className="mt-2 text-sm">Job status: <strong className="text-foreground">{jobStatusLabel(contractor.jobStatus)}</strong></p>
                                     </div>
                                     <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                                         <Button variant="outline" size="sm" onClick={() => setViewingContractor(contractor)}><Eye className="mr-1 h-3 w-3" /> View</Button>
+                                        <Button asChild variant="outline" size="sm"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button>
                                         <Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditContractor(contractor.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -689,3 +695,4 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
     </TooltipProvider>
   );
 }
+

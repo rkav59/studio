@@ -502,6 +502,10 @@ export interface Contractor {
   inductionDate?: string;
   documents: ContractorDocument[];
   performanceNotes?: string;
+  jobStatus?: import("./contractor-onboarding").ContractorJobStatus;
+  jobStatusVersion?: number;
+  jobOnboarding?: import("./contractor-onboarding").ContractorOnboarding;
+  jobStatusHistory?: import("./contractor-onboarding").ContractorJobEvent[];
 }
 
 export interface PermitToWork {
@@ -728,7 +732,7 @@ export interface IndustrialHygieneSample {
   agent: IndustrialHygieneSampleAgent;
   specificAgentName?: string; // If agent is 'Specific Chemical' or 'Other'
   exposureLevel: number;
-  units: string; // e.g., "dBA", "mg/m³", "ppm", "fibers/cc"
+  units: string; // e.g., "dBA", "mg/m3", "ppm", "fibers/cc"
   oel?: number; // Occupational Exposure Limit
   oelUnits?: string; // Units for the OEL, should match 'units' if possible
   sampleType: 'Personal' | 'Area' | 'Source';
@@ -1004,3 +1008,4 @@ export interface PaymentHistory {
 // export interface UserProfile { ... }
 
 // --- End Global App Types ---
+

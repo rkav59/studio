@@ -2,6 +2,8 @@
 "use client";
 import { CheckSquare } from "lucide-react";
 import { DocumentLink } from "@/components/storage/document-link";
+import Link from "next/link";
+import { jobStatusLabel, onboardingHref } from "@/lib/contractor-onboarding";
 
 import {
   Dialog,
@@ -67,6 +69,12 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
         
         <ScrollArea className="max-h-[70vh] pr-4 my-4">
             <div className="space-y-6">
+                <section className="min-w-0 space-y-3 [overflow-wrap:anywhere]">
+                    <h3 className="text-lg font-semibold">Job progress and onboarding</h3>
+                    <p className="text-sm">Job status: <strong>{jobStatusLabel(contractor.jobStatus)}</strong></p>
+                    <p className="text-sm text-muted-foreground">Job progress is separate from vetting, induction, permits and individual job cards.</p>
+                    <Button asChild variant="outline" className="w-full sm:w-auto"><Link href={onboardingHref(contractor.id)}>Open onboarding and job history</Link></Button>
+                </section>
                 {/* Contact Info */}
                 <section>
                     <h3 className="text-lg font-semibold mb-2 border-b pb-1">Contact Information</h3>
@@ -167,3 +175,4 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
     </Dialog>
   );
 }
+
