@@ -1,6 +1,6 @@
 # Online meeting scheduling preview
 
-Open **SHE Meetings & Programs → Online meetings**. Hosts can schedule, reschedule and cancel, and add or remove active workspace invitees. The in-app list and direct links are invite-only, including for other admins in the same workspace. Invites are in-app only. Existing SHE meeting and programme records are unchanged. Microsoft Teams links and host account linking are described in [Microsoft Teams meetings and dark theme](microsoft-teams-and-appearance.md). External guests, alerts and attendance tracking are not part of this scheduling feature.
+Open **SHE Meetings & Programs → Online meetings**. Hosts can schedule, reschedule and cancel, and add or remove active workspace invitees. The in-app list and direct links are invite-only, including for other admins in the same workspace. Invites are in-app only. Existing SHE meeting and programme records are unchanged. Video rooms, external guests, alerts and attendance tracking are not part of this preview.
 
 ## Verify without touching production
 
