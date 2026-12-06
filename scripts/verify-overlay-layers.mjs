@@ -54,6 +54,7 @@ try {
     assert.equal((await trigger.innerText()).trim(), "visitor");
     await trigger.click(); await list.waitFor(); await page.keyboard.press("Escape");
     await list.waitFor({ state: "hidden" });
+    await page.waitForFunction(() => document.activeElement?.id === "role");
     assert.ok(await trigger.evaluate(el => el === document.activeElement), "Escape must return focus to the selector");
     assert.equal(await page.getByRole("dialog").count(), 1, "Closing the list must preserve the invitation dialog");
     await page.getByRole("button", { name: "Help", exact: true }).click();
