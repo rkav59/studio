@@ -1,5 +1,6 @@
-import ContractorSafetyPage from "../page";
-
-export default function JobCardsListPage() {
-  return <ContractorSafetyPage recordView="job-cards" />;
+import { redirect } from "next/navigation";
+import { standaloneWorkUrl, type LegacySearchParams } from "@/lib/standalone-work-routes";
+export default async function Page({searchParams}:{searchParams:Promise<LegacySearchParams>}) {
+ 
+ redirect(standaloneWorkUrl("/job-cards",await searchParams));
 }

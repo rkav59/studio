@@ -114,7 +114,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
         {asset && manager && <div className="flex w-full flex-wrap gap-2 sm:w-auto">
           <Button variant="outline" className={actionClass} disabled={!!edit} onClick={event => openForm(asset, event.currentTarget)}>Edit asset</Button>
           {asset.status !== "retired" && <Button asChild className={actionClass}>
-            <Link href={`/contractor-safety/job-cards/new?asset=${asset.id}`}>Create maintenance Job Card</Link>
+            <Link href={`/job-cards/new?asset=${asset.id}`}>Create maintenance Job Card</Link>
           </Button>}
         </div>}
       </header>
@@ -231,7 +231,7 @@ function WorkHistory({ assetId, profile, manager }: {
           </div>
           <p className="text-sm text-muted-foreground">{maintenanceKinds[work.kind]} · {format(new Date(work.work_at), "PPP")}</p>
           {manager && work.card_owner_id === profile.id && !work.removed_at && <Button asChild variant="outline" className={actionClass}>
-            <Link href={`/contractor-safety/job-cards/edit/${encodeURIComponent(work.job_card_id)}`}>Open Job Card</Link>
+            <Link href={`/job-cards/edit/${encodeURIComponent(work.job_card_id)}`}>Open Job Card</Link>
           </Button>}
         </li>)}
       </ul>

@@ -6,6 +6,7 @@ export const workspacePages = [
   ["/she-notifications", "SHE notifications"],
   ["/training-competence", "Training and competence"], ["/emergency-preparedness", "Emergency preparedness"],
   ["/ppe-management", "PPE management"], ["/contractor-safety", "Contractor safety"],
+  ["/permit-to-work", "Permit to Work"], ["/job-cards", "Job Cards"],
   ["/maintenance", "Asset maintenance"], ["/laboratory-safety", "Laboratory safety"], ["/crane-hoist-safety", "Crane and hoist safety"], ["/environmental-monitoring", "Environmental monitoring"], ["/library", "Library"],
   ["/health-monitoring", "Health monitoring"], ["/checklist-templates", "Checklist templates"],
   ["/ai-recommendations", "Ask Mimo"],

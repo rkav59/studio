@@ -14,6 +14,8 @@ type Page = { href: string; label: string };
 type RecordHit = { id: string; category: string; title: string; details: string };
 type SearchOption = { id: string; kind: "Page" | "Function" | "Record"; title: string; description: string; href: string; keywords?: string; recordType?: string; reference?: string };
 const functions: SearchOption[] = [
+  { id: "permits-to-work", kind: "Function", title: "Manage permits to work", description: "Permit to Work", href: "/permit-to-work", keywords: "PTW permits authorization supervision hot work internal contractor" },
+  { id: "job-cards", kind: "Function", title: "Manage job cards", description: "Job Cards", href: "/job-cards", keywords: "work order maintenance safety checks internal contractor" },
   { id: "pre-task", kind: "Function", title: "Pre-task Risk Assessment", description: "Risk Management", href: "/risk-management/pre-task", keywords: "task permit job card team sign in sign out supervisor authorization" },
   { id: "audit-capa", kind: "Function", title: "Manage audit CAPA", description: "SHE Audits", href: "/sheq-audit/capa", keywords: "corrective preventive action nonconformance effectiveness closure" },
   { id: "risk-assessment", kind: "Function", title: "Create a risk assessment", description: "Risk Management", href: "/risk-management/assessments/new", keywords: "risk HIRA hazard assessment" },
@@ -25,7 +27,7 @@ const functions: SearchOption[] = [
 const recordPages: Record<string, string> = {
   incidents: "/risk-management", manualHazards: "/risk-management", manualRiskAssessments: "/risk-management", riskRegisterEntries: "/risk-management",
   sheqAudits: "/sheq-audit", sheMeetings: "/she-meetings", shePrograms: "/she-meetings",
-  contractors: "/contractor-safety", permitsToWork: "/contractor-safety", jobCards: "/contractor-safety", ptwSupervisionRecords: "/contractor-safety",
+  contractors: "/contractor-safety", permitsToWork: "/permit-to-work", jobCards: "/job-cards", ptwSupervisionRecords: "/permit-to-work",
   emergencyPlans: "/emergency-preparedness", emergencyResources: "/emergency-preparedness", mockDrills: "/emergency-preparedness",
   ppeItems: "/ppe-management", ppeIssuances: "/ppe-management", ppeInspections: "/ppe-management", ppeJobRoleMatrix: "/ppe-management",
   trainingCourses: "/training-competence", trainingRecords: "/training-competence", trainingJobRoleMatrix: "/training-competence",
