@@ -141,8 +141,8 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     --card-foreground: 210 40% 98%;
     --popover: 217 33% 17%;
     --popover-foreground: 210 40% 98%;
-    --primary: 224 76% 48%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 213 94% 68%;
+    --primary-foreground: 222 47% 11%;
     --secondary: 221.2 83.2% 60%;
     --secondary-foreground: 0 0% 100%;
     --muted: 215 28% 17%;
@@ -155,21 +155,21 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     --input: 215 20% 27%;
     --ring: 221.2 83.2% 65%;
     --success: 142 70% 55%;
-    --success-foreground: 0 0% 100%;
+    --success-foreground: 145 60% 8%;
     --success-background: 145 60% 18%;
     --warning: 32 95% 58%;
-    --warning-foreground: 0 0% 100%;
+    --warning-foreground: 32 90% 8%;
     --warning-background: 32 45% 18%;
     --critical: 0 80% 65%;
-    --critical-foreground: 0 0% 100%;
+    --critical-foreground: 0 50% 10%;
     --critical-background: 0 45% 20%;
     --info: 199 90% 62%;
-    --info-foreground: 0 0% 100%;
+    --info-foreground: 215 60% 10%;
     --info-background: 200 50% 18%;
     --sidebar-background: 222 47% 11%;
     --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 224 76% 60%;
-    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-primary: 213 94% 68%;
+    --sidebar-primary-foreground: 222 47% 11%;
     --sidebar-accent: 215 28% 17%;
     --sidebar-accent-foreground: 214 95% 80%;
     --sidebar-border: 215 20% 27%;
@@ -650,3 +650,15 @@ html[data-workspace-motion="reduced"] :is(
 }
 html[data-workspace-motion="reduced"] .app-loading-spinner > .app-loading-spinner-animated { display: none; }
 html[data-workspace-motion="reduced"] .app-loading-spinner > .app-loading-spinner-static { display: block; }
+
+/* Keep native controls and selected options aligned with the saved colour scheme. */
+html { color-scheme: light; }
+html.dark { color-scheme: dark; }
+.dark select option:checked {
+  background-color: hsl(var(--accent));
+  color: hsl(var(--accent-foreground));
+}
+.dark input::placeholder, .dark textarea::placeholder { color: hsl(var(--muted-foreground)); }
+@media print {
+  html, html.dark { color-scheme: light; }
+}
