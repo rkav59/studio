@@ -47,7 +47,7 @@ test("database enforces tenant permissions, immutable evidence, safe review and 
       create function public.enforce_subscription_record_writes() returns trigger language plpgsql as $$begin return new;end$$;
       insert into public.organizations values('${org}'),('${otherOrg}');
       insert into public.profiles values('${admin}','${org}','admin',true,'Admin','admin@example.invalid'),('${member}','${org}','she_rep',true,'Operator','operator@example.invalid'),('${outsider}','${otherOrg}','admin',true,'Other','other@example.invalid'),('${visitor}','${org}','visitor',true,'Visitor','visitor@example.invalid');`);
-    await db.exec(readFileSync("supabase/migrations/20261206150000_crane_hoist_inspection_workflow.sql", "utf8"));
+    await db.exec(readFileSync("supabase/migrations/20261206134433_crane_hoist_inspection_workflow.sql", "utf8"));
     const actor = async (user: string) => { await db.exec("reset role"); await db.query("select set_config('request.jwt.claim.sub',$1,false)", [user]); await db.exec("set role authenticated"); };
     const save = async (data: unknown = input(), recordId = id()) => { await db.query("select public.save_crane_hoist_inspection($1,$2::jsonb)", [recordId, JSON.stringify(data)]); return recordId; };
     const review = (recordId: string, version: number, decision = "accept", reinspection: string | null = null, comments = "Evidence reviewed / defect corrected") => db.query("select public.review_crane_hoist_inspection($1,$2,$3,$4,'COMP-01',$5)", [recordId, version, decision, comments, reinspection]);

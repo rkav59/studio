@@ -1,0 +1,3 @@
+create index crane_inspections_inspector on public.crane_hoist_inspections(inspector_id);
+create index crane_permissions_workspace on public.crane_hoist_permissions(organization_id);
+create index crane_permissions_assigner on public.crane_hoist_permissions(assigned_by);
