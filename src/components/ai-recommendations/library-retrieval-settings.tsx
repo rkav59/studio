@@ -35,7 +35,17 @@ export function LibraryRetrievalSettings() {
   }
   return <Card><CardHeader><CardTitle>Mimo’s workspace knowledge</CardTitle><CardDescription>Mimo can search your Library and operational records, including incidents, risks, audits, meetings, training, PPE, maintenance and investigations.</CardDescription></CardHeader>
     <CardContent className="space-y-3"><p className="text-sm text-muted-foreground">Record changes are queued automatically and synced before Mimo searches. Only records you can currently access are used. Use Sync workspace to process pending records and Library documents now. Credentials, billing controls and restricted clinical records are excluded.</p>
-    {manager && <Button type="button" disabled={busy} loading={busy} onClick={() => void sync()}>Sync workspace</Button>}
-    {canSyncAll && <Button type="button" variant="outline" disabled={busy} onClick={()=>void sync(true)}>Sync all workspaces</Button>}
+    <div className="grid min-w-0 gap-5 pt-2 sm:grid-cols-2">
+      {manager && <div className="min-w-0 space-y-2">
+        <p className="font-medium">Current workspace</p>
+        <p id="sync-workspace-help" className="text-sm text-muted-foreground">Update Mimo’s knowledge using pending records and Library documents from this organisation only.</p>
+        <Button type="button" className="w-full sm:w-auto" aria-describedby="sync-workspace-help" disabled={busy} loading={busy} onClick={() => void sync()}>Sync this workspace</Button>
+      </div>}
+      {canSyncAll && <div className="min-w-0 space-y-2">
+        <p className="font-medium">Platform maintenance · developer only</p>
+        <p id="sync-all-help" className="text-sm text-muted-foreground">Process pending records across all organisations. Record access and workspace separation remain unchanged.</p>
+        <Button type="button" className="w-full sm:w-auto" variant="outline" aria-describedby="sync-all-help" disabled={busy} onClick={()=>void sync(true)}>Sync all workspaces</Button>
+      </div>}
+    </div>
     {message && <p role="status" className="text-sm">{message}</p>}{error && <p role="alert" className="text-sm text-destructive">{error}</p>}</CardContent></Card>;
 }

@@ -1,6 +1,7 @@
 import { Timestamp } from "@/lib/supabase/serialization";
 
 export const recordTypes: Record<string, { label: string; register: string }> = {
+  pre_task_risk_assessments: { label: "Pre-task risk assessment", register: "/risk-management/pre-task" },
   incidents: { label: "Incident report", register: "/risk-management/incidents" },
   manualHazards: { label: "Hazard report", register: "/risk-management/hazards" },
   manualRiskAssessments: { label: "Risk assessment", register: "/risk-management/assessments" },
