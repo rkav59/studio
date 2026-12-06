@@ -11,19 +11,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Textarea } from "@/components/ui/textarea";
+import { teamsJoinUrl } from "@/lib/teams/meeting-url";
+import { TeamsConnectionSettings, teamsRequest } from "@/components/settings/teams-connection-settings";
 import { useAuth } from "@/contexts/auth-context";
 import { getSupabase } from "@/lib/supabase/client";
 
 const route = "/she-meetings/online";
-const columns = "id,host_id,title,agenda,starts_at,ends_at,cancelled_at,version";
+const columns = "id,host_id,title,agenda,starts_at,ends_at,cancelled_at,version,teams_join_url,teams_managed,teams_synced_version";
 const pageSize = 20;
 const validId = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 type Schedule = {
   id: string; host_id: string; title: string; agenda: string; starts_at: string;
   ends_at: string; cancelled_at: string | null; version: number;
+  teams_join_url: string | null; teams_managed: boolean; teams_synced_version: number | null;
 };
 type Candidate = { id: string; name: string };
-type MeetingValues = { title: string; agenda: string; start: string; end: string; invitees: string[] };
+type MeetingValues = { title: string; agenda: string; start: string; end: string; invitees: string[]; teamsLink: string };
 const scheduleRoles = ["admin", "she_officer", "she_rep"];
 
 function stateOf(meeting: Schedule) {
@@ -74,11 +77,12 @@ export function OnlineMeetingsList() {
     <div className="flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0 space-y-2">
         <PageHeading>Online meetings</PageHeading>
-        <p className="text-muted-foreground">Only hosts and invited workspace members can open these schedules. Live video is not connected.</p>
+        <p className="text-muted-foreground">Schedule meetings for your workspace and join calls through Microsoft Teams.</p>
       </div>
       {scheduleRoles.includes(userProfile?.role ?? "") &&
         <Button asChild className="w-full sm:w-auto"><Link href={route + "/new"}>Schedule online meeting</Link></Button>}
     </div>
+    <TeamsConnectionSettings />
     <Card>
       <CardHeader><CardTitle>Your online meetings</CardTitle><CardDescription>Times are shown in your device’s time zone.</CardDescription></CardHeader>
       <CardContent className="space-y-4">
@@ -153,7 +157,8 @@ export function OnlineMeetingDetail({ id }: { id: string }) {
             <div><dt className="font-medium">Ends</dt><dd><time dateTime={meeting.ends_at}>{showTime(meeting.ends_at)}</time></dd></div>
           </dl>
           <div><h2 className="font-medium">Agenda</h2><p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{meeting.agenda || "No agenda added."}</p></div>
-          {!meeting.cancelled_at && <p className="text-muted-foreground">This is an invite-only schedule. Live video is not connected.</p>}
+          <TeamsMeetingControls meeting={meeting} host={meeting.host_id === user?.uid && scheduleRoles.includes(userProfile?.role ?? "")} />
+          {!meeting.cancelled_at && <p className="text-sm text-muted-foreground">Only current invitees can see this schedule. Teams controls admission to the call; the organizer should admit invited members from the lobby.</p>}
           {isEditable && editVersion === null && !confirmCancel && <div className="flex flex-wrap gap-2">
             <Button type="button" onClick={() => setEditVersion(meeting.version)}>Edit schedule and invitees</Button>
             <Button type="button" variant="outline" onClick={() => { cancel.reset(); setConfirmCancel(true); }}>Cancel meeting</Button>
@@ -224,16 +229,18 @@ function EditorForm({ candidates, invitees, meeting, onClose }: {
     const start = Math.ceil((Date.now() + 15 * 60000) / (15 * 60000)) * (15 * 60000);
     return {
       title: meeting?.title ?? "", agenda: meeting?.agenda ?? "", invitees,
+      teamsLink: meeting?.teams_join_url ?? "",
       start: localInput(new Date(meeting?.starts_at ?? start)),
       end: localInput(new Date(meeting?.ends_at ?? start + 30 * 60000)),
     };
   });
   const save = useMutation({
     mutationFn: async (input: { startsAt: string; endsAt: string }) => {
-      const { data, error } = await getSupabase().rpc("save_online_meeting", {
+      const { data, error } = await getSupabase().rpc("save_teams_online_meeting", {
         meeting_id: meeting?.id ?? null, expected_version: meeting?.version ?? null,
         meeting_title: values.title.trim(), meeting_agenda: values.agenda,
         start_time: input.startsAt, end_time: input.endsAt, invited_members: values.invitees,
+        teams_url: values.teamsLink.trim() || null,
       });
       if (error) throw error;
       return data as string;
@@ -255,6 +262,7 @@ function EditorForm({ candidates, invitees, meeting, onClose }: {
     };
     const start = dateFromInput(values.start, meeting?.starts_at);
     const end = dateFromInput(values.end, meeting?.ends_at);
+    if (values.teamsLink.trim() && !teamsJoinUrl(values.teamsLink.trim())) { setProblem("Enter a valid HTTPS Microsoft Teams meeting link."); return; }
     if (!values.title.trim()) { setProblem("Enter a meeting title."); return; }
     if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) ||
         localInput(start) !== values.start || localInput(end) !== values.end) {
@@ -287,6 +295,11 @@ function EditorForm({ candidates, invitees, meeting, onClose }: {
         <Label htmlFor="online-agenda">Agenda (optional)</Label>
         <Textarea id="online-agenda" className="text-base" rows={4} maxLength={4000} value={values.agenda} onChange={e => setValues(v => ({...v, agenda: e.target.value}))} />
       </div>
+      <div className="space-y-2">
+        <Label htmlFor="online-teams-link">Microsoft Teams link (optional)</Label>
+        <Input id="online-teams-link" type="url" className="text-base" maxLength={2048} placeholder="https://teams.microsoft.com/…" value={values.teamsLink} onChange={e=>setValues(v=>({...v,teamsLink:e.target.value}))} />
+        <p className="text-sm text-muted-foreground">Paste a link from Teams, or save this schedule and use Create Teams meeting with a connected Microsoft account. Pasted links must be updated in Teams when the schedule changes. Replacing or removing a link here does not cancel the original call in Teams.</p>
+      </div>
       <fieldset className="min-w-0 space-y-3">
         <legend className="font-medium">Invite workspace members</legend>
         <p className="text-sm text-muted-foreground">Invitees see the schedule in Online meetings. No email is sent. With no invitees, only you can see it.</p>
@@ -316,4 +329,25 @@ function EditorForm({ candidates, invitees, meeting, onClose }: {
       </Button>
     </div>
   </form>;
+}
+
+function TeamsMeetingControls({meeting,host}:{meeting:Schedule;host:boolean}) {
+  const client=useQueryClient();
+  const {user}=useAuth();
+  const sync=useMutation({mutationFn:()=>teamsRequest("/api/meetings/"+meeting.id+"/teams","POST"),onSuccess:()=>client.invalidateQueries({queryKey:["online-meetings",user?.uid]})});
+  const live=!meeting.cancelled_at&&Date.parse(meeting.ends_at)>Date.now();
+  const stale=meeting.teams_managed&&meeting.teams_synced_version!==meeting.version;
+  const url=teamsJoinUrl(meeting.teams_join_url);
+  return <div className="space-y-3">
+    {live&&url&&!stale&&<Button asChild><a href={url} target="_blank" rel="noopener noreferrer">Join Microsoft Teams</a></Button>}
+    {live&&stale&&<p role="status">The schedule has changed. The host needs to sync Microsoft Teams before joining.</p>}
+    {live&&!url&&!host&&<p role="status">The host has not added a Teams meeting link yet.</p>}
+    {host&&((live&&(!url||meeting.teams_managed))||(!live&&meeting.cancelled_at&&meeting.teams_managed&&url))&&
+      <Button type="button" variant="outline" disabled={sync.isPending} onClick={()=>sync.mutate()}>
+        {sync.isPending?"Updating Teams…":meeting.cancelled_at?"Remove cancelled Teams room":meeting.teams_managed?"Sync Microsoft Teams":"Create Teams meeting"}
+      </Button>}
+    {host&&meeting.cancelled_at&&meeting.teams_managed&&url&&<p className="text-sm text-muted-foreground">The schedule is cancelled. Remove the Teams room to disable its existing link.</p>}
+    {sync.isError&&<p role="alert">{sync.error instanceof Error?sync.error.message:"Teams could not be updated."}</p>}
+    {live&&meeting.teams_managed&&<p className="text-sm text-muted-foreground">Changes to the schedule require Sync Microsoft Teams. Calendar invitations and emails are not sent.</p>}
+  </div>;
 }

@@ -41,8 +41,8 @@ function createAppTheme(mode: "light" | "dark") {
   return createTheme({
     palette: {
       mode,
-      primary: { main: mode === "dark" ? "#1D4ED8" : "#1D4ED8", contrastText: "#FFFFFF" },
-      secondary: { main: "#1D4ED8", contrastText: "#FFFFFF" },
+      primary: { main: mode === "dark" ? "#93C5FD" : "#1D4ED8", contrastText: mode === "dark" ? "#0F172A" : "#FFFFFF" },
+      secondary: { main: mode === "dark" ? "#93C5FD" : "#1D4ED8", contrastText: mode === "dark" ? "#0F172A" : "#FFFFFF" },
       background: { default: colors.background, paper: colors.paper },
       text: { primary: colors.heading, secondary: colors.muted },
       success: { main: colors.positive, light: mode === "dark" ? "#14532D" : "#DCFCE7", dark: mode === "dark" ? "#86EFAC" : "#15803D", contrastText: mode === "dark" ? "#F0FDF4" : "#14532D" },
@@ -73,6 +73,8 @@ function createAppTheme(mode: "light" | "dark") {
     },
     shape: { borderRadius: 12 },
     components: {
+      MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
+      MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: mode === "dark" ? "#E2E8F0" : "#0F172A", color: mode === "dark" ? "#0F172A" : "#F8FAFC" }, arrow: { color: mode === "dark" ? "#E2E8F0" : "#0F172A" } } },
       MuiCard: {
         defaultProps: { elevation: 0 },
         styleOverrides: { root: { ...cardSurfaceSx, borderRadius: 12, backgroundColor: colors.paper } },

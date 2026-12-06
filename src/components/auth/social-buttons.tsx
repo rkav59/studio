@@ -38,7 +38,7 @@ export function SocialButtons({ isSignUp = false }: { isSignUp?: boolean }) {
     <Button
       type="button"
       variant="outline"
-      className="h-12 w-full gap-3 rounded-xl bg-white text-slate-800 hover:bg-slate-50"
+      className="h-12 w-full gap-3 rounded-xl bg-card text-foreground hover:bg-accent"
       onClick={signInWithGoogle}
       disabled={loading}
       loading={loading}

@@ -28,7 +28,7 @@ import {
 import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/supabase/client";
 import { collection, getDocs, query, where, RECORD_MUTATION_EVENT } from "@/lib/supabase/records";
-const c = {background:"hsl(var(--background))",paper:"hsl(var(--card))",primary:"hsl(var(--primary))",secondary:"hsl(var(--primary))",heading:"hsl(var(--foreground))",muted:"hsl(var(--muted-foreground))",subtle:"hsl(var(--muted-foreground))",border:"hsl(var(--border))",positive:"#15803D",warning:"#B45309",negative:"#B91C1C",info:"#0369A1"};
+const c = {background:"hsl(var(--background))",paper:"hsl(var(--card))",primary:"hsl(var(--primary))",secondary:"hsl(var(--primary))",heading:"hsl(var(--foreground))",muted:"hsl(var(--muted-foreground))",subtle:"hsl(var(--muted-foreground))",border:"hsl(var(--border))",positive:"hsl(var(--success))",warning:"hsl(var(--warning))",negative:"hsl(var(--critical))",info:"hsl(var(--info))"};
 import { toIso } from "@/lib/supabase/serialization";
 import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold, KpiWorkHoursRecord, KpiStaffComplementRecord } from "@/lib/types";
 import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/lib/kpi-metrics";
@@ -156,7 +156,7 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
           <CartesianGrid vertical={false} stroke={c.border} strokeDasharray="4 4" />
           <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
           <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
-          <ChartTooltip contentStyle={{ border: "1px solid #EEF1F5", borderRadius: 12, boxShadow: "0 8px 20px rgb(15 23 42 / 0.12)" }} />
+          <ChartTooltip contentStyle={{ backgroundColor: c.paper, color: c.heading, border: "1px solid " + c.border, borderRadius: 12, boxShadow: "var(--app-menu-shadow)" }} labelStyle={{ color: c.heading }} />
           <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
           <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke={c.secondary} strokeWidth={2.6} fill="url(#incidentArea)" />
           <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke={c.primary} strokeWidth={2.4} fill="url(#nearArea)" />
@@ -192,10 +192,10 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
 }
 function StatusChip({ status }: { status: "On target" | "Below target" | "Above target" | "No target" | "Not available" }) {
   const tone = status === "On target"
-    ? { color: "#14532D", backgroundColor: "#DCFCE7", borderColor: "#BBF7D0" }
+    ? { color: "hsl(var(--success))", backgroundColor: "hsl(var(--success-background))", borderColor: "hsl(var(--success))" }
     : status === "No target" || status === "Not available"
-      ? { color: "#334155", backgroundColor: "#F1F5F9", borderColor: "#E2E8F0" }
-      : { color: "#92400E", backgroundColor: "#FEF3C7", borderColor: "#FDE68A" };
+      ? { color: c.muted, backgroundColor: c.background, borderColor: c.border }
+      : { color: "hsl(var(--warning))", backgroundColor: "hsl(var(--warning-background))", borderColor: "hsl(var(--warning))" };
   return <Chip label={status} size="small" variant="outlined" sx={{ ...tone, borderWidth: 1, fontSize: "var(--type-label-size)", fontWeight: 500 }} />;
 }
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
