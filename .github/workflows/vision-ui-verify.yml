@@ -25,10 +25,6 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Typecheck
         run: npm run typecheck
-      - name: Build
-        run: npm run build
-      - name: Tests
-        run: npm run test
       - name: Crane inspection responsive preview (synthetic data only)
         env:
           CRANE_BROWSER_DIR: ${{ runner.temp }}/crane-browser
@@ -38,3 +34,7 @@ jobs:
           node scripts/verify-crane-inspections.mjs
           node scripts/verify-contractor-onboarding.mjs
           node scripts/verify-she-induction.mjs
+      - name: Build
+        run: npm run build
+      - name: Tests
+        run: npm run test

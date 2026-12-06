@@ -43,7 +43,7 @@ export async function POST(request: Request) {
     return NextResponse.json(saved, { headers });
   } catch (error) {
     if (claimed) await admin.from("she_induction_guides").update({ status: "failed", updated_at: new Date().toISOString() }).eq("id", id).eq("generation_token", attempt).eq("status", "generating");
-    if (!(error instanceof AiDraftError) && !(error instanceof DocumentConversionError)) await reportServerError(error, "she_induction_guide", "generation");
+    if (!(error instanceof AiDraftError) && !(error instanceof DocumentConversionError)) await reportServerError(error, "she_induction_guide", "unexpected_failure");
     return NextResponse.json({ error: error instanceof AiDraftError || error instanceof DocumentConversionError ? error.message : "The induction guide could not be prepared. Retry shortly using the same source file." }, { status: 422, headers });
   }
 }
