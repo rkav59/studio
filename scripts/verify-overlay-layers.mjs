@@ -44,7 +44,13 @@ try {
     await admin.scrollIntoViewIfNeeded(); await unobscured(admin); await admin.click();
     assert.equal((await trigger.innerText()).trim(), "admin");
     await trigger.focus(); await page.keyboard.press("ArrowDown");
-    await list.waitFor(); await page.keyboard.press("End"); await page.keyboard.press("Enter");
+    await list.waitFor();
+    // Radix moves focus after mounting the portal; wait before navigating.
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "option");
+    await page.keyboard.press("End");
+    await page.waitForFunction(() => document.activeElement?.textContent?.trim() === "visitor");
+    await page.keyboard.press("Enter");
+    await list.waitFor({ state: "hidden" });
     assert.equal((await trigger.innerText()).trim(), "visitor");
     await trigger.click(); await list.waitFor(); await page.keyboard.press("Escape");
     await list.waitFor({ state: "hidden" });
