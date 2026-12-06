@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { cloneElement, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
@@ -17,8 +17,9 @@ type Permission = { user_id: string; can_inspect: boolean; can_review: boolean; 
 type Person = { id: string; name: string };
 const control = "min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
 const fieldClass = "min-h-12 text-base";
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return <label className="grid min-w-0 gap-2 text-sm font-medium">{label}{children}</label>;
+function Field({ label, children }: { label: string; children: ReactElement<{ id?: string }> }) {
+  const id = useId();
+  return <div className="grid min-w-0 gap-2 text-sm font-medium"><label htmlFor={id}>{label}</label>{cloneElement(children, { id })}</div>;
 }
 function localNow() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
 const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
@@ -128,10 +129,10 @@ export default function CraneHoistSafety() {
     <PageHeading>Crane and Hoist Safety</PageHeading>
     <p className="text-muted-foreground">Pre-use inspections, competent review and defect follow-up. A completed inspection does not replace a lift plan, examination certificate or site authorisation.</p>
     {notice && <p role="status" className="rounded-lg bg-muted p-4">{notice}</p>}
-    {records.isPending && <p role="status">Loading inspection records and permissions.</p>}
+    {records.isPending && userProfile?.role !== "visitor" && <p role="status">Loading inspection records and permissions.</p>}
     {userProfile?.role === "visitor" && <p>Your role cannot access crane inspection records.</p>}
     {records.isError && <div role="alert" className="space-y-3"><p>Inspections could not be loaded: {records.error.message}</p><Button variant="outline" onClick={() => void records.refetch()}>Retry loading inspections</Button></div>}
-    {records.isSuccess && <>
+    {records.isSuccess && userProfile?.role !== "visitor" && <>
       {manager && <details className="app-card rounded-xl bg-card p-4 sm:p-6">
         <summary className="min-h-11 cursor-pointer font-semibold">Inspector and reviewer permissions</summary>
         <p className="my-4 text-sm text-muted-foreground">Assign equipment-specific access after checking competency. Admin and SHE Officer can record and review, but must supply a competency reference. Core checklist requirements cannot be switched off.</p>
@@ -181,7 +182,7 @@ export default function CraneHoistSafety() {
             <div className="space-y-4">{checks.map(c => <fieldset key={c.id} className="min-w-0 rounded-lg bg-muted p-4">
               <legend className="max-w-full px-1 text-sm font-medium">{c.label}{c.mandatory ? " (mandatory)" : ""}</legend>
               <div className="flex flex-wrap gap-x-6 gap-y-2">{(["Pass", "Defect", "Not applicable"] as const).map(option => <label key={option} className="flex min-h-11 items-center gap-3 text-sm"><input type="radio" name={"check-" + c.id} value={option} required checked={answers[c.id] === option} onChange={() => setAnswers(a => ({ ...a, [c.id]: option }))}/>{option}</label>)}</div>
-              {answers[c.id] && answers[c.id] !== "Pass" && <Field label={answers[c.id] === "Defect" ? "Describe this defect and immediate control" : "Explain why this item is not applicable"}><Textarea name={"detail-" + c.id} required maxLength={2000} className="min-h-24 text-base"/></Field>}
+              {answers[c.id] && answers[c.id] !== "Pass" && <Field key={answers[c.id]} label={answers[c.id] === "Defect" ? "Describe this defect and immediate control" : "Explain why this item is not applicable"}><Textarea name={"detail-" + c.id} required maxLength={2000} className="min-h-24 text-base"/></Field>}
             </fieldset>)}</div>
             <p role="status" className="text-sm">{checks.filter(c => !answers[c.id]).length} unassessed; {Object.values(answers).filter(v => v === "Defect").length} defects; {Object.values(answers).filter(v => v === "Not applicable").length} not applicable.</p>
             <Field label="Isolation, stop-work or load-control action (required for defects or over-capacity load)"><Textarea name="isolationDetails" maxLength={4000} required={Object.values(answers).includes("Defect")} className="min-h-24 text-base"/></Field>

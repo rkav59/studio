@@ -1,7 +1,7 @@
 // Render the production page with synthetic providers. This never signs in or calls a database.
 import { build } from "esbuild";
 import { createRequire } from "node:module";
-import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
+import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
@@ -22,7 +22,7 @@ export function useMutation(options){const [error,setError]=useState(null);retur
 `;
 const mocks = {
   "@tanstack/react-query": mockQuery,
-  "@/contexts/auth-context": `export function useAuth(){return {user:{uid:'inspector'},userProfile:{role:'admin',organizationId:'workspace'}}}`,
+  "@/contexts/auth-context": `export function useAuth(){return {user:{uid:'inspector'},userProfile:{role:new URLSearchParams(location.search).get('role')||'admin',organizationId:'workspace'}}}`,
   "@/lib/supabase/client": `export const db={client:{}};`,
   "@/lib/supabase/records": `export const collection=()=>{};export const getDocs=()=>{};export const query=()=>{};export const where=()=>{};`,
   "next/link": `import React from 'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}`,
@@ -70,6 +70,10 @@ try {
   const defect = brake.getByLabel("Describe this defect and immediate control");
   assert.equal(await defect.getAttribute("required"), "");
   await defect.fill("A deliberately long defect description that must wrap correctly at narrow viewport widths.");
+  await brake.getByLabel("Not applicable", { exact: true }).check();
+  assert.equal(await brake.getByLabel("Explain why this item is not applicable").inputValue(), "", "N/A must not reuse a previous defect explanation");
+  await brake.getByLabel("Defect", { exact: true }).check();
+  await brake.getByLabel("Describe this defect and immediate control").fill("A deliberately long defect description that must wrap correctly at narrow viewport widths.");
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "short-height mobile form overflows");
   await page.getByRole("button", { name: "Save inspection evidence" }).scrollIntoViewIfNeeded();
   assert.ok(await page.getByRole("button", { name: "Save inspection evidence" }).isVisible());
@@ -78,8 +82,12 @@ try {
   await page.getByRole("alert").filter({ hasText: "Assess every item" }).waitFor();
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "validation message overflows");
   assert.equal(await page.getByLabel("Describe this defect and immediate control").inputValue(), "A deliberately long defect description that must wrap correctly at narrow viewport widths.");
+  await page.goto(`http://127.0.0.1:${server.address().port}/?role=visitor`);
+  await page.getByText("Your role cannot access crane inspection records.", { exact: true }).waitFor();
+  assert.equal(await page.locator("form").count(), 0, "visitors cannot see cached inspection forms or history");
+  assert.equal(await page.getByRole("heading", { name: "Inspection history" }).count(), 0);
   assert.deepEqual(errors, []);
-  console.log("PASS class reset, unit reset, item-level required explanation, retained validation entries and short-height mobile action reachability");
+  console.log("PASS class reset, unit reset, required explanation, retained validation entries, short-height mobile actions and visitor access presentation");
 } finally {
   await browser?.close();
   if (server) await new Promise(resolve => server.close(resolve));
