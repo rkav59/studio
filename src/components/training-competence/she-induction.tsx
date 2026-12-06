@@ -128,8 +128,8 @@ export function SheInductionWorkspace() {
   const review = async (guide: InductionGuide, input: { title: string; content: string; publish: boolean }) => run(() => rpc("review_she_induction_guide", { guide_id: guide.id, expected_version: guide.version, ...input }));
   async function upload(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); if (!canCustom || mutation.isPending) return;
-    const form = new FormData(e.currentTarget); generationId.current ??= crypto.randomUUID(); form.set("id", generationId.current);
-    void run(async () => { const { data } = await db.client.auth.getSession(); if (!data.session) throw new Error("Sign in again to generate a guide."); const response = await fetch("/api/she-induction/guides", { method: "POST", headers: { Authorization: "Bearer " + data.session.access_token }, body: form }); const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "The custom guide could not be generated."); generationId.current = null; }).catch(() => {});
+    const element = e.currentTarget, form = new FormData(element); generationId.current ??= crypto.randomUUID(); form.set("id", generationId.current);
+    void run(async () => { const { data } = await db.client.auth.getSession(); if (!data.session) throw new Error("Sign in again to generate a guide."); const response = await fetch("/api/she-induction/guides", { method: "POST", headers: { Authorization: "Bearer " + data.session.access_token }, body: form }); const result = await response.json(); if (!response.ok) throw new Error(result.error ?? "The custom guide could not be generated."); generationId.current = null; element.reset(); }).catch(() => {});
   }
   const matching = records.data?.bookings.filter(b => (!status || b.status === status) && [b.id, b.requester_name, b.audience, b.company, b.location, ...b.participant_names].join(" ").toLowerCase().includes(search.toLowerCase())) ?? [];
   const busy = mutation.isPending;
