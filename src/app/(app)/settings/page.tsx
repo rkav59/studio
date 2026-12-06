@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { Alert, Box, Button, Card, CardContent, Skeleton, Stack, Typography } from "@mui/material";
 import { useAuth } from "@/contexts/auth-context";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
-import { TeamsConnectionSettings } from "@/components/settings/teams-connection-settings";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
 import { PreferencesForm } from "@/components/settings/preferences-form";
 import { OrganisationBrandingForm } from "@/components/settings/organisation-branding-form";
@@ -41,7 +40,6 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
     <Typography component="h1" variant="h4">{title}</Typography>
     {!sectionView && <Button component={Link} href="/settings/ai-assistant" variant="outlined" sx={{ mt: 2 }}>AI assistant</Button>}
     {(!sectionView || sectionView === "accessibility") && <Box sx={{ my: 3 }}><AppearanceSettings /></Box>}
-    {!sectionView && <Box sx={{ my: 3 }}><TeamsConnectionSettings /></Box>}
     {isLoading ? <Stack spacing={2}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={160} /></Stack> :
       error ? <Alert severity="error" action={<Button onClick={reload}>Retry</Button>}>Your saved preferences could not be loaded. Retry before making changes.</Alert> :
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :

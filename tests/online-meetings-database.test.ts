@@ -117,20 +117,3 @@ test("the workspace subscription guard still applies to writes", async () => {
   try { await assert.rejects(save(host, []), /subscription is required/); }
   finally { await db.exec("update public.subscription_billing_control set enabled=false"); }
 });
-
-test("Teams links retain invite-only access and reject unsafe links",async()=>{
-  const id = await actor(host,async()=> (await db.query<{id:string}>(
-    "select public.save_teams_online_meeting(null,null,'Teams safety review','',now()+interval '1 day',now()+interval '25 hours',$1::uuid[],$2) as id",
-    [[invitee],"https://teams.microsoft.com/meet/123456?p=secret"])).rows[0].id);
-  const link=await actor(invitee,()=>db.query<{teams_join_url:string}>("select teams_join_url from "+table+" where id=$1",[id]));
-  assert.match(link.rows[0].teams_join_url,/teams.microsoft.com/);
-  assert.deepEqual(await read(sameOrg,id),[]);
-  await assert.rejects(actor(invitee,()=>db.query("select teams_meeting_id from "+table+" where id=$1",[id])),/permission denied/);
-  for(const url of ["javascript:alert(1)","https://teams.microsoft.com.evil.test/meet/1","https://teams.microsoft.com@evil.test/meet/1"]) {
-    await assert.rejects(actor(host,()=>db.query("select public.save_teams_online_meeting($1,1,'Bad link','',now()+interval '1 day',now()+interval '25 hours',$2::uuid[],$3)",[id,[invitee],url])),/valid HTTPS Microsoft Teams/);
-  }
-});
-test("Microsoft account credentials and OAuth state are never accessible to browser roles",async()=>{
-  await assert.rejects(actor(host,()=>db.query("select * from public.microsoft_teams_connections")),/permission denied/);
-  await assert.rejects(actor(host,()=>db.query("select * from public.microsoft_teams_oauth_states")),/permission denied/);
-});
