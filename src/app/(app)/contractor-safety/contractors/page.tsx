@@ -1,5 +1,2 @@
-import ContractorSafetyPage from "../page";
-
-export default function ContractorsListPage() {
-  return <ContractorSafetyPage recordView="contractors" />;
-}
+import { SafetyRegisters } from "@/components/contractor-safety/safety-registers";
+export default function Page(){return <SafetyRegisters recordView="contractors"/>;}

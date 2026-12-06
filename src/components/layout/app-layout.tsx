@@ -59,6 +59,8 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/laboratory-safety", label: "Laboratory Safety", icon: HealthAndSafetyOutlined },
     { href: "/crane-hoist-safety", label: "Crane and Hoist Safety", icon: BuildOutlined },
     { href: "/contractor-safety", label: "Contractor Safety", icon: ConstructionOutlined },
+    { href: "/permit-to-work", label: "Permit to Work", icon: FactCheckOutlined },
+    { href: "/job-cards", label: "Job Cards", icon: BuildOutlined },
     { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
     { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
     { href: "/training-competence", label: "Training & Competence", icon: LibraryBooksOutlined },

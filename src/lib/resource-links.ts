@@ -12,7 +12,7 @@ export function recordHref(category: string, id: string, target?: { section?: st
 }
 export function reviewHref(category: string, id: string) {
   if (category === "sheqAudits") return "/sheq-audit/program?record=" + encodeURIComponent(id) + "&mode=review";
-  if (category === "permitsToWork") return "/contractor-safety/ptws?record=" + encodeURIComponent(id) + "&mode=review";
+  if (category === "permitsToWork") return "/permit-to-work?record=" + encodeURIComponent(id) + "&mode=review";
   if (category === "contractors") return "/contractor-safety/contractors?record=" + encodeURIComponent(id) + "&mode=review";
   return recordHref(category, id, { review: true });
 }

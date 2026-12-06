@@ -1,5 +1,6 @@
-import ContractorSafetyPage from "../page";
-
-export default function PtwsListPage() {
-  return <ContractorSafetyPage recordView="ptws" />;
+import { redirect } from "next/navigation";
+import { standaloneWorkUrl, type LegacySearchParams } from "@/lib/standalone-work-routes";
+export default async function Page({searchParams}:{searchParams:Promise<LegacySearchParams>}) {
+ 
+ redirect(standaloneWorkUrl("/permit-to-work",await searchParams));
 }

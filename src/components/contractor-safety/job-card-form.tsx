@@ -94,7 +94,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
     resolver: zodResolver(jobCardFormSchema),
     defaultValues: {
       jobCardNumber: initialData?.jobCardNumber || `JC-${Date.now().toString().slice(-6)}`,
-      contractorId: initialData?.contractorId || (contractors.length > 0 ? contractors[0].id : ""),
+      contractorId: initialData?.contractorId || "",
       workDate: initialData?.workDate ? parseISO(initialData.workDate) : new Date(),
       jobDescription: initialData?.jobDescription || "",
       location: initialData?.location || "",
@@ -150,12 +150,19 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
             </div>
             
             <FormField control={form.control} name="contractorId" render={({ field }) => (
-                <FormItem><FormLabel>Contractor</FormLabel>
-                <Select onValueChange={field.onChange} value={field.value} disabled={contractors.length === 0}>
-                    <FormControl><SelectTrigger><SelectValue placeholder={contractors.length === 0 ? "No contractors available" : "Select contractor"} /></SelectTrigger></FormControl>
-                    <SelectContent>{contractors.map(c => <SelectItem key={c.id} value={c.id}>{c.companyName}</SelectItem>)}</SelectContent>
-                </Select><FormMessage /></FormItem>
-            )}/>
+                  <FormItem><FormLabel>Contractor (optional)</FormLabel>
+                    <Select onValueChange={value => field.onChange(value === "__internal__" ? "" : value)} value={field.value || "__internal__"}>
+                      <FormControl><SelectTrigger><SelectValue placeholder="Internal work / no contractor" /></SelectTrigger></FormControl>
+                      <SelectContent>
+                        <SelectItem value="__internal__">Internal work / no contractor</SelectItem>
+                        {initialData?.contractorId && !contractors.some(c => c.id === initialData.contractorId) && <SelectItem value={initialData.contractorId}>Previously linked contractor</SelectItem>}
+                        {contractors.map(c => <SelectItem key={c.id} value={c.id}>{c.companyName}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-sm text-muted-foreground">Associate a contractor when applicable, or keep this record for internal work.</p>
+                    <FormMessage />
+                  </FormItem>
+                )}/>
             <div className="grid gap-4 md:grid-cols-2">
               <FormField control={form.control} name="assetId" render={({ field }) => (
                 <FormItem className="min-w-0">
