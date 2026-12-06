@@ -83,7 +83,7 @@ export function PreTaskDetail({id}:{id:string}) {
     {manager&&record.status==="draft"&&<Button disabled={mutation.isPending} onClick={()=>run("submit")}>Submit for supervisor verification</Button>}
     {record.supervisor_id===user?.uid&&record.status==="awaiting_verification"&&<Button disabled={mutation.isPending} onClick={()=>setAction("verify")}>Verify as supervisor</Button>}
     {authorizer&&record.status==="verified"&&<Button disabled={mutation.isPending} onClick={()=>setAction("authorize")}>Authorize task</Button>}
-    {manager&&["awaiting_verification","verified","authorized"].includes(record.status)&&(record.status!=="authorized"||authorizer)&&<Button variant="outline" disabled={mutation.isPending} onClick={()=>setAction("revise")}>Return to draft</Button>}
+    {manager&&["awaiting_verification","verified","authorized"].includes(record.status)&&(record.status!=="authorized"||authorizer)&&<Button variant="outline" disabled={mutation.isPending} onClick={()=>setAction("revise")}>Reopen for revision</Button>}
     {manager&&!["completed","cancelled"].includes(record.status)&&<Button variant="outline" disabled={mutation.isPending} onClick={()=>setAction("cancel")}>Cancel assessment</Button>}
    </div>
    {action&&<div className="space-y-3 rounded-xl bg-muted p-4"><p className="font-medium">{action==="authorize"?"Confirm the supervisor-verified assessment is authorized for this task.":action==="verify"?"Confirm you have reviewed the hazards, risks, control measures, team and task references.":action==="cancel"?"Cancel this assessment?":"Returning to draft clears verification and authorization. Reverification will be required."}</p>
