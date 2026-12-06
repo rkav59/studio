@@ -465,7 +465,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                     </div>
                                     <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                                         <Button variant="outline" size="sm" onClick={() => setViewingContractor(contractor)}><Eye className="mr-1 h-3 w-3" /> View</Button>
-                                        <Button asChild variant="outline" size="sm"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button>
+                                        <Button asChild variant="outline" size="sm" className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button>
                                         <Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditContractor(contractor.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
