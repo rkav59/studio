@@ -29,3 +29,8 @@ jobs:
         run: npm run build
       - name: Tests
         run: npm run test
+      - name: Crane inspection responsive preview (synthetic data only)
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund playwright@1.58.2
+          npx playwright install --with-deps chromium
+          node scripts/verify-crane-inspections.mjs
