@@ -1,6 +1,9 @@
 import { Timestamp } from "@/lib/supabase/serialization";
 
 export const recordTypes: Record<string, { label: string; register: string }> = {
+  she_induction_bookings: { label: "SHE induction booking", register: "/training-competence/she-induction" },
+  she_induction_sessions: { label: "SHE induction session", register: "/training-competence/she-induction" },
+  she_induction_guides: { label: "SHE induction guide", register: "/training-competence/she-induction" },
   pre_task_risk_assessments: { label: "Pre-task risk assessment", register: "/risk-management/pre-task" },
   incidents: { label: "Incident report", register: "/risk-management/incidents" },
   manualHazards: { label: "Hazard report", register: "/risk-management/hazards" },
@@ -65,7 +68,7 @@ export function recordDate(value: unknown, key = ""): string | null {
 export function recordTitle(data: Record<string, unknown>, fallback: string): string {
   for (const key of ["title", "name", "planName", "drillName", "courseName", "subject", "employeeName", "activityDescription", "hazardDescription", "description"]) {
     const value = data[key];
-    if (typeof value === "string" && value.trim()) return value.trim().length > 160 ? value.trim().slice(0, 157) + "…" : value.trim();
+    if (typeof value === "string" && value.trim()) return value.trim().length > 160 ? value.trim().slice(0, 157) + "." : value.trim();
   }
   return fallback;
 }
@@ -96,3 +99,4 @@ export function searchRecordDescription(category: string, details: string, id: s
   const prefix = category === "maintenance_assets" ? "Asset / location" : category === "environmental_readings" ? "Site / monitoring point" : "Status";
   return `${prefix}: ${details.replaceAll("_", " ")}`;
 }
+

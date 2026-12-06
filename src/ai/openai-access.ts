@@ -48,7 +48,7 @@ export async function runOpenAiDraft(token: string, task: DraftTask, input: unkn
     input = { ...input, country: profile.country?.trim() || 'Not specified; use general guidance without assuming a jurisdiction.' };
   }
   // Failed requests remain reserved because the provider may have processed them.
-  const usesWorkspace = !['extractDocumentField','convertDocument'].includes(task);
+  const usesWorkspace = !['extractDocumentField','convertDocument','generateSheInductionGuide'].includes(task);
   if(usesWorkspace) await syncOperationalRecords(profile.organization_id).catch(()=>{});
   const retrieval = usesWorkspace
     ? await retrieveWorkspaceContext(client, profile.organization_id, user.id, profile.role, JSON.stringify(input).slice(0, 2000))
@@ -61,3 +61,4 @@ export async function runOpenAiDraft(token: string, task: DraftTask, input: unkn
   }
   return draft;
 }
+

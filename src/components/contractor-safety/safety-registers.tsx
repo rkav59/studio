@@ -368,7 +368,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
           <Button asChild variant="outline" size="sm">
-            <Link href="#online-induction">Online Induction</Link>
+            <Link href="/training-competence/she-induction">SHE Induction</Link>
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link href="/contractor-safety/contractors">Contractor Register</Link>
@@ -395,17 +395,18 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
       {!recordView && <Card id="online-induction">
         <CardHeader>
             <CardTitle className="flex items-center gap-2"><GraduationCap className="h-6 w-6 text-primary"/>Online Safety Induction</CardTitle>
-            <CardDescription>A streamlined process for contractor safety inductions. Contractors can view training content and complete a quiz to be marked as inducted.</CardDescription>
+            <CardDescription>Book a scheduled SHE induction under Training &amp; Competence. Previous contractor induction quizzes and records remain available.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
-            <Button onClick={() => router.push('/contractor-safety/induction')}>
-                Go to Online Induction Module
+            <Button onClick={() => router.push('/training-competence/she-induction')}>
+                Book SHE induction
             </Button>
+            <Button variant="outline" onClick={() => router.push('/contractor-safety/induction')}>Previous contractor induction records</Button>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                         <Button variant="outline" onClick={() => canManage && router.push('/contractor-safety/induction-settings')} disabled={!canManage}>
-                            <Settings className="mr-2 h-4 w-4" /> Setup Induction
+                            <Settings className="mr-2 h-4 w-4" /> Legacy induction setup
                         </Button>
                     </div>
                 </TooltipTrigger>
