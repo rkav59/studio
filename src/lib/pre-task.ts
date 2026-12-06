@@ -40,6 +40,6 @@ export function preTaskDocument(record: PreTask): Record<string,unknown> {
   supervisorVerifiedBy:record.supervisor_verified_name,supervisorVerifiedAt:record.supervisor_verified_at,
   authorizedBy:record.authorized_name,authorizedAt:record.authorized_at,
   preparedBy:record.creator_name,createdAt:record.created_at,updatedAt:record.updated_at,
-  revision:record.version,history:record.history,
+  revision:record.version,history:record.history.map(event=>({...event,action:({submit:"Submitted for verification",verify:"Supervisor verified",authorize:"Task authorized",revise:"Returned to draft",cancel:"Cancelled",sign_in:"Team sign-in",sign_out:"Team sign-out"} as Record<string,string>)[event.action]??event.action,role:event.role.replaceAll("_"," ")})),
  };
 }

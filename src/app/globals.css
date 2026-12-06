@@ -662,3 +662,11 @@ html.dark { color-scheme: dark; }
 @media print {
   html, html.dark { color-scheme: light; }
 }
+
+/* Long task/attendance labels remain within narrow screens and large-text layouts. */
+.pre-task-view .ui-button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.pre-task-view input, .pre-task-view textarea, .pre-task-view select { font-size: 16px; }

@@ -61,7 +61,8 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
       if (capas.error) throw capas.error;
       const preTasks = await client.rpc("search_pre_task_assessments", {search_term:term,status_filter:"",from_date:null,to_date:null,page_offset:0}).select("id,number,task_description,status").limit(20);
       if (preTasks.error) throw preTasks.error;
-      return [...(data ?? []),...(preTasks.data??[]).map(p=>({id:p.id,category:"pre_task_risk_assessments",title:"PTA-"+p.number+" · "+p.task_description,details:p.status.replaceAll("_"," ")})),...(capas.data??[]).map(c=>({id:c.id,category:"auditCapas",title:"CAPA-"+c.number+" · "+c.title,details:c.status.replaceAll("_"," ")}))] as RecordHit[];
+      const preTaskRows = (Array.isArray(preTasks.data) ? preTasks.data : []) as { id: string; number: number; task_description: string; status: string }[];
+      return [...(data ?? []),...preTaskRows.map(p=>({id:p.id,category:"pre_task_risk_assessments",title:"PTA-"+p.number+" · "+p.task_description,details:p.status.replaceAll("_"," ")})),...(capas.data??[]).map(c=>({id:c.id,category:"auditCapas",title:"CAPA-"+c.number+" · "+c.title,details:c.status.replaceAll("_"," ")}))] as RecordHit[];
     },
   });
   const options = useMemo(() => {

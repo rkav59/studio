@@ -34,7 +34,7 @@ export function PreTaskRegister() {
  useEffect(()=>{const timer=setTimeout(()=>{setTerm(search.trim().slice(0,200));setPage(0);},250);return()=>clearTimeout(timer);},[search]);
  const query=useQuery({queryKey:["pre-task",user?.uid,userProfile?.organizationId,"list",term,status,from,to,page],enabled:!!user&&!!userProfile,
   queryFn:async()=>{const result=await getSupabase().rpc("search_pre_task_assessments",{search_term:term,status_filter:status,from_date:from||null,to_date:to||null,page_offset:page*50});if(result.error)throw result.error;return result.data as PreTask[];}});
- return <section className="space-y-6">
+ return <section className="pre-task-view space-y-6">
   <BackButton href="/risk-management" label="Back to Risk Management" />
   <div className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0 space-y-2"><PageHeading>Pre-task Risk Assessment</PageHeading>
    <p className="max-w-3xl text-muted-foreground">Assess the task, verify controls, authorize work and record the team’s attendance. Records are saved online in your workspace.</p></div>
@@ -72,7 +72,7 @@ export function PreTaskDetail({id}:{id:string}) {
  const authorizer=["admin","she_officer"].includes(userProfile?.role??"");
  function run(selected:string,member?:string){if(pending.current)return;pending.current=true;mutation.mutate({action:selected,member});}
  if(!uuid.test(id)||query.isSuccess&&!record)return <section className="space-y-5"><BackButton href={route} label="Back to pre-task assessments"/><PageHeading>Assessment unavailable</PageHeading><p>The record does not exist or is outside your permitted workspace.</p></section>;
- return <section className="space-y-6"><BackButton href={route} label="Back to pre-task assessments"/>
+ return <section className="pre-task-view space-y-6"><BackButton href={route} label="Back to pre-task assessments"/>
   {query.isPending?<PageLoadingSkeleton/>:query.isError?<div role="alert"><p>{errorMessage(query.error)}</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry assessment</Button></div>:record&&<>
   <div className="flex flex-wrap items-start justify-between gap-4"><PageHeading>PTA-{record.number}</PageHeading><Button type="button" variant="outline" onClick={()=>window.print()}>Print assessment</Button></div>
   <Card className="print-hide"><CardHeader><CardTitle>Review and authorization</CardTitle><CardDescription>{preTaskStatusLabels[record.status]}. Verification and authorization are recorded against signed-in accounts.</CardDescription></CardHeader>
@@ -128,7 +128,7 @@ function EditorForm({record}:{record?:PreTask}) {
  useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(!dirty.current||save.isSuccess)return;event.preventDefault();};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard);},[save.isSuccess]);
  function submit(event:FormEvent){event.preventDefault();if(inflight.current)return;const date=new Date(draft.date+"T"+draft.time);const input:PreTaskInput={taskAt:Number.isFinite(date.getTime())?date.toISOString():"",taskDescription:draft.taskDescription,responsibleName:draft.responsibleName,supervisorId:draft.supervisorId,hazards:draft.hazards.map(({hazard,risk,controls})=>({hazard,risk,controls})),team:draft.team.map(({name})=>({name})),permitRequired:draft.permitRequired,permitNumber:draft.permitNumber,jobCardDone:draft.jobCardDone,jobCardNumber:draft.jobCardNumber};const issue=validatePreTask(input);if(issue){setProblem(issue);return;}if(localParts(input.taskAt).date!==draft.date||localParts(input.taskAt).time!==draft.time){setProblem("Enter a valid local date and time.");return;}setProblem("");inflight.current=true;save.mutate(input);}
  const canEdit=!record||(record.creator_id===user?.uid||["admin","she_officer"].includes(userProfile?.role??""))&&["draft","awaiting_verification"].includes(record.status);
- return <section className="space-y-6"><BackButton href={record?route+"/"+record.id:route} label={record?"Back to assessment":"Back to pre-task assessments"}/>
+ return <section className="pre-task-view space-y-6"><BackButton href={record?route+"/"+record.id:route} label={record?"Back to assessment":"Back to pre-task assessments"}/>
   <PageHeading>{record?"Edit PTA-"+record.number:"Pre-task Risk Assessment"}</PageHeading>
   {!canEdit?<p role="alert">This assessment cannot be edited. Return to its details to review the current status.</p>:<form className="space-y-6" onSubmit={submit}>
    <fieldset disabled={save.isPending} className="min-w-0 space-y-6">
