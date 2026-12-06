@@ -14,6 +14,7 @@ type Page = { href: string; label: string };
 type RecordHit = { id: string; category: string; title: string; details: string };
 type SearchOption = { id: string; kind: "Page" | "Function" | "Record"; title: string; description: string; href: string; keywords?: string; recordType?: string; reference?: string };
 const functions: SearchOption[] = [
+  { id: "pre-task", kind: "Function", title: "Pre-task Risk Assessment", description: "Risk Management", href: "/risk-management/pre-task", keywords: "task permit job card team sign in sign out supervisor authorization" },
   { id: "audit-capa", kind: "Function", title: "Manage audit CAPA", description: "SHE Audits", href: "/sheq-audit/capa", keywords: "corrective preventive action nonconformance effectiveness closure" },
   { id: "risk-assessment", kind: "Function", title: "Create a risk assessment", description: "Risk Management", href: "/risk-management/assessments/new", keywords: "risk HIRA hazard assessment" },
   { id: "risk-register", kind: "Function", title: "Open the risk register", description: "Risk Management", href: "/risk-management", keywords: "risk register controls" },
@@ -58,7 +59,9 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
       capaQuery = reference ? capaQuery.eq("number",Number(reference[1])) : capaQuery.ilike("title","%"+term.replace(/[\\%_]/g, value=>"\\"+value)+"%");
       const capas = await capaQuery;
       if (capas.error) throw capas.error;
-      return [...(data ?? []),...(capas.data??[]).map(c=>({id:c.id,category:"auditCapas",title:"CAPA-"+c.number+" · "+c.title,details:c.status.replaceAll("_"," ")}))] as RecordHit[];
+      const preTasks = await client.rpc("search_pre_task_assessments", {search_term:term,status_filter:"",from_date:null,to_date:null,page_offset:0}).select("id,number,task_description,status").limit(20);
+      if (preTasks.error) throw preTasks.error;
+      return [...(data ?? []),...(preTasks.data??[]).map(p=>({id:p.id,category:"pre_task_risk_assessments",title:"PTA-"+p.number+" · "+p.task_description,details:p.status.replaceAll("_"," ")})),...(capas.data??[]).map(c=>({id:c.id,category:"auditCapas",title:"CAPA-"+c.number+" · "+c.title,details:c.status.replaceAll("_"," ")}))] as RecordHit[];
     },
   });
   const options = useMemo(() => {
