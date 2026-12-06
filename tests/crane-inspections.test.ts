@@ -83,6 +83,10 @@ test("database enforces tenant permissions, immutable evidence, safe review and 
     await review(passed, 1);
     await assert.rejects(review(passed, 1), /changed/);
     const before = await read(failed);
+    await db.exec("reset role");
+    await assert.rejects(db.query("update public.app_records set data=jsonb_set(data,'{status}','\"Reviewed\"') where id=$1", [failed]), /immutable/);
+    await assert.rejects(db.query("insert into public.app_records(collection,id,owner_id,organization_id,data) values('manualHazards',$1,$2,$3,'{\"module\":\"crane-hoist-safety-v2\",\"status\":\"Reviewed\"}')", [id(), admin, org]), /inspection workflow/);
+    await actor(admin);
     await save({ ...input(), plannedLoad: 1100, status: "Reviewed" }, failed);
     await assert.rejects(save({ ...input(), equipmentId: "Spoofed" }, failed), /different saved evidence/);
     assert.deepEqual(await read(failed), before, "lost-response retry returns saved evidence without rewriting it");

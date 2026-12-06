@@ -81,6 +81,8 @@ begin
   end if;
   raise exception 'Inspection reference unavailable.' using errcode='42501';
  end if;
+ if exists(select 1 from public.app_records where collection='manualHazards' and id=inspection_id::text) then
+  raise exception 'Inspection reference unavailable.' using errcode='42501'; end if;
  if jsonb_typeof(input) is distinct from 'object' then raise exception 'Enter inspection details.'; end if;
  catalogue:=public.crane_hoist_checklist(input->>'equipmentClass');
  if catalogue is null then raise exception 'Select a supported equipment class.'; end if;
@@ -173,6 +175,28 @@ begin
  return new;
 end $$;
 create trigger crane_search_projection after insert or update on public.crane_hoist_inspections for each row execute function public.project_crane_hoist_inspection();
+
+-- Generic record editing must not forge or alter the searchable inspection evidence.
+create function public.guard_crane_hoist_projection() returns trigger language plpgsql security definer set search_path='' as $$
+declare inspection public.crane_hoist_inspections; expected jsonb;
+begin
+ if new.collection='manualHazards' and (new.data->>'module'='crane-hoist-safety-v2' or
+  (tg_op='UPDATE' and old.data->>'module'='crane-hoist-safety-v2')) then
+  if tg_op='UPDATE' and old.data->>'module' is distinct from 'crane-hoist-safety-v2' then
+   raise exception 'An existing business record cannot be replaced by an inspection.'; end if;
+  select * into inspection from public.crane_hoist_inspections where id::text=new.id;
+  if not found then raise exception 'Crane inspection evidence must be recorded through the inspection workflow.'; end if;
+  expected:=inspection.data||jsonb_build_object('module','crane-hoist-safety-v2',
+   'activityDescription','Crane/hoist inspection - '||(inspection.data->>'equipmentId'),
+   'hazardDescription',inspection.status,'userId',inspection.inspector_id,'organizationId',inspection.organization_id,
+   'dateIdentified',inspection.created_at,'identifiedBy',inspection.data->>'inspectorName','craneInspectionId',inspection.id);
+  if new.data is distinct from expected or new.owner_id<>inspection.inspector_id or new.organization_id<>inspection.organization_id then
+   raise exception 'Crane inspection evidence is immutable outside the inspection workflow.'; end if;
+ end if;
+ return new;
+end $$;
+create trigger crane_projection_guard before insert or update on public.app_records for each row execute function public.guard_crane_hoist_projection();
+revoke all on function public.guard_crane_hoist_projection() from public,anon,authenticated;
 
 revoke all on function public.crane_hoist_checklist(text),public.crane_hoist_people(),public.assign_crane_hoist_permission(uuid,boolean,boolean,text[],text),public.save_crane_hoist_inspection(uuid,jsonb),public.review_crane_hoist_inspection(uuid,integer,text,text,text,uuid),public.project_crane_hoist_inspection() from public,anon,authenticated;
 grant execute on function public.crane_hoist_checklist(text),public.crane_hoist_people(),public.assign_crane_hoist_permission(uuid,boolean,boolean,text[],text),public.save_crane_hoist_inspection(uuid,jsonb),public.review_crane_hoist_inspection(uuid,integer,text,text,text,uuid) to authenticated;
