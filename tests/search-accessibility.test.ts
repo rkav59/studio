@@ -45,7 +45,7 @@ function checkName(element: React.ReactElement, expected: string, value: string,
   dom.window.close();
 }
 const cases: Record<string, string[]> = {
-  "src/app/(app)/contractor-safety/page.tsx": ["Search contractors", "Search job cards", "Search permits to work"],
+  "src/components/contractor-safety/safety-registers.tsx": ["Search contractors", "Search job cards", "Search permits to work"],
   "src/app/(app)/health-monitoring/page.tsx": ["Search similar exposure groups", "Search industrial hygiene samples", "Search medical test records", "Search wellness programs"],
   "src/app/(app)/ppe-management/page.tsx": ["Search PPE inventory", "Search PPE issuance records", "Search PPE inspections", "Search PPE job roles"],
   "src/app/(app)/risk-management/page.tsx": ["Search hazards", "Search risk assessments"],
