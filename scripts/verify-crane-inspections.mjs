@@ -1,12 +1,13 @@
 // Render the production page with synthetic providers. This never signs in or calls a database.
 import { build } from "esbuild";
-import { chromium } from "playwright";
+import { createRequire } from "node:module";
 import { mkdtemp, readFile, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createServer } from "node:http";
 import { execFileSync } from "node:child_process";
 import assert from "node:assert/strict";
+const { chromium } = createRequire(join(process.env.CRANE_BROWSER_DIR ?? process.cwd(), "package.json"))("playwright");
 
 const dir = await mkdtemp(join(tmpdir(), "crane-preview-"));
 const output = join(dir, "app.js");
