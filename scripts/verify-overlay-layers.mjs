@@ -28,6 +28,8 @@ try {
   page.on("pageerror", error => errors.push(error.message));
   async function unobscured(locator) {
     await locator.waitFor();
+    // Wait for opening/closing animations to settle before sampling the hit target.
+    await locator.click({ trial: true });
     assert.ok(await locator.evaluate(el => { const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!hit && el.contains(hit); }), "Popup item is covered by another layer");
   }
   for (const dark of [false, true]) for (const width of [320, 360, 390, 768, 1024, 1440]) {
