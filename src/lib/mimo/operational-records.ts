@@ -2,7 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { fieldLabel, recordTitle, recordTypes } from "@/lib/record-presentation";
 export const operationalCollections = new Set(["contractors","emergencyPlans","emergencyResources","incidents","inductionQuestions","inductionRecords","industrialHygieneSamples","jobCards","kpiStaffComplement","kpiSuggestions","kpiThresholds","kpiWorkHours","manualHazards","manualRiskAssessments","mockDrills","permitsToWork","ppeInspections","ppeIssuances","ppeItems","ppeJobRoleMatrix","ptwSupervisionRecords","riskRegisterEntries","sheMeetings","shePrograms","sheqAudits","similarExposureGroups","trainingCourses","trainingJobRoleMatrix","trainingRecords","userChecklistTemplates","wellnessPrograms"]);
-export const operationalTables = new Set(["pre_task_risk_assessments","app_records","environmental_readings","maintenance_assets","maintenance_work_history","incident_investigations","investigation_entries","investigation_audit","mimo_incident_reports","she_notices"]);
+export const operationalTables = new Set(["she_induction_bookings","she_induction_sessions","she_induction_guides","pre_task_risk_assessments","app_records","environmental_readings","maintenance_assets","maintenance_work_history","incident_investigations","investigation_entries","investigation_audit","mimo_incident_reports","she_notices"]);
 export type RecordJob = { source_key: string; organization_id: string; source_type: string; collection: string; record_id: string; revision: string; chunk_offset: number; };
 const labels: Record<string,string> = {
  incident_investigations:"Incident investigation", investigation_entries:"Investigation entry",
@@ -57,11 +57,12 @@ export async function loadOperationalRecord(client: SupabaseClient, job: RecordJ
  if(!original||typeof original!=="object"||Array.isArray(original))return null;
  const data=safeValue(original) as Record<string,unknown>;
  const label=recordTypes[job.collection||job.source_type]?.label??labels[job.collection||job.source_type]??"Workspace record";
- const title=recordTitle(job.source_type==="pre_task_risk_assessments"?{...data,title:"PTA-"+String(data.number)+" · "+String(data.task_description)}:data,typeof data.incidentTitle==="string"?data.incidentTitle:label);
+ const title=recordTitle(job.source_type==="pre_task_risk_assessments"?{...data,title:"PTA-"+String(data.number)+" � "+String(data.task_description)}:data,typeof data.incidentTitle==="string"?data.incidentTitle:label);
  return {title,data,label,category:job.collection||job.source_type,
   text:label+"\n"+title+"\nRecord reference: "+job.record_id+"\n"+lines(data),
   href:"/mimo/records/"+job.source_key,
-  owner:typeof row.owner_id==="string"?row.owner_id:"",
-  accessScope:job.source_type==="app_records"?"owner":"workspace",
+  owner:typeof row.owner_id==="string"?row.owner_id:job.source_type==="she_induction_bookings"?String(row.requested_by??""):job.source_type==="she_induction_guides"?String(row.created_by??""):"",
+  accessScope:["app_records","she_induction_bookings","she_induction_guides"].includes(job.source_type)?"owner":"workspace",
  };
 }
+

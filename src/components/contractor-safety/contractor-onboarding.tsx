@@ -49,7 +49,7 @@ function OnboardingForm({ contractor, busy, save }: { contractor: Contractor; bu
         <p>Vetting: <strong>{contractor.vettingStatus}</strong>. Safety induction: <strong>{contractor.inductionCompleted ? "Completed" : "Pending"}</strong>{contractor.inductionDate ? " (" + new Date(contractor.inductionDate).toLocaleDateString() + ")" : ""}.</p>
         <p>Update vetting, induction and document attachments in the contractor record. Completing onboarding requires approved vetting, a valid induction date, the work details and resolved checks below.</p>
         <Button asChild variant="outline" className="mt-3 w-full sm:w-auto"><Link href={"/contractor-safety/contractors/edit/" + encodeURIComponent(contractor.id)}>Edit contractor and supporting documents</Link></Button>
-        <Button asChild variant="outline" className="mt-3 w-full sm:ml-3 sm:w-auto"><Link href="/contractor-safety/induction">Open safety induction</Link></Button>
+        <Button asChild variant="outline" className="mt-3 w-full sm:ml-3 sm:w-auto"><Link href={"/training-competence/she-induction?book=contractor&company=" + encodeURIComponent(contractor.companyName) + "&contractor=" + encodeURIComponent(contractor.id)}>Book SHE induction</Link></Button>
       </div>
       <h3 className="font-semibold">Onboarding checks</h3>
       <p className="text-sm text-muted-foreground">Use document numbers, uploaded document names or other evidence references. N/A needs an explanation and is available only for optional checks.</p>

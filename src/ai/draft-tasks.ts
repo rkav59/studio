@@ -2,6 +2,7 @@ import { z } from "zod";
 import * as schemas from "./draft-schemas";
 
 export const draftTasks = {
+  generateSheInductionGuide: { title: "Create a site-specific SHE induction guide from an uploaded source", schema: z.object({ title: z.string().min(1).max(200), guideMarkdown: z.string().min(100).max(60000), reviewNotes: z.string().max(4000) }), example: { title: "Custom SHE induction", guideMarkdown: "# Site induction\n\nSource-supported lessons for employees, visitors and contractors. Confirm the actual emergency arrangements and responsible site contacts before using this draft.", reviewNotes: "Missing site information and items requiring SHE Officer review." } },
   identifyHazards: { title: "Identify hazards", schema: schemas.IdentifyHazardsOutputSchema, example: { identifiedHazards: "Draft hazards, one per line" } },
   generateRiskAssessmentSuggestion: { title: "Draft risk assessment", schema: schemas.RiskAssessmentSuggestionOutputSchema, example: { potentialRisks: "Draft risks", recommendedControls: { elimination: [], substitution: [], engineering: [], administrative: [], ppe: [] }, suggestedMethod: "JSA" } },
   suggestRootCause: { title: "Explore root causes", schema: schemas.SuggestRootCauseOutputSchema, example: { suggestedRootCauses: "Potential causes requiring investigation" } },
@@ -23,4 +24,5 @@ export function parseAiDraft(task: DraftTask, text: string) {
   const clean = text.trim().replace(/^```(?:json)?\s*/i, "").replace(/\s*```$/, "");
   return draftTasks[task].schema.parse(JSON.parse(clean));
 }
+
 

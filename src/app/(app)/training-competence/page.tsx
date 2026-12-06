@@ -353,6 +353,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           <CardTitle>Training &amp; Competence sections</CardTitle>
         </CardHeader>
         <CardContent className="flex flex-wrap gap-2">
+            <Button asChild variant="outline" size="sm"><Link href="/training-competence/she-induction">SHE Induction</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href="#training-matrix">Training Matrix</Link></Button>
           <Button asChild variant="outline" size="sm"><Link href="/training-competence/job-role-matrix">Job Role Matrix</Link></Button>

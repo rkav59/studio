@@ -19,7 +19,7 @@ const mocks = {
   "next/link": `import React from'react';export default function Link({children,...props}){return <a {...props}>{children}</a>}`,
   "next/image": `import React from'react';export default function Image(props){return <img {...props}/>}`,
   "@/lib/supabase/client": `export const db={client:{rpc:async()=>({error:new Error('Synthetic connection failure: your onboarding draft remains available for retry.')})}};export const storage={};`,
-  "@/lib/supabase/records": `export{Timestamp}from'./src/lib/supabase/serialization';export const RECORD_MUTATION_EVENT='synthetic';export const collection=()=>{};export const getDocs=()=>{};export const query=()=>{};export const where=()=>{};export const orderBy=()=>{};export const doc=()=>{};export const deleteDoc=()=>{};`,
+  "@/lib/supabase/records": `export{Timestamp}from'./src/lib/supabase/serialization';export const RECORD_MUTATION_EVENT='synthetic';export const collection=()=>{};export const getDoc=async()=>({exists:()=>false});export const getDocs=()=>{};export const query=()=>{};export const where=()=>{};export const orderBy=()=>{};export const doc=()=>{};export const deleteDoc=()=>{};`,
   "@/lib/supabase/storage": `export const ref=()=>{};export const deleteObject=async()=>{};export const getDownloadURL=async()=>'';`,
 };
 let server, browser;
