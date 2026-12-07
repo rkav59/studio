@@ -55,7 +55,7 @@ export default function JoinPage() {
     <p>Invitation selected. Complete registration or sign in with the invited email to join.</p>
     {user&&<p className="break-words">Currently signed in as {user.email}. Use the account matching the email that received this invitation.</p>}
     <div className="flex flex-col gap-3">
-     {user&&<Button disabled={busy} loading={busy} onClick={()=>{started.current=false;void finish();}}>Join organisation as {user.email}</Button>}<><Button disabled={busy} loading={busy} onClick={()=>void register("/sign-up")}>{user?"Switch account and register":"Create account"}</Button><Button variant="outline" disabled={busy} onClick={()=>void register("/sign-in")}>{user?"Switch account and sign in":"I already have an account"}</Button></>
+     {user&&<Button disabled={busy} loading={busy} onClick={()=>{started.current=false;void finish();}}>Join organisation</Button>}<><Button disabled={busy} loading={busy} onClick={()=>void register("/sign-up")}>{user?"Switch account and register":"Create account"}</Button><Button variant="outline" disabled={busy} onClick={()=>void register("/sign-in")}>{user?"Switch account and sign in":"I already have an account"}</Button></>
     </div>
    </>}
   </>:null}
