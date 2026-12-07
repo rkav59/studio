@@ -30,7 +30,7 @@ try{
  for(const dark of [false,true])for(const width of [320,360,390,768,1024,1440]){
   await page.setViewportSize({width,height:width===320?420:760});
   await page.goto(url+"?mode=anonymous&token=synthetic");
-  await page.evaluate(d=>{sessionStorage.clear();document.documentElement.classList.toggle("dark",d)},dark);await page.reload();
+  await page.evaluate(d=>{sessionStorage.clear();document.documentElement.classList.toggle("dark",d)},dark);await page.reload();await page.evaluate(d=>document.documentElement.classList.toggle("dark",d),dark);
   await page.getByRole("button",{name:"Accept invitation",exact:true}).click();
   assert.equal(await page.evaluate(()=>window.__calls.length),0);
   await page.getByRole("button",{name:"Create account",exact:true}).click();
