@@ -2,7 +2,7 @@
 import { BackButton } from "@/components/ui/back-button";
 
 import { Skeleton } from "@/components/ui/skeleton";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
@@ -21,6 +21,8 @@ export default function SignUpPage() {
   const [step, setStep] = useState(1); const [fullName, setFullName] = useState(""); const [email, setEmail] = useState(""); const [country, setCountry] = useState("");
   const [password, setPassword] = useState(""); const [confirmPassword, setConfirmPassword] = useState(""); const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false); const [error, setError] = useState(""); const [notice, setNotice] = useState("");
+  const [invited, setInvited] = useState(false);
+  useEffect(() => { setInvited(!!sessionStorage.getItem("sheiq-invitation")); }, []);
   const validDetails = fullName.trim().length >= 2 && z.string().email().safeParse(email.trim()).success && country.length >= 2;
   const validPassword = passwordChecks(password).every(x => x.valid) && password === confirmPassword;
   async function submit(e: React.FormEvent) {
@@ -36,7 +38,7 @@ export default function SignUpPage() {
     } catch (err) { setError((err as Error).message); } finally { setBusy(false); }
   }
   return <div className="space-y-6">
-    <div className="space-y-2"><p className="text-sm font-semibold text-primary">CREATE YOUR WORKSPACE · STEP {step} OF 2</p><h2 className="text-3xl font-bold tracking-tight">{step === 1 ? "Let's get acquainted." : "Secure your account."}</h2><p className="text-muted-foreground">{step === 1 ? "A few details to personalise your SHEiQpro experience." : "Protect your workspace with a strong password."}</p></div>
+    <div className="space-y-2"><p className="text-sm font-semibold text-primary">{invited ? "JOIN YOUR ORGANISATION" : "CREATE YOUR WORKSPACE"} · STEP {step} OF 2</p><h2 className="text-3xl font-bold tracking-tight">{step === 1 ? "Let's get acquainted." : "Secure your account."}</h2><p className="text-muted-foreground">{step === 1 ? (invited ? "Register with the email address that received your invitation. After verification, sign in to finish joining your organisation." : "A few details to personalise your SHEiQpro experience.") : "Protect your workspace with a strong password."}</p></div>
     <div className="grid grid-cols-2 gap-2" aria-label={`Step ${step} of 2`}><span className="h-1.5 rounded-full bg-primary" /><span className={`h-1.5 rounded-full ${step === 2 ? "bg-primary" : "bg-muted"}`} /></div>
     {notice ? <div role="status" className="rounded-xl bg-emerald-500/10 p-5 text-sm"><Check className="mb-2 h-6 w-6 text-emerald-600" />{notice}<p className="mt-3"><BackButton href="/sign-in" label="Back to sign in" /></p></div> :
     <form onSubmit={submit} className="space-y-4">
