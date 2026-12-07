@@ -35,6 +35,7 @@ jobs:
           node scripts/verify-contractor-onboarding.mjs
           node scripts/verify-she-induction.mjs
           node scripts/verify-overlay-layers.mjs
+          node scripts/verify-invitation-registration.mjs
       - name: Tests
         run: npm run test
       - name: Build
