@@ -34,6 +34,7 @@ import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/li
 
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useWorkspaceActions } from "@/hooks/use-workspace-actions";
+import { actionDueLabel } from "@/lib/hub-actions";
 
 
 type DashboardData = {
@@ -316,7 +317,12 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
 
   const actionItems = workspaceActions.data?.items ?? [];
   const actionCountsReady = !workspaceActions.isPending && !workspaceActions.isError;
-  const priorityActionCount = actionItems.filter(item => item.urgency === "critical" || item.urgency === "high").length;
+  const priorityActions = actionItems.filter(item => item.urgency === "critical" || item.urgency === "high");
+  const priorityActionPreview = [...priorityActions].sort((a, b) =>
+    Number(b.urgency === "critical") - Number(a.urgency === "critical")
+    || (dateTime(a.dueDate) || Infinity) - (dateTime(b.dueDate) || Infinity)
+    || a.id.localeCompare(b.id)
+  ).slice(0, 3);
   const dueSoonCount = actionItems.filter(item => {
     if (!item.dueDate) return false;
     const due = new Date(item.dueDate.length === 10 ? item.dueDate + "T00:00:00" : item.dueDate);
@@ -409,10 +415,24 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
         <SurfaceHeading title="Priority work" />
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
           <Button component={Link} href={tabHref("reports", { reportStatus: "open", reportPage: "1", reportSearch: null, reportType: "all", reportFrom: null, reportTo: null })}>{model.openIncidentCount} open reports</Button>
-          {userProfile?.role !== "visitor" && <Button component={Link} href={tabHref("reports", { urgency: "priority", actionPage: "1", due: "all", actionSearch: null, actionSource: "all", actionKind: "all" })}>{actionCountsReady ? priorityActionCount : "-"} priority actions{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
+          {userProfile?.role !== "visitor" && <Button component={Link} href={tabHref("reports", { urgency: "priority", actionPage: "1", due: "all", actionSearch: null, actionSource: "all", actionKind: "all" })}>{actionCountsReady ? priorityActions.length : "-"} priority actions{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
           {preferences.dashboardSections.includes("events") && <Button component={Link} href={tabHref("events", { eventRange: "week", eventStatus: "all", eventType: "all", eventPage: "1", eventDay: null, eventView: "agenda", eventSearch: null })}>{weekEvents} events & deadlines in 7 days{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
           <Button component={Link} href={tabHref("reports", { reportStatus: "pending", reportPage: "1", reportSearch: null, reportFrom: localDay(new Date(new Date(now).getFullYear(), new Date(now).getMonth() - months + 1, 1).getTime()), reportTo: localDay(now), reportType: "all" })}>{pendingClassification} reports to classify in period</Button>
         </Stack>
+        {userProfile?.role !== "visitor" && priorityActionPreview.length > 0 && (
+          <Box component="ul" aria-label="Highest priority actions and reviews" sx={{ listStyle: "none", p: 0, m: 0 }}>
+            {priorityActionPreview.map(item => (
+              <Stack component="li" key={item.id} direction="row" alignItems="center" useFlexGap flexWrap="wrap" gap={1}
+                sx={{ py: 1, borderBottom: "1px solid", borderColor: c.border }}>
+                <Typography component={Link} href={item.href} sx={{ minWidth: 0, flex: "1 1 180px", overflowWrap: "anywhere", color: c.primary, py: 1.5, "&:hover": { textDecoration: "underline" } }}>
+                  {item.title}
+                </Typography>
+                <Typography variant="body2" color="text.secondary">{actionDueLabel(item.dueDate, new Date(now))}</Typography>
+                <Chip size="small" label={item.urgency === "critical" ? "Critical" : "High"} color={item.urgency === "critical" ? "error" : "warning"} />
+              </Stack>
+            ))}
+          </Box>
+        )}
         {workspaceActions.isError && userProfile?.role !== "visitor" && <Alert severity="warning">Action counts are unavailable. Open Reports & actions to retry.</Alert>}
         </Box>
         <Grid container spacing={3}>
