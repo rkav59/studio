@@ -1,4 +1,5 @@
 "use client";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -12,7 +13,7 @@ import { format } from "date-fns";
 import { useAuth } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -119,9 +120,9 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
         </div>}
       </header>
       {notice && <p role="status">{notice}</p>}
-      {edit && <Card>
-        <CardHeader><h2 id="asset-form-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold">{draft ? "Edit asset" : "Add asset"}</h2></CardHeader>
-        <CardContent>
+      {edit && <section className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header><h2 id="asset-form-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold">{draft ? "Edit asset" : "Add asset"}</h2></header>
+        <div>
           <form className="space-y-4" aria-labelledby="asset-form-heading" onSubmit={save}>
             <div className="grid gap-4 md:grid-cols-2">
               {textFields.map(field => <div key={field.name} className="min-w-0 space-y-2">
@@ -147,12 +148,12 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
               <Button className={actionClass} variant="outline" type="button" disabled={mutation.isPending} onClick={() => openForm(null)}>Cancel</Button>
             </div>
           </form>
-        </CardContent>
-      </Card>}
+        </div>
+      </section>}
       {assets.isPending && <p role="status">Loading assets…</p>}
       {assets.isError && <div role="alert"><p>Could not load assets.</p><Button variant="outline" onClick={() => void assets.refetch()}>Retry</Button></div>}
       {selected && assets.isSuccess && !asset && <p>Asset unavailable.</p>}
-      {asset && <Card className="space-y-4 p-4 [overflow-wrap:anywhere]">
+      {asset && <section className="min-w-0 space-y-4 border-t border-border pt-4">
         <h2 className="text-lg font-semibold">Asset details</h2>
         <dl className="grid gap-4 sm:grid-cols-2">
           <div><dt className="font-medium">Status</dt><dd>{assetStatuses[asset.status]}</dd></div>
@@ -161,7 +162,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
           <div><dt className="font-medium">Next service date</dt><dd>{asset.next_service_on || "—"} {due(asset) && <Badge variant="destructive">Service due</Badge>}</dd></div>
           {asset.notes && <div className="sm:col-span-2"><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap">{asset.notes}</dd></div>}
         </dl>
-      </Card>}
+      </section>}
       {asset && uuidPattern.test(asset.id) && <WorkHistory assetId={asset.id} profile={profile} manager={manager} />}
       {!selected && assets.isSuccess && <>
         <section aria-labelledby="assets-heading" className="space-y-4">
@@ -182,19 +183,17 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
             Service due only ({all.filter(due).length})
           </label>
           {filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching assets</p> : assets.isSuccess && <div className="flex flex-wrap items-center gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setStatus(""); setDueOnly(false); setPage(0); }}>Clear filters</Button> : manager ? <Button onClick={event => openForm("new", event.currentTarget)}>Add asset</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>}
-          {filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(item => <Card key={item.id}>
-            <Link href={assetHref(item.id)} className="grid gap-2 rounded-2xl p-4 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto]">
-              <div className="min-w-0 [overflow-wrap:anywhere]">
-                <p className="text-xs text-muted-foreground">{item.asset_tag} · {item.category}</p>
-                <h3 className="font-semibold">{item.name}</h3>
-                <p className="text-sm text-muted-foreground">{item.location}</p>
-              </div>
-              <div className="flex flex-wrap items-start gap-2">
-                <Badge variant="secondary">{assetStatuses[item.status]}</Badge>
-                {due(item) && <Badge variant="destructive">Service due</Badge>}
-              </div>
-            </Link>
-          </Card>)}
+          {filtered.length > 0 && (
+  <Table aria-label="Asset register" scrollLabel="Asset register table scroll area" className="min-w-[620px]">
+    <TableHeader><TableRow><TableHead scope="col">Asset</TableHead><TableHead scope="col">Tag and category</TableHead><TableHead scope="col">Location</TableHead><TableHead scope="col">Status</TableHead></TableRow></TableHeader>
+    <TableBody>{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(item => <TableRow key={item.id}>
+  <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><Link className="inline-block min-h-11 py-2 text-primary underline-offset-4 hover:underline" href={assetHref(item.id)}>{item.name}</Link></th>
+  <TableCell className="align-top [overflow-wrap:anywhere]"><p>{item.asset_tag}</p><p>{item.category}</p></TableCell>
+  <TableCell className="align-top [overflow-wrap:anywhere]">{item.location}</TableCell>
+  <TableCell className="align-top"><div className="flex flex-wrap gap-2"><Badge variant="secondary">{assetStatuses[item.status]}</Badge>{due(item) && <Badge variant="destructive">Service due</Badge>}</div></TableCell>
+</TableRow>)}</TableBody>
+  </Table>
+)}
           {filtered.length > 20 && <Pagination page={visiblePage} count={filtered.length} onChange={setPage} />}
         </section>
       </>}
@@ -217,14 +216,14 @@ function WorkHistory({ assetId, profile, manager }: {
     queryKey: ["maintenance-work", profile.organizationId, profile.id, assetId, page],
     queryFn: () => loadMaintenanceWork(profile.organizationId, assetId, page),
   });
-  return <Card className="space-y-4 p-4">
+  return <section className="min-w-0 space-y-4 border-t border-border pt-4">
     <h2 className="text-lg font-semibold">Maintenance Job Cards</h2>
     {history.isPending && <p role="status">Loading Job Cards…</p>}
     {history.isError && <div role="alert"><p>Could not load maintenance work.</p><Button variant="outline" onClick={() => void history.refetch()}>Retry</Button></div>}
     {history.data && <>
       {history.data.count === 0 && <p className="text-sm text-muted-foreground">No Job Cards linked to this asset.</p>}
-      <ul className="space-y-3">
-        {history.data.rows.map(work => <li key={work.job_card_id} className="space-y-2 rounded-lg border p-3 [overflow-wrap:anywhere]">
+      <ul className="divide-y divide-border border-y border-border">
+        {history.data.rows.map(work => <li key={work.job_card_id} className="space-y-2 [overflow-wrap:anywhere] py-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="font-medium">{work.card_number}</h3>
             <Badge variant="secondary">{work.status}{work.removed_at && " · Card deleted"}</Badge>
@@ -237,6 +236,6 @@ function WorkHistory({ assetId, profile, manager }: {
       </ul>
       {(page > 0 || history.data.count > 20) && <Pagination page={page} count={history.data.count} onChange={setPage} />}
     </>}
-  </Card>;
+  </section>;
 }
 

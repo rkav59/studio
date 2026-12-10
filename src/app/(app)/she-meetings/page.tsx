@@ -1,4 +1,5 @@
 "use client";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -13,13 +14,13 @@ import { useState, useMemo } from 'react';
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PlusCircle, Edit2, Trash2, Eye, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
 import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
-import { Separator } from '@/components/ui/separator';
+
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { SheProgramDetailsDialog } from '@/components/she-meetings/she-program-details-dialog';
 import { SheMeetingDetailsDialog } from '@/components/she-meetings/she-meeting-details-dialog';
@@ -519,12 +520,12 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       </div>}
 
       {/* Timeline Section */}
-      {!recordView && <Card id="timeline-section">
-        <CardHeader>
-            <CardTitle>Program & Meeting Timeline</CardTitle>
+      {!recordView && <section id="timeline-section" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+            <h2 className="text-lg font-semibold">Program & Meeting Timeline</h2>
 
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
             {timelineEvents.length === 0 ? (
                 <p className="text-center py-4 text-muted-foreground">No programs or meetings with valid dates to display on the timeline.</p>
             ) : (
@@ -554,15 +555,15 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                     </div>
                 </ScrollArea>
             )}
-        </CardContent>
-      </Card>}
+        </div>
+      </section>}
 
       {/* SHE Programs Section */}
       {recordView === "programs" && (
-<Card id="she-programs">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="she-programs" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2">SHE Programs</CardTitle>
+            <h2 className="text-lg font-semibold flex items-center gap-2">SHE Programs</h2>
           </div>
           <Tooltip>
             <TooltipTrigger asChild>
@@ -574,32 +575,35 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
             </TooltipTrigger>
             {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
           </Tooltip>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {programs.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">No SHE programs defined yet.</p>
           ) : (
-            <ScrollArea className="max-h-[400px] pr-3">
-              <div className="space-y-3">
+            <Table aria-label="SHE programs" scrollLabel="SHE programs table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Program</TableHead>
+                  <TableHead scope="col">Objective</TableHead>
+                  <TableHead scope="col">Status</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {programs.map(program => (
-                  <Card key={program.id} className="p-4 shadow-card">
-                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <h4 className="font-semibold text-lg">{program.programName} <span className="text-sm text-muted-foreground">({program.programType})</span></h4>
-                        <p className="text-xs text-muted-foreground">Objective: {program.objective.substring(0, 100)}{program.objective.length > 100 ? '...' : ''}</p>
-                        <p className={`text-xs font-semibold ${getProgramStatusColor(program.status)}`}>Status: {program.status}</p>
-                      </div>
-                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                        <Button variant="outline" size="sm" onClick={() => setViewingProgram(program)}>View</Button>
-                        <Tooltip>
+                  <TableRow key={program.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{program.programName}<span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{program.objective.substring(0, 100)}{program.objective.length > 100 ? "…" : ""}</TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={getProgramStatusColor(program.status)}>{program.status}</span></TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingProgram(program)}>View</Button><Tooltip>
                           <TooltipTrigger asChild>
                             <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                 <Button variant="secondary" size="sm" onClick={() => canManage && handleEditProgram(program)} disabled={!canManage}>Edit</Button>
                             </div>
                           </TooltipTrigger>
                           {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
-                        </Tooltip>
-                        <AlertDialog>
+                        </Tooltip><AlertDialog>
                           <Tooltip>
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -615,27 +619,26 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteProgram(program.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>
-                    </div>
-                  </Card>
+                      </div></TableCell>
+                    </TableRow>
                 ))}
-              </div>
-            </ScrollArea>
+              </TableBody>
+            </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
       {viewingProgram && <SheProgramDetailsDialog program={viewingProgram} onClose={() => setViewingProgram(null)} />}
 
       {/* SHE Meetings Section */}
       {recordView === "meetings" && (
-<Card id="she-meetings">
-        <CardHeader className="flex flex-col gap-4">
+<section id="she-meetings" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col gap-4">
           <div>
-            <CardTitle className="flex items-center gap-2">
+            <h2 className="text-lg font-semibold flex items-center gap-2">
                 <Users className="h-6 w-6 text-accent-foreground"/>
                 SHE Meetings
-            </CardTitle>
+            </h2>
             <p className="text-sm text-muted-foreground mt-1">
               Schedule upcoming meetings, including agenda and attendees. After meetings, update them to log minutes, track outcomes, and manage action items.
             </p>
@@ -668,34 +671,35 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
             </Tooltip>
           </div>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {filteredMeetings.length === 0 ? (
             <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>
           ) : (
-            <ScrollArea className="max-h-[400px] pr-3">
-              <div className="space-y-3">
+            <Table aria-label="SHE meetings" scrollLabel="SHE meetings table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Meeting</TableHead>
+                  <TableHead scope="col">Date and location</TableHead>
+                  <TableHead scope="col">Follow-up</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredMeetings.map(meeting => (
-                  <Card key={meeting.id} className="p-4 shadow-card">
-                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <h4 className="font-semibold text-lg">{meeting.title}</h4>
-                        <p className={`text-sm font-medium ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</p>
-                        <p className="text-xs text-muted-foreground">Date: {format(parseISO(meeting.meetingDate), "PPP")} | Location: {meeting.locationOrPlatform}</p>
-                        <p className="text-xs text-muted-foreground">Actions: {meeting.actionItems.length} (Open: {meeting.actionItems.filter(ai => ai.status === 'Open' || ai.status === 'In Progress').length})</p>
-                        {meeting.linkedProgramName && <p className="text-xs text-muted-foreground">Linked Program: {meeting.linkedProgramName}</p>}
-                      </div>
-                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                        <Button variant="outline" size="sm" onClick={() => setViewingMeeting(meeting)}>View</Button>
-                        <Tooltip>
+                  <TableRow key={meeting.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{meeting.title}<span className={`block text-sm ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span></th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(meeting.meetingDate), "PPP")}<p>{meeting.locationOrPlatform}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{meeting.actionItems.filter(item => item.status === "Open" || item.status === "In Progress").length} open of {meeting.actionItems.length}</p>{meeting.linkedProgramName && <p className="text-muted-foreground">{meeting.linkedProgramName}</p>}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingMeeting(meeting)}>View</Button><Tooltip>
                             <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                     <Button variant="secondary" size="sm" onClick={() => canManage && handleEditMeeting(meeting)} disabled={!canManage}>Edit</Button>
                                 </div>
                             </TooltipTrigger>
                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
-                        </Tooltip>
-                        <AlertDialog>
+                        </Tooltip><AlertDialog>
                           <Tooltip>
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -711,15 +715,14 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteMeeting(meeting.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>
-                    </div>
-                  </Card>
+                      </div></TableCell>
+                    </TableRow>
                 ))}
-              </div>
-            </ScrollArea>
+              </TableBody>
+            </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
       {viewingMeeting && <SheMeetingDetailsDialog meeting={viewingMeeting} onClose={() => setViewingMeeting(null)} />}
 

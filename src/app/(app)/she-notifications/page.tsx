@@ -7,7 +7,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -102,9 +102,9 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
         }}>Post a SHE notice</Button>}
       </header>
       {status && <p role="status" className="text-sm">{status}</p>}
-      {composing && <Card>
-        <CardHeader><h2 ref={formHeading} tabIndex={-1} id="notice-composer" className="text-lg font-semibold">New SHE notice</h2></CardHeader>
-        <CardContent>
+      {composing && <section className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header><h2 ref={formHeading} tabIndex={-1} id="notice-composer" className="text-lg font-semibold">New SHE notice</h2></header>
+        <div>
           <form onSubmit={handlePublish} aria-labelledby="notice-composer" className="space-y-4">
             <p className="text-sm text-muted-foreground">Everyone in your organisation can read this notice. For incident updates, share operational information and omit personal or medical details.</p>
             <div className="grid gap-4 sm:grid-cols-2">
@@ -137,8 +137,8 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
               }}>Cancel</Button>
             </div>
           </form>
-        </CardContent>
-      </Card>}
+        </div>
+      </section>}
       <section aria-labelledby="notices-heading" className="space-y-4">
         <h2 ref={boardHeading} tabIndex={-1} id="notices-heading" className="text-lg font-semibold">Organisation notices</h2>
         <div className="grid gap-3 sm:grid-cols-2">
@@ -159,9 +159,8 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
         {archive.isError && <p role="alert" className="text-sm text-destructive">{noticeError(archive.error, "Could not archive this notice.")}</p>}
         {feed.data && <>
           {feed.data.count === 0 && <p className="text-sm text-muted-foreground">No notices match these filters.</p>}
-          {feed.data.rows.map(notice => (
-            <Card key={notice.id} className="space-y-3 p-4 [overflow-wrap:anywhere]">
-              <article className="space-y-2">
+          <ul className="divide-y divide-border border-y border-border">{feed.data.rows.map(notice => (
+            <li key={notice.id} className="min-w-0 space-y-3 py-4 [overflow-wrap:anywhere]"><article className="space-y-2">
                 <div className="flex flex-wrap gap-2">
                   <Badge variant="secondary">{noticeCategories[notice.category]}</Badge>
                   {notice.priority !== "routine" && <Badge variant={notice.priority === "urgent" ? "destructive" : "outline"}>{noticePriorities[notice.priority]}</Badge>}
@@ -171,8 +170,7 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
                   {notice.author?.display_name?.trim() || "SHE team"} · <time dateTime={notice.published_at}>{new Date(notice.published_at).toLocaleString()}</time>
                 </p>
                 <p className="whitespace-pre-wrap">{notice.message}</p>
-              </article>
-              {(canManage || (canPublish && notice.author_id === profile.id)) && (
+              </article>{(canManage || (canPublish && notice.author_id === profile.id)) && (
                 confirmArchive === notice.id
                   ? <div className="space-y-2">
                     <p className="text-sm">Archive this notice and remove it from the organisation feed?</p>
@@ -186,9 +184,8 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
                     archive.reset();
                     setConfirmArchive(notice.id);
                   }}>Archive notice</Button>
-              )}
-            </Card>
-          ))}
+              )}</li>
+          ))}</ul>
           {(page > 0 || feed.data.count > 15) && <div className="flex flex-wrap gap-2">
             <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
             <Button variant="outline" className="min-h-11" disabled={(page + 1) * 15 >= feed.data.count} onClick={() => setPage(page + 1)}>Next</Button>

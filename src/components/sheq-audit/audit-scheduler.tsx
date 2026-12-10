@@ -3,7 +3,7 @@
 
 import { useState, useMemo } from "react"; // Added useMemo
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -147,14 +147,14 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                         <DialogDescription>Enter details for the new audit and select a checklist template. Click schedule when you're done.</DialogDescription>
                       </DialogHeader>
                       <div className="grid gap-4 py-4">
-                        <div className="grid grid-cols-4 items-center gap-4">
+                        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4 sm:gap-4">
                           <Label htmlFor="auditName" className="text-right">Name/Title</Label>
-                          <Input id="auditName" value={newAuditName} onChange={(e) => setNewAuditName(e.target.value)} className="col-span-3" placeholder="e.g., Q3 Warehouse Safety Audit" />
+                          <Input id="auditName" value={newAuditName} onChange={(e) => setNewAuditName(e.target.value)} className="min-w-0 sm:col-span-3" placeholder="e.g., Q3 Warehouse Safety Audit" />
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
+                        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4 sm:gap-4">
                           <Label htmlFor="auditType" className="text-right">Type</Label>
                           <Select onValueChange={(value) => setNewAuditType(value as SheqAudit['auditType'])} value={newAuditType}>
-                            <SelectTrigger className="col-span-3">
+                            <SelectTrigger className="min-w-0 sm:col-span-3">
                               <SelectValue placeholder="Select audit type" />
                             </SelectTrigger>
                             <SelectContent className="z-[1402]">
@@ -162,22 +162,22 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                             </SelectContent>
                           </Select>
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
+                        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4 sm:gap-4">
                           <Label htmlFor="auditScope" className="text-right">Scope</Label>
-                          <Input id="auditScope" value={newAuditScope} onChange={(e) => setNewAuditScope(e.target.value)} className="col-span-3" placeholder="e.g., All warehouse operations" />
+                          <Input id="auditScope" value={newAuditScope} onChange={(e) => setNewAuditScope(e.target.value)} className="min-w-0 sm:col-span-3" placeholder="e.g., All warehouse operations" />
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
+                        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4 sm:gap-4">
                           <Label htmlFor="auditDate" className="text-right">Date</Label>
-                          <Input id="auditDate" type="date" value={newAuditDate} onChange={(e) => setNewAuditDate(e.target.value)} className="col-span-3" />
+                          <Input id="auditDate" type="date" value={newAuditDate} onChange={(e) => setNewAuditDate(e.target.value)} className="min-w-0 sm:col-span-3" />
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
+                        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4 sm:gap-4">
                           <Label htmlFor="auditor" className="text-right">Auditor(s)</Label>
-                          <Input id="auditor" value={newAuditor} onChange={(e) => setNewAuditor(e.target.value)} className="col-span-3" placeholder="e.g., John Doe, Lead Auditor" />
+                          <Input id="auditor" value={newAuditor} onChange={(e) => setNewAuditor(e.target.value)} className="min-w-0 sm:col-span-3" placeholder="e.g., John Doe, Lead Auditor" />
                         </div>
-                        <div className="grid grid-cols-4 items-center gap-4">
+                        <div className="grid grid-cols-1 items-center gap-2 sm:grid-cols-4 sm:gap-4">
                           <Label htmlFor="checklistTemplate" className="text-right">Checklist</Label>
                           <Select onValueChange={setSelectedTemplateId} value={selectedTemplateId}>
-                            <SelectTrigger className="col-span-3">
+                            <SelectTrigger className="min-w-0 sm:col-span-3">
                               <SelectValue placeholder="Select checklist template" />
                             </SelectTrigger>
                             <SelectContent className="z-[1402]">
@@ -203,9 +203,9 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
             {searchTerm ? "No matching audits found." : "No audits currently planned or in progress."}
           </p>
         ) : (
-          <ul className="space-y-4">
+          <ul className="divide-y divide-border border-y border-border">
             {filteredPendingAudits.map((audit) => (
-              <li key={audit.id} className="app-card flex min-w-0 flex-col gap-3 rounded-lg bg-card p-4 transition-shadow hover:shadow-card sm:flex-row sm:items-center sm:justify-between">
+              <li key={audit.id} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3">
                 <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <div className="flex items-center gap-2">
                     <BookOpenCheck className="h-5 w-5 text-primary" />

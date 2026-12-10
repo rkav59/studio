@@ -4,11 +4,10 @@ import { recordHref } from "@/lib/resource-links";
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Alert, Box, Button, Card, CardContent, Chip, FormControl, InputLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, FormControl, InputLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
 import type { Incident } from "@/lib/types";
 import { actionDueLabel, type HubActionItem } from "@/lib/hub-actions";
 
-import { dashboardCardSx } from "./dashboard-surfaces";
 
 export type DashboardEvent = {
   id: string; title: string; type: "Meeting" | "Programme" | "Deadline";
@@ -36,7 +35,7 @@ function formatDate(value: number) {
   return Number.isFinite(value) ? new Date(value).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "Date not recorded";
 }
 const filtersSx = { display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minmax(0,1fr)", sm: "repeat(2,minmax(0,1fr))", lg: "repeat(3,minmax(0,1fr))" }, mb: 2 };
-const rowSx = { p: 1.5, borderRadius: 2, minWidth: 0, bgcolor: "background.default" };
+const rowSx = { py: 1.5, minWidth: 0, borderBottom: "1px solid", borderColor: "divider" };
 const clampText = { overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontWeight: 500 } as const;
 function Choice({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
   const id = label.toLowerCase().replace(/[^a-z]+/g, "-");
@@ -94,7 +93,7 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
       && (!from || date >= dateTime(from)) && (!to || date < dateTime(to) + 86400000);
   }).sort((a, b) => dateTime(b.timestamp) - dateTime(a.timestamp) || a.id.localeCompare(b.id));
   const set = (key: string, value: string) => update({ [key]: value, reportPage: 1 });
-  return <Card className="dashboard-card" sx={dashboardCardSx}><CardContent>
+  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
     <PanelTitle title="Reports" action={<Button component={Link} href="/risk-management/incidents" size="small">View all reports</Button>} />
     <Box sx={filtersSx}>
       <TextField placeholder="Search reports" type="search" size="small" label="Search reports" value={q} onChange={e => set("reportSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
@@ -111,7 +110,7 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
       <Button component={Link} href={recordHref("incidents", item.id)} size="small">Read report</Button>
     </Box>} />
 
-  </CardContent></Card>;
+  </Box>;
 }
 export function ActionsPanel({ items, isPending, isError, warningCount, onRetry, now }: { items: HubActionItem[]; isPending: boolean; isError: boolean; warningCount: number; onRetry: () => void; now: number }) {
   const { params, update } = useDashboardLocation();
@@ -126,7 +125,7 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
       && (due === "all" || (due === "overdue" ? date < start : due === "week" ? date >= start && date < end : !Number.isFinite(date)));
   }).sort((a, b) => rank[a.urgency] - rank[b.urgency] || (dateTime(a.dueDate) || Infinity) - (dateTime(b.dueDate) || Infinity) || a.id.localeCompare(b.id));
   const set = (key: string, value: string) => update({ [key]: value, actionPage: 1 });
-  return <Card className="dashboard-card" sx={dashboardCardSx}><CardContent>
+  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
     <PanelTitle title="Your actions & reviews" action={<Button size="small" onClick={() => update({ actionSearch: null, urgency: null, actionKind: null, due: null, actionSource: null, actionPage: 1 })}>View all actions</Button>} />
     <Typography sx={{ fontSize: 12, fontWeight: 400, mb: 2 }} color="text.secondary">Assigned to you. Open work across all dates.</Typography>
     <Box sx={filtersSx}>
@@ -147,7 +146,7 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
         <Button component={Link} href={item.href} size="small">Open {item.kind === "approval" ? "review" : "action"}</Button>
       </Box>} />
     </>}
-  </CardContent></Card>;
+  </Box>;
 }
 export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent[]; now: number; partial?: boolean }) {
   const { params, update } = useDashboardLocation();
@@ -170,7 +169,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
   const days = Array.from({ length: 42 }, (_, i) => new Date(monthStart.getFullYear(), monthStart.getMonth(), 1 - monthStart.getDay() + i));
   const set = (key: string, value: string) => update({ [key]: value, eventPage: 1, ...(key !== "eventDay" ? { eventDay: null } : {}) });
   const shift = (offset: number) => { const date = new Date(monthStart.getFullYear(), monthStart.getMonth() + offset, 1); update({ calendarMonth: localDay(date.getTime()).slice(0, 7), eventDay: null, eventPage: 1 }); };
-  return <Card className="dashboard-card" sx={dashboardCardSx}><CardContent>
+  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
     <PanelTitle title="Events & deadlines" action={<Button component={Link} href="/she-meetings" size="small">Manage events</Button>} />
     {partial && <Alert severity="info" sx={{ mb: 2 }}>Some deadline sources are unavailable.</Alert>}
     <Box sx={filtersSx}>
@@ -207,5 +206,5 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
         <Box component="article" sx={rowSx}><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" label={item.type} /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.status}</Typography></Stack><Typography sx={{ ...clampText, mt: 1 }}>{item.title}</Typography><Button component={Link} href={item.href} size="small">Open {item.type.toLowerCase()}</Button></Box>
       </>;
     }} />
-  </CardContent></Card>;
+  </Box>;
 }

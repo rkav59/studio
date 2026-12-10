@@ -9,7 +9,7 @@ import { useAuth } from "@/contexts/auth-context";
 import { useBillingPlan } from "@/lib/billing/use-billing-plan";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
+
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -150,18 +150,18 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         {writer && canStartMonitoringAdd(Boolean(edit), save.isPending) && <Button ref={addButton} className={actionClass} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button>}
       </header>
       {notice && <p role="status" className="text-sm">{notice}</p>}
-      {readings.isSuccess && <dl className="grid gap-3 sm:grid-cols-3">
-        {counts.map(count => <Card key={count.label} className="p-4">
+      {readings.isSuccess && <dl className="grid gap-2 border-y border-border py-2 sm:grid-cols-3">
+        {counts.map(count => <div key={count.label} className="px-2 py-2">
           <dt className="text-sm text-muted-foreground">{count.label}</dt>
           <dd className="mt-1 text-2xl font-semibold">{count.value}</dd>
-        </Card>)}
+        </div>)}
       </dl>}
       {edit && (
-        <Card>
-          <CardHeader><h2 id="monitoring-form-heading" tabIndex={-1} ref={formHeading} className="text-lg font-semibold">
+        <section className="min-w-0 space-y-4 border-t border-border pt-4">
+          <header><h2 id="monitoring-form-heading" tabIndex={-1} ref={formHeading} className="text-lg font-semibold">
             {record ? "Edit monitoring record" : "Add monitoring record"}
-          </h2></CardHeader>
-          <CardContent>
+          </h2></header>
+          <div>
             <form key={record?.id ?? "new"} aria-labelledby="monitoring-form-heading" className="space-y-4" onSubmit={submit}>
               <p className="text-sm text-muted-foreground">Enter a due date to schedule a sample. Enter the sampling date and result when you have a measurement. Limits and results use the same unit.</p>
               <div className="grid gap-4 md:grid-cols-2">
@@ -192,8 +192,8 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <Button type="button" variant="outline" className={actionClass} disabled={save.isPending} onClick={() => openForm(null)}>Cancel</Button>
               </div>
             </form>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       )}
       <section aria-labelledby="monitoring-register" className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -223,19 +223,16 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         {readings.isPending && <p role="status">Loading monitoring records…</p>}
         {readings.isError && <div role="alert" className="space-y-2"><p>Could not load the monitoring register.</p><Button variant="outline" onClick={() => void readings.refetch()}>Retry</Button></div>}
         {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Button variant="outline" onClick={() => window.location.assign("/settings#guide")}>Open guide</Button>}</div>)}
-        {filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
+        <ul className="divide-y divide-border border-y border-border">{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
           const current = readingStatus(row, today);
           const editable = manager || (profile.role === "she_rep" && row.created_by === profile.id);
-          return <Card key={row.id} className="space-y-3 p-4 [overflow-wrap:anywhere]">
-            <div className="flex flex-wrap items-start justify-between gap-2">
+          return <li key={row.id} className="min-w-0 space-y-3 py-4 [overflow-wrap:anywhere]"><div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <p className="text-sm text-muted-foreground">{monitoringCategories[row.category]} · {row.site} · {row.monitoring_point}</p>
                 <h3 className="font-semibold">{row.parameter}</h3>
               </div>
               <Badge variant={["outside_limit", "overdue"].includes(current) ? "destructive" : "secondary"}>{monitoringStatuses[current]}</Badge>
-            </div>
-            <p className="text-sm">{row.result !== null ? `${row.result} ${row.unit} · Sampled ${row.sampled_on}` : `Sampling due ${row.due_on}`}</p>
-            <details>
+            </div><p className="text-sm">{row.result !== null ? `${row.result} ${row.unit} · Sampled ${row.sampled_on}` : `Sampling due ${row.due_on}`}</p><details>
               <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Record details</summary>
               <dl className="grid gap-3 sm:grid-cols-2">
                 <div><dt className="font-medium">Limits ({row.unit})</dt><dd>Lower {row.lower_limit ?? "—"} · Upper {row.upper_limit ?? "—"}</dd></div>
@@ -245,10 +242,8 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <div><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap">{row.notes || "—"}</dd></div>
                 <div><dt className="font-medium">Follow-up actions</dt><dd className="whitespace-pre-wrap">{row.follow_up || "—"}</dd></div>
               </dl>
-            </details>
-            {editable && <Button variant="outline" className={actionClass} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)}>Edit record</Button>}
-          </Card>;
-        })}
+            </details>{editable && <Button variant="outline" className={actionClass} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)}>Edit record</Button>}</li>;
+        })}</ul>
         {filtered.length > 20 && <div className="flex flex-wrap gap-2">
           <Button className="min-h-11" variant="outline" disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>Previous</Button>
           <Button className="min-h-11" variant="outline" disabled={(visiblePage + 1) * 20 >= filtered.length} onClick={() => setPage(visiblePage + 1)}>Next</Button>

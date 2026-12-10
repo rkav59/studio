@@ -133,7 +133,7 @@ export default function CraneHoistSafety() {
     {userProfile?.role === "visitor" && <p>Your role cannot access crane inspection records.</p>}
     {records.isError && <div role="alert" className="space-y-3"><p>Inspections could not be loaded: {records.error.message}</p><Button variant="outline" onClick={() => void records.refetch()}>Retry loading inspections</Button></div>}
     {records.isSuccess && userProfile?.role !== "visitor" && <>
-      {manager && <details className="app-card rounded-xl bg-card p-4 sm:p-6">
+      {manager && <details className="min-w-0 border-y border-border py-4">
         <summary className="min-h-11 cursor-pointer font-semibold">Inspector and reviewer permissions</summary>
         <p className="my-4 text-sm text-muted-foreground">Assign equipment-specific access after checking competency. Admin and SHE Officer can record and review, but must supply a competency reference. Core checklist requirements cannot be switched off.</p>
         <form onSubmit={e => { e.preventDefault(); if (!busy) assignment.mutate(e.currentTarget); }}>
@@ -149,7 +149,7 @@ export default function CraneHoistSafety() {
         </form>
         <ul className="mt-4 space-y-3 text-sm">{records.data.permissions.map(p => <li key={p.user_id}>{records.data.people.find(person => person.id === p.user_id)?.name ?? "Inactive member"}: inspection {p.can_inspect ? "allowed" : "not allowed"}; review {p.can_review ? "allowed" : "not allowed"}; {p.equipment_classes.join(", ")}. Reference: {p.competency_reference}</li>)}</ul>
       </details>}
-      <section className="app-card min-w-0 space-y-5 rounded-xl bg-card p-4 sm:p-6" aria-labelledby="pre-use-heading">
+      <section className="min-w-0 space-y-5 border-t border-border pt-4" aria-labelledby="pre-use-heading">
         <h2 id="pre-use-heading" className="type-title">Pre-use inspection</h2>
         <Field label="Equipment class"><select className={control} disabled={busy} value={equipmentClass} onChange={e => {
           if (dirty.current && !window.confirm("Changing equipment class clears this unsaved inspection. Continue?")) return;
@@ -196,7 +196,7 @@ export default function CraneHoistSafety() {
           }}>Start another inspection</Button></div>}
         </form>}
       </section>
-      <section className="app-card min-w-0 space-y-5 rounded-xl bg-card p-4 sm:p-6" aria-labelledby="history-heading">
+      <section className="min-w-0 space-y-5 border-t border-border pt-4" aria-labelledby="history-heading">
         <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="history-heading" className="type-title">Inspection history</h2><Button variant="outline" onClick={exportHistory} disabled={count === 0} className="w-full sm:w-auto">Export matching records</Button></div>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Search inspections"><Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment, inspector or findings" className={fieldClass}/></Field>
