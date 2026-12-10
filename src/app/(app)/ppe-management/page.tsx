@@ -12,6 +12,7 @@ import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PlusCircle, Edit2, Trash2, Eye, CheckCheck, ClipboardList, Settings2, AlertTriangle, Search, ShieldCheck, Activity, CalendarClock, ClockIcon, AlertCircle, Users, HardHat } from "lucide-react";
 import type { PpeItem, PpeIssuanceRecord, PpeInspectionRecord, PpeItemStatus, PpeJobRoleMatrixEntry } from "@/lib/types";
@@ -443,41 +444,39 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       </Card>}
 
       {recordView === "items" && (
-<Card id="ppe-inventory">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="ppe-inventory" className="space-y-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>PPE Inventory</CardTitle>
+            <h2 className="text-lg font-semibold ">PPE Inventory</h2>
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE inventory" aria-label="Search PPE inventory" type="search" className="pl-8 w-full sm:w-[200px]" value={inventorySearchTerm} onChange={(e) => setInventorySearchTerm(e.target.value)} /></div>
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewPpeItemForm()} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><PlusCircle className="mr-2 h-4 w-4" /> Add Item</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {filteredPpeItems.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{inventorySearchTerm ? <Button variant="outline" onClick={() => setInventorySearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeItemForm()}>Add PPE item</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           ) : (
-            <ScrollArea className="max-h-[400px] pr-3">
-              <div className="space-y-3">
+            <Table aria-label="PPE inventory" scrollLabel="PPE inventory table scroll area" scrollClassName="max-h-[400px]" className="min-w-[760px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">Item</TableHead>
+                      <TableHead scope="col">Stock</TableHead>
+                      <TableHead scope="col">Status</TableHead>
+                      <TableHead scope="col">Next inspection</TableHead>
+                      <TableHead scope="col">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                 {filteredPpeItems.map(item => (
-                  <Card key={item.id} className="p-4 shadow-card">
-                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <h4 className="font-semibold text-lg">{item.name} <span className="text-sm text-muted-foreground">({item.type} - {item.category})</span></h4>
-                        <p className="text-xs text-muted-foreground">Stock: {item.currentStock} | Reorder: {item.reorderLevel}
-                          {item.currentStock < item.reorderLevel && <span className="ml-2 text-red-500 font-bold">(Low Stock!)</span>}
-                        </p>
-                         <p className={`text-xs font-semibold ${getPpeItemStatusColor(item.status)} flex items-center gap-1`}><Activity className="h-3 w-3"/>Status: {item.status || 'Available'}</p>
-                         {item.nextInspectionDate && ['Available', 'Under Inspection'].includes(item.status || '') && (
-                           <p className={`text-xs flex items-center gap-1 ${getDueDateStatusColor(item.dueStatus)}`}>
-                             <ClockIcon className="h-3 w-3"/>
-                             Next Inspection: {format(parseISO(item.nextInspectionDate), "PPP")}
-                             {item.dueStatus && ` (${item.dueStatus})`}
-                           </p>
-                         )}
-                      </div>
-                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
+                  <TableRow key={item.id}>
+                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><span className="block">{item.name}</span><span className="text-sm font-normal text-muted-foreground">{item.type} · {item.category}</span></th>
+                              <TableCell className="align-top"><p>{item.currentStock} on hand</p><p className="text-muted-foreground">Reorder at {item.reorderLevel}</p>{item.currentStock < item.reorderLevel && <p className="font-medium text-destructive">Low stock</p>}</TableCell>
+                              <TableCell className="align-top"><span className={getPpeItemStatusColor(item.status)}>{item.status || 'Available'}</span></TableCell>
+                              <TableCell className="align-top">{item.nextInspectionDate && ['Available', 'Under Inspection'].includes(item.status || '') ? <span className={getDueDateStatusColor(item.dueStatus)}>{format(parseISO(item.nextInspectionDate), "PPP")}{item.dueStatus && ` (${item.dueStatus})`}</span> : '—'}</TableCell>
+                              <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => setViewingPpeItem(item)}><Eye className="mr-1 h-3 w-3" /> View</Button>
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeItem(item)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                         <AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeItemMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
@@ -486,15 +485,13 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePpeItem(item.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>
-                    </div>
-                  </Card>
+                      </div></TableCell>
+                            </TableRow>
                 ))}
-              </div>
-            </ScrollArea>
+              </TableBody></Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {viewingPpeItem && <PpeItemDetailsDialog item={viewingPpeItem} onClose={() => setViewingPpeItem(null)} />}

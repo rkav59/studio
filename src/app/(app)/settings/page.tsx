@@ -4,7 +4,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Box, Button, Card, CardContent, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Skeleton, Stack, Typography } from "@mui/material";
 import { useAuth } from "@/contexts/auth-context";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
@@ -15,7 +15,7 @@ import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 
 type SettingsSection = "workspace" | "guide" | "notifications" | "accessibility" | "branding";
 const sections: { id: SettingsSection; label: string; description: string }[] = [
-  { id: "workspace", label: "My workspace", description: "Landing page, Quick Access, and dashboard cards." },
+  { id: "workspace", label: "My workspace", description: "Landing page, Quick Access, and dashboard indicators." },
   { id: "guide", label: "Guide Mode", description: "Choose when contextual guidance appears." },
   { id: "notifications", label: "Notifications", description: "Reminders and quiet hours." },
   { id: "accessibility", label: "Accessibility", description: "Text size, spacing, and motion." },
@@ -45,9 +45,9 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :
       sectionView ? <PreferencesForm initial={preferences} section={sectionView} /> :
       !preferences.setupCompleted ? <PreferencesForm initial={preferences} /> :
-      <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "repeat(2, minmax(0, 1fr))" }, gap: 3, mt: 3 }}>{visible.map(section => <Card key={section.id}><CardContent sx={{ p: { xs: 2, sm: 3 }, height: "100%", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 2 }}>
+      <Stack component="nav" aria-label="Settings sections" divider={<Box sx={{ borderBottom: "1px solid", borderColor: "divider" }} />} sx={{ mt: 3 }}>{visible.map(section => <Stack key={section.id} direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} gap={1.5} sx={{ py: 2 }}>
         <Box sx={{ flex: 1, minWidth: 0 }}><Typography component="h2" variant="h6">{section.label}</Typography><Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>{section.description}</Typography></Box>
         <Button component={Link} href={`/settings/${section.id}`} variant="outlined" sx={{ width: { xs: "100%", sm: "auto" } }}>Open {section.label}</Button>
-      </CardContent></Card>)}</Box>}
+      </Stack>)}</Stack>}
   </Box>;
 }

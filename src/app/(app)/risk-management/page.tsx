@@ -15,6 +15,7 @@ import { Suspense, useState, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertTriangle, ListChecks, Activity, PlusCircle, Eye, Edit2, Trash2, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
@@ -90,7 +91,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     queryFn: async () => {
       if (!user?.uid) return [];
       if (["admin","she_officer"].includes(userProfile?.role ?? "")) return reviewIncidents();
-      const q = query(collection(db, INCIDENTS_COLLECTION), where("userId", "==", user.uid), orderBy("timestamp", "desc"));
+  const q = query(collection(db, INCIDENTS_COLLECTION), where("userId", "==", user.uid), orderBy("timestamp", "desc"));
       const snapshot = await getDocs(q);
       return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Incident));
     },
@@ -451,6 +452,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     );
   }
 
+  const visibleIncidents = incidents.filter(incident => incidentMatchesFilters(incident,{owner:params.get("owner")??undefined,from:period.from,to:period.to,unresolved:incidentFilter==="open",awaitingReview:reviewFilter==="pending",recordable:recordableOnly}));
   const listError = ((recordView === "assessments" || recordView === "controls") && assessmentsError)
     || (recordView === "risk-register" && riskRegisterError);
   if (listError) {
@@ -474,10 +476,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       {!recordView && <Card><CardHeader><CardTitle>Risk Management sections</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-2"><Button asChild variant="outline" size="sm"><Link href="/risk-management/pre-task">Pre-task Risk Assessment</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/assessments">Risk Assessments</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/risk-register">Risk Register</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/controls">Control Monitoring</Link></Button><Button asChild variant="outline" size="sm"><Link href="#ai-tools">AI Tools</Link></Button></CardContent></Card>}
 
     {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
-    <Card id="incident-log" className="shadow-card">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <section id="incident-log" className="space-y-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <CardTitle className="flex items-center gap-2">Incident Log</CardTitle>
+                <h2 className="text-lg font-semibold flex items-center gap-2">Incident Log</h2>
 
             </div>
              <Tooltip>
@@ -494,28 +496,30 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                 </TooltipContent>
               )}
             </Tooltip>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
             {recordView && isLoadingIncidents && <p role="status">Loading incidents.</p>}
             {incidentsError && <div role="alert"><p>Incident records could not be refreshed. Loaded rows remain below.</p><Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] })}>Retry incidents</Button></div>}
             {recordView && <div className="flex flex-wrap gap-2 mb-3"><Button asChild variant="outline"><Link href="/risk-management/incidents">All reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?status=open">Unresolved reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?review=pending">Awaiting review</Link></Button></div>}
-            {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/incidents">View logged incidents</Link></Button> : incidents.length === 0 ? (
-                <p className="text-muted-foreground text-center py-4">No incidents, near misses, or hazards logged yet.</p>
+            {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/incidents">View logged incidents</Link></Button> : visibleIncidents.length === 0 ? (
+                <p className="text-muted-foreground py-4">{incidents.length ? "No reports match these filters." : "No incidents, near misses, or hazards logged yet."}</p>
             ) : (
-                <ScrollArea className="h-[400px] pr-3">
-                    <div className="space-y-3">
-                        {incidents.filter(incident => incidentMatchesFilters(incident,{owner:params.get("owner")??undefined,from:period.from,to:period.to,unresolved:incidentFilter==="open",awaitingReview:reviewFilter==="pending",recordable:recordableOnly})).map(incident => (
-                           <Card key={incident.id} className="p-3 shadow-card">
-                                <div className="flex flex-col gap-2">
-                                    <div>
-                                        <h4 className="font-semibold">{incident.type}: {incident.description.substring(0, 70)}{incident.description.length > 70 ? '...' : ''}</h4>
-                                        <p className="text-xs text-muted-foreground">
-                                            Date: {format(parseISO(incident.timestamp), "PPPp")} | Location: {incident.location}
-                                        </p>
-                                        <p className="text-sm">{classificationState(incident)}</p><p className={`text-xs font-semibold ${getIncidentStatusColor(incident.status)}`}>Status: {incident.status || 'Open'}</p>
-                                        {incident.spillResponse && <p className="text-xs font-semibold text-primary">Environmental spill response</p>}
-                                    </div>
-                                    <div className="flex flex-wrap items-center gap-1">
+                <Table aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[680px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">Incident or event</TableHead>
+                      <TableHead scope="col">Date and location</TableHead>
+                      <TableHead scope="col">Classification and status</TableHead>
+                      <TableHead scope="col">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                        {visibleIncidents.map(incident => (
+                           <TableRow key={incident.id}>
+                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</th>
+                              <TableCell className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
+                              <TableCell className="align-top"><p>{classificationState(incident)}</p><p className={getIncidentStatusColor(incident.status)}>{incident.status || 'Open'}</p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
+                              <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                         <Button variant="outline" size="sm" onClick={() => router.push(recordHref("incidents", incident.id))}><Eye className="mr-1 h-3 w-3"/>View</Button>
                                         {canCreate && (
                                           <Button asChild variant="outline" className="min-h-11">
@@ -534,15 +538,13 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteIncidentMutation.mutate(incident.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
-                                    </div>
-                                </div>
-                            </Card>
+                                    </div></TableCell>
+                            </TableRow>
                         ))}
-                    </div>
-                </ScrollArea>
+                    </TableBody></Table>
             )}
-        </CardContent>
-    </Card>
+        </div>
+    </section>
     {viewingIncident && <IncidentDetailsDialog incident={viewingIncident} canInvestigate={!!canCreate} onClose={() => setViewingIncident(null)} />}
     </>}
 
@@ -676,11 +678,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
 
       {/* Risk Register Section */}
       {recordView === "risk-register" && (
-<Card id="risk-register" className="shadow-card">
-        <CardHeader className="flex flex-col gap-4">
+<section id="risk-register" className="space-y-4">
+        <header className="flex flex-col gap-4">
             <div>
-                <CardTitle className="flex items-center gap-2">Risk Register (Centralized Risk Recording &amp; Reporting)</CardTitle>
-                <CardDescription>A central log of significant risks, automatically populated from completed Risk Assessments. This provides a live overview of the risk landscape (ISO 31000: Recording &amp; Reporting).</CardDescription>
+                <h2 className="text-lg font-semibold flex items-center gap-2">Risk Register (Centralized Risk Recording &amp; Reporting)</h2>
+                <p className="text-sm text-muted-foreground">A central log of significant risks, automatically populated from completed Risk Assessments. This provides a live overview of the risk landscape (ISO 31000: Recording &amp; Reporting).</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 self-end">
                 <Button onClick={handleRefreshRiskRegister} variant="outline" disabled={isRefreshingRegister} loading={isRefreshingRegister}>
@@ -691,28 +693,32 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                     <Download className="mr-2 h-4 w-4" /> Download as CSV
                 </Button>
             </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
             {riskRegisterEntries.length === 0 ? (
                 <div className="py-4 text-center">{canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create a risk assessment</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
             ) : (
-                <ScrollArea className="max-h-[400px] pr-3">
-                    <div className="space-y-3">
+                <Table aria-label="Risk register" scrollLabel="Risk register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[760px]">
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead scope="col">Risk</TableHead>
+                      <TableHead scope="col">Category and owner</TableHead>
+                      <TableHead scope="col">Risk level and status</TableHead>
+                      <TableHead scope="col">Review and linked audit</TableHead>
+                      <TableHead scope="col">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
                         {riskRegisterEntries.map(entry => {
                             const displayRiskLevel = entry.residualRiskLevel || entry.initialRiskLevel;
                             const reviewDateStatus = getReviewDateStatusInfo(entry.nextReviewDate);
                             return (
-                                <Card key={entry.id} className="p-3 shadow-card">
-                                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                            <h4 className="font-semibold">{entry.riskTitle}</h4>
-                                            <p className="text-xs text-muted-foreground">Category: {entry.category || "N/A"} | Owner: {entry.riskOwner || "N/A"}</p>
-                                            <p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p>
-                                            <p className={`text-xs font-semibold ${getRiskRegisterStatusColor(entry.status)}`}>Status: {entry.status}</p>
-                                            {reviewDateStatus && <p className={`text-xs flex items-center ${reviewDateStatus.textClass}`}>{reviewDateStatus.icon}{reviewDateStatus.displayText}</p>}
-                                            {entry.linkedSheqAuditName && <p className="text-xs text-muted-foreground flex items-center"><LinkIcon className="h-3 w-3 mr-1"/>Linked Audit: {entry.linkedSheqAuditName}</p>}
-                                        </div>
-                                        <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
+                                <TableRow key={entry.id}>
+                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{entry.riskTitle}</th>
+                              <TableCell className="align-top"><p>{entry.category || "N/A"}</p><p className="text-muted-foreground">{entry.riskOwner || "N/A"}</p></TableCell>
+                              <TableCell className="align-top"><span className={`rounded-full px-2 py-0.5 text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span><p className={getRiskRegisterStatusColor(entry.status)}>{entry.status}</p></TableCell>
+                              <TableCell className="align-top"><p className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "No review date"}</p>{entry.linkedSheqAuditName && <p className="text-muted-foreground">Audit: {entry.linkedSheqAuditName}</p>}</TableCell>
+                              <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                             <Button variant="outline" size="sm" onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild><Button variant="destructive" size="sm"><Trash2 className="mr-1 h-3 w-3"/>Delete</Button></AlertDialogTrigger>
@@ -721,16 +727,14 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                                     <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteRiskRegisterEntryMutation.mutate(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                                 </AlertDialogContent>
                                             </AlertDialog>
-                                        </div>
-                                    </div>
-                                </Card>
+                                        </div></TableCell>
+                            </TableRow>
                             );
                         })}
-                    </div>
-                </ScrollArea>
+                    </TableBody></Table>
             )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {/* Active Risk Control Actions Section */}
