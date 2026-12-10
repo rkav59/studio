@@ -21,6 +21,10 @@ import type { Incident } from "@/lib/types";
 
 const selectStyle = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+function focusInvestigationSummary(node: HTMLHeadingElement | null) {
+  node?.focus();
+}
+
 export default function InvestigationsPage() {
   return (
     <Suspense fallback={<p role="status">Loading investigations…</p>}>
@@ -43,6 +47,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
   const [search, setSearch] = useState("");
   const deferredSearch = useDeferredValue(search);
   const [page, setPage] = useState(0);
+  const [previewId, setPreviewId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(!!source);
   const scope = [profile?.organizationId, profile?.id, profile?.role];
   const list = useQuery({
@@ -50,6 +55,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
     enabled: view === "investigations" && !!profile && profile.role !== "visitor",
     queryFn: () => listInvestigations(page, status, deferredSearch),
   });
+  const preview = list.data?.rows.find(row => row.id === previewId);
   const incidents = useQuery({
     queryKey: ["investigation-source-incidents", ...scope],
     enabled: showCreate && !!profile && canStart(profile.role),
@@ -121,11 +127,11 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="space-y-2">
           <Label htmlFor="investigation-search">Search by title</Label>
-          <Input placeholder="Search investigations by title" id="investigation-search" className="h-11 text-base" value={search} maxLength={180} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+          <Input placeholder="Search investigations by title" id="investigation-search" className="h-11 text-base" value={search} maxLength={180} onChange={event => { setSearch(event.target.value); setPage(0); setPreviewId(null); }} />
         </div>
         <div className="space-y-2">
           <Label htmlFor="investigation-status">Status</Label>
-          <select id="investigation-status" className={selectStyle} value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+          <select id="investigation-status" className={selectStyle} value={status} onChange={event => { setStatus(event.target.value); setPage(0); setPreviewId(null); }}>
             <option value="">All statuses</option>
             {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
@@ -137,10 +143,27 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
         <section aria-label="Investigation results" className="space-y-3">
           <p role="status" className="text-sm text-muted-foreground">{list.data.count} {list.data.count === 1 ? "investigation" : "investigations"}</p>
           {list.data.rows.length === 0 && <p>No investigations match these filters.</p>}
-          <ul className="divide-y divide-border border-y border-border">
+          <div className={preview ? "grid min-w-0 gap-5 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "min-w-0"}>
+          {preview && (
+            <section id="investigation-summary" aria-labelledby="investigation-summary-title" className="min-w-0 space-y-2 border-y border-border py-3 xl:col-start-2 xl:row-start-1 xl:border-y-0 xl:border-l xl:pl-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm text-muted-foreground">IN-{preview.number}</p>
+                <Button size="sm" variant="ghost" onClick={() => {
+                  document.getElementById(`preview-investigation-${preview.id}`)?.focus();
+                  setPreviewId(null);
+                }}>Close summary</Button>
+              </div>
+              <h2 key={preview.id} id="investigation-summary-title" ref={focusInvestigationSummary} tabIndex={-1} className="break-words text-lg font-semibold">{preview.title}</h2>
+              <p className="break-words">{preview.incident.type} · {preview.incident.location}</p>
+              <p className="text-sm text-muted-foreground">{preview.due_date ? `Due ${displayDate(preview.due_date)}` : "No due date"}</p>
+              <Badge variant="secondary">{statuses[preview.status]}</Badge>
+              <div><Button asChild className="min-h-11 w-full sm:w-auto"><Link href={`${investigationPath}/${preview.id}`}>Open investigation</Link></Button></div>
+            </section>
+          )}
+          <ul className="min-w-0 divide-y divide-border border-y border-border xl:col-start-1 xl:row-start-1">
           {list.data.rows.map(row => (
-            <li key={row.id}>
-              <Link href={`${investigationPath}/${row.id}`} className="grid gap-2 px-2 py-3 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto]">
+            <li key={row.id} className="flex min-w-0 flex-wrap items-center gap-x-2">
+              <Link href={`${investigationPath}/${row.id}`} className="grid min-w-0 flex-1 basis-56 gap-2 px-2 py-3 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto]">
                 <div className="min-w-0 break-words">
                   <p className="text-xs text-muted-foreground">IN-{row.number} · {row.incident.type}</p>
                   <h2 className="font-semibold">{row.title}</h2>
@@ -151,13 +174,15 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
                   {row.due_date && <p className="text-xs text-muted-foreground">Due {displayDate(row.due_date)}</p>}
                 </div>
               </Link>
+              <Button id={`preview-investigation-${row.id}`} size="sm" variant="ghost" className="min-h-11" aria-label={`Preview ${row.title}`} aria-expanded={preview?.id === row.id} aria-controls={preview?.id === row.id ? "investigation-summary" : undefined} onClick={() => setPreviewId(row.id)}>Preview</Button>
             </li>
           ))}
           </ul>
+          </div>
           {(page > 0 || list.data.count > 20) && (
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
-              <Button variant="outline" className="min-h-11" disabled={(page + 1) * 20 >= list.data.count} onClick={() => setPage(page + 1)}>Next</Button>
+              <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => { setPage(page - 1); setPreviewId(null); }}>Previous</Button>
+              <Button variant="outline" className="min-h-11" disabled={(page + 1) * 20 >= list.data.count} onClick={() => { setPage(page + 1); setPreviewId(null); }}>Next</Button>
             </div>
           )}
         </section>
