@@ -1,4 +1,5 @@
 "use client";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -11,7 +12,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Image from "next/image";
 import { useRouter } from 'next/navigation'; // Added
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // Removed Dialog import
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Edit2, Trash2, Eye, Users, Thermometer, ShieldCheck, Award, UserPlus, FlaskConical, ClipboardPlus, Users2Icon, AlertTriangle, CalendarClock, ClockIcon, ShieldAlert, FilePlus, HeartPulse, Search } from "lucide-react";
@@ -23,7 +24,7 @@ import { MedicalTestDetailsDialog } from '@/components/health-monitoring/medical
 import { WellnessProgramDetailsDialog } from '@/components/health-monitoring/wellness-program-details-dialog';
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, differenceInDays, isBefore } from 'date-fns';
-import { Separator } from '@/components/ui/separator';
+
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 // Removed agentToMedicalTestMap import as prefill button is removed for now
 import { useAuth } from '@/contexts/auth-context';
@@ -267,71 +268,141 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </Card>
       )}
 
-      {!recordView && <Card id="certificate-expiries">
-        <CardHeader><CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Upcoming/Overdue Certificate Expiries</CardTitle></CardHeader>
-        <CardContent>{upcomingOrOverdueCerts.length === 0 ? <p className="text-muted-foreground text-center py-4">No certificates currently due or overdue.</p> : (
-            <ScrollArea className="max-h-[300px] pr-3"><div className="space-y-3">{upcomingOrOverdueCerts.map(test => { const { textClass } = getCertStatusStyling(test.certificateStatus); return (
-              <Card key={`due-cert-${test.id}`} className={`p-3 shadow-sm border-l-4 ${test.certificateStatus === 'Expired' ? 'border-red-500' : 'border-yellow-500'}`}><div className="flex flex-col sm:flex-row justify-between items-start"><div className="mb-1 sm:mb-0"><h4 className="font-semibold text-md">{test.employeeName} - {test.testType}</h4><p className={`text-xs font-semibold ${textClass}`}>Status: {test.certificateStatus}{test.certificateExpiryDate && ` (Expires: ${format(parseISO(test.certificateExpiryDate), "PPP")})`}</p><p className="text-xs text-muted-foreground">Test Date: {format(parseISO(test.testDate), "PPP")}</p></div><Button variant="outline" size="sm" onClick={() => setViewingMedicalTest(test)}>View Record</Button></div></Card>
-            )})}</div></ScrollArea>
-        )}</CardContent>
-      </Card>}
+      {!recordView && <section id="certificate-expiries" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header><h2 className="text-lg font-semibold flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Upcoming/Overdue Certificate Expiries</h2></header>
+        <div>{upcomingOrOverdueCerts.length === 0 ? <p className="text-muted-foreground text-center py-4">No certificates currently due or overdue.</p> : (
+            <ScrollArea className="max-h-[300px] pr-3"><ul className="divide-y divide-border border-y border-border">{upcomingOrOverdueCerts.map(test => { const { textClass } = getCertStatusStyling(test.certificateStatus); return (
+              <li key={`due-cert-${test.id}`} className="min-w-0 space-y-2 py-3 [overflow-wrap:anywhere]"><div className="flex flex-col sm:flex-row justify-between items-start"><div className="mb-1 sm:mb-0"><h4 className="font-semibold text-md">{test.employeeName} - {test.testType}</h4><p className={`text-xs font-semibold ${textClass}`}>Status: {test.certificateStatus}{test.certificateExpiryDate && ` (Expires: ${format(parseISO(test.certificateExpiryDate), "PPP")})`}</p><p className="text-xs text-muted-foreground">Test Date: {format(parseISO(test.testDate), "PPP")}</p></div><Button variant="outline" size="sm" onClick={() => setViewingMedicalTest(test)}>View Record</Button></div></li>
+            )})}</ul></ScrollArea>
+        )}</div>
+      </section>}
 
       {recordView === "segs" && (
-<Card id="segs">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="segs" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Similar Exposure Groups (SEGs)</CardTitle>
+                <h2 className="text-lg font-semibold flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Similar Exposure Groups (SEGs)</h2>
 
             </div>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search similar exposure groups" aria-label="Search similar exposure groups" type="search" className="pl-8 w-full sm:w-[200px]" value={segSearchTerm} onChange={(e) => setSegSearchTerm(e.target.value)} /></div>
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewSegForm} disabled={!canManage} className="bg-primary hover:bg-primary/90"><UserPlus className="mr-2 h-4 w-4" />Add SEG</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>{filteredSegs.length === 0 ? <p className="text-muted-foreground text-center py-4">{segSearchTerm ? "No matching SEGs found." : "No SEGs defined."}</p> : (<ScrollArea className="max-h-[300px] pr-3"><div className="space-y-3">{filteredSegs.map(seg => (<Card key={seg.id} className="p-3 shadow-card"><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{seg.name}</h4><p className="text-xs text-muted-foreground truncate max-w-md">{seg.description || "No description"}</p></div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingSeg(seg)} aria-label="View exposure group"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditSeg(seg)} disabled={!canManage} aria-label="Edit exposure group"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteSegMutation.isPending && deleteSegMutation.variables === seg.id)} aria-label="Delete exposure group"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete SEG?</AlertDialogTitle><AlertDialogDescription>Delete "{seg.name}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteSeg(seg.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>))}</div></ScrollArea>)}</CardContent>
-      </Card>
+        </header>
+        <div>{filteredSegs.length === 0 ? <p className="text-muted-foreground text-center py-4">{segSearchTerm ? "No matching SEGs found." : "No SEGs defined."}</p> : (<Table aria-label="Similar exposure groups" scrollLabel="Similar exposure groups table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Exposure group</TableHead>
+                  <TableHead scope="col">Description</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredSegs.map(seg => (<TableRow key={seg.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{seg.name}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{seg.description || "No description"}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingSeg(seg)} aria-label="View exposure group"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditSeg(seg)} disabled={!canManage} aria-label="Edit exposure group"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteSegMutation.isPending && deleteSegMutation.variables === seg.id)} aria-label="Delete exposure group"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete SEG?</AlertDialogTitle><AlertDialogDescription>Delete "{seg.name}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteSeg(seg.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+                      </div></TableCell>
+                    </TableRow>))}
+              </TableBody>
+            </Table>)}</div>
+      </section>
       )}
       {viewingSeg && <SegDetailsDialog seg={viewingSeg} onClose={() => setViewingSeg(null)} />}
 
       {recordView === "ih-samples" && (
-<Card id="ih-sampling">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle className="flex items-center gap-2"><FlaskConical className="h-6 w-6 text-accent-foreground"/>Industrial Hygiene Sampling</CardTitle>
+<section id="ih-sampling" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-lg font-semibold flex items-center gap-2"><FlaskConical className="h-6 w-6 text-accent-foreground"/>Industrial Hygiene Sampling</h2>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search industrial hygiene samples" aria-label="Search industrial hygiene samples" type="search" className="pl-8 w-full sm:w-[200px]" value={ihSampleSearchTerm} onChange={(e) => setIhSampleSearchTerm(e.target.value)} /></div>
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewIhSampleForm} disabled={!canManage} className="bg-primary hover:bg-primary/90"><FilePlus className="mr-2 h-4 w-4" />Log IH Sample</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>{filteredIhSamples.length === 0 ? <p className="text-muted-foreground text-center py-4">{ihSampleSearchTerm ? "No matching samples found." : "No IH samples logged."}</p> : (<ScrollArea className="max-h-[400px] pr-3"><div className="space-y-3">{filteredIhSamples.map(sample => (<Card key={sample.id} className={`p-3 shadow-sm ${sample.oel !== undefined && sample.exposureLevel > sample.oel ? 'border-l-4 border-red-500' : ''}`}><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{sample.agent}{sample.specificAgentName ? ` (${sample.specificAgentName})` : ''} - {format(parseISO(sample.sampleDate), "PPP")}</h4><p className="text-xs text-muted-foreground">Level: {sample.exposureLevel} {sample.units} {sample.oel !== undefined && `(OEL: ${sample.oel} ${sample.oelUnits || sample.units})`} | SEG: {getSegName(sample.segId)}</p>{sample.oel !== undefined && sample.exposureLevel > sample.oel && <p className="text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>EXPOSURE EXCEEDS OEL!</p>}</div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingIhSample(sample)} aria-label="View industrial hygiene sample"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditIhSample(sample)} disabled={!canManage} aria-label="Edit industrial hygiene sample"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteIhSampleMutation.isPending && deleteIhSampleMutation.variables === sample.id)} aria-label="Delete industrial hygiene sample"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete IH Sample?</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteIhSample(sample.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>))}</div></ScrollArea>)}</CardContent>
-      </Card>
+        </header>
+        <div>{filteredIhSamples.length === 0 ? <p className="text-muted-foreground text-center py-4">{ihSampleSearchTerm ? "No matching samples found." : "No IH samples logged."}</p> : (<Table aria-label="Industrial hygiene samples" scrollLabel="Industrial hygiene samples table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Agent and sample date</TableHead>
+                  <TableHead scope="col">Exposure and limits</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredIhSamples.map(sample => (<TableRow key={sample.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{sample.agent}{sample.specificAgentName ? ` (${sample.specificAgentName})` : ''} - {format(parseISO(sample.sampleDate), "PPP")}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Level: {sample.exposureLevel} {sample.units} {sample.oel !== undefined && `(OEL: ${sample.oel} ${sample.oelUnits || sample.units})`} | SEG: {getSegName(sample.segId)}</p>{sample.oel !== undefined && sample.exposureLevel > sample.oel && <p className="text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>EXPOSURE EXCEEDS OEL!</p>}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingIhSample(sample)} aria-label="View industrial hygiene sample"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditIhSample(sample)} disabled={!canManage} aria-label="Edit industrial hygiene sample"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteIhSampleMutation.isPending && deleteIhSampleMutation.variables === sample.id)} aria-label="Delete industrial hygiene sample"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete IH Sample?</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteIhSample(sample.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+                      </div></TableCell>
+                    </TableRow>))}
+              </TableBody>
+            </Table>)}</div>
+      </section>
       )}
       {viewingIhSample && <IhSampleDetailsDialog sample={viewingIhSample} segName={getSegName(viewingIhSample.segId)} onClose={() => setViewingIhSample(null)} />}
 
       {recordView === "medical-tests" && (
-<Card id="medical-tests">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle className="flex items-center gap-2"><ClipboardPlus className="h-6 w-6 text-blue-500"/>Medical Test & Screening Records</CardTitle>
+<section id="medical-tests" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-lg font-semibold flex items-center gap-2"><ClipboardPlus className="h-6 w-6 text-blue-500"/>Medical Test & Screening Records</h2>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search medical test records" aria-label="Search medical test records" type="search" className="pl-8 w-full sm:w-[200px]" value={medicalTestSearchTerm} onChange={(e) => setMedicalTestSearchTerm(e.target.value)} /></div>
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewMedicalTestForm} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><FilePlus className="mr-2 h-4 w-4" />Log Medical Record</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>{filteredMedicalTests.length === 0 ? <p className="text-muted-foreground text-center py-4">{medicalTestSearchTerm ? "No matching records found." : "No medical records logged."}</p> : (<ScrollArea className="max-h-[400px] pr-3"><div className="space-y-3">{filteredMedicalTests.map(test => { const { textClass, bgClass } = getCertStatusStyling(test.certificateStatus); return (<Card key={test.id} className={`p-3 shadow-sm ${test.certificateStatus === 'Expired' ? 'border-l-4 border-red-500' : test.certificateStatus === 'Expiring Soon' ? 'border-l-4 border-yellow-500' : '' }`}><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{test.employeeName} - {test.testType}{test.specificTestName ? ` (${test.specificTestName})` : ''}</h4><p className="text-xs text-muted-foreground">Date: {format(parseISO(test.testDate), "PPP")} | Fit: {test.isFitForWork === undefined ? 'N/A' : test.isFitForWork ? 'Yes' : 'No'}</p>{test.certificateExpiryDate && (<p className={`text-xs flex items-center gap-1 ${textClass}`}><ClockIcon className="h-3 w-3"/>Cert. Expiry: {format(parseISO(test.certificateExpiryDate), "PPP")} {test.certificateStatus && test.certificateStatus !== 'N/A' && <span className={`px-1.5 py-0.5 rounded-full text-xs ${bgClass}`}>{test.certificateStatus}</span>}</p>)}{test.followUpRequired && <p className="text-xs text-yellow-600 font-semibold flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>Follow-up Required</p>}</div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingMedicalTest(test)} aria-label="View medical test"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditMedicalTest(test)} disabled={!canManage} aria-label="Edit medical test"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteMedicalTestMutation.isPending && deleteMedicalTestMutation.variables === test.id)} aria-label="Delete medical test"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Medical Test Record?</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteMedicalTest(test.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>)})}</div></ScrollArea>)}</CardContent>
-      </Card>
+        </header>
+        <div>{filteredMedicalTests.length === 0 ? <p className="text-muted-foreground text-center py-4">{medicalTestSearchTerm ? "No matching records found." : "No medical records logged."}</p> : (<Table aria-label="Medical tests" scrollLabel="Medical tests table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Employee and test</TableHead>
+                  <TableHead scope="col">Fitness and certificate status</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredMedicalTests.map(test => { const { textClass, bgClass } = getCertStatusStyling(test.certificateStatus); return (<TableRow key={test.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{test.employeeName} - {test.testType}{test.specificTestName ? ` (${test.specificTestName})` : ''}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Date: {format(parseISO(test.testDate), "PPP")} | Fit: {test.isFitForWork === undefined ? 'N/A' : test.isFitForWork ? 'Yes' : 'No'}</p>{test.certificateExpiryDate && (<p className={`text-xs flex items-center gap-1 ${textClass}`}><ClockIcon className="h-3 w-3"/>Cert. Expiry: {format(parseISO(test.certificateExpiryDate), "PPP")} {test.certificateStatus && test.certificateStatus !== 'N/A' && <span className={`px-1.5 py-0.5 rounded-full text-xs ${bgClass}`}>{test.certificateStatus}</span>}</p>)}{test.followUpRequired && <p className="text-xs text-yellow-600 font-semibold flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>Follow-up Required</p>}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingMedicalTest(test)} aria-label="View medical test"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditMedicalTest(test)} disabled={!canManage} aria-label="Edit medical test"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteMedicalTestMutation.isPending && deleteMedicalTestMutation.variables === test.id)} aria-label="Delete medical test"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Medical Test Record?</AlertDialogTitle></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteMedicalTest(test.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+                      </div></TableCell>
+                    </TableRow>)})}
+              </TableBody>
+            </Table>)}</div>
+      </section>
       )}
       {viewingMedicalTest && <MedicalTestDetailsDialog record={viewingMedicalTest} segName={getSegName(viewingMedicalTest.segId)} onClose={() => setViewingMedicalTest(null)} />}
 
       {recordView === "wellness-programs" && (
-<Card id="wellness-programs">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle className="flex items-center gap-2"><Users2Icon className="h-6 w-6 text-purple-500"/>Employee Wellness Programs</CardTitle>
+<section id="wellness-programs" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <h2 className="text-lg font-semibold flex items-center gap-2"><Users2Icon className="h-6 w-6 text-purple-500"/>Employee Wellness Programs</h2>
             <div className="flex items-center gap-2">
                 <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search wellness programs" aria-label="Search wellness programs" type="search" className="pl-8 w-full sm:w-[200px]" value={wellnessProgramSearchTerm} onChange={(e) => setWellnessProgramSearchTerm(e.target.value)} /></div>
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewWellnessProgramForm} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><Award className="mr-2 h-4 w-4" />Add Program</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>{filteredWellnessPrograms.length === 0 ? <p className="text-muted-foreground text-center py-4">{wellnessProgramSearchTerm ? "No matching programs found." : "No wellness programs defined."}</p> : (<ScrollArea className="max-h-[300px] pr-3"><div className="space-y-3">{filteredWellnessPrograms.map(program => (<Card key={program.id} className="p-3 shadow-card"><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div className="min-w-0 flex-1 [overflow-wrap:anywhere]"><h4 className="font-semibold">{program.programName}</h4><p className="text-xs text-muted-foreground">Status: {program.status} | Start: {format(parseISO(program.startDate), "PPP")}</p></div><div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end"><Button variant="outline" size="sm" onClick={() => setViewingWellnessProgram(program)} aria-label="View wellness program"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditWellnessProgram(program)} disabled={!canManage} aria-label="Edit wellness program"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteWellnessProgramMutation.isPending && deleteWellnessProgramMutation.variables === program.id)} aria-label="Delete wellness program"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Wellness Program?</AlertDialogTitle><AlertDialogDescription>Delete "{program.programName}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteWellnessProgram(program.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog></div></div></Card>))}</div></ScrollArea>)}</CardContent>
-      </Card>
+        </header>
+        <div>{filteredWellnessPrograms.length === 0 ? <p className="text-muted-foreground text-center py-4">{wellnessProgramSearchTerm ? "No matching programs found." : "No wellness programs defined."}</p> : (<Table aria-label="Wellness programs" scrollLabel="Wellness programs table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Program</TableHead>
+                  <TableHead scope="col">Start date</TableHead>
+                  <TableHead scope="col">Status</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredWellnessPrograms.map(program => (<TableRow key={program.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{program.programName}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(program.startDate), "PPP")}</TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{program.status}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingWellnessProgram(program)} aria-label="View wellness program"><Eye className="h-3 w-3"/></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditWellnessProgram(program)} disabled={!canManage} aria-label="Edit wellness program"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteWellnessProgramMutation.isPending && deleteWellnessProgramMutation.variables === program.id)} aria-label="Delete wellness program"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Wellness Program?</AlertDialogTitle><AlertDialogDescription>Delete "{program.programName}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteWellnessProgram(program.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+                      </div></TableCell>
+                    </TableRow>))}
+              </TableBody>
+            </Table>)}</div>
+      </section>
       )}
       {viewingWellnessProgram && <WellnessProgramDetailsDialog program={viewingWellnessProgram} onClose={() => setViewingWellnessProgram(null)} />}
     </div>

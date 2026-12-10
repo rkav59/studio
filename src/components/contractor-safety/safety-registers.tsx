@@ -1,4 +1,5 @@
 "use client";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -13,8 +14,8 @@ import { useState, useMemo } from 'react';
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+
 import { PlusCircle, Edit2, Trash2, Eye, ClipboardList, FileText, CheckSquare, ShieldAlert, Download, Users, Settings, Search, ListChecks, ClipboardCheck, GraduationCap } from "lucide-react"; // Added ClipboardCheck, GraduationCap
 import type { Contractor, PermitToWork, ContractorVettingStatus, PtwStatus, ContractorDocument, PtwSupervisionRecord, JobCard, JobCardStatus } from "@/lib/types"; // Added JobCard types
 import { ContractorDetailsDialog } from "@/components/contractor-safety/contractor-details-dialog";
@@ -22,7 +23,7 @@ import { PtwDetailsDialog } from "@/components/contractor-safety/ptw-details-dia
 import { JobCardDetailsDialog } from "@/components/contractor-safety/job-card-details-dialog"; // New import
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid } from 'date-fns';
-import { Separator } from '@/components/ui/separator';
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -392,12 +393,12 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
         </CardContent>
       </Card>}
       {/* Online Safety Induction Section */}
-      {!recordView && <Card id="online-induction">
-        <CardHeader>
-            <CardTitle className="flex items-center gap-2"><GraduationCap className="h-6 w-6 text-primary"/>Online Safety Induction</CardTitle>
-            <CardDescription>Book a scheduled SHE induction under Training &amp; Competence. Previous contractor induction quizzes and records remain available.</CardDescription>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
+      {!recordView && <section id="online-induction" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><GraduationCap className="h-6 w-6 text-primary"/>Online Safety Induction</h2>
+            <p className="text-sm text-muted-foreground">Book a scheduled SHE induction under Training &amp; Competence. Previous contractor induction quizzes and records remain available.</p>
+        </header>
+        <div className="flex flex-wrap gap-2">
             <Button onClick={() => router.push('/training-competence/she-induction')}>
                 Book SHE induction
             </Button>
@@ -412,16 +413,16 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                 </TooltipTrigger>
                 {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
             </Tooltip>
-        </CardContent>
-      </Card>}
+        </div>
+      </section>}
 
 
       {/* Contractor Management Section */}
       {recordView === "contractors" && (
-<Card id="contractor-register">
-        <CardHeader className="flex min-w-0 flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+<section id="contractor-register" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex min-w-0 flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div>
-                <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Contractor Register</CardTitle>
+                <h2 className="text-lg font-semibold flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Contractor Register</h2>
 
             </div>
             <div className="flex min-w-0 w-full flex-col flex-wrap gap-3 sm:w-auto sm:flex-row">
@@ -447,30 +448,29 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                     {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                  </Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
             {filteredContractors.length === 0 ? (
                 <div className="py-4 text-center">{contractorSearchTerm || contractorJobStatusFilter ? <Button variant="outline" onClick={() => { setContractorSearchTerm(""); setContractorJobStatusFilter(""); }}>Clear filters</Button> : <Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor</Button>}</div>
             ) : (
-                <ScrollArea className="max-h-[400px] pr-3">
-                    <div className="space-y-3">
-                        {filteredContractors.map(contractor => (
-                            <Card key={contractor.id} className="p-4 shadow-card">
-                                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                        <h4 className="font-semibold text-lg">{contractor.companyName}</h4>
-                                        <p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p>
-                                        <p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p>
-                                        <p className="mt-2 text-sm">Job status: <strong className="text-foreground">{jobStatusLabel(contractor.jobStatus)}</strong></p>
-                                    </div>
-                                    <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                                        <Button variant="outline" size="sm" onClick={() => setViewingContractor(contractor)}><Eye className="mr-1 h-3 w-3" /> View</Button>
-                                        <Button asChild variant="outline" size="sm" className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button>
-                                        <Tooltip>
+                <Table aria-label="Contractor register" scrollLabel="Contractor register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Contractor</TableHead>
+                  <TableHead scope="col">Registration details</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredContractors.map(contractor => (
+                            <TableRow key={contractor.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{contractor.companyName}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <strong className="text-foreground">{jobStatusLabel(contractor.jobStatus)}</strong></p></TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingContractor(contractor)}><Eye className="mr-1 h-3 w-3" /> View</Button><Button asChild variant="outline" size="sm" className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditContractor(contractor.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
-                                        </Tooltip>
-                                        <AlertDialog>
+                                        </Tooltip><AlertDialog>
                                         <Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deleteContractorMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -481,21 +481,14 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteContractor(contractor.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
-                                    </div>
-                                </div>
-                                <Separator className="my-2" />
-                                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                                    <p>Vetting: <span className={`font-semibold ${getVettingStatusColor(contractor.vettingStatus)}`}>{contractor.vettingStatus}</span></p>
-                                    <p>Induction: <span className={contractor.inductionCompleted ? "text-green-600 font-semibold" : "text-red-600 font-semibold"}>{contractor.inductionCompleted ? "Completed" : "Pending"}</span></p>
-                                    <p>Documents: <span className="font-semibold">{(contractor.documents || []).length}</span></p>
-                                </div>
-                            </Card>
+                      </div></TableCell>
+                    </TableRow>
                         ))}
-                    </div>
-                </ScrollArea>
+              </TableBody>
+            </Table>
             )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {viewingContractor && (
@@ -504,10 +497,10 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
       {/* Job Card Section */}
       {recordView === "job-cards" && (
-<Card id="job-cards">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="job-cards" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <CardTitle className="flex items-center gap-2"><ClipboardCheck className="h-6 w-6 text-indigo-500"/>Job Cards</CardTitle>
+                <h2 className="text-lg font-semibold flex items-center gap-2"><ClipboardCheck className="h-6 w-6 text-indigo-500"/>Job Cards</h2>
 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -532,29 +525,30 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                     {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                  </Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {filteredJobCards.length === 0 && (
               <div className="py-4 text-center">{jobCardSearchTerm ? <Button variant="outline" onClick={() => setJobCardSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewJobCardForm} disabled={!canManage}>Create job card</Button>}</div>
           )}
           {filteredJobCards.length > 0 && (
-              <ScrollArea className="max-h-[400px] pr-3">
-                  <div className="space-y-3">
-                      {filteredJobCards.map(jc => (
-                          <Card key={jc.id} className="p-4 shadow-card">
-                              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                  <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                      <h4 className="font-semibold text-lg">Job Card #: {jc.jobCardNumber}</h4>
-                                      <p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p>
-                                      <p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p>
-                                  </div>
-                                   <div className="flex flex-wrap gap-2 self-start sm:self-center shrink-0">
-                                      <Button variant="outline" size="sm" onClick={() => setViewingJobCard(jc)}><Eye className="mr-1 h-3 w-3" /> View</Button>
-                                       <Tooltip>
+              <Table aria-label="Job cards" scrollLabel="Job cards table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Job card</TableHead>
+                  <TableHead scope="col">Work details</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredJobCards.map(jc => (
+                          <TableRow key={jc.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">Job Card #: {jc.jobCardNumber}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p></TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingJobCard(jc)}><Eye className="mr-1 h-3 w-3" /> View</Button><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditJobCard(jc.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
-                                        </Tooltip>
-                                      <AlertDialog>
+                                        </Tooltip><AlertDialog>
                                         <Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deleteJobCardMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -565,21 +559,14 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                               <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteJobCard(jc.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                           </AlertDialogContent>
                                       </AlertDialog>
-                                  </div>
-                              </div>
-                              <Separator className="my-2" />
-                              <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                                  <p>Status: <span className={`font-semibold ${getJobCardStatusColor(jc.status)}`}>{jc.status}</span></p>
-                                  <p>Location: {jc.location}</p>
-                                  <p>Work Date: {format(parseISO(jc.workDate), "PPP")}</p>
-                              </div>
-                          </Card>
+                      </div></TableCell>
+                    </TableRow>
                       ))}
-                  </div>
-              </ScrollArea>
+              </TableBody>
+            </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {viewingJobCard && (
@@ -593,10 +580,10 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
       {/* Permit to Work (PTW) Section */}
       {recordView === "ptws" && (
-<Card id="ptw-log">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="ptw-log" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <CardTitle className="flex items-center gap-2"><FileText className="h-6 w-6 text-accent-foreground"/>Permit to Work (PTW) Log</CardTitle>
+                <h2 className="text-lg font-semibold flex items-center gap-2"><FileText className="h-6 w-6 text-accent-foreground"/>Permit to Work (PTW) Log</h2>
 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -621,34 +608,34 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                     {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                  </Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
             {filteredPtws.length === 0 && (
                 <div className="py-4 text-center">{ptwSearchTerm ? <Button variant="outline" onClick={() => setPtwSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewPtwForm} disabled={!canManage}>Create permit to work</Button>}</div>
             )}
             {filteredPtws.length > 0 && (
-                <ScrollArea className="max-h-[400px] pr-3">
-                    <div className="space-y-3">
-                        {filteredPtws.map(ptw => {
+                <Table aria-label="Permit to work log" scrollLabel="Permit to work log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Permit</TableHead>
+                  <TableHead scope="col">Work details and status</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredPtws.map(ptw => {
                           const supervisionCount = ptwSupervisionRecords.filter(sr => sr.ptwId === ptw.id).length;
                           return (
-                            <Card key={ptw.id} className="p-4 shadow-card">
-                                <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                    <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                        <h4 className="font-semibold text-lg">PTW #: {ptw.ptwNumber}</h4>
-                                        <p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p>
-                                        <p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p>
-                                    </div>
-                                     <div className="flex flex-wrap gap-2 self-start sm:self-center shrink-0">
-                                        <Button variant="outline" size="sm" onClick={() => setViewingPtw(ptw)}><Eye className="mr-1 h-3 w-3" /> View PTW</Button>
-                                        <Button variant="outline" size="sm" onClick={() => handleManageSupervision(ptw.id)}>
+                            <TableRow key={ptw.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">PTW #: {ptw.ptwNumber}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p></TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingPtw(ptw)}><Eye className="mr-1 h-3 w-3" /> View PTW</Button><Button variant="outline" size="sm" onClick={() => handleManageSupervision(ptw.id)}>
                                             <Search className="mr-1 h-3 w-3" /> Supervision ({supervisionCount})
-                                        </Button>
-                                        <Tooltip>
+                                        </Button><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditPtw(ptw.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit PTW</Button></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
-                                        </Tooltip>
-                                        <AlertDialog>
+                                        </Tooltip><AlertDialog>
                                             <Tooltip>
                                                 <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePtwMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete PTW</Button></AlertDialogTrigger></div></TooltipTrigger>
                                                 {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -659,22 +646,15 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePtw(ptw.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
-                                    </div>
-                                </div>
-                                <Separator className="my-2" />
-                                <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
-                                    <p>Status: <span className={`font-semibold ${getPtwStatusColor(ptw.status)}`}>{ptw.status}</span></p>
-                                    <p>Location: {ptw.location}</p>
-                                    <p>Valid: {format(parseISO(ptw.startDate), "Pp")} to {format(parseISO(ptw.endDate), "Pp")}</p>
-                                </div>
-                            </Card>
+                      </div></TableCell>
+                    </TableRow>
                           );
                         })}
-                    </div>
-                </ScrollArea>
+              </TableBody>
+            </Table>
             )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
        {viewingPtw && (

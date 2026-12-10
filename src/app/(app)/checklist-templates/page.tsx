@@ -25,7 +25,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { ScrollArea } from '@/components/ui/scroll-area';
+
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -245,27 +245,27 @@ export default function ChecklistTemplatesPage() {
       {allTemplates.length === 0 && !defaultChecklistTemplates.length ? (
         <p className="text-muted-foreground text-center py-8">No checklist templates available. Click "Create New Template" to start.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <ul className="divide-y divide-border border-y border-border">
           {allTemplates.map(template => (
-            <Card key={template.id} className="shadow-card flex min-w-0 flex-col">
-              <CardHeader>
-                <CardTitle className="flex flex-wrap items-center justify-between gap-3">
+            <li key={template.id} className="min-w-0 space-y-3 py-4">
+              <header>
+                <h2 className="text-lg font-semibold flex flex-wrap items-center justify-between gap-3">
                   <span className="min-w-0 [overflow-wrap:anywhere]">{template.name}</span>
                   {template.isSystemDefault && <Lock className="h-4 w-4 text-muted-foreground shrink-0" aria-label="System Default Template (Read-Only)" />}
-                </CardTitle>
-                <CardDescription>{template.items.length} {template.items.length === 1 ? "question" : "questions"}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex-grow">
-                 <ScrollArea className="h-[100px] text-xs text-muted-foreground border rounded-md p-2 bg-card">
+                </h2>
+                <p className="text-sm text-muted-foreground">{template.items.length} {template.items.length === 1 ? "question" : "questions"}</p>
+              </header>
+              <details><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Question preview</summary>
+                 <div className="text-sm text-muted-foreground">
                     <ul className="list-disc list-inside pl-2 space-y-1">
                         {template.items.slice(0, 5).map(item => (
-                            <li key={item.id} className="truncate">{item.text}</li>
+                            <li key={item.id} className="[overflow-wrap:anywhere]">{item.text}</li>
                         ))}
                         {template.items.length > 5 && <li>...and {template.items.length - 5} more.</li>}
                     </ul>
-                 </ScrollArea>
-              </CardContent>
-              <CardContent className="mt-auto flex flex-wrap justify-start gap-2 border-t pt-4">
+                 </div>
+              </details>
+              <div className="flex flex-wrap gap-2">
                 <Button variant="outline" size="sm" className="min-h-11" onClick={event => handleViewTemplate(template, event.currentTarget)}>
                   <Eye className="mr-1 h-3 w-3" /> View
                 </Button>
@@ -300,10 +300,10 @@ export default function ChecklistTemplatesPage() {
                     </AlertDialog>
                   </>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       {viewingTemplate && (

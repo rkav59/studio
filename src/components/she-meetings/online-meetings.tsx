@@ -79,9 +79,9 @@ export function OnlineMeetingsList() {
       {scheduleRoles.includes(userProfile?.role ?? "") &&
         <Button asChild className="w-full sm:w-auto"><Link href={route + "/new"}>Schedule online meeting</Link></Button>}
     </div>
-    <Card>
-      <CardHeader><CardTitle>Your online meetings</CardTitle><CardDescription>Times are shown in your device’s time zone.</CardDescription></CardHeader>
-      <CardContent className="space-y-4">
+    <section className="min-w-0 space-y-4 border-t border-border pt-4">
+      <header><h2 className="text-lg font-semibold">Your online meetings</h2><p className="text-sm text-muted-foreground">Times are shown in your device’s time zone.</p></header>
+      <div className="space-y-4">
         {query.isPending && <p role="status">Loading online meetings…</p>}
         {query.isError && <>
           <p role="alert">{errorText(query.error, "Could not load online meetings.")}</p>
@@ -104,8 +104,8 @@ export function OnlineMeetingsList() {
           <span>Page {page + 1}</span>
           <Button type="button" variant="outline" disabled={(query.data?.length ?? 0) <= pageSize || query.isFetching} onClick={() => setPage(p => p + 1)}>Next page</Button>
         </div>}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   </section>;
 }
 

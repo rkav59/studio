@@ -10,14 +10,14 @@ import { useAuth } from "@/contexts/auth-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { collection, query, where, getDocs, doc, updateDoc, deleteDoc, addDoc } from "@/lib/supabase/records";
 import { db } from "@/lib/supabase/client";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { UserPlus, Users, Crown, AlertTriangle, Search, Mail, KeyRound, MoreHorizontal } from "lucide-react";
 import { UserProfile, UserRole } from "@/lib/types";
-import { Separator } from "@/components/ui/separator";
+
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -167,9 +167,9 @@ export default function UserManagementPage() {
                 <PageHeading className="font-headline flex items-center gap-2">User Management</PageHeading>
             </div>
             <Alert><Mail className="h-4 w-4" /><AlertTitle>Organisation invitations</AlertTitle><AlertDescription>Invited colleagues join using a verified email address. Invitations expire after seven days.</AlertDescription></Alert>
-            <Card>
-                <CardHeader className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <CardTitle>Organization Users</CardTitle>
+            <section className="min-w-0 space-y-4 border-t border-border pt-4">
+                <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                    <h2 className="text-lg font-semibold">Organization Users</h2>
                      <div className="flex w-full md:w-auto items-center gap-2">
                         <div className="relative flex-grow"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search users by name or email" aria-label="Search users by name or email" className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
                         <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
@@ -190,10 +190,10 @@ export default function UserManagementPage() {
                             </DialogContent>
                         </Dialog>
                     </div>
-                </CardHeader>
-                <CardContent>
+                </header>
+                <div>
                     <div className="border rounded-md">
-                        <Table>
+                        <Table aria-label="Workspace users" scrollLabel="Workspace users table scroll area" className="min-w-[560px]">
                             <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Role</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
                             <TableBody>
                                 {isLoading ? ([...Array(2)].map((_, i) => (<TableRow key={i}><TableCell><Skeleton className="h-5 w-48"/></TableCell><TableCell><Skeleton className="h-5 w-24"/></TableCell><TableCell className="text-right"><Skeleton className="h-8 w-20 inline-block"/></TableCell></TableRow>))) 
@@ -230,8 +230,8 @@ export default function UserManagementPage() {
                             </TableBody>
                         </Table>
                     </div>
-                </CardContent>
-            </Card>
+                </div>
+            </section>
 
             {editingUser && (
                 <Dialog open={!!editingUser} onOpenChange={() => setEditingUser(null)}>

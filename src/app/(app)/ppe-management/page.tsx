@@ -11,14 +11,14 @@ import { useState, useEffect, useMemo } from 'react';
 import Image from "next/image";
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PlusCircle, Edit2, Trash2, Eye, CheckCheck, ClipboardList, Settings2, AlertTriangle, Search, ShieldCheck, Activity, CalendarClock, ClockIcon, AlertCircle, Users, HardHat } from "lucide-react";
 import type { PpeItem, PpeIssuanceRecord, PpeInspectionRecord, PpeItemStatus, PpeJobRoleMatrixEntry } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, differenceInDays, isBefore } from 'date-fns';
-import { Separator } from '@/components/ui/separator';
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -405,25 +405,20 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       </Card>
       )}
 
-      {!recordView && <Card id="inspection-schedule">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Inspection Schedule & Reminders</CardTitle>
+      {!recordView && <section id="inspection-schedule" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+          <h2 className="text-lg font-semibold flex items-center gap-2"><CalendarClock className="h-6 w-6 text-orange-500"/>Inspection Schedule & Reminders</h2>
 
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {allScheduledInspections.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">No PPE items with scheduled inspections.</p>
           ) : (
             <ScrollArea className="max-h-[300px] pr-3">
-              <div className="space-y-3">
+              <ul className="divide-y divide-border border-y border-border">
                 {allScheduledInspections.map(item => {
-                  const statusColorClass = 
-                      item.dueStatus === 'Overdue' ? 'border-red-500' : 
-                      item.dueStatus === 'Due Soon' ? 'border-yellow-500' : 
-                      'border-blue-500';
                   return (
-                    <Card key={`due-${item.id}`} className={`p-3 shadow-sm border-l-4 ${statusColorClass}`}>
-                      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <li key={`due-${item.id}`} className="min-w-0 space-y-2 py-3 [overflow-wrap:anywhere]"><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                         <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                           <h4 className="font-semibold text-md">{item.name} {item.latestInspection?.uniquePpeIdentifier ? `(ID: ${item.latestInspection.uniquePpeIdentifier})` : ''}</h4>
                           <p className={`text-xs font-semibold ${getDueDateStatusColor(item.dueStatus)}`}>
@@ -433,15 +428,14 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                           <p className="text-xs text-muted-foreground">Last Inspected: {item.latestInspection ? format(parseISO(item.latestInspection.inspectionDate), "PPP") : "N/A"}</p>
                         </div>
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="outline" size="sm" onClick={() => canManage && router.push(`/ppe-management/inspections/new?ppeItemId=${item.id}`)} disabled={!canManage}>Inspect Now</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                      </div>
-                    </Card>
+                      </div></li>
                   )
                 })}
-              </div>
+              </ul>
             </ScrollArea>
           )}
-        </CardContent>
-      </Card>}
+        </div>
+      </section>}
 
       {recordView === "items" && (
 <section id="ppe-inventory" className="space-y-4">
@@ -497,155 +491,156 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       {viewingPpeItem && <PpeItemDetailsDialog item={viewingPpeItem} onClose={() => setViewingPpeItem(null)} />}
 
       {recordView === "issuances" && (
-<Card id="issuance-log">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="issuance-log" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>PPE Issuance Log</CardTitle>
+            <h2 className="text-lg font-semibold">PPE Issuance Log</h2>
 
           </div>
            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE issuance records" aria-label="Search PPE issuance records" type="search" className="pl-8 w-full sm:w-[200px]" value={issuanceSearchTerm} onChange={(e) => setIssuanceSearchTerm(e.target.value)} /></div>
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewPpeIssuanceForm()} disabled={!canManage || ppeItems.filter(i => (i.status || 'Available') === 'Available').length === 0}><PlusCircle className="mr-2 h-4 w-4" /> Log Issuance</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {ppeItems.filter(i => (i.status || 'Available') === 'Available').length === 0 && ppeItems.length > 0 && <p className="text-center text-muted-foreground py-4">No PPE items currently marked 'Available' in inventory to log issuances.</p>}
           {filteredPpeIssuances.length === 0 && ppeItems.length > 0 && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{issuanceSearchTerm ? <Button variant="outline" onClick={() => setIssuanceSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeIssuanceForm()}>Log issuance</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           )}
           {filteredPpeIssuances.length > 0 && (
-            <ScrollArea className="max-h-[400px] pr-3">
-              <div className="space-y-3">
+            <Table aria-label="PPE issuance log" scrollLabel="PPE issuance log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Employee</TableHead>
+                  <TableHead scope="col">PPE and quantity</TableHead>
+                  <TableHead scope="col">Issued</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredPpeIssuances.map(issuance => (
-                  <Card key={issuance.id} className="p-4 shadow-card">
-                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <h4 className="font-semibold text-lg">{issuance.employeeName} - {getPpeItemName(issuance.ppeItemId)} (x{issuance.quantityIssued})</h4>
-                        <p className="text-xs text-muted-foreground">Issued: {format(parseISO(issuance.issuedDate), "PPP")}</p>
-                      </div>
-                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                        <Button variant="outline" size="sm" onClick={() => setViewingPpeIssuance(issuance)}><Eye className="mr-1 h-3 w-3" /> View</Button>
-                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeIssuance(issuance)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                        <AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeIssuanceMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                  <TableRow key={issuance.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{issuance.employeeName}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{getPpeItemName(issuance.ppeItemId)} × {issuance.quantityIssued}</TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(issuance.issuedDate), "PPP")}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingPpeIssuance(issuance)}><Eye className="mr-1 h-3 w-3" /> View</Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeIssuance(issuance)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeIssuanceMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                           <AlertDialogContent>
                             <AlertDialogHeader><AlertDialogTitle>Delete Issuance Record?</AlertDialogTitle><AlertDialogDescription>Delete this record? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePpeIssuance(issuance.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>
-                    </div>
-                  </Card>
+                      </div></TableCell>
+                    </TableRow>
                 ))}
-              </div>
-            </ScrollArea>
+              </TableBody>
+            </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {viewingPpeIssuance && <PpeIssuanceDetailsDialog issuance={viewingPpeIssuance} ppeItemName={getPpeItemName(viewingPpeIssuance.ppeItemId)} onClose={() => setViewingPpeIssuance(null)} />}
 
       {recordView === "inspections" && (
-<Card id="inspection-log">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="inspection-log" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-blue-600" />PPE Inspection Log</CardTitle>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><ShieldCheck className="h-6 w-6 text-blue-600" />PPE Inspection Log</h2>
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE inspections" aria-label="Search PPE inspections" type="search" className="pl-8 w-full sm:w-[200px]" value={inspectionSearchTerm} onChange={(e) => setInspectionSearchTerm(e.target.value)} /></div>
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewPpeInspectionForm()} disabled={!canManage || ppeItems.length === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground"><PlusCircle className="mr-2 h-4 w-4" /> Log Inspection</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {ppeItems.length === 0 && <div className="py-4 text-center"><Button onClick={() => handleOpenNewPpeItemForm()} disabled={!canManage}>Add PPE item first</Button></div>}
           {filteredPpeInspections.length === 0 && ppeItems.length > 0 && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{inspectionSearchTerm ? <Button variant="outline" onClick={() => setInspectionSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeInspectionForm()}>Log inspection</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           )}
           {filteredPpeInspections.length > 0 && (
-            <ScrollArea className="max-h-[400px] pr-3">
-              <div className="space-y-3">
+            <Table aria-label="PPE inspection log" scrollLabel="PPE inspection log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">PPE item</TableHead>
+                  <TableHead scope="col">Inspection details and status</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredPpeInspections.map(inspection => (
-                  <Card key={inspection.id} className="p-4 shadow-card">
-                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <h4 className="font-semibold text-lg">{getPpeItemName(inspection.ppeItemId)} {inspection.uniquePpeIdentifier ? `(ID: ${inspection.uniquePpeIdentifier})`: ''}</h4>
-                        <p className="text-xs text-muted-foreground">Inspector: {inspection.inspectorName} | Date: {format(parseISO(inspection.inspectionDate), "PPP")}</p>
-                        <p className={`text-sm font-semibold ${getPpeInspectionStatusColor(inspection.overallStatus)}`}>Status: {inspection.overallStatus}</p>
-                        {inspection.nextInspectionDate && isValid(parseISO(inspection.nextInspectionDate)) && (
+                  <TableRow key={inspection.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{getPpeItemName(inspection.ppeItemId)} {inspection.uniquePpeIdentifier ? `(ID: ${inspection.uniquePpeIdentifier})`: ''}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Inspector: {inspection.inspectorName} | Date: {format(parseISO(inspection.inspectionDate), "PPP")}</p><p className={`text-sm font-semibold ${getPpeInspectionStatusColor(inspection.overallStatus)}`}>Status: {inspection.overallStatus}</p>{inspection.nextInspectionDate && isValid(parseISO(inspection.nextInspectionDate)) && (
                              <p className="text-xs text-muted-foreground">Next Insp: {format(parseISO(inspection.nextInspectionDate), "PPP")}</p>
-                        )}
-                      </div>
-                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                        <Button variant="outline" size="sm" onClick={() => setViewingPpeInspection(inspection)}><Eye className="mr-1 h-3 w-3" /> View</Button>
-                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeInspection(inspection)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                        <AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeInspectionMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                        )}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingPpeInspection(inspection)}><Eye className="mr-1 h-3 w-3" /> View</Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeInspection(inspection)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeInspectionMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                           <AlertDialogContent>
                             <AlertDialogHeader><AlertDialogTitle>Delete Inspection Record?</AlertDialogTitle><AlertDialogDescription>Delete this inspection record? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePpeInspection(inspection.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>
-                    </div>
-                     {inspection.notes && <p className="text-xs text-muted-foreground mt-1 italic">Notes: {inspection.notes.substring(0,100)}{inspection.notes.length > 100 ? '...' : ''}</p>}
-                     {inspection.followUpAction && <p className="text-xs text-muted-foreground mt-1">Follow-up: {inspection.followUpAction.substring(0,100)}{inspection.followUpAction.length > 100 ? '...' : ''}</p>}
-                  </Card>
+                      </div></TableCell>
+                    </TableRow>
                 ))}
-              </div>
-            </ScrollArea>
+              </TableBody>
+            </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {viewingPpeInspection && <PpeInspectionDetailsDialog inspection={viewingPpeInspection} ppeItemName={getPpeItemName(viewingPpeInspection.ppeItemId)} onClose={() => setViewingPpeInspection(null)} />}
 
       {/* PPE Job Role Matrix Section */}
       {recordView === "job-role-matrix" && (
-<Card id="job-role-matrix">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="job-role-matrix" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2"><Users className="h-6 w-6 text-indigo-600" />PPE Job Role Matrix</CardTitle>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><Users className="h-6 w-6 text-indigo-600" />PPE Job Role Matrix</h2>
 
           </div>
            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE job roles" aria-label="Search PPE job roles" type="search" className="pl-8 w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} /></div>
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewJobRoleForm()} disabled={!canManage || ppeItems.length === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground"><PlusCircle className="mr-2 h-4 w-4" /> Define Job Role</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {ppeItems.length === 0 && <div className="py-4 text-center"><Button onClick={() => handleOpenNewPpeItemForm()} disabled={!canManage}>Add PPE item first</Button></div>}
           {filteredJobRoleMatrix.length === 0 && ppeItems.length > 0 && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
           )}
           {filteredJobRoleMatrix.length > 0 && (
-            <ScrollArea className="max-h-[400px] pr-3">
-              <div className="space-y-3">
+            <Table aria-label="PPE job role matrix" scrollLabel="PPE job role matrix table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Job role</TableHead>
+                  <TableHead scope="col">Requirements</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredJobRoleMatrix.map(entry => (
-                  <Card key={entry.id} className="p-4 shadow-card">
-                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <h4 className="font-semibold text-lg">{entry.jobRole}</h4>
-                        <p className="text-xs text-muted-foreground">Requires: {entry.requiredPpeItemIds.length} PPE item(s)</p>
-                      </div>
-                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                        <Button variant="outline" size="sm" onClick={() => setViewingJobRoleEntry(entry)}><Eye className="mr-1 h-3 w-3" /> View</Button>
-                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditJobRoleEntry(entry)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                        <AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deleteJobRoleEntryMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                  <TableRow key={entry.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{entry.jobRole}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Requires: {entry.requiredPpeItemIds.length} PPE item(s)</p></TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => setViewingJobRoleEntry(entry)}><Eye className="mr-1 h-3 w-3" /> View</Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditJobRoleEntry(entry)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deleteJobRoleEntryMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                           <AlertDialogContent>
                             <AlertDialogHeader><AlertDialogTitle>Delete Job Role Entry?</AlertDialogTitle><AlertDialogDescription>Delete requirements for "{entry.jobRole}"? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
                             <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteJobRoleEntry(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>
-                      </div>
-                    </div>
-                  </Card>
+                      </div></TableCell>
+                    </TableRow>
                 ))}
-              </div>
-            </ScrollArea>
+              </TableBody>
+            </Table>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {viewingJobRoleEntry && <PpeJobRoleMatrixDetailsDialog entry={viewingJobRoleEntry} ppeItems={ppeItems} onClose={() => setViewingJobRoleEntry(null)} />}

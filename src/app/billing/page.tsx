@@ -185,12 +185,12 @@ export default function BillingPage() {
           <Skeleton className="h-64 w-full rounded-xl" />
         </section>
       ) : billing?.status === "developer_organization" ? (
-        <section className="app-card rounded-2xl bg-card p-5 shadow-sm">
+        <section className="min-w-0 border-t border-border pt-5">
           <h2 className="text-xl font-semibold text-foreground">Developer workspace access</h2>
           <p className="mt-1 text-muted-foreground">This verified developer organisation is exempt from subscription billing.</p>
         </section>
       ) : billing && billing.status !== "billing_setup" && (billing.active || billing.readOnly) ? (
-        <section className="app-card rounded-2xl bg-card p-5 shadow-sm">
+        <section className="min-w-0 border-t border-border pt-5">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
               <h2 className="text-xl font-semibold text-foreground">Current subscription</h2>
@@ -204,13 +204,13 @@ export default function BillingPage() {
           </div>
         </section>
       ) : (
-        <section className="app-card rounded-xl bg-card p-4 text-sm text-muted-foreground">
+        <section className="min-w-0 border-t border-border pt-4 text-sm text-muted-foreground">
           {billing ? "No subscription is active for this workspace. Choose a plan below." : "Subscription eligibility could not be confirmed."}
           {!billing && <Button variant="outline" onClick={() => void refresh()} className="mt-3">Retry eligibility check</Button>}
         </section>
       )}
 
-      {!loading && <section aria-labelledby="next-billing-date" className="app-card rounded-2xl bg-card p-5 shadow-sm"><h2 id="next-billing-date" className="text-xl font-semibold">Next billing date</h2>{upcomingPayment.date && <p className="mt-2 text-lg font-semibold"><time dateTime={upcomingPayment.date}>{fmtDate(upcomingPayment.date)}</time></p>}<p className="mt-1 text-muted-foreground">{upcomingPayment.detail}</p></section>}
+      {!loading && <section aria-labelledby="next-billing-date" className="min-w-0 border-t border-border pt-5"><h2 id="next-billing-date" className="text-xl font-semibold">Next billing date</h2>{upcomingPayment.date && <p className="mt-2 text-lg font-semibold"><time dateTime={upcomingPayment.date}>{fmtDate(upcomingPayment.date)}</time></p>}<p className="mt-1 text-muted-foreground">{upcomingPayment.detail}</p></section>}
 
       <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Billing interval">
         <span className="mr-2 text-sm font-medium text-muted-foreground">Billing period</span>

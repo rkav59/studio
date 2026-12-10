@@ -9,12 +9,12 @@ import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { doc, getDoc, setDoc } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
+
 import { useToast } from '@/hooks/use-toast';
 import { ProfileUpdateForm } from '@/components/user-profile/profile-update-form';
 import { PasswordChangeSection } from '@/components/user-profile/password-change-section';
@@ -132,12 +132,12 @@ export default function UserProfilePage() {
         <PageHeading className="font-headline">User Profile</PageHeading>
       </div>
 
-      <Card className="shadow-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><UserIcon className="h-5 w-5 text-primary"/>Account Information</CardTitle>
+      <section className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+          <h2 className="text-lg font-semibold flex items-center gap-2"><UserIcon className="h-5 w-5 text-primary"/>Account Information</h2>
 
-        </CardHeader>
-        <CardContent className="space-y-4">
+        </header>
+        <div className="space-y-4">
           <div className="space-y-1">
             <Label htmlFor="email" className="flex items-center gap-1 text-sm text-muted-foreground"><Mail className="h-4 w-4"/>Email</Label>
             <Input id="email" value={userProfile.email} readOnly disabled className="bg-muted/50"/>
@@ -148,15 +148,15 @@ export default function UserProfilePage() {
             onUpdate={(data) => profileUpdateMutation.mutate(data)}
             isSubmitting={profileUpdateMutation.isPending}
           />
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card className="shadow-card">
-        <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Crown className="h-5 w-5 text-primary"/>{showOrganisation ? "Organization & Role" : "Your Role"}</CardTitle>
-            <CardDescription>{showOrganisation ? "Your role and organization details." : "Your account role."}</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
+      <section className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><Crown className="h-5 w-5 text-primary"/>{showOrganisation ? "Organization & Role" : "Your Role"}</h2>
+            <p className="text-sm text-muted-foreground">{showOrganisation ? "Your role and organization details." : "Your account role."}</p>
+        </header>
+        <div className="space-y-4">
             {showOrganisation && <div className="space-y-1">
                 <Label htmlFor="orgId" className="flex items-center gap-1 text-sm text-muted-foreground"><Fingerprint className="h-4 w-4"/>Organization ID</Label>
                 <Input id="orgId" value={userProfile.organizationId} readOnly disabled className="bg-muted/50 font-mono text-xs"/>
@@ -165,26 +165,26 @@ export default function UserProfilePage() {
                 <Label htmlFor="role" className="flex items-center gap-1 text-sm text-muted-foreground"><UserIcon className="h-4 w-4"/>Your Role</Label>
                 <Input id="role" value={userProfile.role.charAt(0).toUpperCase() + userProfile.role.slice(1).replace('_', ' ')} readOnly disabled className="bg-muted/50"/>
             </div>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
 
-      <Card className="shadow-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><Shield className="h-5 w-5 text-primary"/>Security</CardTitle>
+      <section className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+          <h2 className="text-lg font-semibold flex items-center gap-2"><Shield className="h-5 w-5 text-primary"/>Security</h2>
 
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           <PasswordChangeSection currentEmail={userProfile.email}/>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
-      <Card className="shadow-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2"><HelpCircle className="h-5 w-5 text-primary"/>Support & Legal</CardTitle>
+      <section className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+          <h2 className="text-lg font-semibold flex items-center gap-2"><HelpCircle className="h-5 w-5 text-primary"/>Support & Legal</h2>
 
-        </CardHeader>
-        <CardContent className="space-y-3">
+        </header>
+        <div className="space-y-3">
             <Button variant="outline" className="w-full justify-start" asChild>
                 <Link href="/faq"><FileTextIcon className="mr-2 h-4 w-4"/>Frequently Asked Questions (FAQ)</Link>
             </Button>
@@ -197,8 +197,8 @@ export default function UserProfilePage() {
             <Button variant="outline" className="w-full justify-start" asChild>
                 <Link href="/contact-support"><Phone className="mr-2 h-4 w-4"/>Contact Support</Link>
             </Button>
-        </CardContent>
-      </Card>
+        </div>
+      </section>
     </div>
   );
 }

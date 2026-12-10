@@ -14,7 +14,7 @@ import { toIso } from "@/lib/supabase/serialization";
 import { Suspense, useState, useMemo } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertTriangle, ListChecks, Activity, PlusCircle, Eye, Edit2, Trash2, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
@@ -35,7 +35,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { Separator } from "@/components/ui/separator";
+
 import { riskMatrix, controlActionStatuses, riskAssessmentStatuses } from "@/lib/risk-assessment-config";
 import { IncidentDetailsDialog } from "@/components/risk-management/incident-details-dialog";
 import { useToast } from "@/hooks/use-toast";
@@ -549,11 +549,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     </>}
 
     {(recordView === "hazards" || !recordView) && <>{/* Manual Hazard Log Section */}
-    <Card id="manual-hazard-log" className="shadow-card">
-      <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <section id="manual-hazard-log" className="min-w-0 space-y-4 border-t border-border pt-4">
+      <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-              <CardTitle className="flex items-center gap-2">Hazard Log</CardTitle>
-              <CardDescription>A register of manually identified hazards. These can be linked to risk assessments.</CardDescription>
+              <h2 className="text-lg font-semibold flex items-center gap-2">Hazard Log</h2>
+              <p className="text-sm text-muted-foreground">A register of manually identified hazards. These can be linked to risk assessments.</p>
           </div>
           <div className="flex w-full md:w-auto items-center gap-2">
               {recordView && <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search hazards" aria-label="Search hazards" type="search" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>}
@@ -562,18 +562,17 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                   {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
               </Tooltip>
           </div>
-      </CardHeader>
-      <CardContent>
+      </header>
+      <div>
           {recordView && isLoadingHazards && <p role="status">Loading hazards.</p>}
           {hazardsError && <div role="alert"><p>Hazards could not be refreshed.</p><Button onClick={() => void queryClient.refetchQueries({queryKey:[MANUAL_HAZARDS_COLLECTION, user?.uid]})}>Retry hazards</Button></div>}
           {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/hazards">View logged hazards</Link></Button> : filteredHazards.length === 0 ? (
               <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">
-                  <div className="space-y-3">
+                  <ul className="divide-y divide-border border-y border-border">
                       {filteredHazards.map(hazard => (
-                          <Card key={hazard.id} className="p-3 shadow-card"><Button asChild variant="outline"><Link href={recordHref("manualHazards", hazard.id)}>View hazard</Link></Button>
-                              <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <li key={hazard.id} className="min-w-0 space-y-2 py-3 [overflow-wrap:anywhere]"><Button asChild variant="outline"><Link href={recordHref("manualHazards", hazard.id)}>View hazard</Link></Button><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                       <h4 className="font-semibold">{hazard.hazardDescription}</h4>
                                       <p className="text-xs text-muted-foreground">Activity: {hazard.activityDescription}</p>
@@ -589,21 +588,20 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                           </AlertDialogContent>
                                       </AlertDialog>
                                   </div>
-                              </div>
-                          </Card>
+                              </div></li>
                       ))}
-                  </div>
+                  </ul>
               </ScrollArea>
           )}
-      </CardContent>
-    </Card></>}
+      </div>
+    </section></>}
 
       {/* Manual Risk Assessments Section */}
        {recordView === "assessments" && (
-<Card id="manual-risk-assessments" className="shadow-card">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+<section id="manual-risk-assessments" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <CardTitle className="flex items-center gap-2">Risk Assessments</CardTitle>
+                <h2 className="text-lg font-semibold flex items-center gap-2">Risk Assessments</h2>
 
             </div>
              <div className="flex w-full md:w-auto items-center gap-2">
@@ -628,29 +626,30 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                     {!canCreate && ( <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent> )}
                   </Tooltip>
             </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
             {filteredAssessments.length === 0 ? (
                 <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create assessment</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
             ) : (
-                <ScrollArea className="max-h-[400px] pr-3">
-                    <div className="space-y-3">
-                        {filteredAssessments.map(assessment => {
+                <Table aria-label="Risk assessments" scrollLabel="Risk assessments table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Activity or process</TableHead>
+                  <TableHead scope="col">Assessment details and risk</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredAssessments.map(assessment => {
                             const displayRiskLevel = assessment.residualRiskLevel || assessment.initialRiskLevel;
                             return (
-                                <Card key={assessment.id} className="p-3 shadow-card">
-                                    <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                            <h4 className="font-semibold">{assessment.activityOrProcess}</h4>
-                                            <p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p>
-                                            <p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p>
-                                            <p className="text-xs">Status: {assessment.status}</p>
-                                        </div>
-                                        <div className="flex w-full flex-wrap gap-2 sm:w-auto sm:shrink-0 sm:justify-end">
-                                            <Button variant="outline" size="sm" onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)}>
+                                <TableRow key={assessment.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{assessment.activityOrProcess}</th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p><p className="text-xs">Status: {assessment.status}</p></TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Button variant="outline" size="sm" onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)}>
                                                 <Edit2 className="mr-1 h-3 w-3" />Edit
-                                            </Button>
-                                            <AlertDialog>
+                                            </Button><AlertDialog>
                                                 <AlertDialogTrigger asChild>
                                                     <Button variant="destructive" size="sm" disabled={deleteAssessmentMutation.isPending && deleteAssessmentMutation.variables === assessment.id}>
                                                         <Trash2 className="mr-1 h-3 w-3" />Delete
@@ -664,16 +663,15 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                                     <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteAssessmentMutation.mutate(assessment.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                                 </AlertDialogContent>
                                             </AlertDialog>
-                                        </div>
-                                    </div>
-                                </Card>
+                      </div></TableCell>
+                    </TableRow>
                             )
                         })}
-                    </div>
-                </ScrollArea>
+              </TableBody>
+            </Table>
             )}
-        </CardContent>
-    </Card>
+        </div>
+    </section>
       )}
 
       {/* Risk Register Section */}
@@ -739,27 +737,26 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
 
       {/* Active Risk Control Actions Section */}
       {recordView === "controls" && (
-<Card id="control-monitoring" className="shadow-card">
-        <CardHeader>
-          <CardTitle className="flex items-center gap-2">
+<section id="control-monitoring" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+          <h2 className="text-lg font-semibold flex items-center gap-2">
             Risk Treatment &amp; Control Monitoring
-          </CardTitle>
-          <CardDescription>
+          </h2>
+          <p className="text-sm text-muted-foreground">
             Track the progress and effectiveness of control actions identified in risk assessments (ISO 31000: Risk Treatment, Monitoring &amp; Review). Ensure treatments are implemented and risks are managed.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </p>
+        </header>
+        <div>
           {activeControlActions.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">No pending control actions found from risk assessments.</p>
           ) : (
             <ScrollArea className="max-h-[400px] pr-3">
-              <div className="space-y-3">
+              <ul className="divide-y divide-border border-y border-border">
                 {activeControlActions.map(control => {
                   const dateStatus = getControlDateStatusInfo(control.dueDate);
                   const statusColor = getControlStatusColor(control.status);
                   return (
-                    <Card key={control.id} className={`p-3 shadow-sm border-l-4 ${dateStatus?.isOverdue && control.status !== 'Completed' ? 'border-red-500' : 'border-transparent'}`}>
-                      <div className="flex flex-col sm:flex-row justify-between items-start">
+                    <li key={control.id} className="min-w-0 space-y-2 py-3 [overflow-wrap:anywhere]"><div className="flex flex-col sm:flex-row justify-between items-start">
                         <div className="mb-2 sm:mb-0 flex-grow">
                           <p className="font-semibold text-md leading-tight">{control.description}</p>
                           <p className="text-xs text-muted-foreground mt-0.5">
@@ -814,25 +811,24 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                             </TooltipContent>
                           </Tooltip>
                         </div>
-                      </div>
-                    </Card>
+                      </div></li>
                   )
                 })}
-              </div>
+              </ul>
             </ScrollArea>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {/* AI Assisted Tools & Legal Register */}
         {!recordView && (
-<Card id="ai-tools" className="shadow-card">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">Intelligent Risk Tools</CardTitle>
-                <CardDescription>Utilize AI for deeper insights and access relevant legal information (ISO 31000: Risk Analysis &amp; Evaluation Support, Establishing Context).</CardDescription>
-            </CardHeader>
-            <CardContent className="grid grid-cols-1 md:grid-cols-2 gap-4">
+<section id="ai-tools" className="min-w-0 space-y-4 border-t border-border pt-4">
+            <header>
+                <h2 className="text-lg font-semibold flex items-center gap-2">Intelligent Risk Tools</h2>
+                <p className="text-sm text-muted-foreground">Utilize AI for deeper insights and access relevant legal information (ISO 31000: Risk Analysis &amp; Evaluation Support, Establishing Context).</p>
+            </header>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <Button onClick={() => router.push('/risk-management/ai-hazard-identification')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
                     <AlertTriangle className="h-5 w-5 mr-3 text-orange-500"/>
                     <div>
@@ -861,8 +857,8 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                         <p className="text-xs text-muted-foreground">View AI-generated legal items for your country.</p>
                     </div>
                 </Button>
-            </CardContent>
-        </Card>
+            </div>
+        </section>
       )}
 
 

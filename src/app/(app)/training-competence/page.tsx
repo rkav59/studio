@@ -11,7 +11,7 @@ import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useEffect, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // Removed Dialog import as forms are now on separate pages
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { PlusCircle, Edit2, Trash2, BookOpen, UserCheck, CalendarClock, AlertTriangle, CheckCircle2, BookUser, Search, XCircle, Briefcase } from "lucide-react"; // Added Briefcase
@@ -19,7 +19,7 @@ import type { TrainingCourse, TrainingRecord, TrainingRecordStatus, TrainingJobR
 // Removed CourseForm and TrainingRecordForm imports
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
-import { Separator } from '@/components/ui/separator';
+
 import Image from 'next/image';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -362,16 +362,16 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
         </CardContent>
       </Card>
       {recordsRequiringAttention.length > 0 && (
-        <Card id="reminders-section" className="border-orange-500/50 shadow-card">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-orange-600 dark:text-orange-400">
+        <section id="reminders-section" className="min-w-0 space-y-4 border-t border-border pt-4">
+          <header>
+            <h2 className="text-lg font-semibold flex items-center gap-2 text-orange-600 dark:text-orange-400">
               <AlertTriangle className="h-6 w-6"/> Training Reminders
-            </CardTitle>
-            <CardDescription>
+            </h2>
+            <p className="text-sm text-muted-foreground">
               The following training records are expired or require renewal soon.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </p>
+          </header>
+          <div>
             <ScrollArea className="max-h-[250px] pr-3">
               <ul className="space-y-3">
                 {recordsRequiringAttention.map(record => {
@@ -395,19 +395,19 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                 })}
               </ul>
             </ScrollArea>
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       )}
-      <Card id="training-matrix">
-        <CardHeader>
-          <CardTitle>Training Compliance Matrix</CardTitle>
-        </CardHeader>
-        <CardContent>
+      <section id="training-matrix" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header>
+          <h2 className="text-lg font-semibold">Training Compliance Matrix</h2>
+        </header>
+        <div>
           {uniqueEmployees.length === 0 || courses.length === 0 ? (
              <p className="text-muted-foreground text-center py-4">No employee or course data available to build the matrix.</p>
           ) : (
             <ScrollArea className="w-full whitespace-nowrap rounded-md border">
-              <Table>
+              <Table aria-label="Employee training matrix" scrollLabel="Employee training matrix scroll area">
                 <TableHeader>
                   <TableRow>
                     <TableHead className="sticky left-0 bg-card z-10 font-semibold">Employee</TableHead>
@@ -494,17 +494,17 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
               </Table>
             </ScrollArea>
            )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
 
 
       </>}
 
       {recordView === 'job-roles' && <>
-       <Card id="job-role-matrix">
-        <CardHeader className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
+       <section id="job-role-matrix" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2"><Briefcase className="h-6 w-6 text-indigo-600"/>Job Role Training Matrix</CardTitle>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><Briefcase className="h-6 w-6 text-indigo-600"/>Job Role Training Matrix</h2>
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
@@ -520,17 +520,17 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
               {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
             </Tooltip>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">{canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>}
           {filteredJobRoleMatrix.length === 0 && courses.length > 0 && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManageCourses ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
           {filteredJobRoleMatrix.length > 0 && (
             <div>
-              <ul className="space-y-3">
+              <ul className="divide-y divide-border border-y border-border">
                 {filteredJobRoleMatrix.map(entry => (
-                  <li key={entry.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
+                  <li key={entry.id} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between py-3">
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <h4 className="font-semibold">{entry.jobRole}</h4>
                       <p className="text-xs text-muted-foreground">{entry.requiredCourseIds.length} course(s) required</p>
@@ -557,16 +557,16 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
               </ul>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       {viewingJobRoleEntry && <TrainingJobRoleMatrixDetailsDialog entry={viewingJobRoleEntry} courses={courses} onClose={() => setViewingJobRoleEntry(null)} />}
       </>}
 
       {recordView === 'courses' && (
-      <Card id="course-catalog">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section id="course-catalog" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2"><BookOpen className="h-6 w-6 text-primary"/>Course Catalog</CardTitle>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><BookOpen className="h-6 w-6 text-primary"/>Course Catalog</h2>
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
@@ -582,15 +582,15 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
               {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
             </Tooltip>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {filteredCourses.length === 0 ? (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{courseSearchTerm ? <Button variant="outline" onClick={() => setCourseSearchTerm("")}>Clear search</Button> : (canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           ) : (
             <div>
-              <ul className="space-y-3">
+              <ul className="divide-y divide-border border-y border-border">
                 {filteredCourses.map(course => (
-                  <li key={course.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-start sm:justify-between">
+                  <li key={course.id} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between py-3">
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                       <h4 className="font-semibold [overflow-wrap:anywhere]">{course.name}</h4>
                       <p className="text-xs text-muted-foreground">{course.category || "Uncategorized"}</p>
@@ -637,16 +637,16 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
               </ul>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
 
       {recordView === 'records' && (
-      <Card id="training-records">
-        <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
+      <section id="training-records" className="min-w-0 space-y-4 border-t border-border pt-4">
+        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="flex items-center gap-2"><UserCheck className="h-6 w-6 text-accent-foreground"/>Training Records</CardTitle>
-            <CardDescription>Log and track employee training. Status is automatically updated based on expiry dates.</CardDescription>
+            <h2 className="text-lg font-semibold flex items-center gap-2"><UserCheck className="h-6 w-6 text-accent-foreground"/>Training Records</h2>
+            <p className="text-sm text-muted-foreground">Log and track employee training. Status is automatically updated based on expiry dates.</p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search training records" aria-label="Search training records" type="search" className="pl-8 w-full sm:w-[200px]" value={recordSearchTerm} onChange={(e) => setRecordSearchTerm(e.target.value)} /></div>
@@ -661,26 +661,35 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
               {!canManageRecords && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
             </Tooltip>
           </div>
-        </CardHeader>
-        <CardContent>
+        </header>
+        <div>
           {courses.length === 0 && <div className="flex flex-col items-center gap-2 py-4 text-center">{canManageCourses ? <Button onClick={() => handleOpenNewCourseForm()}>Add a course</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>}
           {filteredTrainingRecords.length === 0 && courses.length > 0 && (
             <div className="flex flex-col items-center gap-2 py-4 text-center">{recordSearchTerm ? <Button variant="outline" onClick={() => setRecordSearchTerm("")}>Clear search</Button> : (canManageRecords ? <Button onClick={() => handleOpenNewRecordForm()}>Log training</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>)}</div>
           )}
           {filteredTrainingRecords.length > 0 && (
             <div>
-              <div className="space-y-3">
+              <Table aria-label="Training records" scrollLabel="Training records table scroll area" className="min-w-[760px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Employee and course</TableHead>
+                  <TableHead scope="col">Training and expiry</TableHead>
+                  <TableHead scope="col">Status and trainer</TableHead>
+                  <TableHead scope="col">Certificate and notes</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
                 {filteredTrainingRecords.map(record => {
                   const derivedStatus = getDerivedStatus(record);
                   return (
-                    <Card key={record.id} className="p-4 shadow-card border">
-                      <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                          <h4 className="font-semibold text-lg">{record.employeeName}</h4>
-                          <p className="text-sm text-primary">{getCourseName(record.courseId)}</p>
-                        </div>
-                        <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                           <Tooltip>
+                    <TableRow key={record.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{record.employeeName}<span className="block text-sm font-normal text-muted-foreground">{getCourseName(record.courseId)}</span></th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>Trained {record.trainingDate ? format(parseISO(record.trainingDate), "PPP") : "—"}</p><p>{record.expiryDate ? format(parseISO(record.expiryDate), "'Expires' PPP") : "No expiry"}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${getStatusColor(derivedStatus)}`}><StatusIcon status={derivedStatus} />{derivedStatus}</span><p className="mt-1">{record.trainer || "—"}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{record.certificateUrl && <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer" className="inline-block min-h-11 py-2 text-primary underline">View certificate</a>}{record.notes && <details><summary className="min-h-11 cursor-pointer py-2 font-medium">Notes</summary><p className="whitespace-pre-wrap">{record.notes}</p></details>}{!record.certificateUrl && !record.notes && "—"}</TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                        <Tooltip>
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
                                   <Button variant="outline" size="sm" onClick={() => canManageRecords && handleEditRecord(record)} disabled={!canManageRecords}>
@@ -689,8 +698,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                 </div>
                               </TooltipTrigger>
                               {!canManageRecords && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
-                            </Tooltip>
-                          <AlertDialog>
+                            </Tooltip><AlertDialog>
                             <Tooltip>
                                 <TooltipTrigger asChild>
                                   <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
@@ -714,51 +722,16 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                 </AlertDialogFooter>
                             </AlertDialogContent>
                           </AlertDialog>
-                        </div>
-                      </div>
-                      <Separator className="my-3"/>
-                      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs text-muted-foreground">
-                        <div className="space-y-0.5">
-                            <p className="font-medium">Training Date:</p>
-                            <p>{record.trainingDate ? format(parseISO(record.trainingDate), "PPP") : "N/A"}</p>
-                        </div>
-                        <div className="space-y-0.5">
-                            <p className="font-medium">Expiry Date:</p>
-                            <p>{record.expiryDate ? format(parseISO(record.expiryDate), "PPP") : "No Expiry"}</p>
-                        </div>
-                        <div className="space-y-0.5">
-                            <p className="font-medium">Status:</p>
-                            <span className={`px-2 py-1 rounded-full text-xs font-semibold flex items-center gap-1 w-fit ${getStatusColor(derivedStatus)}`}>
-                                <StatusIcon status={derivedStatus} />
-                                {derivedStatus}
-                            </span>
-                        </div>
-                         <div className="space-y-0.5">
-                            <p className="font-medium">Trainer:</p>
-                            <p>{record.trainer || "N/A"}</p>
-                        </div>
-                      </div>
-                      {record.certificateUrl && (
-                        <p className="text-xs mt-2">
-                          <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
-                            View Certificate
-                          </a>
-                        </p>
-                      )}
-                       {record.notes && (
-                        <div className="mt-2 pt-2 border-t border-dashed">
-                            <p className="text-xs font-medium text-muted-foreground">Notes:</p>
-                            <p className="text-xs text-muted-foreground whitespace-pre-wrap">{record.notes}</p>
-                        </div>
-                      )}
-                    </Card>
+                      </div></TableCell>
+                    </TableRow>
                   );
                 })}
-              </div>
+              </TableBody>
+            </Table>
             </div>
           )}
-        </CardContent>
-      </Card>
+        </div>
+      </section>
       )}
     </div>
     </TooltipProvider>

@@ -1,4 +1,5 @@
 "use client";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
 import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
@@ -13,7 +14,7 @@ import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useEffect, useMemo } from 'react';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { AuditActionItems } from "@/components/sheq-audit/audit-action-items";
 import { AuditScheduler } from '@/components/sheq-audit/audit-scheduler';
@@ -598,12 +599,12 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
           
           
             {recordView === "completed" && (
-<Card id="completed-audits" className="shadow-card mt-6">
-              <CardHeader>
+<section id="completed-audits" className="min-w-0 space-y-4 border-t border-border pt-4">
+              <header>
                 <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <CardTitle className="flex items-center gap-2"><CheckSquare className="h-6 w-6 text-primary"/>Completed/Closed Audits</CardTitle>
-                        <CardDescription>Review recent past audit records. Older audits are automatically archived.</CardDescription>
+                        <h2 className="text-lg font-semibold flex items-center gap-2"><CheckSquare className="h-6 w-6 text-primary"/>Completed/Closed Audits</h2>
+                        <p className="text-sm text-muted-foreground">Review recent past audit records. Older audits are automatically archived.</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                         <div className="relative w-full sm:w-auto">
@@ -633,36 +634,41 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                         </div>
                     </div>
                 </div>
-              </CardHeader>
-              <CardContent>
+              </header>
+              <div>
                 {filteredActiveCompletedAudits.length === 0 ? (
                     <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="/sheq-audit/program">Schedule an audit</Link></Button>}</div>             ) : (
-                <ul className="space-y-3">
-                  {filteredActiveCompletedAudits.map(audit => (
-                    <li key={audit.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
-                      <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
-                        <p className="text-sm text-muted-foreground">Scope: {audit.scope}</p>
-                        <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>
-                        <p className={`text-xs font-medium ${getStatusColor(audit.status)}`}>Status: {audit.status}</p>
-                      </div>
-                      <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
+                <Table aria-label="Completed audits" scrollLabel="Completed audits table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <TableHeader>
+                <TableRow>
+                  <TableHead scope="col">Audit</TableHead>
+                  <TableHead scope="col">Date and auditor</TableHead>
+                  <TableHead scope="col">Scope and status</TableHead>
+                  <TableHead scope="col">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {filteredActiveCompletedAudits.map(audit => (
+                    <TableRow key={audit.id}>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{audit.auditName}<span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(audit.auditDate), "PPP")}<p>{audit.auditor}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p className={getStatusColor(audit.status)}>{audit.status}</p></TableCell>
+                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>
                           <Eye className="mr-2 h-4 w-4" /> View Details
-                        </Button>
-                         <Button variant="outline" size="sm" onClick={() => handleDownloadAuditReport(audit)}>
+                        </Button><Button variant="outline" size="sm" onClick={() => handleDownloadAuditReport(audit)}>
                           <Download className="mr-2 h-4 w-4" /> Download
-                        </Button>
-                        <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
+                        </Button><Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                           <Archive className="mr-2 h-4 w-4" /> Archive
                         </Button>
-                      </div>
-                    </li>
+                      </div></TableCell>
+                    </TableRow>
                   ))}
-                </ul>
+              </TableBody>
+            </Table>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </section>
       )}
 
             {recordView === "archived" && (
@@ -689,9 +695,9 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                             <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="/sheq-audit/program">Open audit programme</Link></Button>}</div>
                         ) : (
                           <ScrollArea className="max-h-[60vh]">
-                            <ul className="space-y-3 pr-4">
+                            <ul className="divide-y divide-border border-y border-border">
                               {filteredArchivedAudits.map(audit => (
-                                <li key={audit.id} className="app-card flex min-w-0 flex-col gap-3 rounded-md bg-card p-4 shadow-card sm:flex-row sm:items-center sm:justify-between">
+                                <li key={audit.id} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                     <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                                     <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>
@@ -715,24 +721,24 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
       )}
         </>
       ) : (
-        <Card className="shadow-card">
-           <CardHeader>
+        <section className="min-w-0 space-y-4 border-t border-border pt-4">
+           <header>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <CardTitle>Conduct Audit: {currentAudit.auditName}</CardTitle>
+                <h2 className="text-lg font-semibold">Conduct Audit: {currentAudit.auditName}</h2>
                 <BackButton onClick={handleBackToScheduler} label="Back to Scheduler" />
             </div>
-            <CardDescription>
+            <p className="text-sm text-muted-foreground">
               Complete the checklist for the audit of <span className="font-semibold"> {currentAudit.scope}</span>, scheduled for <span className="font-semibold">{format(parseISO(currentAudit.auditDate), "PPP")}</span> by <span className="font-semibold">{currentAudit.auditor}</span>.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
+            </p>
+          </header>
+          <div>
             <AuditExecutionForm
               key={currentAudit.id} 
               audit={currentAudit}
               onSaveAudit={handleSaveAuditExecution}
             />
-          </CardContent>
-        </Card>
+          </div>
+        </section>
       )}
 
       {viewingAuditDetails && (
