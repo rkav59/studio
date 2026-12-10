@@ -4,9 +4,9 @@ import { cn } from "@/lib/utils"
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement>
->(({ className, ...props }, ref) => (
-  <div role="region" aria-label="Scrollable table" tabIndex={0} className="ui-table-scroll relative w-full min-w-0 max-w-full overflow-x-auto rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+  React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string; scrollClassName?: string }
+>(({ className, scrollLabel = "Scrollable table", scrollClassName, ...props }, ref) => (
+  <div role="region" aria-label={scrollLabel} tabIndex={0} className={cn("ui-table-scroll relative w-full min-w-0 max-w-full overflow-x-auto rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring", scrollClassName)}>
     <table
       ref={ref}
       className={cn("w-full caption-bottom text-sm", className)}

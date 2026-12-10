@@ -11,7 +11,6 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { db } from "@/lib/supabase/client";
@@ -93,9 +92,8 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
       {view==="mimo"?<MimoReportRegister key={scope.join(":")} />:<>
 
       {showCreate && canStart(profile.role) && (
-        <Card>
-          <CardHeader><CardTitle><h2>Start an investigation</h2></CardTitle></CardHeader>
-          <CardContent>
+        <section aria-labelledby="start-investigation" className="space-y-4 border-y border-border py-4">
+          <h2 id="start-investigation" className="text-lg font-semibold">Start an investigation</h2>
             <form className="space-y-4" onSubmit={handleCreate}>
               {incidents.isPending && <p role="status">Loading your incidents…</p>}
               {incidents.isError && <p role="alert">{messageFor(incidents.error)}</p>}
@@ -117,8 +115,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
               {create.isError && <p role="alert" className="break-words text-destructive">{messageFor(create.error)}</p>}
               <Button type="submit" className="min-h-11 w-full sm:w-auto" disabled={create.isPending || !incidents.data?.length} loading={create.isPending}>Start or open investigation</Button>
             </form>
-          </CardContent>
-        </Card>
+        </section>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -140,9 +137,10 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
         <section aria-label="Investigation results" className="space-y-3">
           <p role="status" className="text-sm text-muted-foreground">{list.data.count} {list.data.count === 1 ? "investigation" : "investigations"}</p>
           {list.data.rows.length === 0 && <p>No investigations match these filters.</p>}
+          <ul className="divide-y divide-border border-y border-border">
           {list.data.rows.map(row => (
-            <Card key={row.id}>
-              <Link href={`${investigationPath}/${row.id}`} className="grid gap-2 rounded-lg p-4 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto]">
+            <li key={row.id}>
+              <Link href={`${investigationPath}/${row.id}`} className="grid gap-2 px-2 py-3 hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:grid-cols-[1fr_auto]">
                 <div className="min-w-0 break-words">
                   <p className="text-xs text-muted-foreground">IN-{row.number} · {row.incident.type}</p>
                   <h2 className="font-semibold">{row.title}</h2>
@@ -153,8 +151,9 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
                   {row.due_date && <p className="text-xs text-muted-foreground">Due {displayDate(row.due_date)}</p>}
                 </div>
               </Link>
-            </Card>
+            </li>
           ))}
+          </ul>
           {(page > 0 || list.data.count > 20) && (
             <div className="flex flex-wrap gap-2">
               <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>

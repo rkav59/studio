@@ -10,7 +10,7 @@ import { PageHeading } from '@/components/ui/page-heading';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { Card,CardContent,CardHeader,CardTitle,CardDescription } from '@/components/ui/card';
+import { BackButton } from '@/components/ui/back-button';
 import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter } from '@/components/ui/dialog';
 import { DeletionRequests } from '@/components/documents/deletion-requests';
 import { DOCUMENT_CATEGORIES,canDeleteLibraryItems,type DocumentCategory } from '@/lib/documents/categories';
@@ -61,32 +61,41 @@ function LibraryWorkspace(){
  }
  async function download(){if(!result)return;try{setError('');await downloadOriginal(result);}catch(cause){setError(cause instanceof Error?cause.message:'Download unavailable.');}}
  const needsReason=action?.decision==='request'||action?.decision==='reject';
- return <main className="mx-auto w-full max-w-5xl space-y-6">
+ return <main className="mx-auto w-full max-w-6xl space-y-6">
   <PageHeading>Library</PageHeading>
   <nav aria-label="Library sections" className="flex flex-wrap gap-2"><Button asChild variant={requestsView?'outline':'default'}><Link href="/library" aria-current={!requestsView?'page':undefined}>Documents</Link></Button><Button asChild variant={requestsView?'default':'outline'}><Link href="/library?view=requests" aria-current={requestsView?'page':undefined}>{manager?'Deletion requests':'My deletion requests'}</Link></Button></nav>
   {requestsView?<DeletionRequests scope={scope} manager={manager} onReview={(item:LibraryDeletionRequest,decision)=>showAction({id:item.document_id,title:item.document_title,requestId:item.id,decision})}/>:<>
-   <Card><CardHeader><CardTitle>Add a document</CardTitle><CardDescription>Store documents for everyone in your organisation to find and use. The original file is retained.</CardDescription></CardHeader><CardContent><form className="space-y-4" onSubmit={e=>{e.preventDefault();void addDocument();}}>
+   <details className="border-b border-border pb-3">
+    <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-ring">Add a document</summary>
+    <form className="space-y-4" onSubmit={e=>{e.preventDefault();void addDocument();}}>
     <label className="block space-y-2"><span className="text-sm font-medium">Document category</span><select required className="min-h-11 w-full rounded-lg bg-card px-3" value={category} disabled={busy} onChange={e=>setCategory(e.target.value)}><option value="" disabled>Choose a category</option>{DOCUMENT_CATEGORIES.map(value=><option key={value} value={value}>{value}</option>)}</select></label>
     <label htmlFor="library-upload" className="flex min-h-36 cursor-pointer flex-col items-center justify-center rounded-lg bg-muted/30 p-5 text-center focus-within:ring-2 focus-within:ring-primary"><Upload className="mb-2 h-6 w-6 text-primary" aria-hidden="true"/><span className="max-w-full font-medium break-words">{file?.name??'Choose a document'}</span><span className="mt-1 text-sm text-muted-foreground">Excel (.xlsx), PDF, Word, PowerPoint, CSV, text, HTML, Markdown, PNG or JPEG · up to 10 MB</span><input ref={input} id="library-upload" type="file" className="sr-only" accept={DOCUMENT_ACCEPT} disabled={busy} onChange={e=>{setFile(e.target.files?.[0]??null);setError('');}}/></label>
-    <Button type="submit" disabled={!file||!category||busy||!userProfile} loading={busy}>Add to Library</Button>{busy&&<p role="status" className="text-sm">Adding your document and preparing it for use…</p>}
-   </form></CardContent></Card>
+    <Button type="submit" className="w-full sm:w-auto" disabled={!file||!category||busy||!userProfile} loading={busy}>Add to Library</Button>{busy&&<p role="status" className="text-sm">Adding your document and preparing it for use…</p>}
+   </form></details>
    {error&&<p role="alert" className="text-sm text-destructive break-words">{error}</p>}
+   <div className={selected ? "grid min-w-0 gap-6 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]" : "min-w-0"}>
+   {selected && <section aria-label="Document details" className="min-w-0 space-y-4 border-b border-border pb-4 lg:col-start-2 lg:row-start-1 lg:border-b-0 lg:border-l lg:pb-0 lg:pl-6">
+    <BackButton href="/library" label="Back to documents" />
    {selected&&!selectedValid&&<p role="alert">This document reference is invalid.</p>}
    {selectedValid&&opened.isPending&&<p role="status">Loading document…</p>}
    {selectedValid&&opened.isError&&<p role="alert">This document is unavailable or you do not have access.</p>}
-   {result&&<Card><CardHeader><CardTitle className="break-words">{result.filename}</CardTitle><CardDescription>{result.category} · added {new Date(result.created_at).toLocaleString()}</CardDescription></CardHeader><CardContent className="space-y-4">
+   {result&&<div className="space-y-4">
+    <div><h2 className="text-lg font-semibold break-words">{result.filename}</h2><p className="text-sm text-muted-foreground">{result.category} · added {new Date(result.created_at).toLocaleString()}</p></div>
     <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={()=>void download()}>Download original</Button>{manager?<Button type="button" variant="outline" onClick={()=>showAction({id:result.id,title:result.filename,decision:'delete'})}>Delete document</Button>:<Button type="button" variant="outline" onClick={()=>showAction({id:result.id,title:result.filename,decision:'request'})}>Request deletion</Button>}</div>
     <p className="text-sm text-muted-foreground">{result.status==='ready'?'Available to read in supported forms using “Use Library document”.':result.status==='failed'?'Original saved. Automated reading is currently unavailable.':'Original saved. Preparing for use in forms…'}</p>
     {result.status==='failed'&&(manager||result.owner_id===user?.uid)&&<Button type="button" variant="outline" disabled={busy} onClick={()=>void retryReading()}>Retry reading</Button>}
-   </CardContent></Card>}
-   <Card><CardHeader><CardTitle>Organisation documents</CardTitle></CardHeader><CardContent className="space-y-4">
+   </div>}
+   </section>}
+   <section aria-labelledby="library-documents" className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
+    <h2 id="library-documents" className="text-lg font-semibold">Organisation documents</h2>
     <div className="grid gap-4 sm:grid-cols-2"><Input type="search" aria-label="Search Library documents" placeholder="Search documents by filename" maxLength={160} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/><label className="block"><span className="sr-only">Filter by category</span><select className="min-h-11 w-full rounded-lg bg-card px-3" aria-label="Filter documents by category" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="">All categories</option>{DOCUMENT_CATEGORIES.map(value=><option key={value} value={value}>{value}</option>)}</select></label></div>
     {documents.isPending?<p role="status">Loading documents…</p>:documents.isError?<p role="alert">Library documents could not be loaded. <Button type="button" variant="outline" onClick={()=>void documents.refetch()}>Retry</Button></p>:<>
      <p className="text-sm text-muted-foreground" role="status">{documents.data.count} {documents.data.count===1?'document':'documents'}</p>
-     {documents.data.rows.length?<ul className="space-y-3">{documents.data.rows.map(doc=><li key={doc.id} className="app-card flex min-w-0 flex-col gap-3 rounded-lg bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><h3 className="font-medium break-words">{doc.filename}</h3><p className="text-sm text-muted-foreground">{doc.category} · {new Date(doc.created_at).toLocaleDateString()}</p></div><div className="flex shrink-0 flex-wrap gap-2"><Button asChild variant="outline"><Link href={'/library?document='+encodeURIComponent(doc.id)}>Open document</Link></Button><Button type="button" variant="outline" disabled={actionBusy} aria-label={(manager?'Delete document ':'Request deletion of ')+doc.filename} onClick={()=>showAction({id:doc.id,title:doc.filename,decision:manager?'delete':'request'})}>{manager?'Delete':'Request deletion'}</Button></div></li>)}</ul>:<p className="text-sm text-muted-foreground">No documents match your search or category.</p>}
+     {documents.data.rows.length?<ul className="divide-y divide-border border-y border-border">{documents.data.rows.map(doc=><li key={doc.id} className="flex min-w-0 flex-col gap-3 py-3"><div className="min-w-0"><h3 className="font-medium break-words"><Link className="inline-block min-h-11 max-w-full py-2 text-primary [overflow-wrap:anywhere] underline-offset-4 hover:underline" aria-current={selected===doc.id?'true':undefined} href={'/library?document='+encodeURIComponent(doc.id)}>{doc.filename}</Link></h3><p className="text-sm text-muted-foreground">{doc.category} · {new Date(doc.created_at).toLocaleDateString()}</p></div><div className="flex shrink-0 flex-wrap gap-2"><Button type="button" variant="outline" disabled={actionBusy} aria-label={(manager?'Delete document ':'Request deletion of ')+doc.filename} onClick={()=>showAction({id:doc.id,title:doc.filename,decision:manager?'delete':'request'})}>{manager?'Delete':'Request deletion'}</Button></div></li>)}</ul>:<p className="text-sm text-muted-foreground">No documents match your search or category.</p>}
      <div className="flex flex-wrap items-center gap-2"><Button type="button" variant="outline" disabled={!page} onClick={()=>setPage(page-1)}>Previous</Button><span className="text-sm">Page {page+1}</span><Button type="button" variant="outline" disabled={(page+1)*20>=documents.data.count} onClick={()=>setPage(page+1)}>Next</Button></div>
     </>}
-   </CardContent></Card>
+   </section>
+   </div>
   </>}
   <Dialog open={!!action} onOpenChange={open=>{if(!open&&!actionBusy)setAction(null);}}><DialogContent><DialogHeader><DialogTitle>{action?.decision==='request'?'Request document deletion':action?.decision==='reject'?'Reject deletion request':'Delete document'}</DialogTitle><DialogDescription className="break-words">{action?.title}{action?.decision==='delete'?' will be removed from the organisation Library. This cannot be undone.':''}</DialogDescription></DialogHeader>
    <label className="block space-y-2"><span className="text-sm font-medium">{needsReason?'Reason':'Note (optional)'}</span><Textarea value={note} minLength={needsReason?5:undefined} maxLength={2000} disabled={actionBusy} onChange={e=>setNote(e.target.value)}/></label>

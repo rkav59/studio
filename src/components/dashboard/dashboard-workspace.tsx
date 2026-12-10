@@ -7,10 +7,9 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useQueryClient } from "@tanstack/react-query";
 import { BackButton } from "@/components/ui/back-button";
-import { dashboardCardSx } from "./dashboard-surfaces";
 import { ActionsPanel, EventsWorkspace, ReportsPanel, dateTime, localDay, useDashboardLocation, type DashboardEvent } from "./dashboard-activity-panels";
 import {
-  Alert, Avatar, Box, Button, Card, CardContent, Chip, CircularProgress,
+  Alert, Avatar, Box, Button, Chip, CircularProgress,
   Grid, IconButton, MenuItem, Select, Skeleton, useMediaQuery,
   Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Tooltip, Typography, TextField, Tabs, Tab, Pagination,
@@ -57,7 +56,6 @@ type PerformanceRow = {
   status: "On target" | "Below target" | "Above target" | "No target" | "Not available";
   kpiKey?: string;
 };
-const cardSx = dashboardCardSx;
 const shortDate = new Intl.DateTimeFormat("en", { day: "numeric", month: "short", year: "numeric" });
 const monthName = new Intl.DateTimeFormat("en", { month: "short" });
 
@@ -105,20 +103,20 @@ function SurfaceHeading({ title, subtitle, action }: { title: string; subtitle?:
     {action}
   </Stack>;
 }
-function MetricCard({ label, value, detail, trend, featured = false }: {
+function Metric({ label, value, detail, trend, featured = false }: {
   label: string; value: string; detail: string; trend?: string; featured?: boolean;
 }) {
-  return <Card className="dashboard-card" sx={cardSx}><CardContent sx={{
-    position: "relative", p: featured ? 3.5 : 2.75, "&:last-child": { pb: featured ? 3.5 : 2.75 },
+  return <Box sx={{
+    position: "relative", minWidth: 0, py: 1.5, px: 1.5,
     "&&& .kpi-label, &&& .kpi-comparison": { whiteSpace: "normal", wordBreak: "normal", overflowWrap: "normal", hyphens: "none" },
   }}>
     <Tooltip title={detail}><IconButton aria-label={"About " + label} sx={{ position: "absolute", top: 8, right: 8, width: 44, height: 44 }}><InfoOutlined sx={{ fontSize: 18 }} /></IconButton></Tooltip>
     <Box sx={{ minHeight: 42, pr: 4 }}>
       <Typography className="kpi-label" sx={{ fontSize: "var(--type-label-size)", fontWeight: 400, color: c.muted }}>{label}</Typography>
     </Box>
-    <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading, whiteSpace: "nowrap", wordBreak: "normal", overflowWrap: "normal" }}>{value}</Typography>
+    <Typography sx={{ mt: 0.85, mb: 0.65, fontSize: featured ? { xs: 38, lg: 46 } : { xs: 27, lg: 30 }, fontWeight: 800, letterSpacing: "-0.05em", color: c.heading, overflowWrap: "anywhere", fontVariantNumeric: "tabular-nums" }}>{value}</Typography>
     {trend && <Typography className="kpi-comparison" sx={{ mt: 1, fontSize: 12, color: c.muted, fontWeight: 400 }}>{trend}</Typography>}
-  </CardContent></Card>;
+  </Box>;
 }
 function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months: number; now: number }) {
   const { preferences } = useWorkspacePreferences();
@@ -144,7 +142,7 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
     return [...map.values()];
   }, [incidents, months, now]);
   const hasAny = points.some(row => row.incidents || row.nearMisses || row.hazards);
-  return <Card className="dashboard-card" sx={cardSx}><CardContent sx={{ p: { xs: 2.5, sm: 3 }, "&:last-child": { pb: 3 } }}>
+  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: c.border, py: 2 }}>
     <SurfaceHeading title="Reporting trends" />
     {hasAny ? <Box role="img" aria-label="Monthly trend chart of incidents, near misses and hazards" sx={{ width: "100%", height: { xs: 270, sm: 330 } }}>
       <ResponsiveContainer width="100%" height="100%">
@@ -167,12 +165,12 @@ function ChartPanel({ incidents, months, now }: { incidents: Incident[]; months:
       <HealthAndSafetyOutlined sx={{ fontSize: 36, mb: 1 }} /><Typography fontWeight={650} color="text.primary">No reports for this period</Typography>
       <Typography variant="body2">Incident trends will appear after reports are recorded.</Typography>
     </Stack>}
-  </CardContent></Card>;
+  </Box>;
 }
 function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
   const completed = audits.filter(a => a.status === "Completed" || a.status === "Closed").length;
   const percent = audits.length ? Math.round(completed / audits.length * 100) : null;
-  return <Card className="dashboard-card" sx={cardSx}><CardContent sx={{ p: 2.75, "&:last-child": { pb: 2.75 } }}>
+  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: c.border, py: 2 }}>
     <SurfaceHeading title="Audit progress" />
     <Stack direction={{ xs: "row", lg: "row" }} spacing={2.5} alignItems="center">
       <Box sx={{ position: "relative", display: "inline-flex", flexShrink: 0 }}>
@@ -188,7 +186,7 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
         <Button size="small" component={Link} href="/sheq-audit" endIcon={<ArrowForwardRounded />} sx={{ mt: 1.5, px: 0 }}>{audits.length ? "Open audits" : "Schedule an audit"}</Button>
       </Box>
     </Stack>
-  </CardContent></Card>;
+  </Box>;
 }
 function StatusChip({ status }: { status: "On target" | "Below target" | "Above target" | "No target" | "Not available" }) {
   const tone = status === "On target"
@@ -199,7 +197,7 @@ function StatusChip({ status }: { status: "On target" | "Below target" | "Above 
   return <Chip label={status} size="small" variant="outlined" sx={{ ...tone, borderWidth: 1, fontSize: "var(--type-label-size)", fontWeight: 500 }} />;
 }
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
-  return <Card className="dashboard-card" sx={cardSx}><CardContent sx={{ p: { xs: 2, sm: 3 }, "&:last-child": { pb: 2 } }}>
+  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: c.border, py: 2 }}>
     <SurfaceHeading title="SHEQ performance overview" subtitle="Operational KPIs based on your recorded data and configured targets"
       action={<Button component={Link} href="/dashboard/kpi-settings" size="small" endIcon={<ArrowForwardRounded />} sx={{ whiteSpace: "nowrap" }}>KPI targets</Button>} />
     <Stack spacing={1} sx={{ display: { xs: "flex", sm: "none" } }} aria-label="SHEQ KPI performance cards">
@@ -226,7 +224,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
       </Table>
     </TableContainer>
     <Typography sx={{ fontSize: 12, fontWeight: 400, mt: 2, color: c.muted }}>Rates per 200,000 hours use monthly work-hour records entered in KPI Settings. Employee-based rates use recorded monthly staff complement. Rates show unavailable when the required denominator is missing.</Typography>
-  </CardContent></Card>;
+  </Box>;
 }
 
 export function DashboardWorkspace({ performance = false }: { performance?: boolean }) {
@@ -384,7 +382,7 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
       <Tab component={Link} scroll={false} href={tabHref("events")} value="events" label="Events & deadlines" id="dashboard-events-tab" aria-controls="dashboard-panel" />
     </Tabs>}
     {error && <Alert severity="warning" sx={{ mb: 3 }} action={<Button color="inherit" onClick={() => void refetch()}>Retry</Button>}>{data ? "Refresh failed. Previously loaded data remains visible." : "Dashboard records could not be loaded."}</Alert>}
-    {error && !data ? <Card className="dashboard-card" sx={cardSx}><CardContent><Typography>No figures are shown until records are available.</Typography></CardContent></Card> : isLoading || !model || !data ? <Stack spacing={2}><Skeleton variant="rounded" height={160} /><Skeleton variant="rounded" height={340} /></Stack> :
+    {error && !data ? <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: c.border, py: 2 }}><Typography>No figures are shown until records are available.</Typography></Box> : isLoading || !model || !data ? <Stack spacing={2}><Skeleton variant="rounded" height={160} /><Skeleton variant="rounded" height={340} /></Stack> :
       <Box id="dashboard-panel" role={performance ? "region" : "tabpanel"} aria-label={performance ? "SHEQ performance" : undefined} aria-labelledby={performance ? undefined : "dashboard-" + activeTab + "-tab"}>
       {performance ? <>
         <Stack direction={{ xs: "column", sm: "row" }} gap={2} sx={{ mb: 2 }}>
@@ -397,16 +395,18 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
         {!performanceRows.length && <Typography sx={{ mt: 2 }} color="text.secondary">No indicators match these filters.</Typography>}
         <Stack alignItems="center" sx={{ mt: 2 }} spacing={1}><Pagination count={performancePages} page={performancePage} onChange={(_, page) => update({ metricPage: page })} siblingCount={0} boundaryCount={1} aria-label="Performance indicator pages" /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{performanceRows.length} matching indicators</Typography></Stack>
       </> : activeTab === "overview" ? <Stack spacing={3}>
-        <Box sx={{ display: "grid", gap: 2.5, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", alignItems: "stretch", minWidth: 0 }}>
+        <Box component="section" aria-label="Key safety indicators" sx={{ display: "grid", gap: 1, gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 168px), 1fr))", minWidth: 0, borderBlock: "1px solid", borderColor: c.border }}>
           {keys.map(key => <Box key={key} sx={{ minWidth: 0 }}>
             {({
-              incidents: <MetricCard featured label="Recordable incidents" value={String(model.recordables)} detail="Incidents classified as recordable or lost time in the selected period. Reports awaiting classification are excluded." trend={changeLabel(model.recordables, model.previousRecordables)} />,
-              lostDays: <MetricCard label="Lost workdays" value={String(model.lostDays)} detail="Recorded injury-related workdays lost in the selected period." trend={changeLabel(model.lostDays, model.prevLostDays)} />,
-              nearMisses: <MetricCard label="Near misses" value={String(model.nearMisses)} detail="Near-miss reports recorded in the selected period." trend={changeLabel(model.nearMisses, model.previousNearMisses)} />,
-              audits: <MetricCard label="Audits completed" value={model.auditPct === null ? "Unavailable" : model.auditPct + "%"} detail="Completed or closed audits divided by recorded audits in the selected period." trend={model.audits.length + (model.audits.length === 1 ? " audit in period" : " audits in period")} />,
+              incidents: <Metric featured label="Recordable incidents" value={String(model.recordables)} detail="Incidents classified as recordable or lost time in the selected period. Reports awaiting classification are excluded." trend={changeLabel(model.recordables, model.previousRecordables)} />,
+              lostDays: <Metric label="Lost workdays" value={String(model.lostDays)} detail="Recorded injury-related workdays lost in the selected period." trend={changeLabel(model.lostDays, model.prevLostDays)} />,
+              nearMisses: <Metric label="Near misses" value={String(model.nearMisses)} detail="Near-miss reports recorded in the selected period." trend={changeLabel(model.nearMisses, model.previousNearMisses)} />,
+              audits: <Metric label="Audits completed" value={model.auditPct === null ? "Unavailable" : model.auditPct + "%"} detail="Completed or closed audits divided by recorded audits in the selected period." trend={model.audits.length + (model.audits.length === 1 ? " audit in period" : " audits in period")} />,
             })[key]}
           </Box>)}
         </Box>
+        <Box component="section" sx={{ borderTop: "1px solid", borderColor: c.border, pt: 2 }}>
+        <SurfaceHeading title="Priority work" />
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
           <Button component={Link} href={tabHref("reports", { reportStatus: "open", reportPage: "1", reportSearch: null, reportType: "all", reportFrom: null, reportTo: null })}>{model.openIncidentCount} open reports</Button>
           {userProfile?.role !== "visitor" && <Button component={Link} href={tabHref("reports", { urgency: "priority", actionPage: "1", due: "all", actionSearch: null, actionSource: "all", actionKind: "all" })}>{actionCountsReady ? priorityActionCount : "-"} priority actions{workspaceActions.data?.warningCount ? " (partial)" : ""}</Button>}
@@ -414,14 +414,15 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
           <Button component={Link} href={tabHref("reports", { reportStatus: "pending", reportPage: "1", reportSearch: null, reportFrom: localDay(new Date(new Date(now).getFullYear(), new Date(now).getMonth() - months + 1, 1).getTime()), reportTo: localDay(now), reportType: "all" })}>{pendingClassification} reports to classify in period</Button>
         </Stack>
         {workspaceActions.isError && userProfile?.role !== "visitor" && <Alert severity="warning">Action counts are unavailable. Open Reports & actions to retry.</Alert>}
+        </Box>
         <Grid container spacing={3}>
           {preferences.dashboardSections.includes("trends") && <Grid item xs={12} lg={preferences.dashboardSections.includes("auditProgress") ? 8 : 12}><ChartPanel incidents={data.incidents} months={months} now={now} /></Grid>}
           {preferences.dashboardSections.includes("auditProgress") && <Grid item xs={12} lg={preferences.dashboardSections.includes("trends") ? 4 : 12}><ProgressPanel audits={model.audits} /></Grid>}
         </Grid>
-        {preferences.dashboardSections.includes("performance") && <Card className="dashboard-card" sx={cardSx}><CardContent>
+        {preferences.dashboardSections.includes("performance") && <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: c.border, py: 2 }}>
           <SurfaceHeading title="Performance requiring attention" action={<Button component={Link} href={performanceHref} size="small">View all performance indicators</Button>} />
           {exceptions.length ? <Stack spacing={1.5}>{exceptions.slice(0, 3).map(row => <Stack key={row.kpiKey || row.name} direction="row" justifyContent="space-between" alignItems="center" gap={1} useFlexGap flexWrap="wrap"><Typography sx={{ fontWeight: 400, fontSize: 14 }}>{row.name}</Typography><Button component={Link} href={performanceHref + "&metricStatus=" + encodeURIComponent(row.status)} size="small">{row.status}</Button></Stack>)}</Stack> : <Typography sx={{ fontWeight: 400 }} color="text.secondary">No target breaches in the available indicators.</Typography>}
-        </CardContent></Card>}
+        </Box>}
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
           <Button component={Link} href={performanceHref} size="small">All performance indicators</Button>
           <Button component={Link} href={"/risk-management/incidents?recordable=true&from=" + new Date(new Date(now).getFullYear(), new Date(now).getMonth() - months + 1, 1).getTime() + "&to=" + now + "&owner=" + encodeURIComponent(user?.uid || "")} size="small">Recordable source reports</Button>

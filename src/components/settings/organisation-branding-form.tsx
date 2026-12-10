@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, Avatar, Box, Button, Card, CardContent, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Avatar, Box, Button, Stack, TextField, Typography } from "@mui/material";
 import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { getSupabase } from "@/lib/supabase/client";
 import { brandingSchema, type OrganisationBranding } from "@/lib/workspace-preferences";
@@ -57,9 +57,9 @@ function Editor({ initial }: { initial: OrganisationBranding }) {
 }
 export function OrganisationBrandingForm() {
   const query = useOrganisationBranding();
-  return <Card component="section" id="branding" sx={{ mt: 3, scrollMarginTop: 100 }}><CardContent sx={{ p: { xs: 2, sm: 3 } }}>
+  return <Box component="section" id="branding" sx={{ borderTop: '1px solid', borderColor: 'divider', py: 2, mt: 3, scrollMarginTop: 100 }}>
     <Typography component="h2" variant="h6">Organisation branding</Typography>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 3, mt: 0.5 }}>Administrator changes apply to everyone in this organisation.</Typography>
     {query.isPending ? <Typography role="status">Loading branding...</Typography> : query.isError ? <Alert severity="error" action={<Button onClick={() => query.refetch()}>Retry</Button>}>Organisation branding could not be loaded.</Alert> : <Editor key={query.data.id} initial={query.data} />}
-  </CardContent></Card>;
+  </Box>;
 }
