@@ -47,8 +47,8 @@ try {
     console.log(`PASS ${view}: six required widths in both themes`);
   }
   await page.getByRole("combobox", { name: "Filter contractor job status" }).selectOption("Ongoing");
-  assert.equal(await page.getByRole("heading", { name: /Company 1/ }).count(), 1);
-  assert.equal(await page.getByRole("heading", { name: /Company 0/ }).count(), 0);
+  assert.equal(await page.getByRole("rowheader", { name: /Company 1/ }).count(), 1);
+  assert.equal(await page.getByRole("rowheader", { name: /Company 0/ }).count(), 0);
   await page.setViewportSize({ width: 320, height: 420 });
   await page.getByRole("button", { name: "View", exact: true }).first().click();
   await page.getByRole("dialog").waitFor();

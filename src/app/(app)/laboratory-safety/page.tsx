@@ -4,6 +4,9 @@ import { PageHeading } from "@/components/ui/page-heading";
 
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
+import { NativeField } from "@/components/ui/native-field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
@@ -20,7 +23,7 @@ const topics = {
 };
 type Finding = { id: string; location: string; hazardDescription: string; labControl: string; labOwner: string; labDue: string; labEvidence?: string; labEvidenceHistory?: string[]; activityDescription?: string; localReference?: string };
 const register = "manualHazards";
-const field = "block w-full rounded-md border bg-background p-3 text-base focus-visible:ring-2 focus-visible:ring-blue-700";
+
 export default function LaboratorySafety() {
   const { user, userProfile } = useAuth();
   const canWrite = userProfile?.role === "admin" || userProfile?.role === "she_officer";
@@ -56,26 +59,27 @@ export default function LaboratorySafety() {
     {canWrite && <Button onClick={() => { save.reset(); setEntryOpen(true); }}>Record finding</Button>}
     {canWrite && entryOpen && <form onChange={() => { if (save.isSuccess) save.reset(); }} onSubmit={submit} className="grid min-w-0 gap-4 border-t border-border pt-4">
       <h2 className="type-title">Record an inspection finding</h2>
-      <label>Hazard category<select className={field} value={topic} onChange={e=>setTopic(e.target.value as keyof typeof topics)}>{Object.keys(topics).map(t=><option key={t}>{t}</option>)}</select></label>
+      <NativeField label="Hazard category"><select className="form-select" value={topic} onChange={e=>setTopic(e.target.value as keyof typeof topics)}>{Object.keys(topics).map(t=><option key={t}>{t}</option>)}</select></NativeField>
       <p>{topics[topic]}</p>
-      <label>Laboratory or work area<input className={field} required name="location" maxLength={200}/></label>
-      <label>Observed hazard<textarea className={field} required name="finding" maxLength={1000}/></label>
-      <label>Control level<select className={field} name="level">{["Elimination","Substitution","Engineering controls","Administrative controls","Personal protective equipment"].map(l=><option key={l}>{l}</option>)}</select></label>
-      <label>Corrective action<textarea className={field} required name="control" maxLength={1000}/></label>
-      <label>Responsible person<input className={field} required name="owner"/></label>
-      <label>Due date<input className={field} type="date" required name="due"/></label>
-      <label>Applicable local requirement or site procedure (optional)<input className={field} name="reference"/></label>
-      <Button type="submit" disabled={!canWrite || save.isPending} loading={save.isPending} done={save.isSuccess}>Save laboratory finding</Button>
+      <NativeField label="Laboratory or work area"><Input required name="location" maxLength={200}/></NativeField>
+      <NativeField label="Observed hazard"><Textarea required name="finding" maxLength={1000}/></NativeField>
+      <NativeField label="Control level"><select className="form-select" name="level">{["Elimination","Substitution","Engineering controls","Administrative controls","Personal protective equipment"].map(l=><option key={l}>{l}</option>)}</select></NativeField>
+      <NativeField label="Corrective action"><Textarea required name="control" maxLength={1000}/></NativeField>
+      <NativeField label="Responsible person"><Input required name="owner"/></NativeField>
+      <NativeField label="Due date"><Input type="date" required name="due"/></NativeField>
+      <NativeField label="Applicable local requirement or site procedure (optional)"><Input name="reference"/></NativeField>
+      <div className="form-actions"><Button type="submit" disabled={!canWrite || save.isPending} loading={save.isPending} done={save.isSuccess}>Save laboratory finding</Button></div>
       {!canWrite && <p>Your role can view findings. Ask an administrator or SHE officer to record and verify them.</p>}
       {save.isError && <p role="alert">{save.error.message}</p>}
     </form>}
     <section className="min-w-0 space-y-4 border-t border-border pt-4"><h2 className="type-title">My laboratory findings</h2>
       {findings.isLoading && <p>Loading findings…</p>}{findings.isError && <Button type="button" variant="outline" onClick={() => void findings.refetch()} loading={findings.isFetching}>Retry loading findings</Button>}
       {findings.data?.map(f=><article key={f.id} className="grid min-w-0 gap-2 border-b border-border pb-4 [overflow-wrap:anywhere]"><strong>{f.location} · {f.labEvidence ? "Verified" : "Open"}</strong><p>{f.activityDescription}</p><p>{f.hazardDescription}</p>{f.localReference && <p>Site procedure: {f.localReference}</p>}<p>{f.labControl}</p><p>{f.labOwner} · Due {f.labDue}</p>
-      {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : canWrite ? <form onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><label>Verification evidence<input className={field} name="evidence" required/></label><Button type="submit" disabled={close.isPending} loading={close.isPending && close.variables?.id === f.id}>Verify and close finding</Button></form> : null}</article>)}
-      {close.isError && <p role="alert">{close.error.message}</p>}</section>
-    {canReportIncident && <Link className="text-blue-700" href="/risk-management/incidents/new">Report a laboratory incident</Link>}
+      {f.labEvidence ? <p>Verification evidence: {f.labEvidence}</p> : canWrite ? <form className="space-y-4" onSubmit={e=>{e.preventDefault();close.mutate({id:f.id,evidence:String(new FormData(e.currentTarget).get("evidence")||"")});}}><NativeField label="Verification evidence"><Input name="evidence" required/></NativeField><div className="form-actions"><Button type="submit" disabled={close.isPending} loading={close.isPending && close.variables?.id === f.id}>Verify and close finding</Button></div>{close.isError && close.variables?.id === f.id && <p role="alert">{close.error.message}</p>}</form> : null}</article>)}
+      </section>
+    {canReportIncident && <Link className="text-primary" href="/risk-management/incidents/new">Report a laboratory incident</Link>}
     <p className="text-sm text-muted-foreground">Inspection topics adapted from OSHA Laboratory Safety Guidance (2011). Record the requirements applicable to your site.</p>
   </main>;
 }
+
 

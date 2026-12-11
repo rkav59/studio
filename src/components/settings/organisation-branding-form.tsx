@@ -50,7 +50,7 @@ function Editor({ initial }: { initial: OrganisationBranding }) {
         </Stack>
         {logo && <Button variant="outlined" onClick={() => { setLogo(""); setMessage(""); }} sx={{ alignSelf: { sm: "flex-start" } }}>Remove logo</Button>}
         <Box aria-live="polite">{error && <Alert severity="error">{error}</Alert>}{message && <Alert severity="success">{message}</Alert>}</Box>
-        <Button type="submit" variant="contained" sx={{ alignSelf: { sm: "flex-start" } }} disabled={busy || reading}>{reading ? "Reading image..." : busy ? "Saving branding..." : "Save organisation branding"}</Button>
+        <div className="form-actions"><Button type="submit" variant="contained" disabled={busy || reading}>{reading ? "Reading image..." : busy ? "Saving branding..." : "Save organisation branding"}</Button></div>
       </Stack>
     </fieldset>
   </Box>;
@@ -63,3 +63,4 @@ export function OrganisationBrandingForm() {
     {query.isPending ? <Typography role="status">Loading branding...</Typography> : query.isError ? <Alert severity="error" action={<Button onClick={() => query.refetch()}>Retry</Button>}>Organisation branding could not be loaded.</Alert> : <Editor key={query.data.id} initial={query.data} />}
   </Box>;
 }
+

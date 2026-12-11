@@ -169,7 +169,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
                   <FormLabel>Maintenance asset (optional)</FormLabel>
                   <FormControl>
                     <select {...field} disabled={lockedAsset || !assets.isSuccess}
-                      className="h-11 w-full rounded-md border border-input bg-background px-3 text-base">
+                      className="form-select">
                       <option value="">No asset</option>
                       {selectedAsset && !selectableAssets?.some(asset => asset.id === selectedAsset) && (
                         <option value={selectedAsset}>Selected asset unavailable</option>
@@ -185,7 +185,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
                 <FormItem className="min-w-0">
                   <FormLabel>Maintenance type</FormLabel>
                   <FormControl>
-                    <select {...field} className="h-11 w-full rounded-md border border-input bg-background px-3 text-base">
+                    <select {...field} className="form-select">
                       <option value="">Select a type</option>
                       {Object.entries(maintenanceKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                     </select>
@@ -268,3 +268,4 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
     </Card>
   );
 }
+

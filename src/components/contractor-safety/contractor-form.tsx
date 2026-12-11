@@ -398,7 +398,7 @@ ${result.recommendationReasoning}
             </div>
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
+          <div className="form-actions shrink-0 border-t bg-background p-4 md:p-6">
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting || uploading}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
@@ -411,3 +411,4 @@ ${result.recommendationReasoning}
     </Card>
   );
 }
+

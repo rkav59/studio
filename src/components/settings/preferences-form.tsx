@@ -103,13 +103,14 @@ export function PreferencesForm({ initial, section }: { initial: WorkspacePrefer
           </Stack>
         </Section>}
         <Box aria-live="polite">{message && <Alert severity="success">{message}</Alert>}{error && <Alert severity="error">{error}</Alert>}</Box>
-        <Stack direction={{ xs: "column", sm: "row" }} spacing={1.5} alignItems={{ sm: "center" }} sx={{ pb: 2 }}>
+        <div className="form-actions pb-2">
           <Button type="submit" variant="contained" startIcon={<SaveOutlined />} disabled={(!dirty && !firstSetup) || isSaving}>{isSaving ? "Saving preferences..." : firstSetup ? "Use these settings and continue" : "Save preferences"}</Button>
           <Button type="button" variant="outlined" startIcon={<RestartAltRounded />} onClick={restoreDefaults}>Restore default choices</Button>
           {dirty && <Chip size="small" label="Unsaved changes" />}
-        </Stack>
+        </div>
       </Stack>
     </fieldset>
   </Box>;
 }
+
 
