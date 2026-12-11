@@ -50,9 +50,8 @@ export function PreTaskRegister() {
    {query.isPending?<PageLoadingSkeleton/>:query.isError?<div role="alert" className="space-y-3"><p>{errorMessage(query.error)}</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry register</Button></div>:
    !query.data?.length?<p role="status">{search||status||from||to?"No assessments match these filters.":"No pre-task assessments have been created yet."}</p>:
    <ul className="divide-y divide-border">{query.data.slice(0,50).map(record=><li key={record.id} className="flex min-w-0 flex-wrap items-center justify-between gap-4 py-5">
-    <div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]"><p className="text-sm font-semibold text-primary">PTA-{record.number} · {preTaskStatusLabels[record.status]}</p><h2 className="font-semibold">{record.task_description}</h2>
+    <div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]"><p className="text-sm font-semibold text-primary">PTA-{record.number} · {preTaskStatusLabels[record.status]}</p><h2 className="font-semibold"><Link className="ui-text-link" href={route + "/" + record.id}>{record.task_description || `PTA-${record.number}`}</Link></h2>
      <p className="text-sm text-muted-foreground">{showTime(record.task_at)} · Responsible: {record.responsible_name}</p></div>
-    <Button asChild variant="outline" className="w-full sm:w-auto"><Link href={route+"/"+record.id}>Open PTA-{record.number}</Link></Button>
    </li>)}</ul>}
    {(page>0||(query.data?.length??0)>50)&&<div className="flex flex-wrap items-center gap-3"><Button variant="outline" disabled={page===0||query.isFetching} onClick={()=>setPage(p=>p-1)}>Previous page</Button><span>Page {page+1}</span><Button variant="outline" disabled={(query.data?.length??0)<=50||query.isFetching} onClick={()=>setPage(p=>p+1)}>Next page</Button></div>}
    </CardContent></Card>

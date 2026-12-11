@@ -15,7 +15,7 @@ export function DeletionRequests({scope,manager,onReview}:{scope:string;manager:
    {requests.data.rows.length?<ul className="space-y-3">{requests.data.rows.map(item=><li key={item.id} id={'request-'+item.id} className="app-card min-w-0 space-y-3 rounded-lg bg-card p-4">
     <h3 className="font-medium break-words">{item.document_title}</h3><p className="text-sm text-muted-foreground">{item.status==='pending'?'Awaiting review':item.status==='approved'?'Approved · document removed':'Rejected'} · {new Date(item.created_at).toLocaleString()}</p>
     <p className="text-sm text-muted-foreground break-words">Requested by {item.requester_name}</p><p className="whitespace-pre-wrap break-words text-sm">{item.reason}</p>{item.review_note&&<p className="whitespace-pre-wrap break-words text-sm"><span className="font-medium">Review note: </span>{item.review_note}</p>}
-    <div className="flex flex-wrap gap-2">{item.status!=='approved'&&<Button asChild variant="outline"><Link href={'/library?document='+encodeURIComponent(item.document_id)}>Open document</Link></Button>}
+    <div className="flex flex-wrap gap-2">{item.status!=='approved'&&<Link className="ui-text-link" href={'/library?document='+encodeURIComponent(item.document_id)}>Open document</Link>}
     {manager&&item.status==='pending'&&<><Button type="button" onClick={()=>onReview(item,'delete')}>Approve deletion</Button><Button type="button" variant="outline" onClick={()=>onReview(item,'reject')}>Reject request</Button></>}
     </div>
    </li>)}</ul>:<p className="text-sm text-muted-foreground">No requests match this status.</p>}

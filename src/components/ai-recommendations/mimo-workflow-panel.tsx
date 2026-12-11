@@ -291,7 +291,7 @@ function MimoDraftDestination({ draft }: { draft: Pick<MimoWorkflowDraft, "kind"
   const destination = mimoDraftTarget(draft);
   if (!destination) return null;
   const labels = { risk: "Open new risk assessment", audit: "Open CAPA for this audit", contractor: "Open contractor vetting notes", drill: "Open new drill" };
-  return <Button asChild variant="outline"><Link href={destination}>{labels[draft.kind]}</Link></Button>;
+  return <Link className="ui-text-link" href={destination}>{labels[draft.kind]}</Link>;
 }
 
 function SavedMimoDrafts() {

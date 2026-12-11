@@ -184,20 +184,12 @@ export default function UserProfilePage() {
           <h2 className="text-lg font-semibold flex items-center gap-2"><HelpCircle className="h-5 w-5 text-primary"/>Support & Legal</h2>
 
         </header>
-        <div className="space-y-3">
-            <Button variant="outline" className="w-full justify-start" asChild>
-                <Link href="/faq"><FileTextIcon className="mr-2 h-4 w-4"/>Frequently Asked Questions (FAQ)</Link>
-            </Button>
-             <Button variant="outline" className="w-full justify-start" asChild>
-                <Link href="/terms-of-service"><FileTextIcon className="mr-2 h-4 w-4"/>Terms of Service</Link>
-            </Button>
-             <Button variant="outline" className="w-full justify-start" asChild>
-                <Link href="/privacy-policy"><FileTextIcon className="mr-2 h-4 w-4"/>Privacy Policy</Link>
-            </Button>
-            <Button variant="outline" className="w-full justify-start" asChild>
-                <Link href="/contact-support"><Phone className="mr-2 h-4 w-4"/>Contact Support</Link>
-            </Button>
-        </div>
+        <ul aria-label="Support and legal links" className="divide-y divide-border">
+          <li><Link className="ui-text-link" href="/faq"><FileTextIcon className="mr-2 h-4 w-4" aria-hidden="true"/>Frequently Asked Questions (FAQ)</Link></li>
+          <li><Link className="ui-text-link" href="/terms-of-service"><FileTextIcon className="mr-2 h-4 w-4" aria-hidden="true"/>Terms of Service</Link></li>
+          <li><Link className="ui-text-link" href="/privacy-policy"><FileTextIcon className="mr-2 h-4 w-4" aria-hidden="true"/>Privacy Policy</Link></li>
+          <li><Link className="ui-text-link" href="/contact-support"><Phone className="mr-2 h-4 w-4" aria-hidden="true"/>Contact Support</Link></li>
+        </ul>
       </section>
     </div>
   );

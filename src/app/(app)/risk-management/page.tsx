@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, ListChecks, Activity, PlusCircle, Eye, Edit2, Trash2, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
+import { AlertTriangle, ListChecks, Activity, PlusCircle, Edit2, Trash2, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy, updateDoc } from '@/lib/supabase/records';
@@ -501,7 +501,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             {recordView && isLoadingIncidents && <p role="status">Loading incidents.</p>}
             {incidentsError && <div role="alert"><p>Incident records could not be refreshed. Loaded rows remain below.</p><Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] })}>Retry incidents</Button></div>}
             {recordView && <div className="flex flex-wrap gap-2 mb-3"><Button asChild variant="outline"><Link href="/risk-management/incidents">All reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?status=open">Unresolved reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?review=pending">Awaiting review</Link></Button></div>}
-            {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/incidents">View logged incidents</Link></Button> : visibleIncidents.length === 0 ? (
+            {!recordView ? <Link className="ui-text-link" href="/risk-management/incidents">View logged incidents</Link> : visibleIncidents.length === 0 ? (
                 <p className="text-muted-foreground py-4">{incidents.length ? "No reports match these filters." : "No incidents, near misses, or hazards logged yet."}</p>
             ) : (
                 <Table aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[680px]">
@@ -516,11 +516,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                   <TableBody>
                         {visibleIncidents.map(incident => (
                            <TableRow key={incident.id}>
-                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</th>
+                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><Link className="ui-text-link" href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></Link></th>
                               <TableCell className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
                               <TableCell className="align-top"><p>{classificationState(incident)}</p><p className={getIncidentStatusColor(incident.status)}>{incident.status || 'Open'}</p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
                               <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                                        <Button variant="outline" size="sm" onClick={() => router.push(recordHref("incidents", incident.id))}><Eye className="mr-1 h-3 w-3"/>View</Button>
                                         {canCreate && (
                                           <Button asChild variant="outline" className="min-h-11">
                                             <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>{incident.spillResponse ? "Investigate spill" : "Investigate"}</Link>
@@ -566,7 +565,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       <div>
           {recordView && isLoadingHazards && <p role="status">Loading hazards.</p>}
           {hazardsError && <div role="alert"><p>Hazards could not be refreshed.</p><Button onClick={() => void queryClient.refetchQueries({queryKey:[MANUAL_HAZARDS_COLLECTION, user?.uid]})}>Retry hazards</Button></div>}
-          {!recordView ? <Button asChild variant="outline"><Link href="/risk-management/hazards">View logged hazards</Link></Button> : filteredHazards.length === 0 ? (
+          {!recordView ? <Link className="ui-text-link" href="/risk-management/hazards">View logged hazards</Link> : filteredHazards.length === 0 ? (
               <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">

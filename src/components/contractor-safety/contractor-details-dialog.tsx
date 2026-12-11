@@ -73,7 +73,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
                     <h3 className="text-lg font-semibold">Job progress and onboarding</h3>
                     <p className="text-sm">Job status: <strong>{jobStatusLabel(contractor.jobStatus)}</strong></p>
                     <p className="text-sm text-muted-foreground">Job progress is separate from vetting, induction, permits and individual job cards.</p>
-                    <Button asChild variant="outline" className="w-full sm:w-auto"><Link href={onboardingHref(contractor.id)}>Open onboarding and job history</Link></Button>
+                    <Link className="ui-text-link" href={onboardingHref(contractor.id)}>Open onboarding and job history</Link>
                 </section>
                 {/* Contact Info */}
                 <section>
