@@ -40,6 +40,8 @@ import React, { useState } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/contexts/auth-context";
+import { MimoDraftImport } from "@/components/ai-recommendations/mimo-draft-import";
+import { mimoDraftText } from "@/lib/mimo-workflow-drafts";
 import { loadContractorVettingInput } from "@/lib/mimo-workflow-evidence";
 import { Timestamp } from '@/lib/supabase/records';
 import { vetContractor } from "@/ai/client";
@@ -230,6 +232,11 @@ ${result.recommendationReasoning}
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+          {initialData?.id && <MimoDraftImport kind="contractor" targetId={initialData.id} onUse={draft => {
+            const notes = [form.getValues("vettingNotes"), mimoDraftText(draft)].filter(Boolean).join("\n\n");
+            if (notes.length > 5000) return "The draft will not fit alongside the existing vetting notes. Download it or shorten the current notes before trying again.";
+            form.setValue("vettingNotes", notes, { shouldDirty: true });
+          }} />}
           <ScrollArea className="flex-1">
             <CardContent className="space-y-6 p-4 md:p-6">
             <div className="space-y-4">
