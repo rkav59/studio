@@ -1,3 +1,4 @@
+import { MAX_AI_INPUT_BYTES } from "@/ai/model-config";
 import { db } from "@/lib/supabase/client";
 import { collection, getDocs, query, where } from "@/lib/supabase/records";
 import type { AnalyzeAuditDataInput, SheqAudit, PermitToWork, JobCard, PtwSupervisionRecord } from "@/lib/types";
@@ -84,4 +85,39 @@ export async function loadContractorVettingInput(userId: string, contractorId: s
       jobCardSummary,
       supervisionSummary,
   };
+}
+
+/** Preserve counts while sampling findings across the available evidence categories. */
+export function boundAuditEvidence(input: AnalyzeAuditDataInput) {
+  const bytes = (value: unknown) => new TextEncoder().encode(JSON.stringify(value)).length;
+  if (bytes(input) <= MAX_AI_INPUT_BYTES) return { input, omitted: false };
+
+  const findings = input.overallFindingsSummary ?? [];
+  const context = findings.at(-1);
+  const bounded: AnalyzeAuditDataInput = {
+    ...input,
+    nonConformanceDescriptions: [],
+    failedChecklistItemsText: [],
+    overallFindingsSummary: context ? [context.slice(0, 1500)] : [],
+    overallRecommendationsSummary: [],
+  };
+  const sources = [
+    [input.nonConformanceDescriptions, bounded.nonConformanceDescriptions],
+    [input.failedChecklistItemsText, bounded.failedChecklistItemsText],
+    [findings.slice(0, -1), bounded.overallFindingsSummary!],
+    [input.overallRecommendationsSummary ?? [], bounded.overallRecommendationsSummary!],
+  ] as const;
+
+  for (const [source, target] of sources) {
+    const before = bytes(bounded);
+    for (const entry of source) {
+      target.push(entry.slice(0, 900));
+      const size = bytes(bounded);
+      if (size > MAX_AI_INPUT_BYTES || size - before > 2000) {
+        target.pop();
+        break;
+      }
+    }
+  }
+  return { input: bounded, omitted: true };
 }

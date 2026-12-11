@@ -5,7 +5,7 @@ import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-up
 import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
 import { BackButton } from "@/components/ui/back-button";
 
-import { summarizeAuditEvidence } from "@/lib/mimo-workflow-evidence";
+import { boundAuditEvidence, summarizeAuditEvidence } from "@/lib/mimo-workflow-evidence";
 import { isDraftCancellation } from "@/ai/cancellation";
 import { PageHeading } from "@/components/ui/page-heading";
 
@@ -303,13 +303,13 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
         return;
     }
 
-    const input = summarizeAuditEvidence(audits, aiDocumentContext);
+    const { input, omitted } = boundAuditEvidence(summarizeAuditEvidence(audits, aiDocumentContext));
 
     try {
       const result = await analyzeSheqAuditData(input);
       setAiInsights(result);
       setIsAiInsightsModalOpen(true);
-      toast({ title: "AI Insights Generated", description: "Review the AI-powered analysis of your audit data."});
+      toast({ title: "AI Insights Generated", description: omitted ? "The draft uses a sample of detailed findings. Counts cover all selected audit records." : "Review the AI-powered analysis of your audit data."});
     } catch (error) {
       if (isDraftCancellation(error)) return;
       const userFriendlyMessage = "Failed to generate insights. The AI service may be temporarily unavailable. Please try again.";

@@ -17,6 +17,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { MimoDraftImport } from "@/components/ai-recommendations/mimo-draft-import";
+import { mimoDrillScenario } from "@/lib/mimo-workflow-drafts";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -183,6 +185,14 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
   return (
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {!initialData && <MimoDraftImport kind="drill" onUse={draft => {
+          const scenario = mimoDrillScenario(draft);
+          const combined = [form.getValues("scenario"), scenario].filter(Boolean).join("\n\n");
+          if (combined.length > 2000) return "The scenario would exceed 2,000 characters. Download the draft and paste the relevant excerpt, or shorten the existing scenario.";
+          if (!form.getValues("drillName") && draft.form_data.drillName) form.setValue("drillName", draft.form_data.drillName, { shouldDirty: true });
+          if (!form.getValues("drillType") && draft.form_data.drillType) form.setValue("drillType", draft.form_data.drillType, { shouldDirty: true });
+          form.setValue("scenario", combined, { shouldDirty: true, shouldValidate: true });
+        }} />}
             <ScrollArea className="flex-1">
               <div className="p-6 space-y-4">
                 <FormField control={form.control} name="drillName" render={({ field }) => (

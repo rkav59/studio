@@ -16,6 +16,8 @@ import {
   FormDescription
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { MimoDraftImport } from "@/components/ai-recommendations/mimo-draft-import";
+import { mimoRiskAssessment } from "@/lib/mimo-workflow-drafts";
 import { Textarea } from "@/components/ui/textarea";
 import {
   Select,
@@ -172,6 +174,22 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {!isEditing && <MimoDraftImport kind="risk" onUse={draft => {
+          const result = mimoRiskAssessment(draft);
+          const descriptions = Object.entries(result.recommendedControls).flatMap(([level, controls]) =>
+            (controls ?? []).map(control => level + ": " + control));
+          if (descriptions.some(text => text.length > 500)) return "A suggested control exceeds the field limit. Download the draft and add the relevant controls individually.";
+          const notes = [form.getValues("overallComments"), "Mimo draft risks: " + result.potentialRisks, "Suggested method: " + result.suggestedMethod].filter(Boolean).join("\n\n");
+          if (notes.length > 5000) return "The draft will not fit alongside your current notes. Download it or shorten the existing assessment notes before trying again.";
+          const activity = draft.form_data.activity;
+          const hazards = draft.form_data.hazards;
+          if (!form.getValues("activityOrProcess") && activity && activity.length <= 300) form.setValue("activityOrProcess", activity, { shouldDirty: true });
+          if (!form.getValues("unloggedHazardDescription") && hazards && hazards.length <= 1000) form.setValue("unloggedHazardDescription", hazards, { shouldDirty: true });
+          form.setValue("overallComments", notes, { shouldDirty: true });
+          form.setValue("additionalControls", [...(form.getValues("additionalControls") ?? []), ...descriptions.map(description => ({
+            id: crypto.randomUUID(), description, status: "Open" as const,
+          }))], { shouldDirty: true });
+        }} />}
         <ScrollArea className="flex-1">
             <div className="p-6 space-y-6">
               
