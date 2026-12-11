@@ -5,14 +5,14 @@ import { PageHeading } from "@/components/ui/page-heading";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Pencil, Plus, Save, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { db } from "@/lib/supabase/client";
@@ -48,6 +48,11 @@ export default function KpiSettingsPage() {
   const router = useRouter();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const staffInput = useRef<HTMLInputElement>(null);
+  const hoursInput = useRef<HTMLInputElement>(null);
+  const customNameInput = useRef<HTMLInputElement>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [targets, setTargets] = useState<Record<string, TargetDraft>>({});
   const [visibility, setVisibility] = useState<Record<string, boolean>>({});
@@ -73,6 +78,7 @@ export default function KpiSettingsPage() {
     let active = true;
     const load = async () => {
       setIsLoading(true);
+      setLoadFailed(false);
       try {
         const [thresholdSnapshot, visibilitySnapshot, hoursSnapshot, staffSnapshot] = await Promise.all([
           getDocs(query(collection(db, KPI_THRESHOLDS_COLLECTION), where("userId", "==", user.uid))),
@@ -94,15 +100,16 @@ export default function KpiSettingsPage() {
         })));
         setVisibility(visibilityRecord?.visibility ?? {});
       } catch (error) {
+        if (!active) return;
         console.error("Error loading KPI settings:", error);
-        toast({ title: "Could not load KPI settings", description: "Check your connection and try again.", variant: "destructive" });
+        setLoadFailed(true);
       } finally {
         if (active) setIsLoading(false);
       }
     };
     void load();
     return () => { active = false; };
-  }, [user?.uid, toast]);
+  }, [user?.uid, loadAttempt]);
 
   const refreshDashboard = () => {
     if (user?.uid) void queryClient.invalidateQueries({ queryKey: ["vision-dashboard", user.uid] });
@@ -179,6 +186,7 @@ export default function KpiSettingsPage() {
   const editWorkHours = (record: KpiWorkHoursRecord) => {
     setHoursPeriod(record.period);
     setHoursValue(String(record.hoursWorked));
+    hoursInput.current?.focus();
   };
 
   const saveStaffComplement = async (event: FormEvent<HTMLFormElement>) => {
@@ -214,6 +222,7 @@ export default function KpiSettingsPage() {
   const editStaffComplement = (record: KpiStaffComplementRecord) => {
     setStaffPeriod(record.period);
     setStaffValue(String(record.staffComplement));
+    staffInput.current?.focus();
   };
 
 
@@ -253,10 +262,13 @@ export default function KpiSettingsPage() {
     }
   };
 
-  const editCustomKpi = (item: KpiThreshold) => setCustomDraft({
-    kpiKey: item.kpiKey, title: item.title ?? "", definition: item.definition ?? "",
-    metricKey: item.metricKey ?? "", targetValue: String(item.value), targetDirection: item.targetDirection,
-  });
+  const editCustomKpi = (item: KpiThreshold) => {
+    setCustomDraft({
+      kpiKey: item.kpiKey, title: item.title ?? "", definition: item.definition ?? "",
+      metricKey: item.metricKey ?? "", targetValue: String(item.value), targetDirection: item.targetDirection,
+    });
+    customNameInput.current?.focus();
+  };
 
   const toggleCustomKpiVisibility = async (item: KpiThreshold, isVisible: boolean) => {
     if (!user?.uid) return;
@@ -291,114 +303,122 @@ export default function KpiSettingsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6">
+    <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading className="">KPI Settings & Measurements</PageHeading>
+        <PageHeading className="">KPI settings</PageHeading>
         <BackButton onClick={() => router.push("/dashboard")} label="Back to Dashboard" />
       </div>
 
-      {isLoading ? <div className="p-8 text-center text-muted-foreground">Loading KPI data…</div> : (
+      {isLoading ? <div role="status" className="space-y-3"><span className="sr-only">Loading KPI settings</span><Skeleton className="h-12 w-full" /><Skeleton className="h-40 w-full" /></div> : !user ? (
+        <p role="status" className="text-muted-foreground">Sign in to view KPI settings.</p>
+      ) : loadFailed ? (
+        <div role="alert" className="space-y-3">
+          <p>KPI settings could not be loaded.</p>
+          <Button type="button" variant="outline" onClick={() => setLoadAttempt(previous => previous + 1)}>Retry</Button>
+        </div>
+      ) : (
         <>
-          <Card>
-            <CardHeader>
-              <CardTitle>Monthly staff complement</CardTitle>
-              <CardDescription>Record the total employees covered by incident records in your account for each month. Employee-based KPIs use the average monthly total and remain unavailable until each month in the selected dashboard period has a staff count.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <form onSubmit={saveStaffComplement} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                <label className="block space-y-1.5 text-sm font-medium">Reporting month
-                  <Input type="month" required value={staffPeriod} onChange={event => setStaffPeriod(event.target.value)} />
-                </label>
-                <label className="block space-y-1.5 text-sm font-medium">Staff complement
-                  <Input type="number" min="1" step="1" required value={staffValue} onChange={event => setStaffValue(event.target.value)} placeholder="e.g. 250" />
-                </label>
-                <Button type="submit" disabled={isSavingStaff} loading={isSavingStaff}>{isSavingStaff ? "Saving…" : "Save staff count"}</Button>
-              </form>
-              {staffComplements.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly staff totals to make employee-based rates available.</p> : (
-                <div className="divide-y rounded-md border">
-                  {[...staffComplements].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
-                    <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-                      <span><strong>{record.period}</strong> · {record.staffComplement.toLocaleString()} employees</span>
-                      <Button type="button" variant="outline" size="sm" onClick={() => editStaffComplement(record)}>Edit</Button>
-                    </div>
+          <nav aria-label="KPI settings sections" className="flex flex-wrap gap-2">
+            {[
+              ["targets", "Dashboard targets"],
+              ["custom", "Custom KPIs"],
+              ["hours", "Work hours"],
+              ["staff", "Staff complement"],
+            ].map(([id, label]) => (
+              <Button key={id} asChild variant="outline" className="w-full sm:w-auto"><a href={`#${id}`}>{label}</a></Button>
+            ))}
+          </nav>
+          <section id="targets" aria-labelledby="targets-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+            <header className="space-y-1">
+              <h2 className="type-title" id="targets-heading">Dashboard targets and visibility</h2>
+              <p className="max-w-3xl text-sm text-muted-foreground">These indicators use calculations from saved incident, audit and training records. A blank target removes the target from the dashboard.</p>
+            </header>
+            <div className="space-y-5">
+              <form onSubmit={event => { event.preventDefault(); void saveSettings(); }}>
+                <ul className="divide-y divide-border border-y border-border">
+                  {Object.entries(kpiInfoMap).map(([key, info]) => (
+                    <li key={key} className="grid min-w-0 gap-3 py-4 md:grid-cols-2 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1.4fr)_auto] xl:items-end">
+                      <h3 className="min-w-0 self-center font-medium [overflow-wrap:anywhere] md:col-span-2 xl:col-span-1">{info.title}</h3>
+                      <label className="block min-w-0 space-y-1 text-sm font-medium">
+                        <span>Target{info.unit === "%" ? " (%)" : ""}</span>
+                        <Input type="number" step="any" placeholder="No target" aria-label={`Target for ${info.title}`}
+                          value={targets[key]?.value ?? ""} onChange={event => updateTarget(key, "value", event.target.value)} />
+                      </label>
+                      <div className="min-w-0 space-y-1 text-sm font-medium">
+                        <label htmlFor={`direction-${key}`}>Target direction</label>
+                        <Select value={targets[key]?.direction ?? info.defaultTargetDirection} onValueChange={value => updateTarget(key, "direction", value)}>
+                          <SelectTrigger id={`direction-${key}`} aria-label={`Target direction for ${info.title}`}><SelectValue /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="below">Lower is better</SelectItem>
+                            <SelectItem value="above">Higher is better</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <label className="flex min-h-11 items-center gap-2 text-sm">
+                        <Checkbox aria-label={`Show ${info.title} on dashboard`} checked={visibility[key] !== false}
+                          onCheckedChange={checked => setVisibility(previous => ({ ...previous, [key]: checked === true }))} />Show on dashboard
+                      </label>
+                    </li>
                   ))}
+                </ul>
+                <div className="mt-4 flex justify-end">
+                  <Button type="submit" className="w-full sm:w-auto" disabled={isSaving} loading={isSaving}><Save className="mr-2 h-4 w-4" />{isSaving ? "Saving…" : "Save dashboard targets"}</Button>
                 </div>
-              )}
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Monthly hours worked</CardTitle>
-              <CardDescription>Record the total hours worked for the same sites and workforce covered by incident records in your account. TRIR, near-miss frequency rate and injury severity rate use these measured hours as their denominator.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <form onSubmit={saveWorkHours} className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-                <label className="block space-y-1.5 text-sm font-medium">Reporting month
-                  <Input type="month" required value={hoursPeriod} onChange={event => setHoursPeriod(event.target.value)} />
-                </label>
-                <label className="block space-y-1.5 text-sm font-medium">Total work hours
-                  <Input type="number" min="0.01" step="any" required value={hoursValue} onChange={event => setHoursValue(event.target.value)} placeholder="e.g. 24,500" />
-                </label>
-                <Button type="submit" disabled={isSavingHours} loading={isSavingHours}>{isSavingHours ? "Saving…" : "Save hours"}</Button>
               </form>
-              {workHours.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly totals to make hours-based rates available.</p> : (
-                <div className="divide-y rounded-md border">
-                  {[...workHours].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
-                    <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 p-3 text-sm">
-                      <span><strong>{record.period}</strong> · {record.hoursWorked.toLocaleString()} hours</span>
-                      <Button type="button" variant="outline" size="sm" onClick={() => editWorkHours(record)}>Edit</Button>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Create a custom KPI from measured data</CardTitle>
-              <CardDescription>Choose a calculation that SHEiQpro can derive from saved records. Current values update when those records or hours are changed.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
+          <section id="custom" aria-labelledby="custom-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+            <header className="space-y-1">
+              <h2 className="type-title" id="custom-heading">Custom KPIs</h2>
+              <p className="max-w-3xl text-sm text-muted-foreground">Choose a calculation that SHEiQpro can derive from saved records. Current values update when those records or hours are changed.</p>
+            </header>
+            <div className="space-y-5">
               <form onSubmit={saveCustomKpi} className="space-y-4">
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                  <label className="block space-y-1.5 text-sm font-medium">KPI name
-                    <Input required maxLength={80} value={customDraft.title} onChange={event => setCustomDraft(draft => ({ ...draft, title: event.target.value }))} placeholder="e.g. Site near-miss rate" />
+                  <label className="block min-w-0 space-y-1.5 text-sm font-medium">KPI name
+                    <Input ref={customNameInput} required maxLength={80} value={customDraft.title} onChange={event => setCustomDraft(draft => ({ ...draft, title: event.target.value }))} placeholder="e.g. Site near-miss rate" />
                   </label>
-                  <label className="block space-y-1.5 text-sm font-medium">Measured from
-                    <select required value={customDraft.metricKey} onChange={event => {
-                      const metricKey = event.target.value;
-                      setCustomDraft(draft => ({ ...draft, metricKey, targetDirection: kpiMetricCatalog[metricKey]?.defaultTargetDirection ?? draft.targetDirection }));
-                    }} className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                      <option value="">Select a measured KPI</option>
-                      {Object.entries(kpiMetricCatalog).map(([key, metric]) => <option key={key} value={key}>{metric.label}</option>)}
-                    </select>
-                  </label>
-                  <label className="block space-y-1.5 text-sm font-medium">Target value
+                  <div className="min-w-0 space-y-1.5 text-sm font-medium">
+                    <label htmlFor="custom-kpi-source">Measured from</label>
+                    <Select value={customDraft.metricKey} required onValueChange={metricKey =>
+                      setCustomDraft(draft => ({ ...draft, metricKey, targetDirection: kpiMetricCatalog[metricKey]?.defaultTargetDirection ?? draft.targetDirection }))
+                    }>
+                      <SelectTrigger id="custom-kpi-source"><SelectValue placeholder="Select a measured KPI" /></SelectTrigger>
+                      <SelectContent>
+                        {Object.entries(kpiMetricCatalog).map(([key, metric]) => <SelectItem key={key} value={key}>{metric.label}</SelectItem>)}
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <label className="block min-w-0 space-y-1.5 text-sm font-medium">Target value
                     <Input required type="number" step="any" value={customDraft.targetValue} onChange={event => setCustomDraft(draft => ({ ...draft, targetValue: event.target.value }))} placeholder="Enter target" />
                   </label>
-                  <label className="block space-y-1.5 text-sm font-medium">Target direction
-                    <select value={customDraft.targetDirection} onChange={event => setCustomDraft(draft => ({ ...draft, targetDirection: event.target.value as Direction }))} className="h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm">
-                      <option value="below">Lower is better</option><option value="above">Higher is better</option>
-                    </select>
-                  </label>
-                  <label className="block space-y-1.5 text-sm font-medium md:col-span-2">Definition (optional)
+                  <div className="min-w-0 space-y-1.5 text-sm font-medium">
+                    <label htmlFor="custom-kpi-direction">Target direction</label>
+                    <Select value={customDraft.targetDirection} onValueChange={value => setCustomDraft(draft => ({ ...draft, targetDirection: value === "above" ? "above" : "below" }))}>
+                      <SelectTrigger id="custom-kpi-direction"><SelectValue /></SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="below">Lower is better</SelectItem>
+                        <SelectItem value="above">Higher is better</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <label className="block min-w-0 space-y-1.5 text-sm font-medium md:col-span-2">Definition (optional)
                     <Input maxLength={240} value={customDraft.definition} onChange={event => setCustomDraft(draft => ({ ...draft, definition: event.target.value }))} placeholder="Describe what the KPI helps you monitor" />
                   </label>
                 </div>
                 {customDraft.metricKey && <p className="text-sm text-muted-foreground">{kpiMetricCatalog[customDraft.metricKey]?.description} Unit: {kpiMetricCatalog[customDraft.metricKey]?.unit}.</p>}
                 <div className="flex flex-wrap gap-2">
-                  <Button type="submit" disabled={isSavingCustom} loading={isSavingCustom}>{isSavingCustom ? "Saving…" : <><Plus className="mr-2 h-4 w-4" />{customDraft.kpiKey ? "Update KPI" : "Add KPI"}</>}</Button>
-                  {customDraft.kpiKey && <Button type="button" variant="outline" onClick={() => setCustomDraft(emptyCustomKpi)}>Cancel editing</Button>}
+                  <Button type="submit" className="w-full sm:w-auto" disabled={isSavingCustom} loading={isSavingCustom}>{isSavingCustom ? "Saving…" : <><Plus className="mr-2 h-4 w-4" />{customDraft.kpiKey ? "Update KPI" : "Add KPI"}</>}</Button>
+                  {customDraft.kpiKey && <Button type="button" variant="outline" className="w-full sm:w-auto" onClick={() => setCustomDraft(emptyCustomKpi)}>Cancel editing</Button>}
                 </div>
               </form>
 
               {customKpis.length === 0 ? <p className="text-sm text-muted-foreground">No custom KPIs yet.</p> : (
-                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                <ul className="divide-y divide-border border-y border-border">
                   {customKpis.map(item => {
                     const metric = item.metricKey ? kpiMetricCatalog[item.metricKey] : undefined;
-                    return <div key={item.kpiKey} className="space-y-3 rounded-lg border p-4">
+                    return <li key={item.kpiKey} className="min-w-0 space-y-3 py-4 [overflow-wrap:anywhere]">
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="min-w-0">
                           <h3 className="font-semibold">{item.title || item.kpiKey}</h3>
@@ -406,51 +426,75 @@ export default function KpiSettingsPage() {
                           {item.definition && <p className="mt-1 text-sm text-muted-foreground">{item.definition}</p>}
                         </div>
                         <label className="flex items-center gap-2 text-sm">
-                          <Checkbox checked={item.isVisible !== false} onCheckedChange={checked => void toggleCustomKpiVisibility(item, checked === true)} />Show on dashboard
+                          <Checkbox aria-label={`Show ${item.title || item.kpiKey} on dashboard`} checked={item.isVisible !== false} onCheckedChange={checked => void toggleCustomKpiVisibility(item, checked === true)} />Show on dashboard
                         </label>
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <Button type="button" size="sm" variant="outline" onClick={() => editCustomKpi(item)}><Pencil className="mr-2 h-4 w-4" />Edit</Button>
                         <Button type="button" size="sm" variant="ghost" onClick={() => void removeCustomKpi(item)}><Trash2 className="mr-2 h-4 w-4" />Delete</Button>
                       </div>
-                    </div>;
+                    </li>;
                   })}
+                </ul>
+              )}
+            </div>
+          </section>
+
+          <section id="hours" aria-labelledby="hours-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+            <header className="space-y-1">
+              <h2 className="type-title" id="hours-heading">Monthly hours worked</h2>
+              <p className="max-w-3xl text-sm text-muted-foreground">Record the total hours worked for the same sites and workforce covered by incident records in your account. TRIR, near-miss frequency rate and injury severity rate use these measured hours as their denominator.</p>
+            </header>
+            <div className="space-y-4">
+              <form onSubmit={saveWorkHours} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                <label className="block min-w-0 space-y-1.5 text-sm font-medium">Reporting month
+                  <Input type="month" required value={hoursPeriod} onChange={event => setHoursPeriod(event.target.value)} />
+                </label>
+                <label className="block min-w-0 space-y-1.5 text-sm font-medium">Total work hours
+                  <Input ref={hoursInput} type="number" min="0.01" step="any" required value={hoursValue} onChange={event => setHoursValue(event.target.value)} placeholder="e.g. 24500" />
+                </label>
+                <Button type="submit" disabled={isSavingHours} loading={isSavingHours}>{isSavingHours ? "Saving…" : "Save hours"}</Button>
+              </form>
+              {workHours.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly totals to make hours-based rates available.</p> : (
+                <div className="divide-y divide-border border-y border-border">
+                  {[...workHours].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
+                    <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                      <span><strong>{record.period}</strong> · {record.hoursWorked.toLocaleString()} hours</span>
+                      <Button type="button" variant="outline" size="sm" aria-label={`Edit work hours for ${record.period}`} onClick={() => editWorkHours(record)}>Edit</Button>
+                    </div>
+                  ))}
                 </div>
               )}
-            </CardContent>
-          </Card>
+            </div>
+          </section>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Built-in dashboard KPI targets and visibility</CardTitle>
-              <CardDescription>These indicators use calculations from saved incident, audit and training records. A blank target removes the target from the dashboard.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                {Object.entries(kpiInfoMap).map(([key, info]) => (
-                  <div key={key} className="flex flex-wrap items-center gap-3 rounded-lg border p-3">
-                    <div className="min-w-0 flex-1">
-                      <p className="font-medium">{info.title}</p>
-                      <label className="mt-2 block text-xs text-muted-foreground">Target ({info.unit === "%" ? "percent" : "value"})
-                        <Input type="number" step="any" value={targets[key]?.value ?? ""} onChange={event => updateTarget(key, "value", event.target.value)} />
-                      </label>
-                      <label className="mt-2 block text-xs text-muted-foreground">Target direction
-                        <select value={targets[key]?.direction ?? info.defaultTargetDirection} onChange={event => updateTarget(key, "direction", event.target.value)} className="mt-1 h-9 w-full rounded-md border border-input bg-background px-3 text-sm">
-                          <option value="below">Lower is better</option><option value="above">Higher is better</option>
-                        </select>
-                      </label>
+          <section id="staff" aria-labelledby="staff-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+            <header className="space-y-1">
+              <h2 className="type-title" id="staff-heading">Monthly staff complement</h2>
+              <p className="max-w-3xl text-sm text-muted-foreground">Record the total employees covered by incident records in your account for each month. Employee-based KPIs use the average monthly total and remain unavailable until each month in the selected dashboard period has a staff count.</p>
+            </header>
+            <div className="space-y-4">
+              <form onSubmit={saveStaffComplement} className="grid grid-cols-1 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
+                <label className="block min-w-0 space-y-1.5 text-sm font-medium">Reporting month
+                  <Input type="month" required value={staffPeriod} onChange={event => setStaffPeriod(event.target.value)} />
+                </label>
+                <label className="block min-w-0 space-y-1.5 text-sm font-medium">Staff complement
+                  <Input ref={staffInput} type="number" min="1" step="1" required value={staffValue} onChange={event => setStaffValue(event.target.value)} placeholder="e.g. 250" />
+                </label>
+                <Button type="submit" disabled={isSavingStaff} loading={isSavingStaff}>{isSavingStaff ? "Saving…" : "Save staff count"}</Button>
+              </form>
+              {staffComplements.length === 0 ? <p className="text-sm text-muted-foreground">Add monthly staff totals to make employee-based rates available.</p> : (
+                <div className="divide-y divide-border border-y border-border">
+                  {[...staffComplements].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
+                    <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
+                      <span><strong>{record.period}</strong> · {record.staffComplement.toLocaleString()} employees</span>
+                      <Button type="button" variant="outline" size="sm" aria-label={`Edit staff count for ${record.period}`} onClick={() => editStaffComplement(record)}>Edit</Button>
                     </div>
-                    <label className="flex items-center gap-2 text-sm">
-                      <Checkbox checked={visibility[key] !== false} onCheckedChange={checked => setVisibility(previous => ({ ...previous, [key]: checked === true }))} />Visible
-                    </label>
-                  </div>
-                ))}
-              </div>
-              <div className="flex justify-end">
-                <Button type="button" onClick={() => void saveSettings()} disabled={isSaving}>{isSaving ? <><Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />Saving…</> : <><Save className="mr-2 h-4 w-4" />Save KPI settings</>}</Button>
-              </div>
-            </CardContent>
-          </Card>
+                  ))}
+                </div>
+              )}
+            </div>
+          </section>
         </>
       )}
     </main>
