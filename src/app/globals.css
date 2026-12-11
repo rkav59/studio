@@ -200,6 +200,18 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
 
 /* Four shared Geist text roles for Tailwind, plain HTML and MUI surfaces. */
 @layer components {
+  .ui-text-link {
+    @apply inline-flex min-h-11 max-w-full items-center rounded-sm text-primary underline underline-offset-4;
+    overflow-wrap: anywhere;
+  }
+  .ui-text-link:hover {
+    @apply decoration-2;
+  }
+  .ui-text-link:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
   .type-display { font-family: var(--font-app); font-size: var(--type-display-size); font-weight: var(--type-display-weight); line-height: 1.2; letter-spacing: -0.035em; }
   .type-title { font-family: var(--font-app); font-size: var(--type-title-size); font-weight: var(--type-title-weight); line-height: 1.35; letter-spacing: -0.025em; }
   .type-body { font-family: var(--font-app); font-size: var(--type-body-size); font-weight: var(--type-body-weight); line-height: 1.5; letter-spacing: 0; }

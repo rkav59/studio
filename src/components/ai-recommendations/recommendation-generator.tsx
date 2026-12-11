@@ -146,7 +146,7 @@ export function RecommendationGenerator() {
       {reportError&&<p role="alert" className="break-words text-destructive">{reportError} <Link href="/risk-management/investigations?view=mimo" className="underline">Open saved reports</Link></p>}
       {report && report.created_by===userProfile?.id && report.organization_id===userProfile?.organizationId && (
         <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-3"><Button asChild variant="outline"><Link href={mimoReportPath(report.id)}>Open report in Investigations</Link></Button></div>
+          <div className="flex flex-wrap items-center gap-3"><Link className="ui-text-link" href={mimoReportPath(report.id)}>Open report in Investigations</Link></div>
           <MimoReportDownloads report={report}/>
           <MimoIncidentReportPreview report={report}/>
         </div>

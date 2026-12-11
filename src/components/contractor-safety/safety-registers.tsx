@@ -467,7 +467,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{contractor.companyName}</th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <strong className="text-foreground">{jobStatusLabel(contractor.jobStatus)}</strong></p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingContractor(contractor)}><Eye className="mr-1 h-3 w-3" /> View</Button><Button asChild variant="outline" size="sm" className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button><Tooltip>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingContractor(contractor)} aria-label="View contractor" title="View contractor"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Button asChild variant="outline" size="sm" className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditContractor(contractor.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
@@ -545,7 +545,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">Job Card #: {jc.jobCardNumber}</th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingJobCard(jc)}><Eye className="mr-1 h-3 w-3" /> View</Button><Tooltip>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingJobCard(jc)} aria-label="View job card" title="View job card"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditJobCard(jc.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
@@ -630,7 +630,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">PTW #: {ptw.ptwNumber}</th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingPtw(ptw)}><Eye className="mr-1 h-3 w-3" /> View PTW</Button><Button variant="outline" size="sm" onClick={() => handleManageSupervision(ptw.id)}>
+                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingPtw(ptw)} aria-label="View permit to work" title="View permit to work"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => handleManageSupervision(ptw.id)}>
                                             <Search className="mr-1 h-3 w-3" /> Supervision ({supervisionCount})
                                         </Button><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditPtw(ptw.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit PTW</Button></div></TooltipTrigger>

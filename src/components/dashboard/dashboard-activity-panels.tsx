@@ -94,7 +94,7 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
   }).sort((a, b) => dateTime(b.timestamp) - dateTime(a.timestamp) || a.id.localeCompare(b.id));
   const set = (key: string, value: string) => update({ [key]: value, reportPage: 1 });
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
-    <PanelTitle title="Reports" action={<Button component={Link} href="/risk-management/incidents" size="small">View all reports</Button>} />
+    <PanelTitle title="Reports" action={<Link className="ui-text-link" href="/risk-management/incidents">View all reports</Link>} />
     <Box sx={filtersSx}>
       <TextField placeholder="Search reports" type="search" size="small" label="Search reports" value={q} onChange={e => set("reportSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
       <Choice label="Report status" value={status} onChange={value => set("reportStatus", value)} options={[option("open", "Unresolved"), option("all", "All statuses"), option("pending", "Awaiting classification"), ...["Open", "Under Investigation", "Actions Pending", "Closed"].map(value => option(value))]} />
@@ -105,9 +105,8 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
     </Box>
     <PagedList items={filtered} filterKey={filterKey} pageKey="reportPage" label="reports" empty="No reports match these filters." render={item => <Box component="article" sx={rowSx}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" useFlexGap flexWrap="wrap" gap={1}><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.type} / {formatDate(dateTime(item.timestamp))}</Typography><Chip size="small" label={item.status || "Open"} /></Stack>
-      <Typography sx={{ ...clampText, mt: 1 }}>{item.description}</Typography>
+      <Link className="ui-text-link mt-1" href={recordHref("incidents", item.id)}><span className="line-clamp-2">{item.description || "Read report"}</span></Link>
       <Typography sx={{ fontSize: 12, fontWeight: 400, mt: 0.5, overflowWrap: "anywhere" }} color="text.secondary">{item.location || "Location not recorded"}</Typography>
-      <Button component={Link} href={recordHref("incidents", item.id)} size="small">Read report</Button>
     </Box>} />
 
   </Box>;
@@ -140,10 +139,9 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
       {warningCount > 0 && <Alert severity="info" sx={{ mb: 2 }}>Some sources are unavailable. Counts and lists cover available sources.</Alert>}
       <PagedList items={filtered} filterKey={[q, urgency, kind, due, source].join("|")} pageKey="actionPage" label="actions" empty="No actions match these filters." render={item => <Box component="article" sx={rowSx}>
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" color={item.urgency === "critical" ? "error" : item.urgency === "high" ? "warning" : "default"} label={item.urgency.charAt(0).toUpperCase() + item.urgency.slice(1)} /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.kind === "approval" ? "Review" : "Action"} / {item.source}</Typography></Stack>
-        <Typography sx={{ ...clampText, mt: 1 }}>{item.title}</Typography>
+        <Link className="ui-text-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link>
         <Typography sx={{ ...clampText, fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.context}</Typography>
         <Typography sx={{ fontSize: 12, fontWeight: 400, mt: 0.5 }} color="text.secondary">{actionDueLabel(item.dueDate, new Date(now))}</Typography>
-        <Button component={Link} href={item.href} size="small">Open {item.kind === "approval" ? "review" : "action"}</Button>
       </Box>} />
     </>}
   </Box>;
@@ -170,7 +168,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
   const set = (key: string, value: string) => update({ [key]: value, eventPage: 1, ...(key !== "eventDay" ? { eventDay: null } : {}) });
   const shift = (offset: number) => { const date = new Date(monthStart.getFullYear(), monthStart.getMonth() + offset, 1); update({ calendarMonth: localDay(date.getTime()).slice(0, 7), eventDay: null, eventPage: 1 }); };
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
-    <PanelTitle title="Events & deadlines" action={<Button component={Link} href="/she-meetings" size="small">Manage events</Button>} />
+    <PanelTitle title="Events & deadlines" action={<Link className="ui-text-link" href="/she-meetings">Manage events</Link>} />
     {partial && <Alert severity="info" sx={{ mb: 2 }}>Some deadline sources are unavailable.</Alert>}
     <Box sx={filtersSx}>
       <TextField placeholder="Search events & deadlines" type="search" label="Search events & deadlines" size="small" value={q} onChange={e => set("eventSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
@@ -203,7 +201,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
     <PagedList items={agenda} filterKey={[q, type, status, range, view, month, selectedDay].join("|")} pageKey="eventPage" label="events & deadlines" empty="No events or deadlines match these filters." render={(item, index, visible) => {
       const day = localDay(item.date);
       return <>{(index === 0 || localDay(visible[index - 1].date) !== day) && <Typography component="h3" sx={{ fontSize: 14, fontWeight: 500, pt: 1 }}>{formatDate(item.date)}</Typography>}
-        <Box component="article" sx={rowSx}><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" label={item.type} /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.status}</Typography></Stack><Typography sx={{ ...clampText, mt: 1 }}>{item.title}</Typography><Button component={Link} href={item.href} size="small">Open {item.type.toLowerCase()}</Button></Box>
+        <Box component="article" sx={rowSx}><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" label={item.type} /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.status}</Typography></Stack><Link className="ui-text-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link></Box>
       </>;
     }} />
   </Box>;

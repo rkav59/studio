@@ -50,7 +50,7 @@ try {
   assert.equal(await page.getByRole("rowheader", { name: /Company 1/ }).count(), 1);
   assert.equal(await page.getByRole("rowheader", { name: /Company 0/ }).count(), 0);
   await page.setViewportSize({ width: 320, height: 420 });
-  await page.getByRole("button", { name: "View", exact: true }).first().click();
+  await page.getByRole("button", { name: "View contractor", exact: true }).first().click();
   await page.getByRole("dialog").waitFor();
   const dialog = await page.getByRole("dialog").boundingBox(); assert.ok(dialog && dialog.height <= 420, "contractor detail dialog exceeds short viewport");
   const close = page.getByRole("button", { name: "Close", exact: true }).last(); await close.scrollIntoViewIfNeeded(); assert.ok(await close.isVisible()); await close.click();

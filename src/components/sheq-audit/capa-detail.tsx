@@ -82,7 +82,7 @@ export function CapaDetail({id}:{id:string}) {
   <Card><CardHeader><CardTitle>Source audit finding</CardTitle></CardHeader><CardContent className="space-y-3"><p className="font-medium">{c.source.auditName}</p><p className="whitespace-pre-wrap break-words">{c.source.finding.description}</p><p className="text-sm text-muted-foreground">Original audit date: {displayDate(c.source.auditDate)} · Finding reference: {c.finding_id}</p>
    {c.source.finding.correctiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed correction:</strong> {c.source.finding.correctiveActionsProposed}</p>}
    {c.source.finding.preventiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed prevention:</strong> {c.source.finding.preventiveActionsProposed}</p>}
-   <Button asChild variant="outline"><Link href={recordHref("sheqAudits",c.audit_id,{section:"nonConformances",itemId:c.finding_id})}>Open source finding</Link></Button>
+   <Link className="ui-text-link" href={recordHref("sheqAudits",c.audit_id,{section:"nonConformances",itemId:c.finding_id})}>Open source finding</Link>
    <p className="text-sm text-muted-foreground">The source snapshot is retained even if the original audit changes. Legacy audit action status is separate from CAPA verification.</p>
   </CardContent></Card>
   <Card><CardHeader><CardTitle>Containment, root cause and effectiveness plan</CardTitle></CardHeader><CardContent>
