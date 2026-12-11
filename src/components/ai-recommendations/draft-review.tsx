@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 
-function DraftContent({ value }: { value: unknown }) {
+export function DraftContent({ value }: { value: unknown }) {
   if (Array.isArray(value)) return <ul className="list-disc space-y-2 pl-5">{value.map((item, i) => <li key={i}><DraftContent value={item} /></li>)}</ul>;
   if (value && typeof value === 'object') return <div className="space-y-4">{Object.entries(value).map(([key, item]) => <section key={key}>
     <h3 className="mb-1 font-semibold capitalize">{key.replace(/([A-Z])/g, ' $1')}</h3><DraftContent value={item} />

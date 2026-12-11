@@ -5,6 +5,7 @@ import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-up
 import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
 import { BackButton } from "@/components/ui/back-button";
 
+import { summarizeAuditEvidence } from "@/lib/mimo-workflow-evidence";
 import { isDraftCancellation } from "@/ai/cancellation";
 import { PageHeading } from "@/components/ui/page-heading";
 
@@ -19,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { AuditActionItems } from "@/components/sheq-audit/audit-action-items";
 import { AuditScheduler } from '@/components/sheq-audit/audit-scheduler';
 import { AuditExecutionForm } from '@/components/sheq-audit/audit-execution-form';
-import type { SheqAudit, AuditChecklistItem, ChecklistItemTemplate, NonConformance, AnalyzeAuditDataInput, AnalyzeAuditDataOutput, ChecklistTemplate, AuditObservationEntry } from "@/lib/types";
+import type { SheqAudit, AuditChecklistItem, ChecklistItemTemplate, NonConformance, AnalyzeAuditDataOutput, ChecklistTemplate, AuditObservationEntry } from "@/lib/types";
 import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { requiredEvidenceFor } from '@/lib/checklist-evidence';
 import { Separator } from '@/components/ui/separator';
@@ -302,38 +303,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
         return;
     }
 
-    const nonConformanceDescriptions: string[] = [];
-    const failedChecklistItemsText: string[] = [];
-    const capaStatusCounts = { open: 0, inProgress: 0, completed: 0, overdue: 0 };
-    const overallFindingsSummary: string[] = [];
-    const overallRecommendationsSummary: string[] = [];
-
-    completedAuditsForInsight.forEach(audit => {
-      (audit.nonConformances || []).forEach(nc => {
-        if(nc.description) nonConformanceDescriptions.push(nc.description);
-        const statusKey = (nc.actionStatus || 'Open').toLowerCase().replace(/\s+/g, '') as keyof typeof capaStatusCounts;
-        if (capaStatusCounts.hasOwnProperty(statusKey)) {
-             capaStatusCounts[statusKey]++;
-        }
-      });
-      (audit.checklist || []).forEach(item => {
-        if (item.status === 'Non-Compliant' && item.text) {
-          failedChecklistItemsText.push(item.text);
-        }
-      });
-      if (audit.overallFindings) overallFindingsSummary.push(audit.overallFindings);
-      if (audit.recommendations) overallRecommendationsSummary.push(audit.recommendations);
-    });
-    
-    const input: AnalyzeAuditDataInput = {
-      totalAudits: audits.length,
-      completedAuditsCount: completedAuditsForInsight.length,
-      nonConformanceDescriptions,
-      failedChecklistItemsText,
-      capaStatusSummary: capaStatusCounts,
-      overallFindingsSummary: [...overallFindingsSummary,aiDocumentContext].filter(Boolean),
-      overallRecommendationsSummary: overallRecommendationsSummary.length > 0 ? overallRecommendationsSummary : undefined,
-    };
+    const input = summarizeAuditEvidence(audits, aiDocumentContext);
 
     try {
       const result = await analyzeSheqAuditData(input);
