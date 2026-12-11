@@ -27,7 +27,10 @@ export function CapaRegister() {
  const rows=useQuery({queryKey:["auditCapas",scope],queryFn:listCapas,staleTime:30000,refetchInterval:60000,enabled});
  const members=useQuery({queryKey:["capaMembers",scope],queryFn:()=>listMembers(userProfile!.organizationId!),enabled});
  const sources=useQuery({queryKey:["capaSourceAudits",scope],queryFn:async()=>{const s=await getDocs(query(collection(db,"sheqAudits"),where("userId","==",user!.uid)));return s.docs.map(d=>({...d.data(),id:d.id}) as SheqAudit);},enabled:enabled&&canCreate&&creating});
- const create=useMutation({mutationFn:()=>startCapa(auditId,findingId),onSuccess:async id=>{await client.invalidateQueries({queryKey:["auditCapas"]});router.push(capaHref(id));}});
+ const create=useMutation({mutationFn:()=>startCapa(auditId,findingId),onSuccess:async id=>{await client.invalidateQueries({queryKey:["auditCapas"]});const draft = params.get("mimoDraft");
+ if (draft && auditId === params.get("audit")) {
+   router.push(capaHref(id) + "?mimoDraft=" + encodeURIComponent(draft));
+ } else router.push(capaHref(id));}});
  const data=rows.data||[];
  const filtered=useMemo(()=>filterCapas(data,{search,status,severity,mine,userId:user?.uid||"",overdue}),[data,search,status,severity,mine,user?.uid,overdue,day]);
  const visible=filtered.slice(Math.min(page,Math.max(0,Math.ceil(filtered.length/20)-1))*20,Math.min(page,Math.max(0,Math.ceil(filtered.length/20)-1))*20+20);

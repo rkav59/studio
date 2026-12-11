@@ -1,18 +1,12 @@
 import { AiStatus } from "@/components/ai-recommendations/ai-status";
 import { PageHeading } from "@/components/ui/page-heading";
-import Link from "next/link";
 import { RecommendationGenerator } from "@/components/ai-recommendations/recommendation-generator";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowUpRight, ClipboardCheck, HardHat, ShieldAlert, Sparkles, Siren } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Sparkles } from "lucide-react";
+
+import { MimoWorkflowPanel } from "@/components/ai-recommendations/mimo-workflow-panel";
 
 export const metadata = { title: "Ask Mimo | SHEiQpro" };
-
-const capabilities = [
-  { name: "Hazards & risk assessments", description: "Identify hazards and suggest practical controls.", href: "/risk-management", icon: ShieldAlert },
-  { name: "SHEQ audits", description: "Review findings, nonconformances and corrective actions.", href: "/sheq-audit", icon: ClipboardCheck },
-  { name: "Contractor safety", description: "Evaluate contractor history and vetting recommendations.", href: "/contractor-safety", icon: HardHat },
-  { name: "Emergency preparedness", description: "Build realistic emergency drill scenarios.", href: "/emergency-preparedness", icon: Siren },
-] as const;
 
 export default function AiRecommendationsPage() {
   return (
@@ -24,18 +18,7 @@ export default function AiRecommendationsPage() {
       </div>
 
       <AiStatus />
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-label="Mimo tools across modules">
-        {capabilities.map(({ name, description, href, icon: Icon }) => (
-          <Link href={href} key={href} className="app-card group rounded-2xl bg-card p-5 shadow-sm transition-shadow hover:shadow-card focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-            <div className="flex items-start justify-between gap-2">
-              <span className="rounded-xl bg-blue-50 p-2.5 text-primary"><Icon className="h-5 w-5" aria-hidden="true" /></span>
-              <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" aria-hidden="true" />
-            </div>
-            <h2 className="mt-4 font-semibold">{name}</h2>
-            <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{description}</p>
-          </Link>
-        ))}
-      </div>
+      <MimoWorkflowPanel />
 
       <Card className="shadow-card">
         <CardHeader>

@@ -6,6 +6,8 @@ import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import { NativeField } from "@/components/ui/native-field";
 import { Input } from "@/components/ui/input";
+import { MimoDraftImport } from "@/components/ai-recommendations/mimo-draft-import";
+import { mimoAuditFocus } from "@/lib/mimo-workflow-drafts";
 import { Textarea } from "@/components/ui/textarea";
 import { Card,CardContent,CardHeader,CardTitle } from "@/components/ui/card";
 import { BackButton } from "@/components/ui/back-button";
@@ -27,6 +29,7 @@ export function CapaDetail({id}:{id:string}) {
  const {user,userProfile}=useAuth(),client=useQueryClient(),busy=useRef(false);
  const [pending,setPending]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const scope=[user?.uid,userProfile?.organizationId].join(":");
+ const [suggestedAction, setSuggestedAction] = useState("");
  const enabled=!!user&&!!userProfile;
  const record=useQuery({queryKey:["auditCapas",scope,id],queryFn:()=>getCapa(id),refetchOnWindowFocus:false,refetchOnReconnect:false,enabled});
  const people=useQuery({queryKey:["capaMembers",scope],queryFn:()=>listMembers(userProfile!.organizationId!),enabled});
@@ -35,7 +38,7 @@ export function CapaDetail({id}:{id:string}) {
  async function run(operation:()=>Promise<unknown>,form?:HTMLFormElement) {
   if(busy.current)return;
   busy.current=true;setPending(true);setError("");setNotice("");
-  try {await operation();if(form)form.reset();await Promise.all([client.invalidateQueries({queryKey:["auditCapas"]}),client.invalidateQueries({queryKey:["workspace-actions"]})]);setNotice("Saved successfully.");}
+  try {await operation();if(form)form.reset();if (form?.elements.namedItem("description") && form.dataset.mimoAction === "true") setSuggestedAction("");await Promise.all([client.invalidateQueries({queryKey:["auditCapas"]}),client.invalidateQueries({queryKey:["workspace-actions"]})]);setNotice("Saved successfully.");}
   catch(e){setError(messageFor(e));}
   finally{busy.current=false;setPending(false);}
  }
@@ -106,7 +109,14 @@ export function CapaDetail({id}:{id:string}) {
      <form className="mt-4 space-y-3" onSubmit={e=>{e.preventDefault();change("remove_action",{id:a.id,...formPayload(e.currentTarget)});}}><Field label="Reason for removing action" name="note" required maxLength={4000}/><div className="form-actions"><Button type="submit" variant="outline" disabled={pending}>Remove incomplete action</Button></div></form>
     </details>}
    </li>)}</ul>
-   {editor&&active&&<details open={!c.audit_capa_actions.length}><summary className="min-h-11 cursor-pointer py-3 font-medium">Add an action</summary><form onSubmit={e=>{e.preventDefault();change("add_action",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending||!!people.error||people.isLoading} className="min-w-0 space-y-4"><label className="block space-y-2"><span>Action type</span><select name="kind" className="form-select"><option value="corrective">Corrective — remove the cause</option><option value="preventive">Preventive — prevent recurrence elsewhere</option></select></label><Field label="Specific action and deliverable" name="description" multiline required maxLength={4000}/><div className="grid gap-4 sm:grid-cols-2"><Person label="Action owner" name="assignee_id" value={c.lead_id} members={owners}/><Field label="Due date" name="due_date" type="date" required/></div><div className="form-actions"><Button type="submit" disabled={pending}>Add action</Button></div></fieldset></form></details>}
+   {editor&&active&&<details open={!c.audit_capa_actions.length}><summary className="min-h-11 cursor-pointer py-3 font-medium">Add an action</summary><form data-mimo-action="true" onSubmit={e=>{e.preventDefault();change("add_action",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending||!!people.error||people.isLoading} className="min-w-0 space-y-4"><label className="block space-y-2"><span>Action type</span><select name="kind" className="form-select"><option value="corrective">Corrective — remove the cause</option><option value="preventive">Preventive — prevent recurrence elsewhere</option></select></label><MimoDraftImport kind="audit" targetId={c.audit_id} onUse={draft => {
+    const focus = mimoAuditFocus(draft).trim();
+    if (!focus) return "This audit draft has no recommended focus areas to import.";
+    if (focus.length > 4000) return "The suggestions exceed the action field limit. Download the draft and paste the relevant recommendation.";
+    if (suggestedAction.trim()) return "The action already has text. Keep it or clear the field before importing the draft.";
+    setSuggestedAction(focus);
+   }}/>
+   <NativeField label="Specific action and deliverable *"><Textarea name="description" value={suggestedAction} onChange={event => setSuggestedAction(event.target.value)} required maxLength={4000} rows={4}/></NativeField><div className="grid gap-4 sm:grid-cols-2"><Person label="Action owner" name="assignee_id" value={c.lead_id} members={owners}/><Field label="Due date" name="due_date" type="date" required/></div><div className="form-actions"><Button type="submit" disabled={pending}>Add action</Button></div></fieldset></form></details>}
   </CardContent></Card>
   <Card><CardHeader><CardTitle>Objective evidence</CardTitle></CardHeader><CardContent className="space-y-4">
    <p className="text-sm text-muted-foreground">Private PDF, JPEG, PNG, WebP or text files, up to 10 MB. Registered evidence is retained with its upload history.</p>

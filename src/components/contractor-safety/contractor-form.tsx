@@ -34,15 +34,17 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardDescription as UiCardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { CalendarIcon, Save, XCircle, PlusCircle, Trash2, FileText, UploadCloud, Sparkles } from "lucide-react";
-import type { Contractor, ContractorDocument, ContractorVettingStatus, PermitToWork, PtwSupervisionRecord, JobCard } from "@/lib/types";
+import type { Contractor, ContractorDocument, ContractorVettingStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import React, { useState } from "react";
 import { Separator } from "@/components/ui/separator";
 import { Progress } from "@/components/ui/progress";
 import { useAuth } from "@/contexts/auth-context";
-import { db } from "@/lib/supabase/client";
-import { collection, query, where, getDocs, Timestamp } from '@/lib/supabase/records';
-import { vetContractor, type VetContractorInput } from "@/ai/client";
+import { MimoDraftImport } from "@/components/ai-recommendations/mimo-draft-import";
+import { mimoDraftText } from "@/lib/mimo-workflow-drafts";
+import { loadContractorVettingInput } from "@/lib/mimo-workflow-evidence";
+import { Timestamp } from '@/lib/supabase/records';
+import { vetContractor } from "@/ai/client";
 import { useToast } from "@/hooks/use-toast";
 
 
@@ -181,53 +183,9 @@ export function ContractorForm({ initialData, onSave, onCancel, isSubmitting, up
     setIsAiVettingLoading(true);
 
     try {
-        // 1. Fetch PTWs for contractor
-        const ptwQuery = query(collection(db, 'permitsToWork'), where("userId", "==", user.uid), where("contractorId", "==", initialData.id));
-        const ptwSnapshot = await getDocs(ptwQuery);
-        const ptws = ptwSnapshot.docs.map(d => ({id: d.id, ...d.data()}) as PermitToWork);
-        const ptwSummary = { total: ptws.length, closed: 0, expired: 0, cancelled: 0 };
-        ptws.forEach(ptw => {
-            if (ptw.status === 'Closed') ptwSummary.closed++;
-            if (ptw.status === 'Expired') ptwSummary.expired++;
-            if (ptw.status === 'Cancelled') ptwSummary.cancelled++;
-        });
-
-        // 2. Fetch Job Cards
-        const jobCardQuery = query(collection(db, 'jobCards'), where("userId", "==", user.uid), where("contractorId", "==", initialData.id));
-        const jobCardSnapshot = await getDocs(jobCardQuery);
-        const jobCards = jobCardSnapshot.docs.map(d => d.data() as JobCard);
-        const jobCardSummary = { total: jobCards.length, completed: 0, cancelled: 0 };
-        jobCards.forEach(jc => {
-            if (jc.status === 'Completed') jobCardSummary.completed++;
-            if (jc.status === 'Cancelled') jobCardSummary.cancelled++;
-        });
-        
-        // 3. Fetch Supervision Records
-        let supervisionRecords: PtwSupervisionRecord[] = [];
-        const ptwIds = ptws.map(p => p.id);
-        if(ptwIds.length > 0) {
-            const supervisionQuery = query(collection(db, 'ptwSupervisionRecords'), where("userId", "==", user.uid), where("ptwId", "in", ptwIds));
-            const supervisionSnapshot = await getDocs(supervisionQuery);
-            supervisionRecords = supervisionSnapshot.docs.map(d => d.data() as PtwSupervisionRecord);
-        }
-        const supervisionSummary = { excellent: 0, good: 0, fair: 0, poor: 0, total: supervisionRecords.length };
-        supervisionRecords.forEach(sr => {
-            const rating = sr.overallPerformanceRating.toLowerCase() as keyof typeof supervisionSummary;
-            if (supervisionSummary.hasOwnProperty(rating)) {
-                supervisionSummary[rating]++;
-            }
-        });
-        
-        // 4. Call AI Flow
-        const aiInput: VetContractorInput = {
-            contractorName: form.getValues("companyName"),
-            supportingEvidence: form.getValues("vettingNotes")?.slice(0,3000),
-            tradeOrService: form.getValues("tradeOrService"),
-            ptwSummary,
-            jobCardSummary,
-            supervisionSummary,
-        };
-        
+        const aiInput = await loadContractorVettingInput(
+            user.uid, initialData.id, form.getValues("companyName"), form.getValues("tradeOrService"), form.getValues("vettingNotes"),
+        );
         const result = await vetContractor(aiInput);
         
         // 5. Format and set form values
@@ -274,6 +232,11 @@ ${result.recommendationReasoning}
       </CardHeader>
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+          {initialData?.id && <MimoDraftImport kind="contractor" targetId={initialData.id} onUse={draft => {
+            const notes = [form.getValues("vettingNotes"), mimoDraftText(draft)].filter(Boolean).join("\n\n");
+            if (notes.length > 5000) return "The draft will not fit alongside the existing vetting notes. Download it or shorten the current notes before trying again.";
+            form.setValue("vettingNotes", notes, { shouldDirty: true });
+          }} />}
           <ScrollArea className="flex-1">
             <CardContent className="space-y-6 p-4 md:p-6">
             <div className="space-y-4">
