@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AiDocumentUpload } from "./ai-document-upload";
+import { SuggestionFeedback } from "@/components/mimo/suggestion-feedback";
 import { DraftContent } from "./draft-review";
 import {
   downloadMimoWorkflowDraft, getMimoWorkflowDraft, listMimoWorkflowDrafts, mimoDraftTarget, mimoDraftTitles,
@@ -272,6 +273,7 @@ function Workflow({ tool, open, toggle }: { tool: Tool; open: boolean; toggle: (
             <h3 className="font-semibold">{draft.title}</h3>
             {sampled && <p className="text-sm text-muted-foreground">The draft uses a sample of detailed findings. Counts cover the selected audit.</p>}
             <DraftContent value={draft.output} />
+            {saved && <SuggestionFeedback key={draft.id} target={{ draftId: draft.id }} />}
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={() => void saveDraft()} disabled={pending || saving || saved} loading={saving}>{saved ? "Saved privately" : "Save draft"}</Button>
               <Button type="button" variant="outline" onClick={() => downloadMimoWorkflowDraft(draft)}>Download draft</Button>
@@ -337,6 +339,7 @@ function SavedMimoDrafts() {
           <h3 className="font-semibold">{detail.data.title}</h3>
           {detail.data.form_data.sampled && <p className="text-sm text-muted-foreground">The draft uses a sample of detailed findings. Counts cover the selected audit.</p>}
           <DraftContent value={detail.data.output} />
+          <SuggestionFeedback key={detail.data.id} target={{ draftId: detail.data.id }} />
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={() => detail.data && downloadMimoWorkflowDraft(detail.data)}>Download draft</Button>
             <MimoDraftDestination draft={detail.data} />
