@@ -13,10 +13,12 @@ export function summarizeAuditEvidence(audits: SheqAudit[], documentContext = ""
 
   completedAuditsForInsight.forEach(audit => {
     (audit.nonConformances || []).forEach(nc => {
-      if(nc.description) nonConformanceDescriptions.push(nc.description);
-      const statusKey = (nc.actionStatus || 'Open').toLowerCase().replace(/\s+/g, '') as keyof typeof capaStatusCounts;
-      if (capaStatusCounts.hasOwnProperty(statusKey)) {
-           capaStatusCounts[statusKey]++;
+      if (nc.description) nonConformanceDescriptions.push(nc.description);
+      switch (nc.actionStatus || "Open") {
+        case "Open": capaStatusCounts.open++; break;
+        case "In Progress": capaStatusCounts.inProgress++; break;
+        case "Completed": capaStatusCounts.completed++; break;
+        case "Overdue": capaStatusCounts.overdue++; break;
       }
     });
     (audit.checklist || []).forEach(item => {
