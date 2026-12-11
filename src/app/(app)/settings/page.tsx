@@ -45,9 +45,20 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :
       sectionView ? <PreferencesForm initial={preferences} section={sectionView} /> :
       !preferences.setupCompleted ? <PreferencesForm initial={preferences} /> :
-      <Stack component="nav" aria-label="Settings sections" divider={<Box sx={{ borderBottom: "1px solid", borderColor: "divider" }} />} sx={{ mt: 3 }}>{visible.map(section => <Stack key={section.id} direction={{ xs: "column", sm: "row" }} alignItems={{ xs: "stretch", sm: "center" }} gap={1.5} sx={{ py: 2 }}>
-        <Box sx={{ flex: 1, minWidth: 0 }}><Typography component="h2" variant="h6">{section.label}</Typography><Typography color="text.secondary" variant="body2" sx={{ mt: 1 }}>{section.description}</Typography></Box>
-        <Button component={Link} href={`/settings/${section.id}`} variant="outlined" sx={{ width: { xs: "100%", sm: "auto" } }}>Open {section.label}</Button>
-      </Stack>)}</Stack>}
+      <Stack component="nav" aria-label="Settings sections" divider={<Box sx={{ borderBottom: "1px solid", borderColor: "divider" }} />} sx={{ mt: 3 }}>
+        {visible.map(section => (
+          <Box key={section.id} sx={{ py: 1, minWidth: 0 }}>
+            <Typography component="h2" variant="h6">
+              <Link
+                href={`/settings/${section.id}`}
+                className="inline-flex min-h-11 max-w-full items-center rounded-sm text-primary underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [overflow-wrap:anywhere]"
+              >
+                {section.label}
+              </Link>
+            </Typography>
+            <Typography color="text.secondary" variant="body2" sx={{ pb: 1 }}>{section.description}</Typography>
+          </Box>
+        ))}
+      </Stack>}
   </Box>;
 }
