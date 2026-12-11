@@ -221,6 +221,21 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
   .workspace-content h1 svg {
     @apply h-6 w-6 shrink-0 text-primary sm:h-7 sm:w-7;
   }
+  .form-select {
+    @apply min-h-11 w-full min-w-0 max-w-full rounded-xl px-3 py-2 text-base text-foreground disabled:cursor-not-allowed disabled:opacity-50 sm:text-sm;
+  }
+  .form-actions {
+    @apply flex min-w-0 flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end;
+  }
+  .form-actions > button {
+    @apply min-h-11 w-full sm:w-auto;
+  }
+  .ui-input[aria-invalid="true"] {
+    @apply border-destructive;
+  }
+  form p[role="alert"] {
+    @apply break-words text-sm text-destructive;
+  }
   .workspace-content form {
     @apply min-w-0;
   }
@@ -251,12 +266,12 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     cursor: pointer;
   }
   select:not([multiple]):focus-visible {
-    outline: 2px solid #2563EB;
+    outline: 2px solid hsl(var(--ring));
     outline-offset: 2px;
   }
   select option:checked {
-    background-color: #EFF6FF;
-    color: #1E3A8A;
+    background-color: hsl(var(--accent));
+    color: hsl(var(--accent-foreground));
     font-weight: 600;
   }
   input[type="date"], input[type="datetime-local"], input[type="time"] {

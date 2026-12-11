@@ -201,7 +201,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
                     <FormField key={name} control={form.control} name={name} render={({ field }) => (
                       <FormItem className="min-w-0"><FormLabel>{label}</FormLabel>
                         <FormControl>
-                          <select className="h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" {...field}>
+                          <select className="form-select" {...field}>
                             {Object.entries(options).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
                           </select>
                         </FormControl>
@@ -243,7 +243,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
             {!initialData && <p className="rounded-lg border p-4">This report will await officer classification. Describe what happened; a reporting framework decision is not required.</p>}
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex flex-col sm:flex-row sm:justify-end gap-2 bg-background">
+          <div className="form-actions shrink-0 border-t bg-background p-4 md:p-6">
             <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
               <XCircle className="mr-2 h-4 w-4" /> Cancel
             </Button>
@@ -256,4 +256,5 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
     </Card>
   );
 }
+
 

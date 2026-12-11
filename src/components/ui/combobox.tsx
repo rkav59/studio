@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/popover"
 
 interface ComboboxProps {
+  id?: string;
   options: { value: string; label: string }[];
   value?: string;
   onChange: (value: string) => void;
@@ -29,6 +30,7 @@ interface ComboboxProps {
 }
 
 export function Combobox({
+  id,
   options,
   value,
   onChange,
@@ -36,15 +38,20 @@ export function Combobox({
   searchPlaceholder = "Search...",
   searchLabel = "Search options",
 }: ComboboxProps) {
+  const popupId = React.useId()
   const [open, setOpen] = React.useState(false)
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
+          type="button"
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-haspopup="dialog"
+          aria-controls={open ? popupId : undefined}
           className="ui-control-surface min-h-11 w-full justify-between rounded-xl border-0 bg-card font-normal"
         >
           {value
@@ -53,7 +60,7 @@ export function Combobox({
           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-[--radix-popover-trigger-width] rounded-xl border-0 p-1">
+      <PopoverContent id={popupId} className="w-[--radix-popover-trigger-width] rounded-xl border-0 p-1">
         <Command label={searchLabel}>
           <CommandInput placeholder={searchPlaceholder.trim() || searchLabel} aria-label={searchLabel} />
           <CommandEmpty>No option found.</CommandEmpty>
@@ -63,7 +70,7 @@ export function Combobox({
                 <CommandItem
                   key={option.value}
                   value={option.value}
-                  className={cn(value === option.value && "bg-blue-50 font-semibold text-blue-900")}
+                  className={cn(value === option.value && "bg-accent font-semibold text-accent-foreground")}
                   onSelect={(currentValue) => {
                     onChange(currentValue === value ? "" : currentValue)
                     setOpen(false)
@@ -71,7 +78,7 @@ export function Combobox({
                 >
                   <Check
                     className={cn(
-                      "order-last ml-auto h-4 w-4 text-blue-700",
+                      "order-last ml-auto h-4 w-4 text-accent-foreground",
                       value === option.value ? "opacity-100" : "opacity-0"
                     )}
                   />

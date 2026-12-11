@@ -41,19 +41,19 @@ export function CapaRegister() {
   {rows.error&&<div role="alert" className="space-y-2 text-destructive"><p>{messageFor(rows.error)}</p><Button variant="outline" onClick={()=>rows.refetch()}>Retry</Button></div>}
   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["Open CAPAs",open.length],["Overdue",data.filter(c=>isCapaOverdue(c)).length],["Awaiting verification",data.filter(c=>c.status==="verification").length],["Verified closed",data.filter(c=>c.status==="closed").length]].map(([label,value])=><Card key={label}><CardContent className="p-5 sm:p-6"><p className="text-sm leading-5 text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-semibold leading-none">{value}</p></CardContent></Card>)}</div>
   {creating&&canCreate&&<Card><CardHeader><CardTitle>Create from an audit finding</CardTitle></CardHeader><CardContent><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!create.isPending)create.mutate();}}>
-   <div className="grid gap-4 sm:grid-cols-2"><label className="space-y-2"><span>Audit</span><select required disabled={create.isPending||sources.isLoading} className="w-full px-3 text-base" value={auditId} onChange={e=>{setAudit(e.target.value);setFinding("");}}><option value="">Choose an audit</option>{sources.data?.map(a=><option key={a.id} value={a.id}>{a.auditName}</option>)}</select></label>
-   <label className="space-y-2"><span>Non-conformance</span><select required disabled={create.isPending||!selected} className="w-full px-3 text-base" value={findingId} onChange={e=>setFinding(e.target.value)}><option value="">Choose a finding</option>{selected?.nonConformances?.filter(n=>n.id&&n.description?.trim()).map((n,i)=><option key={n.id} value={n.id}>NC {i+1} · {n.severity} · {n.description}</option>)}</select></label></div>
+   <div className="grid gap-4 sm:grid-cols-2"><label className="space-y-2"><span>Audit</span><select required disabled={create.isPending||sources.isLoading} className="form-select" value={auditId} onChange={e=>{setAudit(e.target.value);setFinding("");}}><option value="">Choose an audit</option>{sources.data?.map(a=><option key={a.id} value={a.id}>{a.auditName}</option>)}</select></label>
+   <label className="space-y-2"><span>Non-conformance</span><select required disabled={create.isPending||!selected} className="form-select" value={findingId} onChange={e=>setFinding(e.target.value)}><option value="">Choose a finding</option>{selected?.nonConformances?.filter(n=>n.id&&n.description?.trim()).map((n,i)=><option key={n.id} value={n.id}>NC {i+1} · {n.severity} · {n.description}</option>)}</select></label></div>
    <p className="text-sm text-muted-foreground">One CAPA per finding. Selecting an existing finding opens its CAPA. Original finding details are retained as a source snapshot.</p>
    {sources.error&&<p role="alert" className="text-destructive">{messageFor(sources.error)}</p>}
    {sources.data?.length===0&&<p>No audits are available. <Link className="text-primary underline" href="/sheq-audit/program">Record an audit and its findings first.</Link></p>}
    {create.error&&<p role="alert" className="text-destructive">{messageFor(create.error)}</p>}
-   <Button type="submit" loading={create.isPending} disabled={create.isPending||!auditId||!findingId||!!sources.error}>Create or open CAPA</Button>
+   <div className="form-actions"><Button type="submit" loading={create.isPending} disabled={create.isPending||!auditId||!findingId||!!sources.error}>Create or open CAPA</Button></div>
   </form></CardContent></Card>}
   <Card><CardHeader className="pb-4 sm:pb-4"><CardTitle>CAPA register</CardTitle></CardHeader><CardContent className="space-y-4">
    <div className="space-y-3">
    <div className="grid gap-3 sm:grid-cols-3"><Input type="search" aria-label="Search CAPAs" placeholder="Search CAPA, audit or action" value={search} maxLength={200} onChange={e=>{setSearch(e.target.value);reset();}}/>
-   <select aria-label="Filter CAPAs by status" className="w-full px-3 text-base" value={status} onChange={e=>{setStatus(e.target.value);reset();}}><option value="">All statuses</option>{Object.entries(capaStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
-   <select aria-label="Filter CAPAs by severity" className="w-full px-3 text-base" value={severity} onChange={e=>{setSeverity(e.target.value);reset();}}><option value="">All severities</option>{["Minor","Major","Critical"].map(s=><option key={s}>{s}</option>)}</select></div>
+   <select aria-label="Filter CAPAs by status" className="form-select" value={status} onChange={e=>{setStatus(e.target.value);reset();}}><option value="">All statuses</option>{Object.entries(capaStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
+   <select aria-label="Filter CAPAs by severity" className="form-select" value={severity} onChange={e=>{setSeverity(e.target.value);reset();}}><option value="">All severities</option>{["Minor","Major","Critical"].map(s=><option key={s}>{s}</option>)}</select></div>
    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><div className="flex flex-wrap gap-x-6 gap-y-1"><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={e=>{setMine(e.target.checked);reset();}}/>My responsibilities</label><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={overdue} onChange={e=>{setOverdue(e.target.checked);reset();}}/>Overdue only</label></div>
    <p role="status" className="shrink-0 text-sm text-muted-foreground">{filtered.length} matching CAPAs</p></div></div>
    {!rows.error&&!filtered.length&&<p className="rounded-lg bg-muted/40 px-4 py-5 text-sm leading-6 text-muted-foreground">{data.length?"No CAPAs match these filters.":"No CAPAs have been created yet."}</p>}
@@ -66,3 +66,4 @@ export function CapaRegister() {
   </CardContent></Card>
  </div>;
 }
+

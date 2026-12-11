@@ -43,7 +43,7 @@ export function PreTaskRegister() {
   <Card><CardHeader><CardTitle>Pre-task register</CardTitle><CardDescription>Search task descriptions, people, hazards, permit numbers, job cards or PTA references.</CardDescription></CardHeader>
    <CardContent className="space-y-5"><div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-search">Search assessments</Label><Input id="pre-task-search" type="search" placeholder="Search task, person, permit or PTA reference" value={search} onChange={e=>setSearch(e.target.value)} /></div>
-    <div className="space-y-2"><Label htmlFor="pre-task-status">Status</Label><select id="pre-task-status" className="w-full bg-card px-3 py-2 text-base" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All statuses</option>{Object.entries(preTaskStatusLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
+    <div className="space-y-2"><Label htmlFor="pre-task-status">Status</Label><select id="pre-task-status" className="form-select" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All statuses</option>{Object.entries(preTaskStatusLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-from">From task date (UTC)</Label><Input id="pre-task-from" type="date" value={from} onChange={e=>{setFrom(e.target.value);setPage(0);}} /></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-to">To task date (UTC)</Label><Input id="pre-task-to" type="date" min={from||undefined} value={to} onChange={e=>{setTo(e.target.value);setPage(0);}} /></div>
    </div>
@@ -132,34 +132,35 @@ function EditorForm({record}:{record?:PreTask}) {
   <PageHeading>{record?"Edit PTA-"+record.number:"Pre-task Risk Assessment"}</PageHeading>
   {!canEdit?<p role="alert">This assessment cannot be edited. Return to its details to review the current status.</p>:<form className="space-y-6" onSubmit={submit}>
    <fieldset disabled={save.isPending} className="min-w-0 space-y-6">
-    <Card><CardHeader><CardTitle>Task details</CardTitle></CardHeader><CardContent className="space-y-5">
+    <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Task details</h2><div className="space-y-5">
      <div className="grid min-w-0 gap-4 sm:grid-cols-2"><div className="min-w-0 space-y-2"><Label htmlFor="pta-date">Date</Label><Input id="pta-date" type="date" required value={draft.date} onChange={e=>change({date:e.target.value})}/></div><div className="min-w-0 space-y-2"><Label htmlFor="pta-time">Time</Label><Input id="pta-time" type="time" required value={draft.time} onChange={e=>change({time:e.target.value})}/></div></div>
      <p className="text-sm text-muted-foreground">Task date and time use your device’s time zone. Stored timestamps are retained in UTC.</p>
      <div className="space-y-2"><Label htmlFor="pta-task">Task description</Label><Textarea id="pta-task" required maxLength={4000} rows={4} value={draft.taskDescription} onChange={e=>change({taskDescription:e.target.value})}/></div>
      <div className="space-y-2"><Label htmlFor="pta-responsible">Responsible person (name)</Label><Input id="pta-responsible" required maxLength={160} value={draft.responsibleName} onChange={e=>change({responsibleName:e.target.value})}/></div>
-     <div className="space-y-2"><Label htmlFor="pta-supervisor">Supervisor who will verify</Label><select id="pta-supervisor" className="w-full max-w-full bg-card px-3 py-2 text-base" required disabled={people.isPending||people.isError} value={draft.supervisorId} onChange={e=>change({supervisorId:e.target.value})}><option value="">Choose a supervisor</option>{people.data?.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+     <div className="space-y-2"><Label htmlFor="pta-supervisor">Supervisor who will verify</Label><select id="pta-supervisor" className="form-select" required disabled={people.isPending||people.isError} value={draft.supervisorId} onChange={e=>change({supervisorId:e.target.value})}><option value="">Choose a supervisor</option>{people.data?.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
       {people.isError&&<p role="alert">Could not load workspace members. <Button type="button" variant="outline" onClick={()=>void people.refetch()}>Retry members</Button></p>}
      </div>
-    </CardContent></Card>
-    <Card><CardHeader><CardTitle>Hazards, risks and control measures</CardTitle><CardDescription>Keep each hazard beside its corresponding risk and controls.</CardDescription></CardHeader><CardContent className="space-y-5">
+    </div></section>
+    <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Hazards, risks and control measures</h2><p className="text-sm text-muted-foreground">Keep each hazard beside its corresponding risk and controls.</p><div className="space-y-5">
      {draft.hazards.map((h,index)=><fieldset key={h.key} className="min-w-0 space-y-3 rounded-xl bg-muted p-4"><legend className="px-1 font-semibold">Hazard {index+1}</legend><div className="grid min-w-0 gap-4 lg:grid-cols-3">
       {(["hazard","risk","controls"] as const).map(key=><div key={key} className="min-w-0 space-y-2"><Label htmlFor={"pta-"+h.key+"-"+key}>{key==="hazard"?"Hazard":key==="risk"?"Corresponding risk":"Control measures"}</Label><Textarea id={"pta-"+h.key+"-"+key} rows={4} required maxLength={2000} value={h[key]} onChange={e=>change({hazards:draft.hazards.map(item=>item.key===h.key?{...item,[key]:e.target.value}:item)})}/></div>)}</div>
       <Button type="button" variant="outline" disabled={draft.hazards.length===1} onClick={()=>change({hazards:draft.hazards.filter(item=>item.key!==h.key)})}>Remove hazard {index+1}</Button></fieldset>)}
      <Button type="button" variant="outline" disabled={draft.hazards.length>=100} onClick={()=>change({hazards:[...draft.hazards,{key:crypto.randomUUID(),hazard:"",risk:"",controls:""}]})}>Add hazard, risk and controls</Button>
-    </CardContent></Card>
-    <Card><CardHeader><CardTitle>Team</CardTitle><CardDescription>Add the team before verification. Attendance times are recorded from the saved assessment after authorization.</CardDescription></CardHeader><CardContent className="space-y-4">
+    </div></section>
+    <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Team</h2><p className="text-sm text-muted-foreground">Add the team before verification. Attendance times are recorded from the saved assessment after authorization.</p><div className="space-y-4">
      {draft.team.map((member,index)=><div key={member.key} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end"><div className="min-w-0 flex-1 space-y-2"><Label htmlFor={"pta-member-"+member.key}>Team member {index+1}</Label><Input id={"pta-member-"+member.key} required maxLength={160} value={member.name} onChange={e=>change({team:draft.team.map(item=>item.key===member.key?{...item,name:e.target.value}:item)})}/></div><Button type="button" variant="outline" disabled={draft.team.length===1} onClick={()=>change({team:draft.team.filter(item=>item.key!==member.key)})}>Remove member {index+1}</Button></div>)}
      <Button type="button" variant="outline" disabled={draft.team.length>=100} onClick={()=>change({team:[...draft.team,{key:crypto.randomUUID(),name:""}]})}>Add team member</Button>
-    </CardContent></Card>
-    <Card><CardHeader><CardTitle>Permit and job card</CardTitle></CardHeader><CardContent className="grid min-w-0 gap-5 sm:grid-cols-2">
-     <div className="space-y-3"><Label htmlFor="pta-permit">Permit required?</Label><select id="pta-permit" className="w-full bg-card px-3 py-2 text-base" value={draft.permitRequired?"yes":"no"} onChange={e=>change({permitRequired:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></select>
+    </div></section>
+    <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Permit and job card</h2><div className="grid min-w-0 gap-5 sm:grid-cols-2">
+     <div className="space-y-3"><Label htmlFor="pta-permit">Permit required?</Label><select id="pta-permit" className="form-select" value={draft.permitRequired?"yes":"no"} onChange={e=>change({permitRequired:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></select>
       {draft.permitRequired&&<div className="space-y-2"><Label htmlFor="pta-permit-number">Permit number</Label><Input id="pta-permit-number" required maxLength={120} value={draft.permitNumber} onChange={e=>change({permitNumber:e.target.value})}/></div>}</div>
-     <div className="space-y-3"><Label htmlFor="pta-job">Job card done?</Label><select id="pta-job" className="w-full bg-card px-3 py-2 text-base" value={draft.jobCardDone?"yes":"no"} onChange={e=>change({jobCardDone:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></select>
+     <div className="space-y-3"><Label htmlFor="pta-job">Job card done?</Label><select id="pta-job" className="form-select" value={draft.jobCardDone?"yes":"no"} onChange={e=>change({jobCardDone:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></select>
       {draft.jobCardDone&&<div className="space-y-2"><Label htmlFor="pta-job-number">Job-card number</Label><Input id="pta-job-number" required maxLength={120} value={draft.jobCardNumber} onChange={e=>change({jobCardNumber:e.target.value})}/></div>}</div>
-    </CardContent></Card>
+    </div></section>
    </fieldset>
    {(problem||save.isError)&&<p role="alert" className="text-destructive">{problem||errorMessage(save.error)}</p>}
-   <div className="flex flex-col gap-3 sm:flex-row"><Button type="submit" className="w-full sm:w-auto" disabled={save.isPending||people.isPending||people.isError} loading={save.isPending}>Save assessment online</Button></div>
+   <div className="form-actions"><Button type="submit" className="w-full sm:w-auto" disabled={save.isPending||people.isPending||people.isError} loading={save.isPending}>Save assessment online</Button></div>
   </form>}
  </section>;
 }
+

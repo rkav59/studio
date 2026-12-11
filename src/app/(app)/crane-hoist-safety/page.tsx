@@ -1,9 +1,10 @@
 "use client";
 
-import { cloneElement, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
+import { NativeField as Field } from "@/components/ui/native-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RecordDocument } from "@/components/records/record-document";
@@ -15,12 +16,8 @@ import { craneChecklists, craneCsv, craneOutcome, equipmentClasses, type CheckRe
 
 type Permission = { user_id: string; can_inspect: boolean; can_review: boolean; equipment_classes: string[]; competency_reference: string };
 type Person = { id: string; name: string };
-const control = "min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
+
 const fieldClass = "min-h-12 text-base";
-function Field({ label, children }: { label: string; children: ReactElement<{ id?: string }> }) {
-  const id = useId();
-  return <div className="grid min-w-0 gap-2 text-sm font-medium"><label htmlFor={id}>{label}</label>{cloneElement(children, { id })}</div>;
-}
 function localNow() { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
 const text = (data: FormData, name: string) => String(data.get(name) ?? "").trim();
 async function rpc(name: string, params: Record<string, unknown> = {}) {
@@ -80,7 +77,16 @@ export default function CraneHoistSafety() {
       const assessed = checks.map(c => ({ ...c, result: answers[c.id], detail: text(data, "detail-" + c.id) }));
       if (assessed.some(c => !c.result || (c.result !== "Pass" && !c.detail))) throw new Error("Assess every item and explain each defect or N/A result.");
       const outcome = craneOutcome(assessed, capacity, plannedLoad, riggingWeight);
-      if (outcome === "Prohibited" && !text(data, "isolationDetails")) throw new Error("Record the isolation, stop-work or load-control action for the prohibited lift.");
+      if (outcome === "Prohibited" && !text(data, "isolationDetails")) {
+        const message = "Record the isolation, stop-work or load-control action for the prohibited lift.";
+        const field = form.elements.namedItem("isolationDetails");
+        if (field instanceof HTMLTextAreaElement) {
+          field.setCustomValidity(message);
+          field.reportValidity();
+          field.setCustomValidity("");
+        }
+        throw new Error(message);
+      }
       const input = Object.fromEntries(["equipmentId", "location", "configuration", "operatingRadius", "boomLength", "loadChartReference", "competencyReference", "procedureReference", "remarks", "isolationDetails"].map(n => [n, text(data, n)]));
       inspectionId.current ??= crypto.randomUUID();
       await rpc("save_crane_hoist_inspection", { inspection_id: inspectionId.current, input: { ...input, equipmentClass, inspectedAt: new Date(text(data, "inspectedAt")).toISOString(), capacity, plannedLoad, riggingWeight, unit, checks: assessed } });
@@ -138,11 +144,11 @@ export default function CraneHoistSafety() {
         <p className="my-4 text-sm text-muted-foreground">Assign equipment-specific access after checking competency. Admin and SHE Officer can record and review, but must supply a competency reference. Core checklist requirements cannot be switched off.</p>
         <form onSubmit={e => { e.preventDefault(); if (!busy) assignment.mutate(e.currentTarget); }}>
           <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
-            <Field label="Workspace member"><select name="member" required className={control}><option value="">Select a member</option>{records.data.people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+            <Field label="Workspace member"><select name="member" required className="form-select"><option value="">Select a member</option>{records.data.people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
             <Field label="Competency / authorisation reference"><Input name="competencyReference" required maxLength={500} className={fieldClass}/></Field>
             <div className="space-y-2"><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="inspect"/>May record inspections</label><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="review"/>May perform competent reviews</label></div>
             <fieldset><legend className="text-sm font-medium">Permitted equipment classes</legend>{equipmentClasses.map(c => <label key={c} className="flex min-h-11 items-center gap-3"><input type="checkbox" name="classes" value={c}/>{c}</label>)}</fieldset>
-            <Button type="submit" loading={assignment.isPending} className="w-full sm:w-auto">Replace member permissions</Button>
+            <div className="form-actions"><Button type="submit" loading={assignment.isPending} className="w-full sm:w-auto">Replace member permissions</Button></div>
           </fieldset>
           <p className="mt-3 text-sm text-muted-foreground">Unchecked permissions are revoked. At least one equipment class and a reference are required.</p>
           {assignment.isError && <p role="alert">{assignment.error.message}</p>}
@@ -151,7 +157,7 @@ export default function CraneHoistSafety() {
       </details>}
       <section className="min-w-0 space-y-5 border-t border-border pt-4" aria-labelledby="pre-use-heading">
         <h2 id="pre-use-heading" className="type-title">Pre-use inspection</h2>
-        <Field label="Equipment class"><select className={control} disabled={busy} value={equipmentClass} onChange={e => {
+        <Field label="Equipment class"><select className="form-select" disabled={busy} value={equipmentClass} onChange={e => {
           if (dirty.current && !window.confirm("Changing equipment class clears this unsaved inspection. Continue?")) return;
           setClass(e.target.value as EquipmentClass); setAnswers({}); setUnit("kg"); setFormKey(k => k + 1); inspectionId.current = null; dirty.current = false; save.reset(); setNotice("");
         }}>{equipmentClasses.map(c => <option key={c}>{c}</option>)}</select></Field>
@@ -162,7 +168,7 @@ export default function CraneHoistSafety() {
               <Field label="Work area"><Input name="location" required maxLength={500} className={fieldClass}/></Field>
               <Field label="Actual inspection date and time (your local time)"><Input name="inspectedAt" type="datetime-local" required defaultValue={localNow()} className={fieldClass}/></Field>
               <Field label="Inspector competency / authorisation reference"><Input name="competencyReference" required maxLength={500} defaultValue={permission?.competency_reference ?? ""} className={fieldClass}/></Field>
-              <Field label="Load unit"><select name="unit" value={unit} className={control} onChange={e => {
+              <Field label="Load unit"><select name="unit" value={unit} className="form-select" onChange={e => {
                 setUnit(e.target.value); const form = e.target.form;
                 for (const name of ["capacity", "plannedLoad", "riggingWeight"]) { const input = form?.elements.namedItem(name) as HTMLInputElement | null; if (input) input.value = ""; }
               }}><option value="kg">Kilograms (kg)</option><option value="tonnes">Metric tonnes (t)</option><option value="lb">Pounds (lb)</option></select></Field>
@@ -188,7 +194,7 @@ export default function CraneHoistSafety() {
             <Field label="Isolation, stop-work or load-control action (required for defects or over-capacity load)"><Textarea name="isolationDetails" maxLength={4000} required={Object.values(answers).includes("Defect")} className="min-h-24 text-base"/></Field>
             <Field label="Additional remarks"><Textarea name="remarks" maxLength={4000} className="min-h-24 text-base"/></Field>
             <p className="text-sm font-medium">Unsafe and over-capacity findings can be saved as prohibited inspections. Do not operate equipment on the strength of saving this form.</p>
-            <Button type="submit" loading={save.isPending} className="w-full sm:w-auto sm:justify-self-start">Save inspection evidence</Button>
+            <div className="form-actions"><Button type="submit" loading={save.isPending} className="w-full sm:w-auto sm:justify-self-start">Save inspection evidence</Button></div>
           </fieldset>
           {save.isError && <div className="mt-4 space-y-3"><p role="alert">{save.error.message} Your entries have been retained. Retry saves use the same inspection reference.</p><Button type="button" variant="outline" disabled={busy} onClick={() => {
             if (!window.confirm("Discard this unsaved form and start another inspection? Check history first if the last save may have succeeded.")) return;
@@ -200,7 +206,7 @@ export default function CraneHoistSafety() {
         <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="history-heading" className="type-title">Inspection history</h2><Button variant="outline" onClick={exportHistory} disabled={count === 0} className="w-full sm:w-auto">Export matching records</Button></div>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Search inspections"><Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment, inspector or findings" className={fieldClass}/></Field>
-          <Field label="Inspection status"><select value={status} onChange={e => setStatus(e.target.value)} className={control}><option value="">All statuses</option>{["Prohibited", "Incomplete", "Awaiting review", "Reviewed", "Rejected", "Resolved by reinspection", "Legacy"].map(s => <option key={s}>{s}</option>)}</select></Field>
+          <Field label="Inspection status"><select value={status} onChange={e => setStatus(e.target.value)} className="form-select"><option value="">All statuses</option>{["Prohibited", "Incomplete", "Awaiting review", "Reviewed", "Rejected", "Resolved by reinspection", "Legacy"].map(s => <option key={s}>{s}</option>)}</select></Field>
           <Field label="Inspected from (local date)"><Input type="date" value={from} onChange={e => setFrom(e.target.value)} className={fieldClass}/></Field>
           <Field label="Inspected through (local date)"><Input type="date" value={to} onChange={e => setTo(e.target.value)} className={fieldClass}/></Field>
         </div>
@@ -221,10 +227,10 @@ export default function CraneHoistSafety() {
                   <h3 className="font-semibold">{blocked ? "Corrections and reviewed reinspection" : "Competent review"}</h3>
                   <Field label={blocked ? "Repairs, corrections and release basis" : "Review findings and decision basis"}><Textarea name="comments" required maxLength={4000} className="min-h-24 text-base"/></Field>
                   <Field label="Reviewer competency / authorisation reference"><Input name="competencyReference" required maxLength={500} defaultValue={permission?.competency_reference ?? ""} className={fieldClass}/></Field>
-                  {blocked && <Field label="Later reviewed reinspection of the same equipment"><select name="reinspectionId" required className={control}><option value="">Select a reviewed reinspection</option>{reinspections.map(r => <option key={r.id} value={r.id}>{new Date(r.data.inspectedAt).toLocaleString()} - {r.id}</option>)}</select></Field>}
+                  {blocked && <Field label="Later reviewed reinspection of the same equipment"><select name="reinspectionId" required className="form-select"><option value="">Select a reviewed reinspection</option>{reinspections.map(r => <option key={r.id} value={r.id}>{new Date(r.data.inspectedAt).toLocaleString()} - {r.id}</option>)}</select></Field>}
                   {blocked && reinspections.length === 0 && <p className="text-sm">Record and review a new inspection after corrections before resolving this record.</p>}
                   <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" required className="mt-1"/>I confirm my competency for this review and that I have checked the evidence. Site authorisation to operate remains separate.</label>
-                  <div className="flex flex-wrap gap-3">{blocked ? <Button type="submit" value="resolve" disabled={!reinspections.length} loading={review.isPending} className="w-full sm:w-auto">Record resolution by reinspection</Button> : <><Button type="submit" value="accept" loading={review.isPending} className="w-full sm:w-auto">Accept inspection evidence</Button><Button type="submit" value="reject" variant="outline" className="w-full sm:w-auto">Reject inspection evidence</Button></>}</div>
+                  <div className="flex flex-wrap gap-3">{blocked ? <div className="form-actions"><Button type="submit" value="resolve" disabled={!reinspections.length} loading={review.isPending} className="w-full sm:w-auto">Record resolution by reinspection</Button></div> : <><div className="form-actions"><Button type="submit" value="accept" loading={review.isPending} className="w-full sm:w-auto">Accept inspection evidence</Button></div><div className="form-actions"><Button type="submit" value="reject" variant="outline" className="w-full sm:w-auto">Reject inspection evidence</Button></div></>}</div>
                 </fieldset>
               </form>}
             </div>
@@ -235,3 +241,4 @@ export default function CraneHoistSafety() {
     </>}
   </main>;
 }
+
