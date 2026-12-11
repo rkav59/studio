@@ -7,7 +7,7 @@ import { createTheme, ThemeProvider as MuiThemeProvider } from "@mui/material/st
 import { useTheme as useColorScheme } from "next-themes";
 
 export const visionColors = {
-  background: "#F8FAFC",
+  background: "#FFFFFF",
   paper: "#FFFFFF",
   primary: "#2563EB",
   secondary: "#2563EB",
