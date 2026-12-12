@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 const tones = {
@@ -15,9 +16,22 @@ const statusTones: ReadonlyMap<string, keyof typeof tones> = new Map([
   ["ongoing", "info"], ["completed", "success"], ["closed", "neutral"],
   ["active", "success"], ["mitigated", "success"], ["overdue", "critical"],
   ["outside limit", "critical"], ["cancelled", "neutral"],
+  ["valid", "success"], ["approved", "success"], ["available", "success"], ["operational", "success"],
+  ["pass", "success"], ["satisfactory", "success"], ["compliant", "success"], ["issued", "info"],
+  ["pending", "warning"], ["requested", "warning"], ["draft", "neutral"], ["requires review", "warning"],
+  ["under inspection", "warning"], ["awaiting repair", "warning"], ["awaiting replacement", "warning"],
+  ["requires repair", "critical"], ["requires maintenance", "warning"], ["requires refill", "warning"],
+  ["action pending", "warning"], ["needs improvement", "warning"], ["expiring soon", "warning"],
+  ["requires renewal", "warning"], ["expired", "critical"], ["discarded", "critical"],
+  ["to be replaced", "critical"], ["out of service", "critical"], ["rejected", "critical"],
+  ["fail", "critical"], ["unsatisfactory", "critical"], ["non-compliant", "critical"],
 ]);
 
-export function StatusBadge({ children, tone }: { children: string; tone?: keyof typeof tones }) {
-  const key = children.trim().toLowerCase().replaceAll("_", " ");
-  return <span className={cn("inline-block max-w-full rounded-full px-2 py-1 text-xs font-semibold break-words", tones[tone ?? statusTones.get(key) ?? "neutral"])}>{children}</span>;
+export function StatusBadge({ children, icon, tone }: { children: string | undefined | null; icon?: ReactNode; tone?: keyof typeof tones }) {
+  const label = children?.trim() || "Not recorded";
+  const key = label.toLowerCase().replaceAll("_", " ");
+  return <span className={cn("inline-flex max-w-full items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold break-words", tones[tone ?? statusTones.get(key) ?? "neutral"])}>
+      {icon && <span aria-hidden="true">{icon}</span>}
+      {label}
+    </span>;
 }

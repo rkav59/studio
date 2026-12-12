@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -48,14 +49,7 @@ function getActionItemDateStatusInfo(dateString?: string, leadDays: number = REM
 
 export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDetailsDialogProps) {
   
-  const getDrillStatusColor = (status: MockDrill['status']) => {
-    switch (status) {
-      case 'Planned': return 'text-blue-500';
-      case 'Completed': return 'text-green-600';
-      case 'Cancelled': return 'text-red-500';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const getActionItemStatusIcon = (status: DrillActionItem['status']) => {
     switch (status) {
@@ -85,7 +79,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                     <h3 className="text-md font-semibold mb-1">Drill Information</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
                         <p><strong>Type:</strong> {drill.drillType}</p>
-                        <p><strong>Status:</strong> <span className={`font-semibold ${getDrillStatusColor(drill.status)}`}>{drill.status}</span></p>
+                        <p><strong>Status:</strong> <StatusBadge>{drill.status}</StatusBadge></p>
                         <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Scheduled:</strong> {format(parseISO(drill.scheduledDate), "PPP")}</p>
                         {drill.actualDate && isValid(parseISO(drill.actualDate)) && (
                             <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Actual Date:</strong> {format(parseISO(drill.actualDate), "PPP")}</p>

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -34,15 +35,7 @@ export function WellnessProgramDetailsDialog({ program, onClose }: WellnessProgr
     }
   };
   
-  const getStatusColor = (status: WellnessProgramStatus) => {
-    switch (status) {
-      case 'Planned': return 'text-blue-600 dark:text-blue-400';
-      case 'Active': return 'text-green-600 dark:text-green-400';
-      case 'Completed': return 'text-gray-600 dark:text-gray-400';
-      case 'On Hold': return 'text-yellow-600 dark:text-yellow-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const engagementRate = (program.targetParticipants && program.targetParticipants > 0 && program.actualParticipants !== undefined)
     ? ((program.actualParticipants / program.targetParticipants) * 100).toFixed(1)
@@ -72,7 +65,7 @@ export function WellnessProgramDetailsDialog({ program, onClose }: WellnessProgr
                 
                 <div className="flex items-center gap-2">
                     {getStatusIcon(program.status)}
-                    <strong>Status:</strong> <span className={`font-semibold ${getStatusColor(program.status)}`}>{program.status}</span>
+                    <strong>Status:</strong> <StatusBadge>{program.status}</StatusBadge>
                 </div>
                 <div className="flex items-center"><CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Start Date:</strong> <span className="ml-1">{format(parseISO(program.startDate), "PPP")}</span></div>
                 {program.endDate && <div className="flex items-center"><CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" /><strong>End Date:</strong> <span className="ml-1">{format(parseISO(program.endDate), "PPP")}</span></div>}

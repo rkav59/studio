@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useMemo } from "react"; // Added useMemo
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -78,16 +79,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
     }
   };
 
-  const getStatusColor = (status: SheqAudit['status']) => {
-    switch (status) {
-      case 'Planned': return 'text-blue-500';
-      case 'In Progress': return 'text-yellow-500';
-      case 'Completed': return 'text-green-500';
-      case 'Awaiting Review': return 'text-orange-500';
-      case 'Closed': return 'text-gray-500';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const pendingAudits = useMemo(() => {
     return scheduledAudits.filter(audit => audit.status === 'Planned' || audit.status === 'In Progress');
@@ -216,7 +208,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                     <CalendarDays className="h-4 w-4" /> Scheduled for: {format(new Date(audit.auditDate), "PPP")}
                   </p>
                   <p className="text-sm text-muted-foreground">Auditor(s): {audit.auditor}</p>
-                  <p className={`text-xs font-medium ${getStatusColor(audit.status)}`}>Status: {audit.status}</p>
+                  <p>Status: <StatusBadge>{audit.status}</StatusBadge></p>
                 </div>
                 <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
                   {audit.status === 'Planned' && (

@@ -327,15 +327,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
   };
 
 
-  const getChecklistItemStatusColor = (status: AuditChecklistItem['status']) => {
-    switch (status) {
-      case 'Compliant': return 'text-green-600 dark:text-green-400';
-      case 'Non-Compliant': return 'text-red-600 dark:text-red-400';
-      case 'Not Applicable': return 'text-gray-500 dark:text-gray-400';
-      case 'Pending': return 'text-yellow-500 dark:text-yellow-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
   
   const oneYearAgo = useMemo(() => {
     const date = new Date();
@@ -714,7 +706,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                                 {viewingAuditDetails.checklist.map((item, index) => (
                                     <li key={item.id} className="p-3 border rounded-md bg-muted/30 text-sm space-y-1">
                                         <p className="font-medium">Item {index + 1}: {item.text}</p>
-                                        <p>Status: <span className={`font-semibold ${getChecklistItemStatusColor(item.status)}`}>{item.status}</span></p>
+                                        <p>Status: <StatusBadge>{item.status}</StatusBadge></p>
                                         {item.auditCriteriaReference && <p className="text-xs"><strong className="text-muted-foreground flex items-center gap-1"><BookCheck className="h-3 w-3"/>Criteria Ref:</strong> {item.auditCriteriaReference}</p>}
                                         <div className="space-y-1 text-sm [overflow-wrap:anywhere]">
                                           <p className="font-semibold">Required Objective Evidence</p>

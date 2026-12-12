@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
@@ -305,26 +306,9 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
   const filteredJobRoleMatrix = useMemo(() => ppeJobRoleMatrix.filter(entry => entry.jobRole.toLowerCase().includes(jobRoleSearchTerm.toLowerCase())), [ppeJobRoleMatrix, jobRoleSearchTerm]);
 
 
-  const getPpeItemStatusColor = (status?: PpeItemStatus) => {
-    switch (status) {
-      case 'Available': return 'text-green-600 dark:text-green-400';
-      case 'Under Inspection': return 'text-blue-500 dark:text-blue-400';
-      case 'Awaiting Repair':
-      case 'Awaiting Replacement': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Discarded': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
-  const getPpeInspectionStatusColor = (status: PpeInspectionRecord['overallStatus']) => {
-    switch (status) {
-      case 'Pass': return 'text-green-600 dark:text-green-400';
-      case 'Requires Repair':
-      case 'To be Replaced': return 'text-red-600 dark:text-red-400';
-      case 'Action Pending': return 'text-yellow-500 dark:text-yellow-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const getDueDateStatusColor = (dueStatus?: PpeItemWithInspectionInfo['dueStatus']) => {
     if (!dueStatus) return 'text-muted-foreground';
@@ -459,7 +443,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                   <TableRow key={item.id}>
                               <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPpeItem(item)}>{item.name}</RecordName><span className="text-sm font-normal text-muted-foreground">{item.type} · {item.category}</span></th>
                               <TableCell className="align-top"><p>{item.currentStock} on hand</p><p className="text-muted-foreground">Reorder at {item.reorderLevel}</p>{item.currentStock < item.reorderLevel && <p className="font-medium text-destructive">Low stock</p>}</TableCell>
-                              <TableCell className="align-top"><span className={getPpeItemStatusColor(item.status)}>{item.status || 'Available'}</span></TableCell>
+                              <TableCell className="align-top"><StatusBadge>{item.status || 'Available'}</StatusBadge></TableCell>
                               <TableCell className="align-top">{item.nextInspectionDate && ['Available', 'Under Inspection'].includes(item.status || '') ? <span className={getDueDateStatusColor(item.dueStatus)}>{format(parseISO(item.nextInspectionDate), "PPP")}{item.dueStatus && ` (${item.dueStatus})`}</span> : '—'}</TableCell>
                               <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         
@@ -563,7 +547,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                 {filteredPpeInspections.map(inspection => (
                   <TableRow key={inspection.id}>
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPpeInspection(inspection)}>{getPpeItemName(inspection.ppeItemId)} {inspection.uniquePpeIdentifier ? `(ID: ${inspection.uniquePpeIdentifier})`: ''}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Inspector: {inspection.inspectorName} | Date: {format(parseISO(inspection.inspectionDate), "PPP")}</p><p className={`text-sm font-semibold ${getPpeInspectionStatusColor(inspection.overallStatus)}`}>Status: {inspection.overallStatus}</p>{inspection.nextInspectionDate && isValid(parseISO(inspection.nextInspectionDate)) && (
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Inspector: {inspection.inspectorName} | Date: {format(parseISO(inspection.inspectionDate), "PPP")}</p><p>Status: <StatusBadge>{inspection.overallStatus}</StatusBadge></p>{inspection.nextInspectionDate && isValid(parseISO(inspection.nextInspectionDate)) && (
                              <p className="text-xs text-muted-foreground">Next Insp: {format(parseISO(inspection.nextInspectionDate), "PPP")}</p>
                         )}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">

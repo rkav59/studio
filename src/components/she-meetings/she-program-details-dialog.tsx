@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -32,9 +33,7 @@ export function SheProgramDetailsDialog({ program, onClose }: SheProgramDetailsD
     'Cancelled': <AlertTriangle className="h-4 w-4 text-red-500" />,
   }[status] || <Info className="h-4 w-4 text-muted-foreground"/>);
 
-  const getStatusColor = (status: SheProgramStatus) => ({
-    'Planned': 'text-blue-600', 'Ongoing': 'text-green-600', 'Completed': 'text-gray-600', 'On Hold': 'text-yellow-600', 'Cancelled': 'text-red-600'
-  }[status] || 'text-muted-foreground');
+  
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
@@ -56,7 +55,7 @@ export function SheProgramDetailsDialog({ program, onClose }: SheProgramDetailsD
                         <p><strong className="text-muted-foreground">Type:</strong> {program.programType}</p>
                         <div className="flex items-center gap-1">
                             {getStatusIcon(program.status)}
-                            <strong>Status:</strong> <span className={`font-semibold ${getStatusColor(program.status)}`}>{program.status}</span>
+                            <strong>Status:</strong> <StatusBadge>{program.status}</StatusBadge>
                         </div>
                         <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Start Date:</strong> {format(parseISO(program.startDate), "PPP")}</p>
                         {program.endDate && isValid(parseISO(program.endDate)) && (

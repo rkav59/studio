@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -25,15 +26,7 @@ interface PpeInspectionDetailsDialogProps {
 
 export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }: PpeInspectionDetailsDialogProps) {
   
-  const getOverallStatusColor = (status: PpeInspectionRecord['overallStatus']) => {
-    switch (status) {
-      case 'Pass': return 'text-green-600 dark:text-green-400';
-      case 'Requires Repair': return 'text-yellow-600 dark:text-yellow-400';
-      case 'To be Replaced': return 'text-red-600 dark:text-red-400';
-      case 'Action Pending': return 'text-blue-500 dark:text-blue-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const getChecklistItemStatusColor = (status: PpeInspectionChecklistItemResult) => {
     switch (status) {
@@ -74,7 +67,7 @@ export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }:
                     {inspection.uniquePpeIdentifier && <div className="flex items-center"><Tag className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Unique ID:</strong> <span className="ml-1">{inspection.uniquePpeIdentifier}</span></div>}
                     <div className="flex items-center"><User className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Inspector:</strong> <span className="ml-1">{inspection.inspectorName}</span></div>
                     <div className="flex items-center"><CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Insp. Date:</strong> <span className="ml-1">{format(parseISO(inspection.inspectionDate), "PPP")}</span></div>
-                    <div className="flex items-center col-span-1 md:col-span-2"><AlertCircle className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Overall Status:</strong> <span className={`ml-1 font-semibold ${getOverallStatusColor(inspection.overallStatus)}`}>{inspection.overallStatus}</span></div>
+                    <div className="flex items-center col-span-1 md:col-span-2"><AlertCircle className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Overall Status:</strong> <StatusBadge>{inspection.overallStatus}</StatusBadge></div>
                 </div>
                 
                 {inspection.checklistItems && inspection.checklistItems.length > 0 && (

@@ -1,5 +1,6 @@
 
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { CheckSquare } from "lucide-react";
 import { DocumentLink } from "@/components/storage/document-link";
 import Link from "next/link";
@@ -95,14 +96,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
                         <div className="flex items-center gap-2">
                             {getVettingStatusIcon(contractor.vettingStatus)}
                             <strong>Vetting Status:</strong>
-                            <span className={`font-medium ${
-                                contractor.vettingStatus === 'Approved' ? 'text-green-600' : 
-                                contractor.vettingStatus === 'Pending' ? 'text-yellow-600' :
-                                contractor.vettingStatus === 'Rejected' ? 'text-red-600' :
-                                contractor.vettingStatus === 'Requires Review' ? 'text-orange-600' : ''
-                            }`}>
-                                {contractor.vettingStatus}
-                            </span>
+                            <StatusBadge>{contractor.vettingStatus}</StatusBadge>
                         </div>
                         <div className="flex items-center gap-2">
                             {contractor.inductionCompleted ? <CheckCircle2 className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-red-500"/>}

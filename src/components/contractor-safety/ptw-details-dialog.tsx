@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -43,17 +44,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
     }
   };
   
-  const getPtwStatusColor = (status: PermitToWork['status']) => {
-    switch (status) {
-      case 'Approved':
-      case 'Active': return 'text-green-600 dark:text-green-400';
-      case 'Requested': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Closed': return 'text-gray-500 dark:text-gray-400';
-      case 'Cancelled': 
-      case 'Expired': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const handleDownloadPdf = () => {
     const reportElement = document.getElementById(`pdf-report-ptw-${ptw.id}`);
@@ -103,7 +94,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
                         <p><strong>Location:</strong> {ptw.location}</p>
                         <div className="flex items-center gap-2">
                            {getPtwStatusIcon(ptw.status)}
-                           <strong>Status:</strong> <span className={`font-semibold ${getPtwStatusColor(ptw.status)}`}>{ptw.status}</span>
+                           <strong>Status:</strong> <StatusBadge tone={ptw.status === "Cancelled" ? "critical" : undefined}>{ptw.status}</StatusBadge>
                         </div>
                     </div>
                 </section>

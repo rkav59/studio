@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
 import { recordHref } from "@/lib/resource-links";
@@ -213,15 +214,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     return 'Completed';
   };
 
-  const getStatusColor = (status: TrainingRecordStatus) => {
-    switch (status) {
-      case 'Planned': return 'bg-blue-100 text-blue-700 dark:bg-blue-700/30 dark:text-blue-300';
-      case 'Completed': return 'bg-green-100 text-green-700 dark:bg-green-700/30 dark:text-green-300';
-      case 'Requires Renewal': return 'bg-yellow-100 text-yellow-700 dark:bg-yellow-700/30 dark:text-yellow-300';
-      case 'Expired': return 'bg-red-100 text-red-700 dark:bg-red-700/30 dark:text-red-300';
-      default: return 'bg-muted text-muted-foreground';
-    }
-  };
+  
 
   const StatusIcon = ({ status }: { status: TrainingRecordStatus }) => {
     switch (status) {
@@ -251,13 +244,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       });
   }, [trainingRecords]);
 
-  const getReminderStatusColor = (status: TrainingRecordStatus) => {
-    switch (status) {
-        case 'Expired': return 'text-red-600 dark:text-red-400';
-        case 'Requires Renewal': return 'text-yellow-600 dark:text-yellow-400';
-        default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const uniqueEmployees = useMemo(() => {
     const employeeSet = new Set(trainingRecords.map(r => r.employeeName));
@@ -386,7 +373,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                           <p className="text-sm text-muted-foreground">{getCourseName(record.courseId)}</p>
                         </div>
                         <div className="text-right shrink-0">
-                          <p className={`text-sm font-semibold ${getReminderStatusColor(derivedStatus)}`}>{derivedStatus}</p>
+                          <p><StatusBadge>{derivedStatus}</StatusBadge></p>
                           {record.expiryDate && (
                             <p className="text-xs text-muted-foreground">Expires: {format(parseISO(record.expiryDate), 'PPP')}</p>
                           )}
@@ -688,7 +675,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                     <TableRow key={record.id}>
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("trainingRecords", record.id)}>{record.employeeName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{getCourseName(record.courseId)}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>Trained {record.trainingDate ? format(parseISO(record.trainingDate), "PPP") : "—"}</p><p>{record.expiryDate ? format(parseISO(record.expiryDate), "'Expires' PPP") : "No expiry"}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${getStatusColor(derivedStatus)}`}><StatusIcon status={derivedStatus} />{derivedStatus}</span><p className="mt-1">{record.trainer || "—"}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge icon={<StatusIcon status={derivedStatus} />}>{derivedStatus}</StatusBadge><p className="mt-1">{record.trainer || "—"}</p></TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{record.certificateUrl && <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer" className="inline-block min-h-11 py-2 text-primary underline">View certificate</a>}{record.notes && <details><summary className="min-h-11 cursor-pointer py-2 font-medium">Notes</summary><p className="whitespace-pre-wrap">{record.notes}</p></details>}{!record.certificateUrl && !record.notes && "—"}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
