@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useLayoutEffect, useMemo, useRef, useState, type Dispatch, type ReactNode, type SetStateAction } from "react";
 
-type Cache = { fields: Map<string, string | number>; positions: Map<string, number> };
+type Cache = { fields: Map<string, string | number | boolean>; positions: Map<string, number> };
 const RegisterNavigation = createContext<{ cache: Cache; path: string } | null>(null);
 
 export function RegisterNavigationProvider({ path, children }: { path: string; children: ReactNode }) {
@@ -57,8 +57,9 @@ export function RegisterNavigationProvider({ path, children }: { path: string; c
 type RegisterValue<T> = [T, Dispatch<SetStateAction<T>>];
 export function useRegisterValue(name: string, initial: string): RegisterValue<string>;
 export function useRegisterValue(name: string, initial: number): RegisterValue<number>;
-export function useRegisterValue<T extends string | number>(name: string, initial: T): RegisterValue<T>;
-export function useRegisterValue<T extends string | number>(name: string, initial: T): RegisterValue<T> {
+export function useRegisterValue(name: string, initial: boolean): RegisterValue<boolean>;
+export function useRegisterValue<T extends string | number | boolean>(name: string, initial: T): RegisterValue<T>;
+export function useRegisterValue<T extends string | number | boolean>(name: string, initial: T): RegisterValue<T> {
   const context = useContext(RegisterNavigation);
   const key = context ? context.path + ":" + name : name;
   const [value, setValue] = useState<T>(() => (context?.cache.fields.get(key) as T | undefined) ?? initial);

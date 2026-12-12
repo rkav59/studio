@@ -1,13 +1,14 @@
 'use client';
 import { NativeSelect } from "@/components/ui/native-select";
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { Card,CardHeader,CardTitle,CardContent } from '@/components/ui/card';
 import { listDeletionRequests,type LibraryDeletionRequest } from '@/lib/documents/library';
 export function DeletionRequests({scope,manager,onReview}:{scope:string;manager:boolean;onReview:(item:LibraryDeletionRequest,decision:'delete'|'reject')=>void}){
- const [page,setPage]=useState(0),[status,setStatus]=useState(manager?'pending':'');
+ const [page, setPage] = useRegisterValue("deletion-requests:page", 0);
+ const [status, setStatus] = useRegisterValue("deletion-requests:status", manager ? "pending" : "");
  const requests=useQuery({queryKey:['library-deletion-requests',scope,page,status],queryFn:()=>listDeletionRequests(page,status),refetchInterval:5000});
  return <Card><CardHeader><CardTitle>{manager?'Deletion requests':'My deletion requests'}</CardTitle><p className="text-sm text-muted-foreground">{manager?'Review requests from users in your organisation. Approving a request deletes the document.':'Requests are reviewed by an admin or SHE officer.'}</p></CardHeader><CardContent className="space-y-4">
   <label className="block space-y-2"><span className="text-sm font-medium">Request status</span><NativeSelect value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All requests</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></NativeSelect></label>

@@ -21,6 +21,7 @@ test("dashboard tasks link straight to existing pages and match role access", ()
 
 test("breadcrumbs resolve record owners, real registers and the current task", () => {
   assert.equal(moduleFor("/records/ppeItems/example", pages)?.href, "/ppe-management");
+  assert.deepEqual(navigationTrail("/records/incidents/example", pages, "admin").slice(-2).map(link => link.label), ["Incident reports", "Incident report"]);
   assert.deepEqual(navigationTrail("/records/ppeItems/example", pages).map(link => link.href),
     ["/dashboard", "/ppe-management", "/ppe-management/items", "/records/ppeItems/example"]);
   assert.deepEqual(navigationTrail("/risk-management/incidents/new", pages, "she_officer").map(link => link.href),

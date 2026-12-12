@@ -53,7 +53,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
   const router = useRouter();
   const [search, setSearch] = useRegisterValue("maintenance/page:search", "");
   const [status, setStatus] = useRegisterValue("maintenance/page:status", "");
-  const [dueOnly, setDueOnly] = useState(false);
+  const [dueOnly, setDueOnly] = useRegisterValue("maintenance/page:dueOnly", false);
   const [page, setPage] = useRegisterValue("maintenance/page:page", 0);
   const [edit, setEdit] = useState<"new" | MaintenanceAsset | null>(null);
   const [notice, setNotice] = useState("");

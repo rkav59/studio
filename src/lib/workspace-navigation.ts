@@ -10,7 +10,22 @@ export function navigationAllowed(path: string, role?: UserRole) {
   return Boolean(role && (role !== "visitor" || !staffOnly.some(root => within(path, root))));
 }
 
+const registerLabels: Record<string, string> = {
+  incidents: "Incident reports", manualHazards: "Hazard reports", manualRiskAssessments: "Risk assessments",
+  sheqAudits: "Audit program", sheMeetings: "SHE meetings", shePrograms: "SHE programs", contractors: "Contractor register",
+  emergencyPlans: "Emergency plans", emergencyResources: "Emergency resources", mockDrills: "Emergency drills",
+  ppeIssuances: "PPE issuance log", ppeInspections: "PPE inspection log", ppeJobRoleMatrix: "PPE job role matrix",
+  trainingCourses: "Course catalog", trainingRecords: "Training records", trainingJobRoleMatrix: "Training job role matrix",
+  industrialHygieneSamples: "Industrial hygiene sampling", similarExposureGroups: "Similar exposure groups",
+  wellnessPrograms: "Wellness programs", kpiThresholds: "KPI settings",
+};
+
 const tasks: Task[] = [
+  { label: "Completed audits", href: "/sheq-audit/completed", module: "/sheq-audit", keywords: "finished audit reports" },
+  { label: "Archived audits", href: "/sheq-audit/archived", module: "/sheq-audit", keywords: "archive audit history" },
+  { label: "Control monitoring", href: "/risk-management/controls", module: "/risk-management", keywords: "risk control measures" },
+  { label: "Legal register", href: "/risk-management/legal-register", module: "/risk-management", keywords: "legislation obligations compliance" },
+  { label: "Performance", href: "/dashboard/performance", module: "/dashboard", keywords: "indicators statistics performance table" },
   { label: "Library", href: "/library", module: "/library", keywords: "documents records" },
   { label: "SHE notifications", href: "/she-notifications", module: "/she-notifications", keywords: "notices" },
   { label: "Laboratory safety", href: "/laboratory-safety", module: "/laboratory-safety", keywords: "laboratory findings" },
@@ -37,7 +52,7 @@ export function registerDestinations(pages: Destination[], role?: UserRole) {
   const result = new Map<string, Destination>();
   for (const [category, record] of Object.entries(recordTypes)) {
     if (category === "medicalTestRecords" || (role && !navigationAllowed(record.register, role)) || !pages.some(page => within(record.register, page.href))) continue;
-    if (!result.has(record.register)) result.set(record.register, { href: record.register, label: record.label });
+    if (!result.has(record.register)) result.set(record.register, { href: record.register, label: registerLabels[category] ?? record.label });
   }
   return [...result.values()];
 }

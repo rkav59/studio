@@ -37,10 +37,12 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
       const reference = /^CAPA-(\d+)$/i.exec(term);
       let capaQuery = client.from("audit_capas").select("id,number,title,status").limit(20);
       capaQuery = reference ? capaQuery.eq("number",Number(reference[1])) : capaQuery.ilike("title","%"+term.replace(/[\\%_]/g, value=>"\\"+value)+"%");
+      const noHits = { data: [], error: null };
       const [records, capas, preTasks] = await Promise.all([
-        client.rpc("search_workspace", { search_term: term }), capaQuery,
-        client.rpc("search_pre_task_assessments", { search_term: term, status_filter: "", from_date: null, to_date: null, page_offset: 0 })
-          .select("id,number,task_description,status").limit(20),
+        client.rpc("search_workspace", { search_term: term }),
+        navigationAllowed("/sheq-audit/capa", userProfile?.role) ? capaQuery : noHits,
+        navigationAllowed("/risk-management/pre-task", userProfile?.role) ? client.rpc("search_pre_task_assessments", { search_term: term, status_filter: "", from_date: null, to_date: null, page_offset: 0 })
+          .select("id,number,task_description,status").limit(20) : noHits,
       ]);
       if (records.error && capas.error && preTasks.error) throw records.error;
       const assessments = (preTasks.data ?? []) as { id: string; number: number; task_description: string; status: string }[];
