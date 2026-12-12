@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useId } from "react";
+import * as React from "react";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 
 type SectionLink = {
@@ -9,7 +9,7 @@ type SectionLink = {
 };
 
 export function ModuleSections({ title, links }: { title: string; links: readonly SectionLink[] }) {
-  const titleId = useId();
+  const titleId = React.useId();
 
   return (
     <Card>

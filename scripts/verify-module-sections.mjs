@@ -4,43 +4,31 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { build } from "esbuild";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+
+const { ModuleSections } = createRequire(import.meta.url)("../src/components/ui/module-sections.tsx");
 
 const { chromium } = createRequire(join(process.env.CRANE_BROWSER_DIR ?? process.cwd(), "package.json"))("playwright");
 const directory = await mkdtemp(join(tmpdir(), "module-sections-"));
 let browser;
 
 try {
-  const script = join(directory, "fixture.js");
   const styles = join(directory, "fixture.css");
-  await build({
-    stdin: {
-      resolveDir: process.cwd(),
-      loader: "tsx",
-      contents: `
-        import { createRoot } from "react-dom/client";
-        import { ModuleSections } from "./src/components/ui/module-sections";
-
-        createRoot(document.querySelector("main")).render(
-          <ModuleSections title="Health Monitoring sections" links={[
-            { label: "Similar Exposure Groups and Occupational Hygiene Sampling", href: "/health-monitoring/segs" },
-            { label: "Certificate Expiries", href: "#certificate-expiries" },
-            { label: "Reminders", href: "#reminders", hidden: true },
-          ]} />
-        );
-      `,
-    },
-    bundle: true,
-    jsx: "automatic",
-    define: { "process.env.NODE_ENV": '"production"' },
-    outfile: script,
-  });
+  const navigation = renderToStaticMarkup(createElement(ModuleSections, {
+    title: "Health Monitoring sections",
+    links: [
+      { label: "Similar Exposure Groups and Occupational Hygiene Sampling", href: "/health-monitoring/segs" },
+      { label: "Certificate Expiries", href: "#certificate-expiries" },
+      { label: "Reminders", href: "#reminders", hidden: true },
+    ],
+  }));
   execFileSync(process.execPath, ["node_modules/tailwindcss/lib/cli.js", "-i", "src/app/globals.css", "-o", styles]);
   browser = await chromium.launch();
   const page = await browser.newPage({ reducedMotion: "reduce" });
   await page.route("http://fixture.test/**", route => route.fulfill({
     contentType: "text/html",
-    body: '<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><body class="bg-background p-4 text-foreground"><main></main><section id="certificate-expiries"></section></body></html>',
+    body: `<!doctype html><html lang="en"><meta name="viewport" content="width=device-width, initial-scale=1"><body class="bg-background p-4 text-foreground"><main>${navigation}</main><section id="certificate-expiries"></section></body></html>`,
   }));
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
@@ -48,10 +36,9 @@ try {
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     for (const dark of [false, true]) {
       await page.setViewportSize({ width, height: width === 320 ? 420 : 800 });
-      await page.goto("http://fixture.test/health-monitoring");
+      await page.goto(`http://fixture.test/health-monitoring?width=${width}&dark=${dark}`);
       await page.evaluate(enabled => document.documentElement.classList.toggle("dark", enabled), dark);
       await page.addStyleTag({ path: styles });
-      await page.addScriptTag({ path: script });
 
       const nav = page.getByRole("navigation", { name: "Health Monitoring sections" });
       await nav.waitFor();

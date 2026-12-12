@@ -1,4 +1,9 @@
 {
+  "git": {
+    "deploymentEnabled": {
+      "phase-1/design-system-standardisation": false
+    }
+  },
   "crons": [
     {
       "path": "/api/cron/billing-trial-reminders",
