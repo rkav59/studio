@@ -4,8 +4,8 @@
 @tailwind utilities;
  
 @keyframes skeleton-shimmer-left-to-right {
-  from { background-position: -200% 0; }
-  to { background-position: 200% 0; }
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
 }
 
 .skeleton-shimmer {
@@ -50,7 +50,7 @@ html[data-workspace-motion="reduced"] .skeleton-shimmer { animation: none; }
 
 html[data-workspace-motion="reduced"] .workspace-view-transition { animation: none; }
 
-html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper, .MuiPopover-paper, .MuiAutocomplete-popper) :is(p, label, input, textarea, select, button, td, th, .MuiTypography-body1, .MuiTypography-body2, .MuiTypography-caption, .MuiListItemText-primary, .MuiChip-label, .MuiSelect-select, .MuiMenuItem-root, .MuiAutocomplete-option) {
+html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDialog-paper, .MuiPopover-paper, .MuiAutocomplete-popper, [role="dialog"], [role="alertdialog"], [data-radix-popper-content-wrapper]) :is(p, .ui-text-link, label, input, textarea, select, button, td, th, .MuiTypography-body1, .MuiTypography-body2, .MuiTypography-caption, .MuiListItemText-primary, .MuiChip-label, .MuiSelect-select, .MuiMenuItem-root, .MuiAutocomplete-option) {
   font-size: 18px !important;
   line-height: 1.5 !important;
   overflow-wrap: anywhere;
@@ -66,9 +66,9 @@ html[data-workspace-text="large"] :is(.workspace-shell, .MuiDrawer-paper, .MuiDi
 html[data-workspace-text="large"] .ui-button > div { min-width: 0; max-width: 100%; white-space: normal; }
 html[data-workspace-density="compact"] .workspace-content .MuiCardContent-root { padding: 16px !important; }
 html[data-workspace-density="compact"] .workspace-content .MuiTableCell-root { padding: 8px 12px !important; }
-html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .MuiDialog-root) *,
-html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .MuiDialog-root) *::before,
-html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .MuiDialog-root) *::after {
+html[data-workspace-motion="reduced"] *,
+html[data-workspace-motion="reduced"] *::before,
+html[data-workspace-motion="reduced"] *::after {
   animation-duration: 0.01ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;

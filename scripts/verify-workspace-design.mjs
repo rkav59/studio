@@ -100,7 +100,7 @@ try {
       await dialog.waitFor();
       assert.ok((await dialog.innerText()).includes(itemName));
       const box = await dialog.boundingBox();
-      assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, "Dialog exceeds viewport");
+      assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, `Dialog exceeds ${width}×${height} viewport in ${theme} mode: ${JSON.stringify(box)}`);
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "hidden" });
       const remove = page.getByRole("button", { name: "Delete " + itemName, exact: true });
