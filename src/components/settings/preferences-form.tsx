@@ -6,14 +6,16 @@ import { ArrowUpwardRounded, ArrowDownwardRounded, RestartAltRounded, SaveOutlin
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { isIndividualPlan, useBillingStatus } from "@/lib/billing/use-billing-status";
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
-import { defaultPreferences, metricOptions, preferenceSchema, sectionOptions, workspacePages, type WorkspacePreferences } from "@/lib/workspace-preferences";
+import type { UserRole } from "@/lib/types";
+import { navigationAllowed } from "@/lib/workspace-navigation";
+import { defaultPreferences, metricOptions, preferenceSchema, sectionOptions, quickAccessPages, workspacePages, type WorkspacePreferences } from "@/lib/workspace-preferences";
 
 function Section({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
   return <Box id={id} component="section" sx={{ borderTop: '1px solid', borderColor: 'divider', py: 2, scrollMarginTop: 100 }}>
     <Typography component="h2" variant="h6">{title}</Typography><Typography color="text.secondary" variant="body2" sx={{ mb: 3, mt: 0.5 }}>{description}</Typography>{children}
   </Box>;
 }
-export function PreferencesForm({ initial, section }: { initial: WorkspacePreferences; section?: "workspace" | "guide" | "notifications" | "accessibility" }) {
+export function PreferencesForm({ initial, section, role }: { role?: UserRole; initial: WorkspacePreferences; section?: "workspace" | "guide" | "notifications" | "accessibility" }) {
   const router = useRouter();
   const firstSetup = !initial.setupCompleted;
   const { save, isSaving } = useWorkspacePreferences();
@@ -64,9 +66,9 @@ export function PreferencesForm({ initial, section }: { initial: WorkspacePrefer
     <fieldset disabled={isSaving} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <Stack spacing={3}>
         {(!section || section === "workspace") && <Section id="workspace" title="My workspace" description="Choose where you start and keep your most-used pages close.">
-          <TextField select fullWidth label="Default landing page" value={draft.landingPage} onChange={e => patch({ landingPage: e.target.value })} sx={{ mb: 2 }}>{workspacePages.map(([path, label]) => <MenuItem key={path} value={path}>{label}</MenuItem>)}</TextField>
+          <TextField select fullWidth label="Default landing page" value={draft.landingPage} onChange={e => patch({ landingPage: e.target.value })} sx={{ mb: 2 }}>{workspacePages.filter(([path]) => !role || navigationAllowed(path, role)).map(([path, label]) => <MenuItem key={path} value={path}>{label}</MenuItem>)}</TextField>
           <Typography component="h3" fontWeight={700} fontSize={14}>Quick Access pages (up to six)</Typography>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, mt: 1 }}>{workspacePages.map(([path, label]) => <FormControlLabel key={path} sx={{ minWidth: 0, "& .MuiFormControlLabel-label": { overflowWrap: "anywhere" } }} label={label} control={<Checkbox checked={draft.favourites.includes(path)} disabled={!draft.favourites.includes(path) && draft.favourites.length >= 6} onChange={() => patch({ favourites: toggle(draft.favourites, path) })} />} />)}</Box>
+          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, mt: 1 }}>{quickAccessPages.filter(page => (!role || navigationAllowed(page.href, role)) && (workspacePages.some(([href]) => href === page.href) || draft.favourites.includes(page.href))).map(({ href: path, label }) => <FormControlLabel key={path} sx={{ minWidth: 0, "& .MuiFormControlLabel-label": { overflowWrap: "anywhere" } }} label={label} control={<Checkbox checked={draft.favourites.includes(path)} disabled={!draft.favourites.includes(path) && draft.favourites.length >= 6} onChange={() => patch({ favourites: toggle(draft.favourites, path) })} />} />)}</Box>
           <Divider sx={{ my: 2 }} /><Typography component="h3" fontWeight={700} fontSize={14}>Dashboard indicators</Typography>
           <Typography variant="body2" color="text.secondary">Keep at least one indicator. The first selected KPI is highlighted and given more space; use the arrows to set the priority.</Typography>
           <Stack>{metricOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardMetrics.includes(key)} disabled={draft.dashboardMetrics.length === 1 && draft.dashboardMetrics.includes(key)} onChange={() => patch({ dashboardMetrics: toggle(draft.dashboardMetrics, key) })} />} />)}</Stack>

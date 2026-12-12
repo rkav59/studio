@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -36,6 +36,9 @@ import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { NotificationCentre } from "@/components/layout/notification-centre";
 import { GuideMode } from "@/components/layout/guide-mode";
 import { OfflineIncidentStatus } from "@/components/layout/offline-incident-status";
+import { navigationAllowed, moduleFor, navigationTasks, navigationTrail, recentDestinations, registerDestinations } from "@/lib/workspace-navigation";
+import { quickAccessPages } from "@/lib/workspace-preferences";
+import { RegisterNavigationProvider } from "@/contexts/register-navigation";
 import { GlobalSearch } from "@/components/layout/global-search";
 import { useBillingStatus } from "@/lib/billing/use-billing-status";
 import { organisationFeaturesVisible } from "@/lib/plan-visibility";
@@ -49,13 +52,13 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/dashboard", label: "Dashboard", icon: DashboardRounded },
     { href: "/she-notifications", label: "SHE Notifications", icon: NotificationsNoneRounded },
   ] },
-  { label: "PLAN & ASSURE", items: [
+  { label: "PLANNING & ASSURANCE", items: [
     { href: "/risk-management", label: "Risk Management", icon: ShieldOutlined },
     { href: "/sheq-audit", label: "SHEQ Audits", icon: FactCheckOutlined },
     { href: "/she-meetings", label: "SHE Meetings & Programs", icon: CalendarMonthOutlined },
     { href: "/checklist-templates", label: "Checklist Templates", icon: ChecklistRtlOutlined },
   ] },
-  { label: "OPERATIONS", items: [
+  { label: "FIELD OPERATIONS", items: [
     { href: "/laboratory-safety", label: "Laboratory Safety", icon: HealthAndSafetyOutlined },
     { href: "/crane-hoist-safety", label: "Crane and Hoist Safety", icon: BuildOutlined },
     { href: "/contractor-safety", label: "Contractor Safety", icon: ConstructionOutlined },
@@ -63,6 +66,8 @@ const groups: { label: string; items: NavItem[] }[] = [
     { href: "/job-cards", label: "Job Cards", icon: BuildOutlined },
     { href: "/emergency-preparedness", label: "Emergency Preparedness", icon: HealthAndSafetyOutlined },
     { href: "/ppe-management", label: "PPE Management", icon: WorkspacePremiumOutlined },
+  ] },
+  { label: "PEOPLE & RESOURCES", items: [
     { href: "/training-competence", label: "Training & Competence", icon: LibraryBooksOutlined },
     { href: "/maintenance", label: "Asset Maintenance", icon: BuildOutlined },
     { href: "/health-monitoring", label: "Health Monitoring", icon: FavoriteBorderRounded },
@@ -79,12 +84,13 @@ const groups: { label: string; items: NavItem[] }[] = [
   ] },
 ];
 
-function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut, signingOut, collapsed = false, onToggleSidebar }: {
+function SideNav({ currentPath, recent, userProfile, userName, showGuideShortcut, guideEnabled, guideDisabled, toggleGuide, close, signOut, signingOut, collapsed = false, onToggleSidebar }: {
   collapsed?: boolean; onToggleSidebar: () => void;
-  currentPath: string; userProfile: UserProfile | null; userName: string; showGuideShortcut: boolean; guideEnabled: boolean;
+  recent: NavItem[]; currentPath: string; userProfile: UserProfile | null; userName: string; showGuideShortcut: boolean; guideEnabled: boolean;
   guideDisabled: boolean; toggleGuide: () => void; close: () => void; signOut: () => void; signingOut: boolean;
 }) {
   const { preferences } = useWorkspacePreferences();
+  const navId = useId();
   const branding = useOrganisationBranding();
   const billing = useBillingStatus();
   const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
@@ -97,9 +103,13 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
       group.items.some(item => currentPath === item.href || currentPath.startsWith(item.href + "/")));
     if (activeGroup) setOpenGroups(previous => ({ ...previous, [activeGroup.label]: true }));
   }, [currentPath]);
-  const favourites = preferences.favourites.map(href => groups.flatMap(g => g.items).find(i => i.href === href)).filter((i): i is NavItem => !!i);
-  const navGroups = [{ label: "QUICK ACCESS", items: favourites }, ...groups];
-  if (collapsed) return <SidebarIconRail groups={navGroups.map(group => ({ ...group, items: group.items.filter(item => !item.adminOnly || (showOrganisation && userProfile?.role === "admin")) }))} currentPath={currentPath} userName={userName} onExpand={onToggleSidebar} guideVisible={showGuideShortcut} guideEnabled={guideEnabled} guideDisabled={guideDisabled} onToggleGuide={toggleGuide} onSignOut={signOut} signingOut={signingOut} />;
+  const favourites: NavItem[] = preferences.favourites.flatMap(href => {
+    const page = quickAccessPages.find(item => item.href === href);
+    const parent = groups.flatMap(group => group.items).find(item => href === item.href || href.startsWith(item.href + "/"));
+    return page && parent && navigationAllowed(href, userProfile?.role) ? [{ ...parent, ...page }] : [];
+  });
+  const navGroups = [{ label: "QUICK ACCESS", items: favourites }, { label: "RECENT PAGES", items: recent }, ...groups];
+  if (collapsed) return <SidebarIconRail groups={navGroups.map(group => ({ ...group, items: group.items.filter(item => navigationAllowed(item.href, userProfile?.role) && (!item.adminOnly || (showOrganisation && userProfile?.role === "admin"))) }))} currentPath={currentPath} userName={userName} onExpand={onToggleSidebar} guideVisible={showGuideShortcut} guideEnabled={guideEnabled} guideDisabled={guideDisabled} onToggleGuide={toggleGuide} onSignOut={signOut} signingOut={signingOut} />;
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 2, flexShrink: 0, "@media (max-height: 720px)": { mb: 1 } }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, flex: 1, minWidth: 0, textDecoration: "none", color: "text.primary" }}>
@@ -110,12 +120,12 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
     </Box>
     <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
-        const items = group.items.filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
-        if (!items.length) return null;
+        const items = group.items.filter(i => navigationAllowed(i.href, userProfile?.role) && (!i.adminOnly || (showOrganisation && userProfile?.role === "admin")));
+        if (!items.length && group.label !== "QUICK ACCESS") return null;
         const isFavourite = group.label === "QUICK ACCESS";
         const expanded = isFavourite || !!openGroups[group.label];
         const groupLabel = group.label.charAt(0) + group.label.slice(1).toLowerCase();
-        const listId = `sidebar-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+        const listId = `${navId}-sidebar-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
         return <Box key={group.label} sx={{ mb: 1.5, "@media (max-height: 720px)": { mb: 0.5 } }}>
           {isFavourite
             ? <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: "var(--type-label-size)", fontWeight: 500, letterSpacing: 0 }}>{groupLabel}</Typography>
@@ -126,12 +136,12 @@ function SideNav({ currentPath, userProfile, userName, showGuideShortcut, guideE
                 {expanded ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
               </ListItemButton>}
           <Collapse in={expanded} unmountOnExit={!isFavourite}>
-          {isFavourite && !items.length && <Typography sx={{ px: 1.5, py: 0.5, color: "text.secondary", fontSize: 12 }}>Add pages in Settings for quick access</Typography>}
+          {isFavourite && !items.length && <Typography sx={{ px: 1.5, py: 0.5, color: "text.secondary", fontSize: 12 }}><Link href="/settings/workspace" className="ui-text-link" onClick={close}>Choose pages in Settings</Link></Typography>}
           <List id={listId} disablePadding sx={{ display: "grid", gap: 0.15 }}>
             {items.map(item => {
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
               const Icon = item.icon;
-              return <ListItemButton key={item.href} component={Link} href={item.href} onClick={close} selected={active}
+              return <ListItemButton key={item.href} component={Link} href={item.href} onClick={close} selected={active} aria-current={active ? (currentPath === item.href ? "page" : "location") : undefined}
                 sx={{ borderRadius: 2.5, px: 1.25, py: 0.35, minHeight: 44, color: theme => active ? theme.palette.primary.main : theme.palette.text.secondary, "@media (max-height: 720px)": { minHeight: 44, py: 0.1 },
                   "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
@@ -205,7 +215,24 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
   useWorkspacePresence(user?.uid, showOrganisation ? userProfile?.organizationId : undefined);
   const { preferences, save, isSaving, isLoading, error: preferencesError } = useWorkspacePreferences();
-  const nav = groups.flatMap(g => g.items).filter(i => !i.adminOnly || (showOrganisation && userProfile?.role === "admin"));
+  const nav = useMemo(() => groups.flatMap(group => group.items).filter(item =>
+    navigationAllowed(item.href, userProfile?.role) && (!item.adminOnly || (showOrganisation && userProfile?.role === "admin"))), [showOrganisation, userProfile?.role]);
+  const catalog = useMemo(() => [...nav, ...navigationTasks(nav, userProfile?.role), ...registerDestinations(nav, userProfile?.role)], [nav, userProfile?.role]);
+  const scope = JSON.stringify([user?.uid, userProfile?.organizationId, userProfile?.role]);
+  const [history, setHistory] = useState<{ scope: string; paths: string[] } | null>(null);
+  useEffect(() => {
+    if (!user?.uid || !userProfile?.role) return;
+    const key = "sheiqpro:recent:" + scope;
+    let stored: unknown = [];
+    try { stored = JSON.parse(sessionStorage.getItem(key) ?? "[]"); } catch {}
+    const paths = recentDestinations(stored, pathname, catalog);
+    try { sessionStorage.setItem(key, JSON.stringify(paths)); } catch {}
+    setHistory({ scope, paths });
+  }, [pathname, scope, catalog, user?.uid, userProfile?.role]);
+  const recent = (history?.scope === scope ? history.paths : []).flatMap(href => {
+    const page = catalog.find(item => item.href === href);
+    return page ? [{ ...page, icon: nav.find(item => item.href === moduleFor(href, nav)?.href)?.icon ?? DescriptionOutlined }] : [];
+  });
   const guideStampRef = useRef<string | null>(null);
   useEffect(() => {
     if (isLoading || preferencesError || !user?.lastSignInAt || preferences.guide.firstSignInAt || guideStampRef.current === user.lastSignInAt) return;
@@ -213,8 +240,9 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     void save({ ...preferences, guide: { ...preferences.guide, firstSignInAt: user.lastSignInAt } }).catch(() => { guideStampRef.current = null; });
   }, [isLoading, preferencesError, user?.lastSignInAt, preferences, save]);
   const showGuideShortcut = !preferences.guide.firstSignInAt || preferences.guide.firstSignInAt === user?.lastSignInAt;
-  const current = nav.find(n => pathname === n.href || pathname.startsWith(n.href + "/"));
-  const title = current?.label ?? "Workspace";
+  const current = moduleFor(pathname, nav);
+  const pin = quickAccessPages.find(item => item.href === pathname && navigationAllowed(item.href, userProfile?.role));
+  const trail = navigationTrail(pathname, nav, userProfile?.role);
   async function toggleGuide() {
     if (isLoading || preferencesError || isSaving) return;
     try { await save({ ...preferences, guide: { ...preferences.guide, enabled: !preferences.guide.enabled } }); }
@@ -229,7 +257,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     finally { signOutPending.current = false; setSigningOut(false); }
   }
   const userName = userProfile?.displayName || user?.displayName || user?.email || "User";
-  const contents = (close: () => void, collapsed = false) => <SideNav collapsed={collapsed} onToggleSidebar={toggleSidebar} currentPath={pathname} userProfile={userProfile}
+  const contents = (close: () => void, collapsed = false) => <SideNav collapsed={collapsed} onToggleSidebar={toggleSidebar} recent={recent} currentPath={pathname.startsWith("/records/") ? current?.href ?? pathname : pathname} userProfile={userProfile}
     userName={userName} showGuideShortcut={showGuideShortcut} guideEnabled={preferences.guide.enabled}
     guideDisabled={isSaving || isLoading || !!preferencesError} toggleGuide={() => void toggleGuide()}
     close={close} signOut={logout} signingOut={signingOut} />;
@@ -252,13 +280,14 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
-            <Breadcrumbs separator="/" sx={{ "& .MuiTypography-root": { fontSize: 11, color: "text.secondary" } }}>
-              <Typography>Workspace</Typography><Typography>{title}</Typography>
+            <Breadcrumbs aria-label="Breadcrumb" separator="/" sx={{ "& ol": { flexWrap: "wrap" }, "& li": { minWidth: 0 }, fontSize: 13 }}>
+              {trail.map((entry, index) => index === trail.length - 1
+                ? <Typography key={entry.href} aria-current="page" variant="body2" sx={{ color: "text.primary", overflowWrap: "anywhere", fontWeight: 600 }}>{entry.label}</Typography>
+                : <Link key={entry.href} href={entry.href} className="ui-text-link">{entry.label}</Link>)}
             </Breadcrumbs>
-            <Typography fontWeight={750} fontSize={{ xs: 14, sm: 17 }} noWrap>{title}</Typography>
           </Box>
-          {current && <Tooltip title={preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"}><span><IconButton aria-label={preferences.favourites.includes(current.href) ? "Unpin page" : "Pin page"} color={preferences.favourites.includes(current.href) ? "primary" : "default"} disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(current.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(current.href) ? preferences.favourites.filter(href => href !== current.href) : [...preferences.favourites, current.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(current.href)}>{preferences.favourites.includes(current.href) ? <PushPinRounded /> : <PushPinOutlined />}</IconButton></span></Tooltip>}
-          <GlobalSearch pages={nav} />
+          {pin && <Tooltip title={preferences.favourites.includes(pin.href) ? "Unpin page" : "Pin page"}><span><IconButton aria-label={preferences.favourites.includes(pin.href) ? "Unpin page" : "Pin page"} color={preferences.favourites.includes(pin.href) ? "primary" : "default"} disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(pin.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(pin.href) ? preferences.favourites.filter(href => href !== pin.href) : [...preferences.favourites, pin.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(pin.href)}>{preferences.favourites.includes(pin.href) ? <PushPinRounded /> : <PushPinOutlined />}</IconButton></span></Tooltip>}
+          <GlobalSearch key={scope} pages={nav} />
           <NotificationCentre />
           <Tooltip title="Mimo"><IconButton ref={mimoToggle} aria-label={hubOpen ? "Collapse Mimo sidebar" : "Open Mimo sidebar"} aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-sidebar" : undefined} onClick={() => setHubOpen(previous => !previous)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
@@ -272,9 +301,11 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
         <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}>
           <OfflineIncidentStatus />
           <GuideMode />
+          <RegisterNavigationProvider key={scope} path={pathname}>
           <Box key={pathname} className="workspace-view-transition" sx={{ minWidth: 0 }}>
             {children}
           </Box>
+          </RegisterNavigationProvider>
         </Box>
       </Box>
     </Box>

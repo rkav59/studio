@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { Textarea } from "@/components/ui/textarea";
 import { SearchField } from "@/components/ui/search-field";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
@@ -89,9 +90,9 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
   const {uploading,onUploadBusyChange}=useAiUploads();
   const [aiInsights, setAiInsights] = useState<AnalyzeAuditDataOutput | null>(null);
   const [isAiInsightsModalOpen, setIsAiInsightsModalOpen] = useState(false);
-  const [completedAuditFilterType, setCompletedAuditFilterType] = useState<SheqAudit['auditType'] | 'All'>('All');
-  const [archivedSearchTerm, setArchivedSearchTerm] = useState("");
-  const [activeSearchTerm, setActiveSearchTerm] = useState("");
+  const [completedAuditFilterType, setCompletedAuditFilterType] = useRegisterValue<SheqAudit['auditType'] | 'All'>("sheq-audit/page:completedAuditFilterType", 'All');
+  const [archivedSearchTerm, setArchivedSearchTerm] = useRegisterValue("sheq-audit/page:archivedSearchTerm", "");
+  const [activeSearchTerm, setActiveSearchTerm] = useRegisterValue("sheq-audit/page:activeSearchTerm", "");
 
   const canScheduleAndManage = useMemo(() => (userProfile && ['admin', 'she_officer'].includes(userProfile.role)), [userProfile]);
   const canExecute = useMemo(() => (userProfile && ['admin', 'she_officer', 'she_rep'].includes(userProfile.role)), [userProfile]);

@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
@@ -91,8 +92,8 @@ export function ContractorJobStatusControls({ contractor, busy, save }: { contra
 export function ContractorOnboardingWorkspace({ contractorId }: { contractorId?: string }) {
   const { user, userProfile } = useAuth();
   const cache = useQueryClient();
-  const [search, setSearch] = useState("");
-  const [statusFilter, setStatusFilter] = useState("");
+  const [search, setSearch] = useRegisterValue("contractor-safety/contractor-onboarding:search", "");
+  const [statusFilter, setStatusFilter] = useRegisterValue("contractor-safety/contractor-onboarding:statusFilter", "");
   const [notice, setNotice] = useState("");
   const request = useRef<{ id: string; body: string } | null>(null);
   const lock = useRef(false);

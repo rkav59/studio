@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 
 import { SearchField } from "@/components/ui/search-field";
 
@@ -46,7 +47,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
   const [newAuditDate, setNewAuditDate] = useState("");
   const [newAuditor, setNewAuditor] = useState("");
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(allChecklistTemplates.find(t => t.name.includes('Blank'))?.id || (allChecklistTemplates.length > 0 ? allChecklistTemplates[0].id : ""));
-  const [searchTerm, setSearchTerm] = useState(""); // New state for search term
+  const [searchTerm, setSearchTerm] = useRegisterValue("sheq-audit/audit-scheduler:searchTerm", ""); // New state for search term
 
 
   const { toast } = useToast();

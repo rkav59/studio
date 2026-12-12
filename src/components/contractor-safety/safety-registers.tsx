@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -75,10 +76,10 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
   const [viewingContractor, setViewingContractor] = useState<Contractor | null>(null);
   const [viewingPtw, setViewingPtw] = useState<PermitToWork | null>(null);
   const [viewingJobCard, setViewingJobCard] = useState<JobCard | null>(null); // New state
-  const [contractorSearchTerm, setContractorSearchTerm] = useState("");
-  const [contractorJobStatusFilter, setContractorJobStatusFilter] = useState("");
-  const [ptwSearchTerm, setPtwSearchTerm] = useState("");
-  const [jobCardSearchTerm, setJobCardSearchTerm] = useState(""); // New state
+  const [contractorSearchTerm, setContractorSearchTerm] = useRegisterValue("contractor-safety/safety-registers:contractorSearchTerm", "");
+  const [contractorJobStatusFilter, setContractorJobStatusFilter] = useRegisterValue("contractor-safety/safety-registers:contractorJobStatusFilter", "");
+  const [ptwSearchTerm, setPtwSearchTerm] = useRegisterValue("contractor-safety/safety-registers:ptwSearchTerm", "");
+  const [jobCardSearchTerm, setJobCardSearchTerm] = useRegisterValue("contractor-safety/safety-registers:jobCardSearchTerm", ""); // New state
 
   const canManage = useMemo(() => (userProfile && ['admin', 'she_officer'].includes(userProfile.role)), [userProfile]);
   const disabledTooltipContent = "You do not have permission to perform this action.";

@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -58,9 +59,9 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
   const queryClient = useQueryClient();
   const router = useRouter(); // Initialize useRouter
 
-  const [courseSearchTerm, setCourseSearchTerm] = useState("");
-  const [recordSearchTerm, setRecordSearchTerm] = useState("");
-  const [jobRoleSearchTerm, setJobRoleSearchTerm] = useState("");
+  const [courseSearchTerm, setCourseSearchTerm] = useRegisterValue("training-competence/page:courseSearchTerm", "");
+  const [recordSearchTerm, setRecordSearchTerm] = useRegisterValue("training-competence/page:recordSearchTerm", "");
+  const [jobRoleSearchTerm, setJobRoleSearchTerm] = useRegisterValue("training-competence/page:jobRoleSearchTerm", "");
   const [viewingJobRoleEntry, setViewingJobRoleEntry] = useState<TrainingJobRoleMatrixEntry | null>(null);
 
   const canManageCourses = useMemo(() => canManageTrainingCourses(userProfile?.role), [userProfile]);

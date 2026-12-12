@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { SearchField } from "@/components/ui/search-field";
 import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
 import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
@@ -122,7 +123,7 @@ export default function LegalRegisterPage() {
   const country=legalCountry ?? userProfile?.country ?? "";
   const {uploading,onUploadBusyChange}=useAiUploads();
   const [error, setError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useRegisterValue("legal-register/page:searchTerm", "");
 
   useEffect(() => {
     if (user?.uid) {

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { recordTypes, searchRecordDescription } from "@/lib/record-presentation";
+import { moduleFor, navigationAllowed, navigationTasks, registerDestinations } from "@/lib/workspace-navigation";
 import { recordHref } from "@/lib/audit-workflows";
 import { useAuth } from "@/contexts/auth-context";
 import { useRouter } from "next/navigation";
@@ -13,28 +14,6 @@ import { getSupabase } from "@/lib/supabase/client";
 type Page = { href: string; label: string };
 type RecordHit = { id: string; category: string; title: string; details: string };
 type SearchOption = { id: string; kind: "Page" | "Function" | "Record"; title: string; description: string; href: string; keywords?: string; recordType?: string; reference?: string };
-const functions: SearchOption[] = [
-  { id: "permits-to-work", kind: "Function", title: "Manage permits to work", description: "Permit to Work", href: "/permit-to-work", keywords: "PTW permits authorization supervision hot work internal contractor" },
-  { id: "job-cards", kind: "Function", title: "Manage job cards", description: "Job Cards", href: "/job-cards", keywords: "work order maintenance safety checks internal contractor" },
-  { id: "pre-task", kind: "Function", title: "Pre-task Risk Assessment", description: "Risk Management", href: "/risk-management/pre-task", keywords: "task permit job card team sign in sign out supervisor authorization" },
-  { id: "audit-capa", kind: "Function", title: "Manage audit CAPA", description: "SHE Audits", href: "/sheq-audit/capa", keywords: "corrective preventive action nonconformance effectiveness closure" },
-  { id: "risk-assessment", kind: "Function", title: "Create a risk assessment", description: "Risk Management", href: "/risk-management/assessments/new", keywords: "risk HIRA hazard assessment" },
-  { id: "risk-register", kind: "Function", title: "Open the risk register", description: "Risk Management", href: "/risk-management", keywords: "risk register controls" },
-  { id: "report", kind: "Function", title: "Prepare management report", description: "Administration", href: "/dashboard", keywords: "report AI safety" },
-  { id: "ppe-products", kind: "Function", title: "Manage PPE items and products", description: "PPE Management", href: "/ppe-management", keywords: "product stock item equipment" },
-  { id: "assets", kind: "Function", title: "View assets and maintenance", description: "Asset Maintenance", href: "/maintenance", keywords: "asset service job card" },
-];
-const recordPages: Record<string, string> = {
-  incidents: "/risk-management", manualHazards: "/risk-management", manualRiskAssessments: "/risk-management", riskRegisterEntries: "/risk-management",
-  sheqAudits: "/sheq-audit", sheMeetings: "/she-meetings", shePrograms: "/she-meetings",
-  contractors: "/contractor-safety", permitsToWork: "/permit-to-work", jobCards: "/job-cards", ptwSupervisionRecords: "/permit-to-work",
-  emergencyPlans: "/emergency-preparedness", emergencyResources: "/emergency-preparedness", mockDrills: "/emergency-preparedness",
-  ppeItems: "/ppe-management", ppeIssuances: "/ppe-management", ppeInspections: "/ppe-management", ppeJobRoleMatrix: "/ppe-management",
-  trainingCourses: "/training-competence", trainingRecords: "/training-competence", trainingJobRoleMatrix: "/training-competence",
-  medicalTestRecords: "/health-monitoring", industrialHygieneSamples: "/health-monitoring", similarExposureGroups: "/health-monitoring", wellnessPrograms: "/health-monitoring",
-  maintenance_assets: "/maintenance", environmental_readings: "/environmental-monitoring",
-  kpiThresholds: "/dashboard/kpi-settings", userChecklistTemplates: "/checklist-templates",
-};
 function asOption(hit: RecordHit): SearchOption {
   const href = recordHref(hit.category, hit.id);
   return { id: hit.category + ":" + hit.id, kind: "Record", title: hit.title === hit.category || hit.title === hit.id ? (recordTypes[hit.category]?.label ?? "Record") : hit.title, description: searchRecordDescription(hit.category, hit.details, hit.id), recordType: recordTypes[hit.category]?.label ?? "Record", reference: hit.id, href };
@@ -44,40 +23,60 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
   const { user, userProfile } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [input, setInput] = useState("");
-  useEffect(() => { try { setInput(sessionStorage.getItem("workspace-search:" + user?.uid + ":" + userProfile?.organizationId) ?? ""); } catch {} }, [user?.uid, userProfile?.organizationId]);
+  const searchKey = "workspace-search:" + JSON.stringify([user?.uid, userProfile?.organizationId, userProfile?.role]);
+  useEffect(() => { try { setInput(sessionStorage.getItem(searchKey) ?? ""); } catch {} }, [searchKey]);
 
   const [term, setTerm] = useState("");
   useEffect(() => { const timer = window.setTimeout(() => setTerm(input.trim().slice(0, 100)), 250); return () => window.clearTimeout(timer); }, [input]);
   const records = useQuery({
-    queryKey: ["workspace-search", user?.uid, userProfile?.organizationId, term],
-    enabled: !!user && term.length >= 2,
+    queryKey: ["workspace-search", user?.uid, userProfile?.organizationId, userProfile?.role, term],
+    enabled: !!user && !!userProfile && term.length >= 2,
     staleTime: 30_000,
     queryFn: async () => {
-      const { data, error } = await getSupabase().rpc("search_workspace", { search_term: term });
-      if (error) throw error;
       const client = getSupabase();
       const reference = /^CAPA-(\d+)$/i.exec(term);
       let capaQuery = client.from("audit_capas").select("id,number,title,status").limit(20);
       capaQuery = reference ? capaQuery.eq("number",Number(reference[1])) : capaQuery.ilike("title","%"+term.replace(/[\\%_]/g, value=>"\\"+value)+"%");
-      const capas = await capaQuery;
-      if (capas.error) throw capas.error;
-      const preTasks = await client.rpc("search_pre_task_assessments", {search_term:term,status_filter:"",from_date:null,to_date:null,page_offset:0}).select("id,number,task_description,status").limit(20);
-      if (preTasks.error) throw preTasks.error;
-      const preTaskRows = (Array.isArray(preTasks.data) ? preTasks.data : []) as { id: string; number: number; task_description: string; status: string }[];
-      return [...(data ?? []),...preTaskRows.map(p=>({id:p.id,category:"pre_task_risk_assessments",title:"PTA-"+p.number+" · "+p.task_description,details:p.status.replaceAll("_"," ")})),...(capas.data??[]).map(c=>({id:c.id,category:"auditCapas",title:"CAPA-"+c.number+" · "+c.title,details:c.status.replaceAll("_"," ")}))] as RecordHit[];
+      const noHits = { data: [], error: null };
+      const [records, capas, preTasks] = await Promise.all([
+        client.rpc("search_workspace", { search_term: term }),
+        navigationAllowed("/sheq-audit/capa", userProfile?.role) ? capaQuery : noHits,
+        navigationAllowed("/risk-management/pre-task", userProfile?.role) ? client.rpc("search_pre_task_assessments", { search_term: term, status_filter: "", from_date: null, to_date: null, page_offset: 0 })
+          .select("id,number,task_description,status").limit(20) : noHits,
+      ]);
+      if (records.error && capas.error && preTasks.error) throw records.error;
+      const assessments = (preTasks.data ?? []) as { id: string; number: number; task_description: string; status: string }[];
+      const hits: RecordHit[] = [...(records.data ?? []),
+        ...assessments.map(p => ({ id: p.id, category: "pre_task_risk_assessments", title: "PTA-" + p.number + " · " + p.task_description, details: p.status.replaceAll("_", " ") })),
+        ...(capas.data ?? []).map(c => ({ id: c.id, category: "auditCapas", title: "CAPA-" + c.number + " · " + c.title, details: c.status.replaceAll("_", " ") })),
+      ];
+      return { hits, partial: Boolean(records.error || capas.error || preTasks.error) };
     },
   });
   const options = useMemo(() => {
     if (!input.trim()) return [];
     const q = input.trim().toLowerCase();
-    const navigation: SearchOption[] = pages.filter(page => (page.label + " " + page.href).toLowerCase().includes(q))
-      .map(page => ({ id: page.href, kind: "Page", title: page.label, description: "Open page", href: page.href }));
-    const actions = functions.filter(item => (item.title + " " + item.description + " " + item.keywords).toLowerCase().includes(q));
-    return [...navigation, ...actions, ...(term === input.trim().slice(0, 100) ? (records.data ?? []).map(asOption) : [])];
-  }, [input, pages, records.data, term]);
+    const tasks = navigationTasks(pages, userProfile?.role);
+    const matches = (text: string) => text.toLowerCase().includes(q);
+    const navigation: SearchOption[] = [...pages, ...registerDestinations(pages, userProfile?.role)]
+      .filter(page => matches(page.label + " " + page.href))
+      .map(page => ({ id: page.href, kind: "Page", title: page.label, description: moduleFor(page.href, pages)?.label ?? "Open page", href: page.href }));
+    const actions: SearchOption[] = tasks.filter(task => matches(task.label + " " + task.keywords))
+      .map(task => ({ id: task.href, kind: "Function", title: task.label, description: moduleFor(task.href, pages)?.label ?? "Open task", href: task.href }));
+    if (matches("prepare management report") && userProfile) actions.push({ id: "report", kind: "Function", title: "Prepare management report", description: "Reporting", href: "/dashboard" });
+    const seen = new Set<string>();
+    const unique = [...actions, ...navigation].filter(item => {
+      if (seen.has(item.id)) return false;
+      seen.add(item.id);
+      return true;
+    });
+    const hits = term === input.trim().slice(0,100) ? records.data?.hits ?? [] : [];
+    return [...unique, ...hits.filter(hit => hit.category !== "medicalTestRecords" && Object.hasOwn(recordTypes, hit.category)
+      && navigationAllowed(recordTypes[hit.category].register, userProfile?.role) && moduleFor(recordTypes[hit.category].register, pages)).map(asOption)];
+  }, [input, pages, records.data, term, userProfile]);
   const select = (option: SearchOption | null) => {
     if (!option) return;
-    try { sessionStorage.setItem("workspace-search:" + user?.uid + ":" + userProfile?.organizationId, input); } catch {}
+    try { sessionStorage.setItem(searchKey, input); } catch {}
     setMobileOpen(false);
     if (option.id === "report") window.dispatchEvent(new Event("sheiqpro:generate-report"));
     else router.push(option.href);
@@ -105,10 +104,10 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
       PaperProps={{ sx: { maxHeight: "calc(100dvh - 32px)", overflowY: "auto" } }}>
       <DialogTitle id="workspace-search-title">Search workspace</DialogTitle>
       <DialogContent sx={{ pt: 1, pb: 3 }}>{field(mobileOpen)}
-        {records.isError && <Alert severity="warning" sx={{ mt: 2 }}>Record search is unavailable. Page search still works.</Alert>}
+        {(records.isError || records.data?.partial) && <Alert severity="warning" sx={{ mt: 2 }}>Some record results are unavailable. Page search still works.</Alert>}
       </DialogContent>
     </Dialog>
-    {records.isError && !mobileOpen && input.length >= 2 && <Box component="span" className="sr-only" role="status">Record search is unavailable.</Box>}
+    {(records.isError || records.data?.partial) && !mobileOpen && input.length >= 2 && <Box component="span" className="sr-only" role="status">Some record results are unavailable.</Box>}
   </>;
 }
 

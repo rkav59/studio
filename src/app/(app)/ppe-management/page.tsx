@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -62,10 +63,10 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
   const [viewingPpeIssuance, setViewingPpeIssuance] = useState<PpeIssuanceRecord | null>(null);
   const [viewingPpeInspection, setViewingPpeInspection] = useState<PpeInspectionRecord | null>(null);
   const [viewingJobRoleEntry, setViewingJobRoleEntry] = useState<PpeJobRoleMatrixEntry | null>(null);
-  const [inventorySearchTerm, setInventorySearchTerm] = useState("");
-  const [issuanceSearchTerm, setIssuanceSearchTerm] = useState("");
-  const [inspectionSearchTerm, setInspectionSearchTerm] = useState("");
-  const [jobRoleSearchTerm, setJobRoleSearchTerm] = useState("");
+  const [inventorySearchTerm, setInventorySearchTerm] = useRegisterValue("ppe-management/page:inventorySearchTerm", "");
+  const [issuanceSearchTerm, setIssuanceSearchTerm] = useRegisterValue("ppe-management/page:issuanceSearchTerm", "");
+  const [inspectionSearchTerm, setInspectionSearchTerm] = useRegisterValue("ppe-management/page:inspectionSearchTerm", "");
+  const [jobRoleSearchTerm, setJobRoleSearchTerm] = useRegisterValue("ppe-management/page:jobRoleSearchTerm", "");
 
   const canManage = useMemo(() => (userProfile && ['admin', 'she_officer', 'she_rep'].includes(userProfile.role)), [userProfile]);
   const disabledTooltipContent = "You do not have permission to perform this action.";

@@ -1,3 +1,4 @@
+import { registerDestinations, navigationTasks } from "./workspace-navigation";
 import { z } from "zod";
 
 export const workspacePages = [
@@ -11,6 +12,12 @@ export const workspacePages = [
   ["/health-monitoring", "Health monitoring"], ["/checklist-templates", "Checklist templates"],
   ["/ai-recommendations", "Ask Mimo"],
 ] as const;
+const modulePages = workspacePages.map(([href, label]) => ({ href, label }));
+export const quickAccessPages = [...new Map([
+  ...registerDestinations(modulePages), ...navigationTasks(modulePages, "admin").filter(task => !task.href.endsWith("/new")), ...modulePages,
+].map(page => [page.href, page] as const)).values()];
+const favouritePath = z.preprocess(value => value === "/document-ai" ? "/library" : value,
+  z.enum(quickAccessPages.map(page => page.href) as [string, ...string[]]));
 const paths = workspacePages.map(([path]) => path) as [string, ...string[]];
 export const metricOptions = [
   ["incidents", "Recordable incidents"], ["lostDays", "Lost workdays"],
@@ -24,7 +31,7 @@ export const preferenceSchema = z.object({
   // Explicit setup completion is independent of Guide Mode or other preference writes.
   setupCompleted: z.boolean().default(false),
   landingPage: pagePath.default("/dashboard"),
-  favourites: z.array(pagePath).max(6).refine(unique, "Choose each page once.").default([]),
+  favourites: z.array(favouritePath).max(6).refine(unique, "Choose each page once.").default([]),
   dashboardMetrics: z.array(z.enum(["incidents", "lostDays", "nearMisses", "audits"])).min(1, "Keep at least one dashboard card.").max(4).refine(unique).default(["incidents", "lostDays", "nearMisses", "audits"]),
   dashboardSections: z.array(z.enum(["trends", "events", "auditProgress", "performance"])).max(4).refine(unique).default(["trends", "events", "auditProgress", "performance"]),
   guide: z.object({ enabled: z.boolean().default(false), firstSignInAt: z.string().max(64).default("") }).default({}),

@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 
 import { NativeSelect } from "@/components/ui/native-select";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -39,10 +40,10 @@ export default function CraneHoistSafety() {
   const [formKey, setFormKey] = useState(0);
   const [unit, setUnit] = useState("kg");
   const [notice, setNotice] = useState("");
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
+  const [search, setSearch] = useRegisterValue("crane-hoist-safety/page:search", "");
+  const [status, setStatus] = useRegisterValue("crane-hoist-safety/page:status", "");
+  const [from, setFrom] = useRegisterValue("crane-hoist-safety/page:from", "");
+  const [to, setTo] = useRegisterValue("crane-hoist-safety/page:to", "");
   const inspectionId = useRef<string | null>(null);
   const submitting = useRef(false);
   const dirty = useRef(false);

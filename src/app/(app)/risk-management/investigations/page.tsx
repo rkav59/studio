@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { SectionLinks } from "@/components/ui/module-sections";
@@ -46,10 +47,10 @@ function InvestigationRegister() {
 function InvestigationList({ source, view }: { source: string; view: "mimo" | "investigations" }) {
   const { userProfile: profile } = useAuth();
   const router = useRouter();
-  const [status, setStatus] = useState("");
-  const [search, setSearch] = useState("");
+  const [status, setStatus] = useRegisterValue("investigations/page:status", "");
+  const [search, setSearch] = useRegisterValue("investigations/page:search", "");
   const deferredSearch = useDeferredValue(search);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useRegisterValue("investigations/page:page", 0);
   const [previewId, setPreviewId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(!!source);
   const scope = [profile?.organizationId, profile?.id, profile?.role];

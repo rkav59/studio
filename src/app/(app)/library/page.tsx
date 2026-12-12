@@ -1,4 +1,5 @@
 'use client';
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
@@ -26,7 +27,7 @@ function LibraryWorkspace(){
  const manager=canDeleteLibraryItems(userProfile?.role),scope=[user?.uid,userProfile?.organizationId,userProfile?.role].join(':');
  const active=useRef(true),inFlight=useRef(false),input=useRef<HTMLInputElement>(null);
  useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
- const [file,setFile]=useState<File|null>(null),[category,setCategory]=useState(''),[filter,setFilter]=useState(''),[search,setSearch]=useState(''),[page,setPage]=useState(0);
+ const [file,setFile]=useState<File|null>(null),[category,setCategory]=useState(''),[filter,setFilter]=useRegisterValue("library/page:filter", ''),[search,setSearch]=useRegisterValue("library/page:search", ''),[page,setPage]=useRegisterValue("library/page:page", 0);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[action,setAction]=useState<Action|null>(null),[note,setNote]=useState(''),[actionBusy,setActionBusy]=useState(false),[actionError,setActionError]=useState('');
  const selected=params.get('document'),requestsView=params.get('view')==='requests';
  const selectedValid=!!selected&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(selected);

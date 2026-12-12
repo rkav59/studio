@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { PageHeading } from "@/components/ui/page-heading";
 
@@ -30,9 +31,9 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
   const cache = useQueryClient();
   const [composing, setComposing] = useState(false);
   const [confirmArchive, setConfirmArchive] = useState<string | null>(null);
-  const [category, setCategory] = useState("");
-  const [search, setSearch] = useState("");
-  const [page, setPage] = useState(0);
+  const [category, setCategory] = useRegisterValue("she-notifications/page:category", "");
+  const [search, setSearch] = useRegisterValue("she-notifications/page:search", "");
+  const [page, setPage] = useRegisterValue("she-notifications/page:page", 0);
   const [status, setStatus] = useState("");
   const formHeading = useRef<HTMLHeadingElement>(null);
   const composeButton = useRef<HTMLButtonElement>(null);

@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { RecordMenuButton } from "@/components/ui/record-menu";
@@ -48,7 +49,7 @@ export default function UserManagementPage() {
     const queryClient = useQueryClient();
 
     const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
-    const [searchTerm, setSearchTerm] = useState("");
+    const [searchTerm, setSearchTerm] = useRegisterValue("user-management/page:searchTerm", "");
     const [inviteEmail, setInviteEmail] = useState("");
     const [inviteRole, setInviteRole] = useState<UserRole>("visitor");
     const [isInviting, setIsInviting] = useState(false);

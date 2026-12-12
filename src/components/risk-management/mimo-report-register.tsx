@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { SearchField } from "@/components/ui/search-field";
 import { useDeferredValue, useState } from "react";
 import Link from "next/link";
@@ -13,7 +14,7 @@ import { displayDate } from "@/lib/supabase/investigations";
 
 export function MimoReportRegister() {
   const { userProfile: profile }=useAuth();
-  const [search,setSearch]=useState(""),[page,setPage]=useState(0);
+  const [search,setSearch]=useRegisterValue("risk-management/mimo-report-register:search", ""),[page,setPage]=useRegisterValue("risk-management/mimo-report-register:page", 0);
   const term=useDeferredValue(search);
   const reports=useQuery({
     queryKey:["mimo-reports",profile?.id,profile?.organizationId,profile?.role,page,term],

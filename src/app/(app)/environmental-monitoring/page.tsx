@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordAction } from "@/components/ui/record-action";
 import Link from "next/link";
@@ -69,10 +70,10 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
   const queryKey = [table, profile.organizationId, profile.id, profile.role];
   const readings = useQuery({ queryKey, queryFn: () => loadReadings(profile.organizationId) });
   const [edit, setEdit] = useState<EnvironmentalReading | "new" | null>(null);
-  const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("");
-  const [status, setStatus] = useState("");
-  const [page, setPage] = useState(0);
+  const [search, setSearch] = useRegisterValue("environmental-monitoring/page:search", "");
+  const [category, setCategory] = useRegisterValue("environmental-monitoring/page:category", "");
+  const [status, setStatus] = useRegisterValue("environmental-monitoring/page:status", "");
+  const [page, setPage] = useRegisterValue("environmental-monitoring/page:page", 0);
   const [notice, setNotice] = useState("");
   const formHeading = useRef<HTMLHeadingElement>(null);
   const formTrigger = useRef<HTMLButtonElement | null>(null);

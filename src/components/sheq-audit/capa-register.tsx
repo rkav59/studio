@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -21,7 +22,7 @@ import { capaStatuses,capaHref,capaCsv,filterCapas,isCapaOverdue,listCapas,saveT
 
 export function CapaRegister() {
  const {user,userProfile}=useAuth(), router=useRouter(),params=useSearchParams(),client=useQueryClient();
- const [search,setSearch]=useState(""),[status,setStatus]=useState(""),[severity,setSeverity]=useState(""),[mine,setMine]=useState(false),[overdue,setOverdue]=useState(false),[page,setPage]=useState(0);
+ const [search,setSearch]=useRegisterValue("sheq-audit/capa-register:search", ""),[status,setStatus]=useRegisterValue("sheq-audit/capa-register:status", ""),[severity,setSeverity]=useState(""),[mine,setMine]=useState(false),[overdue,setOverdue]=useState(false),[page,setPage]=useRegisterValue("sheq-audit/capa-register:page", 0);
  const [creating,setCreating]=useState(!!params.get("audit")),[auditId,setAudit]=useState(params.get("audit")||""),[findingId,setFinding]=useState(params.get("finding")||"");
  const [day,setDay]=useState(()=>new Date());
  useEffect(()=>{const timer=setInterval(()=>setDay(new Date()),60000);return()=>clearInterval(timer);},[]);

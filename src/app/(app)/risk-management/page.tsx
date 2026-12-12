@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -68,8 +69,8 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
   const { toast } = useToast(); 
   const queryClient = useQueryClient();
   const [viewingIncident, setViewingIncident] = useState<Incident | null>(null); 
-  const [assessmentSearchTerm, setAssessmentSearchTerm] = useState(""); // State for search
-  const [hazardSearchTerm, setHazardSearchTerm] = useState("");
+  const [assessmentSearchTerm, setAssessmentSearchTerm] = useRegisterValue("risk-management/page:assessmentSearchTerm", ""); // State for search
+  const [hazardSearchTerm, setHazardSearchTerm] = useRegisterValue("risk-management/page:hazardSearchTerm", "");
   const [isRefreshingRegister, setIsRefreshingRegister] = useState(false); // New state for register refresh
 
   // --- Role-Based Access Control ---

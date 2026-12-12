@@ -1,6 +1,7 @@
 "use client";
 
 import { SearchField } from "@/components/ui/search-field";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -58,7 +59,7 @@ function errorText(error: unknown, fallback: string) {
 
 export function OnlineMeetingsList() {
   const { user, userProfile } = useAuth();
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useRegisterValue("online-meetings:page", 0);
   const query = useQuery({
     queryKey: ["online-meetings", user?.uid, userProfile?.organizationId, "list", page],
     enabled: !!user?.uid && !!userProfile,

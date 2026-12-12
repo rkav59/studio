@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -57,10 +58,10 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
   const [viewingIhSample, setViewingIhSample] = useState<IndustrialHygieneSample | null>(null);
   const [viewingMedicalTest, setViewingMedicalTest] = useState<MedicalTestRecord | null>(null);
   const [viewingWellnessProgram, setViewingWellnessProgram] = useState<WellnessProgram | null>(null);
-  const [segSearchTerm, setSegSearchTerm] = useState("");
-  const [ihSampleSearchTerm, setIhSampleSearchTerm] = useState("");
-  const [medicalTestSearchTerm, setMedicalTestSearchTerm] = useState("");
-  const [wellnessProgramSearchTerm, setWellnessProgramSearchTerm] = useState("");
+  const [segSearchTerm, setSegSearchTerm] = useRegisterValue("health-monitoring/page:segSearchTerm", "");
+  const [ihSampleSearchTerm, setIhSampleSearchTerm] = useRegisterValue("health-monitoring/page:ihSampleSearchTerm", "");
+  const [medicalTestSearchTerm, setMedicalTestSearchTerm] = useRegisterValue("health-monitoring/page:medicalTestSearchTerm", "");
+  const [wellnessProgramSearchTerm, setWellnessProgramSearchTerm] = useRegisterValue("health-monitoring/page:wellnessProgramSearchTerm", "");
 
   const canManage = useMemo(() => (userProfile && ['admin', 'she_officer'].includes(userProfile.role)), [userProfile]);
   const disabledTooltipContent = "You do not have permission to perform this action.";
