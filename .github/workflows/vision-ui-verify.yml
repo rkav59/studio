@@ -56,6 +56,10 @@ jobs:
         run: npm run test
       - name: Build
         run: npm run build
+      - name: Use Node 22 for the Supabase browser-test client
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
       - name: Authenticated workspace layouts and record interaction
         env:
           CRANE_BROWSER_DIR: ${{ runner.temp }}/crane-browser
