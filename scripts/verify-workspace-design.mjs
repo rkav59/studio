@@ -24,7 +24,7 @@ assert.ifError(seed.error);
 
 const { chromium } = createRequire(join(process.env.CRANE_BROWSER_DIR, "package.json"))("playwright");
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "-p", "3100"], { stdio: "inherit" });
-let browser;
+let browser, page;
 try {
   let ready = false;
   for (let i = 0; i < 60 && !ready; i++) {
@@ -33,7 +33,7 @@ try {
   }
   assert.ok(ready, "Application server must start");
   browser = await chromium.launch();
-  const page = await browser.newPage({ reducedMotion: "reduce" });
+  page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(base + "/ppe-management/items");
@@ -41,7 +41,8 @@ try {
   await page.getByLabel("Work email").fill(email);
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
-  await page.waitForURL(url => !url.pathname.includes("sign-in"));
+  await page.waitForURL(url => url.pathname === "/settings");
+  console.log("Signed in and reached first-time workspace setup.");
   const modules = ["risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;
@@ -91,6 +92,13 @@ try {
     }
   }
   assert.deepEqual(errors, []);
+} catch (error) {
+  if (page) {
+    console.error("Workspace check failed on", new URL(page.url()).pathname, page.viewportSize());
+    console.error("Visible headings:", await page.getByRole("heading").allTextContents());
+    console.error("Alerts:", await page.getByRole("alert").allTextContents());
+  }
+  throw error;
 } finally {
   await browser?.close();
   server.kill();
