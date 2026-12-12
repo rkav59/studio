@@ -23,6 +23,21 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci --no-audit --no-fund
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.75.0
+      - name: Start isolated workspace for authenticated browser checks
+        run: |
+          workdir="$RUNNER_TEMP/workspace-ui"
+          mkdir -p "$workdir"
+          supabase init --workdir "$workdir"
+          cp -R supabase/migrations "$workdir/supabase/"
+          supabase start --workdir "$workdir" -x studio,edge-runtime,logflare,vector,imgproxy,supavisor > /dev/null
+          supabase status --workdir "$workdir" -o env > "$RUNNER_TEMP/workspace-ui.env"
+          source "$RUNNER_TEMP/workspace-ui.env"
+          test -n "$ANON_KEY"
+          echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=$ANON_KEY" >> "$GITHUB_ENV"
       - name: Typecheck
         run: npm run typecheck
       - name: Crane inspection responsive preview (synthetic data only)
@@ -34,9 +49,18 @@ jobs:
           node scripts/verify-crane-inspections.mjs
           node scripts/verify-contractor-onboarding.mjs
           node scripts/verify-she-induction.mjs
+          node --require tsx/cjs scripts/verify-module-sections.mjs
           node scripts/verify-overlay-layers.mjs
           node scripts/verify-invitation-registration.mjs
       - name: Tests
         run: npm run test
       - name: Build
         run: npm run build
+      - name: Use Node 22 for the Supabase browser-test client
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Authenticated workspace layouts and record interaction
+        env:
+          CRANE_BROWSER_DIR: ${{ runner.temp }}/crane-browser
+        run: node scripts/verify-workspace-design.mjs

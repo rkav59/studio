@@ -1,11 +1,12 @@
 "use client";
+import { PasswordField } from "@/components/auth/password-field";
 import { BackButton } from "@/components/ui/back-button";
 
 import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ArrowRight, Check, Eye, EyeOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check } from "lucide-react";
 import { z } from "zod";
 import { useAuth } from "@/contexts/auth-context";
 import { PasswordStrength } from "@/components/auth/password-strength";
@@ -47,7 +48,7 @@ export default function SignUpPage() {
         <div className="space-y-2"><label htmlFor="email" className="text-sm font-medium">Work email</label><Input id="email" type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="you@company.com" className="h-12" required /></div>
         <div className="space-y-2"><label htmlFor="signup-country" className="text-sm font-medium">Country of operation</label><Combobox id="signup-country" options={countries} value={country} onChange={setCountry} placeholder="Select your country" searchPlaceholder="Search countries by name" searchLabel="Search countries" /></div>
       </> : <>
-        <div className="space-y-2"><label htmlFor="password" className="text-sm font-medium">Create password</label><div className="relative"><Input id="password" type={show ? "text" : "password"} autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} className="h-12 pr-12" required /><button type="button" aria-label={show ? "Hide password" : "Show password"} onClick={() => setShow(!show)} className="absolute inset-y-0 right-3 text-muted-foreground">{show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}</button></div><PasswordStrength password={password} /></div>
+        <div className="space-y-2"><label htmlFor="password" className="text-sm font-medium">Create password</label><PasswordField visible={show} onToggle={() => setShow(!show)} id="password" autoComplete="new-password" value={password} onChange={e => setPassword(e.target.value)} required /><PasswordStrength password={password} /></div>
         <div className="space-y-2"><label htmlFor="confirmPassword" className="text-sm font-medium">Confirm password</label><Input id="confirmPassword" type={show ? "text" : "password"} autoComplete="new-password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)} className="h-12" required />{confirmPassword && <p className={`text-xs ${password === confirmPassword ? "text-emerald-600" : "text-destructive"}`}>{password === confirmPassword ? "Passwords match" : "Passwords do not match"}</p>}</div>
       </>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

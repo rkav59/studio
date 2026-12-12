@@ -1,9 +1,12 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -21,14 +24,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Trash2, PlusCircle, CheckSquare, Square } from "lucide-react";
+
+import { CheckSquare, Square } from "lucide-react";
 import type { JobCard, Contractor, JobCardStatus, JobCardCheck } from "@/lib/types";
-import { format, parseISO, isValid } from 'date-fns';
+import { parseISO, isValid } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useQuery } from "@tanstack/react-query";
@@ -168,14 +171,13 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
                 <FormItem className="min-w-0">
                   <FormLabel>Maintenance asset (optional)</FormLabel>
                   <FormControl>
-                    <select {...field} disabled={lockedAsset || !assets.isSuccess}
-                      className="form-select">
+                    <NativeSelect {...field} disabled={lockedAsset || !assets.isSuccess}>
                       <option value="">No asset</option>
                       {selectedAsset && !selectableAssets?.some(asset => asset.id === selectedAsset) && (
                         <option value={selectedAsset}>Selected asset unavailable</option>
                       )}
                       {selectableAssets?.map(asset => <option key={asset.id} value={asset.id}>{asset.asset_tag} · {asset.name}</option>)}
-                    </select>
+                    </NativeSelect>
                   </FormControl>
                   <FormMessage />
                   {assets.isError && <p role="alert" className="text-sm text-destructive">Asset list unavailable. <button type="button" className="underline" onClick={() => void assets.refetch()}>Retry</button></p>}
@@ -185,10 +187,10 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
                 <FormItem className="min-w-0">
                   <FormLabel>Maintenance type</FormLabel>
                   <FormControl>
-                    <select {...field} className="form-select">
+                    <NativeSelect {...field}>
                       <option value="">Select a type</option>
                       {Object.entries(maintenanceKinds).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-                    </select>
+                    </NativeSelect>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -197,12 +199,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
 
              <FormField control={form.control} name="workDate" render={({ field }) => (
                 <FormItem className="flex flex-col"><FormLabel>Work Date</FormLabel>
-                <Popover><PopoverTrigger asChild><FormControl>
-                    <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                    {field.value ? format(field.value, "PPP") : <span>Pick a date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button></FormControl></PopoverTrigger>
-                    <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} /></PopoverContent>
-                </Popover><FormMessage /></FormItem>
+                <FormDatePicker placeholder="Pick a date" selected={field.value ?? undefined} onSelect={field.onChange} /><FormMessage /></FormItem>
             )}/>
             
             <FormField control={form.control} name="jobDescription" render={({ field }) => (
@@ -259,10 +256,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
             
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" /> Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" /> {isEditing ? "Save job card" : "Create Job Card"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save job card" : "Create Job Card"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

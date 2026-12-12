@@ -1,4 +1,8 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
+import { RecordAction } from "@/components/ui/record-action";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { RecordName } from "@/components/ui/record-name";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -23,7 +27,6 @@ import {
 } from "@/lib/supabase/maintenance";
 
 const actionClass = "min-h-11 w-full whitespace-normal sm:w-auto";
-const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const textFields = [
   { name: "asset_tag", label: "Asset tag", length: 60 },
   { name: "name", label: "Asset name", length: 160 },
@@ -113,7 +116,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
         </div>
         {!selected && manager && <Button className={actionClass} disabled={!!edit} onClick={event => openForm("new", event.currentTarget)}>Add asset</Button>}
         {asset && manager && <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-          <Button variant="outline" className={actionClass} disabled={!!edit} onClick={event => openForm(asset, event.currentTarget)}>Edit asset</Button>
+          <RecordAction action="edit" label={`Edit asset: ${asset.name}`} disabled={!!edit} onClick={event => openForm(asset, event.currentTarget)} />
           {asset.status !== "retired" && <Button asChild className={actionClass}>
             <Link href={`/job-cards/new?asset=${asset.id}`}>Create maintenance Job Card</Link>
           </Button>}
@@ -131,9 +134,9 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
                   required={!("optional" in field)} defaultValue={draft?.[field.name] ?? ""} />
               </div>)}
               <div className="space-y-2"><Label htmlFor="asset-status">Status</Label>
-                <select id="asset-status" name="status" className={selectClass} defaultValue={draft?.status ?? "in_service"}>
+                <NativeSelect id="asset-status" name="status" defaultValue={draft?.status ?? "in_service"}>
                   {Object.entries(assetStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-2"><Label htmlFor="next_service_on">Next service date</Label>
                 <Input id="next_service_on" name="next_service_on" type="date" className="h-11 text-base" defaultValue={draft?.next_service_on ?? ""} />
@@ -172,25 +175,25 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
               <Input placeholder="Search assets by name or reference" id="asset-search" className="h-11 text-base" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
             </div>
             <div className="space-y-2"><Label htmlFor="asset-status-filter">Asset status</Label>
-              <select id="asset-status-filter" className={selectClass} value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+              <NativeSelect id="asset-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
                 <option value="">All statuses</option>
                 {Object.entries(assetStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select>
+              </NativeSelect>
             </div>
           </div>
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm">
             <input type="checkbox" className="h-4 w-4 accent-primary" checked={dueOnly} onChange={event => { setDueOnly(event.target.checked); setPage(0); }} />
             Service due only ({all.filter(due).length})
           </label>
-          {filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching assets</p> : assets.isSuccess && <div className="flex flex-wrap items-center gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setStatus(""); setDueOnly(false); setPage(0); }}>Clear filters</Button> : manager ? <Button onClick={event => openForm("new", event.currentTarget)}>Add asset</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>}
+          {filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching assets</p> : assets.isSuccess && <div className="flex flex-wrap items-center gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setStatus(""); setDueOnly(false); setPage(0); }}>Clear filters</Button> : manager ? <Button onClick={event => openForm("new", event.currentTarget)}>Add asset</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>}
           {filtered.length > 0 && (
   <Table aria-label="Asset register" scrollLabel="Asset register table scroll area" className="min-w-[620px]">
     <TableHeader><TableRow><TableHead scope="col">Asset</TableHead><TableHead scope="col">Tag and category</TableHead><TableHead scope="col">Location</TableHead><TableHead scope="col">Status</TableHead></TableRow></TableHeader>
     <TableBody>{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(item => <TableRow key={item.id}>
-  <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><Link className="inline-block min-h-11 py-2 text-primary underline-offset-4 hover:underline" href={assetHref(item.id)}>{item.name}</Link></th>
+  <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={assetHref(item.id)}>{item.name}</RecordName></th>
   <TableCell className="align-top [overflow-wrap:anywhere]"><p>{item.asset_tag}</p><p>{item.category}</p></TableCell>
   <TableCell className="align-top [overflow-wrap:anywhere]">{item.location}</TableCell>
-  <TableCell className="align-top"><div className="flex flex-wrap gap-2"><Badge variant="secondary">{assetStatuses[item.status]}</Badge>{due(item) && <Badge variant="destructive">Service due</Badge>}</div></TableCell>
+  <TableCell className="align-top"><div className="flex flex-wrap gap-2"><StatusBadge>{assetStatuses[item.status]}</StatusBadge>{due(item) && <Badge variant="destructive">Service due</Badge>}</div></TableCell>
 </TableRow>)}</TableBody>
   </Table>
 )}
@@ -226,7 +229,7 @@ function WorkHistory({ assetId, profile, manager }: {
         {history.data.rows.map(work => <li key={work.job_card_id} className="space-y-2 [overflow-wrap:anywhere] py-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="font-medium">{work.card_number}</h3>
-            <Badge variant="secondary">{work.status}{work.removed_at && " · Card deleted"}</Badge>
+            <StatusBadge>{work.status}</StatusBadge>{work.removed_at && " · Card deleted"}
           </div>
           <p className="text-sm text-muted-foreground">{maintenanceKinds[work.kind]} · {format(new Date(work.work_at), "PPP")}</p>
           {manager && work.card_owner_id === profile.id && !work.removed_at && <Button asChild variant="outline" className={actionClass}>

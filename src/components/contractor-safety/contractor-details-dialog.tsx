@@ -1,5 +1,6 @@
 
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { CheckSquare } from "lucide-react";
 import { DocumentLink } from "@/components/storage/document-link";
 import Link from "next/link";
@@ -71,7 +72,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
             <div className="space-y-6">
                 <section className="min-w-0 space-y-3 [overflow-wrap:anywhere]">
                     <h3 className="text-lg font-semibold">Job progress and onboarding</h3>
-                    <p className="text-sm">Job status: <strong>{jobStatusLabel(contractor.jobStatus)}</strong></p>
+                    <p className="text-sm">Job status: <StatusBadge>{jobStatusLabel(contractor.jobStatus)}</StatusBadge></p>
                     <p className="text-sm text-muted-foreground">Job progress is separate from vetting, induction, permits and individual job cards.</p>
                     <Link className="ui-text-link" href={onboardingHref(contractor.id)}>Open onboarding and job history</Link>
                 </section>
@@ -95,14 +96,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
                         <div className="flex items-center gap-2">
                             {getVettingStatusIcon(contractor.vettingStatus)}
                             <strong>Vetting Status:</strong>
-                            <span className={`font-medium ${
-                                contractor.vettingStatus === 'Approved' ? 'text-green-600' : 
-                                contractor.vettingStatus === 'Pending' ? 'text-yellow-600' :
-                                contractor.vettingStatus === 'Rejected' ? 'text-red-600' :
-                                contractor.vettingStatus === 'Requires Review' ? 'text-orange-600' : ''
-                            }`}>
-                                {contractor.vettingStatus}
-                            </span>
+                            <StatusBadge>{contractor.vettingStatus}</StatusBadge>
                         </div>
                         <div className="flex items-center gap-2">
                             {contractor.inductionCompleted ? <CheckCircle2 className="h-5 w-5 text-green-500"/> : <XCircle className="h-5 w-5 text-red-500"/>}

@@ -1,6 +1,10 @@
 "use client";
 
-import { cloneElement, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { NativeSelect } from "@/components/ui/native-select";
+import { RecordName } from "@/components/ui/record-name";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { useRef, useState, type FormEvent } from "react";
+import { NativeField as Field } from "@/components/ui/native-field";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
@@ -18,10 +22,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RecordDocument } from "@/components/records/record-document";
 
 const control = "min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
-function Field({ label, children }: { label: string; children: ReactElement<{ id?: string }> }) {
-  const id = useId();
-  return <div className="grid min-w-0 gap-2 text-sm"><label htmlFor={id} className="font-medium">{label}</label>{cloneElement(children, { id })}</div>;
-}
 type Save = (command: string, input: Record<string, unknown>) => Promise<void>;
 
 function OnboardingForm({ contractor, busy, save }: { contractor: Contractor; busy: boolean; save: Save }) {
@@ -46,7 +46,7 @@ function OnboardingForm({ contractor, busy, save }: { contractor: Contractor; bu
         <Field label="Planned end date (optional)"><Input type="date" value={data.plannedEnd} min={data.plannedStart || undefined} onChange={e => change("plannedEnd", e.target.value)} className="min-h-12 text-base"/></Field>
       </div>
       <div className="rounded-lg bg-muted p-4 text-sm leading-6">
-        <p>Vetting: <strong>{contractor.vettingStatus}</strong>. Safety induction: <strong>{contractor.inductionCompleted ? "Completed" : "Pending"}</strong>{contractor.inductionDate ? " (" + new Date(contractor.inductionDate).toLocaleDateString() + ")" : ""}.</p>
+        <p>Vetting: <StatusBadge>{contractor.vettingStatus}</StatusBadge>. Safety induction: <StatusBadge>{contractor.inductionCompleted ? "Completed" : "Pending"}</StatusBadge>{contractor.inductionDate ? " (" + new Date(contractor.inductionDate).toLocaleDateString() + ")" : ""}.</p>
         <p>Update vetting, induction and document attachments in the contractor record. Completing onboarding requires approved vetting, a valid induction date, the work details and resolved checks below.</p>
         <Link className="ui-text-link" href={"/contractor-safety/contractors/edit/" + encodeURIComponent(contractor.id)}>Edit contractor and supporting documents</Link>
         <Link className="ui-text-link" href={"/training-competence/she-induction?book=contractor&company=" + encodeURIComponent(contractor.companyName) + "&contractor=" + encodeURIComponent(contractor.id)}>Book SHE induction</Link>
@@ -55,7 +55,7 @@ function OnboardingForm({ contractor, busy, save }: { contractor: Contractor; bu
       <p className="text-sm text-muted-foreground">Use document numbers, uploaded document names or other evidence references. N/A needs an explanation and is available only for optional checks.</p>
       {data.checks.map((check, index) => <fieldset key={check.id} className="min-w-0 space-y-3 rounded-lg bg-muted p-4">
         <legend className="max-w-full px-1 text-sm font-medium">{check.label}{check.mandatory ? " (mandatory)" : ""}</legend>
-        <Field label={"Result: " + check.label}><select value={check.result} className={control} onChange={e => setData(previous => ({ ...previous, checks: previous.checks.map((c, i) => i === index ? { ...c, result: e.target.value as typeof c.result, reference: "" } : c) }))}><option>Pending</option><option>Complete</option>{!check.mandatory && <option>Not applicable</option>}</select></Field>
+        <Field label={"Result: " + check.label}><NativeSelect value={check.result} onChange={e => setData(previous => ({ ...previous, checks: previous.checks.map((c, i) => i === index ? { ...c, result: e.target.value as typeof c.result, reference: "" } : c) }))}><option>Pending</option><option>Complete</option>{!check.mandatory && <option>Not applicable</option>}</NativeSelect></Field>
         <Field label={check.result === "Not applicable" ? "Reason not applicable: " + check.label : "Evidence reference / notes: " + check.label}><Textarea value={check.reference} required={check.result !== "Pending"} maxLength={2000} className="min-h-24 text-base" onChange={e => setData(previous => ({ ...previous, checks: previous.checks.map((c, i) => i === index ? { ...c, reference: e.target.value } : c) }))}/></Field>
       </fieldset>)}
       <p className="text-sm" role="status">{data.checks.filter(c => c.result !== "Pending" && !!c.reference.trim()).length} of {data.checks.length} checks resolved.</p>
@@ -79,7 +79,7 @@ export function ContractorJobStatusControls({ contractor, busy, save }: { contra
     <fieldset disabled={busy} className="grid min-w-0 gap-4">
       <h3 className="font-semibold">{contractor.jobStatus ? "Update job stage" : "Confirm the existing job stage"}</h3>
       {!contractor.jobStatus && <p className="text-sm text-muted-foreground">This existing contractor has no recorded job stage. Confirm its actual status; this does not certify historical onboarding.</p>}
-      <Field label="New job status"><select value={status} onChange={e => setStatus(e.target.value as ContractorJobStatus)} className={control}>{options.map(s => <option key={s}>{s}</option>)}</select></Field>
+      <Field label="New job status"><NativeSelect value={status} onChange={e => setStatus(e.target.value as ContractorJobStatus)}>{options.map(s => <option key={s}>{s}</option>)}</NativeSelect></Field>
       {status === "Onboarding" && contractor.jobStatus === "Complete" && <p className="text-sm">Starting a new engagement clears the current onboarding checklist and retains the previous onboarding in the job history.</p>}
       <Field label={status === "Pending handover" ? "Work completion / handover readiness notes" : "Reason / progress note"}><Textarea name="reason" required maxLength={4000} className="min-h-24 text-base"/></Field>
       {status === "Complete" && <div className="grid min-w-0 gap-4 sm:grid-cols-2"><Field label="Handover received by"><Input name="handoverReceivedBy" required maxLength={500} className="min-h-12 text-base"/></Field><Field label="Handover acceptance reference"><Input name="handoverReference" required maxLength={500} className="min-h-12 text-base"/></Field></div>}
@@ -129,13 +129,13 @@ export function ContractorOnboardingWorkspace({ contractorId }: { contractorId?:
     {records.isSuccess && userProfile?.role !== "visitor" && (!contractorId ? <>
       <Card><CardHeader><CardTitle role="heading" aria-level={2}>Contractor Onboarding sections</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-3"><Button asChild variant="outline"><Link href="/contractor-safety/contractors">Contractor Register</Link></Button>{manager && <Button asChild><Link href="/contractor-safety/contractors/new">Register new contractor</Link></Button>}</CardContent></Card>
       <Card><CardHeader><CardTitle role="heading" aria-level={2}>Contractors and current job stages</CardTitle></CardHeader><CardContent className="space-y-5">
-        <div className="grid min-w-0 gap-4 sm:grid-cols-2"><Field label="Search onboarding contractors"><Input placeholder="Search company, contact, trade or work scope" value={search} onChange={e => setSearch(e.target.value)} className="min-h-12 text-base"/></Field><Field label="Filter by job status"><select className={control} value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(s => <option key={s}>{s}</option>)}<option value="unrecorded">Status not recorded</option></select></Field></div>
+        <div className="grid min-w-0 gap-4 sm:grid-cols-2"><Field label="Search onboarding contractors"><Input placeholder="Search company, contact, trade or work scope" value={search} onChange={e => setSearch(e.target.value)} className="min-h-12 text-base"/></Field><Field label="Filter by job status"><NativeSelect value={statusFilter} onChange={e => setStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(s => <option key={s}>{s}</option>)}<option value="unrecorded">Status not recorded</option></NativeSelect></Field></div>
         <p role="status" className="text-sm text-muted-foreground">{matches.length} matching contractors</p>
         {!matches.length && <p className="py-6 text-muted-foreground">{records.data.length ? "No contractors match these filters." : "Register a contractor to begin onboarding."}</p>}
-        {matches.map(c => <article key={c.id} className="app-card flex min-w-0 flex-col gap-4 rounded-xl bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><h2 className="font-semibold"><Link className="ui-text-link" href={onboardingHref(c.id)}>{c.companyName}</Link></h2><p className="text-sm text-muted-foreground">{c.tradeOrService} � {c.contactPerson}</p><p className="mt-2 text-sm">Job status: <strong>{jobStatusLabel(c.jobStatus)}</strong></p></div></article>)}
+        {matches.map(c => <article key={c.id} className="app-card flex min-w-0 flex-col gap-4 rounded-xl bg-card p-4 sm:flex-row sm:items-center sm:justify-between"><div className="min-w-0"><h2 className="font-semibold"><RecordName href={onboardingHref(c.id)}>{c.companyName}</RecordName></h2><p className="text-sm text-muted-foreground">{c.tradeOrService} � {c.contactPerson}</p><p className="mt-2 text-sm">Job status: <StatusBadge>{jobStatusLabel(c.jobStatus)}</StatusBadge></p></div></article>)}
       </CardContent></Card>
     </> : !contractor ? <p>Contractor not found or unavailable to your account.</p> : <>
-      <Card><CardHeader><CardTitle role="heading" aria-level={2}>Current job status: {jobStatusLabel(contractor.jobStatus)}</CardTitle></CardHeader><CardContent className="space-y-4"><p className="text-sm">Vetting: {contractor.vettingStatus}. Induction: {contractor.inductionCompleted ? "Completed" : "Pending"}.</p><p className="text-sm text-muted-foreground">Status changes record the responsible account and time. Complete requires handover acceptance details. A new engagement can begin after completion.</p>{!contractor.jobOnboarding?.completedAt && contractor.jobStatus && contractor.jobStatus !== "Onboarding" && <p className="rounded-lg bg-muted p-3 text-sm">This job stage was confirmed without recorded onboarding completion. The status is not evidence of safety clearance.</p>}{manager && <ContractorJobStatusControls key={contractor.id + ":" + (contractor.jobStatusVersion ?? 0)} contractor={contractor} busy={mutation.isPending} save={save}/>}</CardContent></Card>
+      <Card><CardHeader><CardTitle role="heading" aria-level={2}>Current job status: {jobStatusLabel(contractor.jobStatus)}</CardTitle></CardHeader><CardContent className="space-y-4"><p className="text-sm">Vetting: <StatusBadge>{contractor.vettingStatus}</StatusBadge> Induction: <StatusBadge>{contractor.inductionCompleted ? "Completed" : "Pending"}</StatusBadge></p><p className="text-sm text-muted-foreground">Status changes record the responsible account and time. Complete requires handover acceptance details. A new engagement can begin after completion.</p>{!contractor.jobOnboarding?.completedAt && contractor.jobStatus && contractor.jobStatus !== "Onboarding" && <p className="rounded-lg bg-muted p-3 text-sm">This job stage was confirmed without recorded onboarding completion. The status is not evidence of safety clearance.</p>}{manager && <ContractorJobStatusControls key={contractor.id + ":" + (contractor.jobStatusVersion ?? 0)} contractor={contractor} busy={mutation.isPending} save={save}/>}</CardContent></Card>
       {manager && (!contractor.jobStatus || contractor.jobStatus === "Onboarding") && <Card><CardHeader><CardTitle role="heading" aria-level={2}>Prepare contractor for work</CardTitle></CardHeader><CardContent><OnboardingForm key={contractor.id + ":" + (contractor.jobStatusVersion ?? 0)} contractor={contractor} busy={mutation.isPending} save={save}/></CardContent></Card>}
       {!manager && <p className="text-sm text-muted-foreground">Only Admin and SHE Officer may prepare onboarding or update job stages.</p>}
       <RecordDocument category="contractors" id={contractor.id} data={{ title: contractor.companyName + " - onboarding and job history", status: jobStatusLabel(contractor.jobStatus), onboarding: contractor.jobOnboarding ?? "No onboarding details recorded", jobHistory: contractor.jobStatusHistory ?? [] }}/>

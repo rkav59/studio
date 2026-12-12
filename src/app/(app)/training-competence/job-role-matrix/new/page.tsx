@@ -1,4 +1,5 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -17,7 +18,7 @@ import type { TrainingCourse, TrainingJobRoleMatrixEntry } from "@/lib/types";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Briefcase } from 'lucide-react';
-import { Skeleton } from '@/components/ui/skeleton';
+
 
 const TRAINING_JOB_ROLE_MATRIX_COLLECTION = 'trainingJobRoleMatrix';
 const COURSES_COLLECTION = 'trainingCourses';
@@ -62,12 +63,7 @@ export default function NewTrainingJobRoleMatrixPage() {
   };
 
   if (isLoadingCourses) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card><CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader><CardContent className="space-y-4"><Skeleton className="h-10 w-full" /><Skeleton className="h-32 w-full" /></CardContent></Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (coursesError) {

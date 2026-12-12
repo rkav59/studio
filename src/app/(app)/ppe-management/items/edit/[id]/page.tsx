@@ -1,5 +1,8 @@
-
 "use client";
+
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+
+
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -11,7 +14,7 @@ import type { PpeItem } from "@/lib/types";
 import { PpeItemForm, type PpeItemFormValues } from "@/components/ppe-management/ppe-item-form";
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -101,14 +104,7 @@ export default function EditPpeItemPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="h-full flex flex-col">
-        <Card className="flex-1 flex flex-col min-h-0 shadow-card">
-          <CardHeader><Skeleton className="h-8 w-3/4" /><Skeleton className="h-4 w-1/2" /></CardHeader>
-          <CardContent className="space-y-6 p-4 md:p-6">{[...Array(5)].map((_, i) => (<div key={i} className="space-y-2"><Skeleton className="h-4 w-1/4" /><Skeleton className="h-10 w-full" /></div>))}</CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (error || !itemToEdit) {

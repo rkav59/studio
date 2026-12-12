@@ -1,33 +1,26 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
 
 
-import { Skeleton } from "@/components/ui/skeleton";
+
 import { toIso } from "@/lib/supabase/serialization";
 import { getDoc } from "@/lib/supabase/records";
 
 import { useRouter, useParams } from 'next/navigation';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, Eye, FileText, ArrowLeft, Search } from "lucide-react";
+import { PlusCircle, Eye, FileText, ArrowLeft, Search } from "lucide-react";
 import type { PtwSupervisionRecord, PermitToWork, Contractor } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
@@ -132,17 +125,7 @@ export default function PtwSupervisionListPage() {
 
 
   if (isLoadingPtw || isLoadingSupervision || isLoadingContractors) {
-    return (
-      <div className="space-y-6 p-4">
-        <Skeleton className="h-10 w-64" />
-        <Card>
-          <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-          <CardContent className="space-y-4">
-            {[...Array(3)].map((_, i) => <Skeleton key={i} className="h-20 w-full" />)}
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (ptwError || supervisionError || contractorsError || !ptw) {
@@ -196,24 +179,12 @@ export default function PtwSupervisionListPage() {
                         </p>
                       </div>
                       <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:self-center sm:justify-end">
-                        <Button variant="secondary" size="sm" onClick={() => handleEditSupervision(record.id)}>
-                          <Edit2 className="mr-1 h-3 w-3" /> Edit
-                        </Button>
+                        <RecordAction action="edit" label={`Edit supervision record for ${record.supervisorName}`} onClick={() => handleEditSupervision(record.id)} />
                         <AlertDialog>
                           <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm" disabled={deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id}>
-                              {deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id ? <Skeleton className="h-3 w-3  mr-1 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
-                            </Button>
+                            <RecordAction action="delete" label={`Delete supervision record for ${record.supervisorName}`} disabled={deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id} loading={deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id} />
                           </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Supervision Record?</AlertDialogTitle>
-                              <AlertDialogDescription>Are you sure you want to delete this record from {format(parseISO(record.supervisionDate), "PPP")}? This action cannot be undone.</AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeleteSupervision(record.id)}>Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Supervision Record?" onConfirm={() => handleDeleteSupervision(record.id)}>Are you sure you want to delete this record from {format(parseISO(record.supervisionDate), "PPP")}? This action cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div>
                     </div>

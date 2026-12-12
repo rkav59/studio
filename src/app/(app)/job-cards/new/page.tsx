@@ -1,16 +1,17 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
 
 
-import { Skeleton } from "@/components/ui/skeleton";
+
 
 import { Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { JobCardForm, type JobCardFormValues } from "@/components/contractor-safety/job-card-form";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
@@ -76,12 +77,7 @@ function NewJobCard() {
   };
   
   if (isLoadingContractors) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card><CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader><CardContent className="space-y-4">{[...Array(5)].map((_, i) => <Skeleton key={i} className="h-10 w-full" />)}</CardContent></Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
 

@@ -1,10 +1,13 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -22,15 +25,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 // Removed Dialog imports
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle } from "lucide-react";
+
+
 import type { EmergencyPlan } from "@/lib/types";
-import { format, parseISO, isValid } from 'date-fns';
+import { parseISO, isValid } from 'date-fns';
 import { ScrollArea } from "../ui/scroll-area";
-import { Card, CardContent, CardDescription as UiCardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription as UiCardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 
 const planTypes = ['Evacuation', 'Fire Response', 'Medical Emergency', 'Spill Response', 'Other'] as const;
@@ -238,22 +241,7 @@ export function EmergencyPlanForm({ initialData, onSave, onCancel, isSubmitting 
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
                         <FormLabel>Last Reviewed Date (Optional)</FormLabel>
-                        <Popover>
-                        <PopoverTrigger asChild>
-                            <FormControl>
-                            <Button
-                                variant={"outline"}
-                                className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
-                            >
-                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                            </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} />
-                        </PopoverContent>
-                        </Popover>
+                        <FormDatePicker placeholder="Pick a date" selected={field.value ?? undefined} onSelect={field.onChange} />
                         <FormMessage />
                     </FormItem>
                     )}
@@ -264,36 +252,14 @@ export function EmergencyPlanForm({ initialData, onSave, onCancel, isSubmitting 
                     render={({ field }) => (
                     <FormItem className="flex flex-col">
                         <FormLabel>Next Review Date (Optional)</FormLabel>
-                        <Popover>
-                        <PopoverTrigger asChild>
-                            <FormControl>
-                            <Button
-                                variant={"outline"}
-                                className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
-                            >
-                                {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                                <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button>
-                            </FormControl>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                            <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} />
-                        </PopoverContent>
-                        </Popover>
+                        <FormDatePicker placeholder="Pick a date" selected={field.value ?? undefined} onSelect={field.onChange} />
                         <FormMessage />
                     </FormItem>
                     )}
                 />
             </div>
             </ScrollArea>
-            <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-                <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-                    <XCircle className="mr-2 h-4 w-4" /> Cancel
-                </Button>
-                <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-                <Save className="mr-2 h-4 w-4" /> {initialData ? "Save emergency plan" : "Create Plan"}
-                </Button>
-            </div>
+            <FormActions onCancel={onCancel} submitLabel={initialData ? "Save emergency plan" : "Create Plan"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

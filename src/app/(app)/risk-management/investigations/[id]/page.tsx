@@ -1,4 +1,7 @@
 "use client";
+import { FormActions } from "@/components/ui/form-actions";
+import { RecordAction } from "@/components/ui/record-action";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -9,11 +12,12 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Choice, Field, formValues, MemberChoice, NotesField, TextField } from "@/components/risk-management/investigation-form-fields";
+import { NativeField } from "@/components/ui/native-field";
+import { Choice, formValues, MemberChoice, NotesField, TextField } from "@/components/risk-management/investigation-form-fields";
 import { downloadInvestigationReport } from "@/components/risk-management/investigation-report";
 import {
   attachEvidence, canReview, canStart, changeInvestigation, displayDate, downloadEvidence, entryLabels,
@@ -61,9 +65,9 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
     <form className="space-y-4 rounded-lg border p-3 sm:p-4" onSubmit={submit}>
       <h3 className="font-semibold">{entry ? "Edit" : "Add"} {entryLabels[kind].toLowerCase()}</h3>
       {kind === "evidence" ? (
-        <Field name="file" label="File (up to 10 MB)">
+        <NativeField label="File (up to 10 MB)">
           <Input id="file" name="file" className="h-auto min-h-11 text-base" type="file" accept={evidenceTypes.join(",")} required />
-        </Field>
+        </NativeField>
       ) : kind === "fishbone" ? (
         <Choice name="title" label="Fishbone category" value={entry?.title} options={fishboneCategories.map(category => ({ value: category, label: category }))} />
       ) : <TextField name="title" label={name} value={entry?.title} />}
@@ -78,10 +82,7 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
       )}
       <NotesField label={kind === "witness" ? "Statement" : kind === "why" ? "Answer" : kind === "fishbone" ? "Contributing cause" : "Details"}
         value={entry?.details} required={["timeline", "witness", "why", "fishbone"].includes(kind)} />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" className={touchButton} disabled={pending} loading={pending}>{pending ? "Saving…" : "Save investigation notes"}</Button>
-        <Button type="button" variant="outline" className={touchButton} disabled={pending} onClick={onCancel}>Cancel</Button>
-      </div>
+      <FormActions onCancel={onCancel} submitLabel={pending ? "Saving…" : "Save investigation notes"} loading={pending} cancelDisabled={pending} />
     </form>
   );
 }
@@ -240,14 +241,14 @@ export default function InvestigationPage() {
         {entry.details && <p className="whitespace-pre-wrap">{entry.details}</p>}
         {entry.verification && <p className="whitespace-pre-wrap text-sm">Verified {displayDate(entry.completed_at)} · {entry.verification}</p>}
         <div className="flex flex-wrap gap-2 empty:hidden">
-          {entry.object_path && <Button variant="outline" className={touchButton} onClick={async () => {
+          {entry.object_path && <RecordAction action="download" label={`Download file: ${entry.title}`} onClick={async () => {
             setDownloadError("");
             try { await downloadEvidence(entry); } catch (error) { setDownloadError(messageFor(error)); }
-          }}>Download file</Button>}
+          }} />}
           {canEdit && entry.kind !== "evidence" && !entry.completed_at && (
             <>
-              <Button variant="outline" disabled={pending} className={touchButton} onClick={() => { setEdit({ kind: entry.kind, entry }); setCompletion(null); setConfirmRemove(null); mutation.reset(); }}>Edit {entryLabels[entry.kind].toLowerCase()}</Button>
-              <Button variant="ghost" disabled={pending} className={touchButton} onClick={() => { setConfirmRemove(entry.id); setEdit(null); setCompletion(null); mutation.reset(); }}>Remove</Button>
+              <RecordAction action="edit" label={`Edit ${entryLabels[entry.kind].toLowerCase()}: ${entry.title}`} disabled={pending} onClick={() => { setEdit({ kind: entry.kind, entry }); setCompletion(null); setConfirmRemove(null); mutation.reset(); }} />
+              <RecordAction action="delete" label={`Remove ${entry.title}`} disabled={pending} onClick={() => { setConfirmRemove(entry.id); setEdit(null); setCompletion(null); mutation.reset(); }} />
             </>
           )}
           {canComplete && <Button variant="outline" disabled={pending} className={touchButton} onClick={() => { setCompletion(entry.id); setEdit(null); setConfirmRemove(null); mutation.reset(); }}>Record completion</Button>}
@@ -286,7 +287,7 @@ export default function InvestigationPage() {
           <p className="text-sm text-muted-foreground">IN-{item.number}</p>
           <PageHeading className="">{item.title}</PageHeading>
         </div>
-        <Badge variant="secondary">{statuses[item.status]}</Badge>
+        <StatusBadge>{statuses[item.status]}</StatusBadge>
       </header>
       <nav aria-label="Investigation sections" className="flex flex-wrap gap-2">
         {tabs.map(tab => <Button key={tab} type="button" size="sm" variant={section === tab ? "default" : "outline"}

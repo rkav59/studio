@@ -1,10 +1,13 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -22,14 +25,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as UiCardDescription } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Workflow } from "lucide-react";
+
+import { Workflow } from "lucide-react";
 import type { PermitToWork, Contractor, PtwStatus } from "@/lib/types";
-import { format, parseISO, isValid, set } from 'date-fns';
+import { parseISO, isValid, set } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
 
 const ptwFormSchema = z.object({
@@ -94,36 +97,7 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
     onSave(ptwToSave);
   };
   
-  const DateTimePicker = ({ field, label }: { field: any, label: string }) => (
-    <Popover>
-      <PopoverTrigger asChild>
-        <FormControl>
-          <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-            {field.value ? format(field.value, "PPP HH:mm") : <span>{label}</span>}
-            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-          </Button>
-        </FormControl>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} initialFocus />
-        <div className="p-3 border-t border-border">
-          <FormLabel className="text-sm">Time</FormLabel>
-          <Input
-            type="time"
-            className="mt-1"
-            defaultValue={field.value ? format(field.value, "HH:mm") : ""}
-            onChange={(e) => {
-              const time = e.target.value;
-              const [hours, minutes] = time.split(':').map(Number);
-              const newDate = field.value ? new Date(field.value) : new Date();
-              newDate.setHours(hours, minutes, 0, 0);
-              field.onChange(newDate);
-            }}
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
+
 
   return (
     <Card className="flex-1 flex flex-col min-h-0 shadow-card">
@@ -171,10 +145,10 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
                 <h3 className="text-lg font-medium">Validity & Status</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="startDate" render={({ field }) => (
-                        <FormItem className="flex flex-col"><FormLabel>Start Date & Time</FormLabel><DateTimePicker field={field} label="Select start date/time" /><FormMessage /></FormItem>
+                        <FormItem className="flex flex-col"><FormLabel>Start Date & Time</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select start date/time" /><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="endDate" render={({ field }) => (
-                        <FormItem className="flex flex-col"><FormLabel>End Date & Time</FormLabel><DateTimePicker field={field} label="Select end date/time" /><FormMessage /></FormItem>
+                        <FormItem className="flex flex-col"><FormLabel>End Date & Time</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select end date/time" /><FormMessage /></FormItem>
                     )}/>
                 </div>
                 <FormField control={form.control} name="status" render={({ field }) => (
@@ -210,7 +184,7 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
                         <FormItem><FormLabel>Authorized By</FormLabel><FormControl><Input placeholder="Name of authorizer" {...field} /></FormControl><FormMessage /></FormItem>
                     )}/>
                      <FormField control={form.control} name="authorizationDate" render={({ field }) => (
-                        <FormItem className="flex flex-col"><FormLabel>Authorization Date & Time</FormLabel><DateTimePicker field={field} label="Select authorization date/time" /><FormMessage /></FormItem>
+                        <FormItem className="flex flex-col"><FormLabel>Authorization Date & Time</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select authorization date/time" /><FormMessage /></FormItem>
                     )}/>
                  </div>
                  {(form.watch("status") === 'Closed' || form.watch("status") === 'Cancelled') && (
@@ -219,21 +193,14 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
                             <FormItem><FormLabel>Closed/Cancelled By</FormLabel><FormControl><Input placeholder="Name of person closing" {...field} /></FormControl><FormMessage /></FormItem>
                         )}/>
                         <FormField control={form.control} name="closureDate" render={({ field }) => (
-                            <FormItem className="flex flex-col"><FormLabel>Closure/Cancellation Date & Time</FormLabel><DateTimePicker field={field} label="Select closure date/time" /><FormMessage /></FormItem>
+                            <FormItem className="flex flex-col"><FormLabel>Closure/Cancellation Date & Time</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select closure date/time" /><FormMessage /></FormItem>
                         )}/>
                     </div>
                  )}
             </div>
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save permit to work" : "Create PTW"}
-            </Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={initialData ? "Save permit to work" : "Create PTW"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

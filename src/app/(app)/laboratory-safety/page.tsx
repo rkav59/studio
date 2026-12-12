@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -59,11 +60,11 @@ export default function LaboratorySafety() {
     {canWrite && <Button onClick={() => { save.reset(); setEntryOpen(true); }}>Record finding</Button>}
     {canWrite && entryOpen && <form onChange={() => { if (save.isSuccess) save.reset(); }} onSubmit={submit} className="grid min-w-0 gap-4 border-t border-border pt-4">
       <h2 className="type-title">Record an inspection finding</h2>
-      <NativeField label="Hazard category"><select className="form-select" value={topic} onChange={e=>setTopic(e.target.value as keyof typeof topics)}>{Object.keys(topics).map(t=><option key={t}>{t}</option>)}</select></NativeField>
+      <NativeField label="Hazard category"><NativeSelect value={topic} onChange={e=>setTopic(e.target.value as keyof typeof topics)}>{Object.keys(topics).map(t=><option key={t}>{t}</option>)}</NativeSelect></NativeField>
       <p>{topics[topic]}</p>
       <NativeField label="Laboratory or work area"><Input required name="location" maxLength={200}/></NativeField>
       <NativeField label="Observed hazard"><Textarea required name="finding" maxLength={1000}/></NativeField>
-      <NativeField label="Control level"><select className="form-select" name="level">{["Elimination","Substitution","Engineering controls","Administrative controls","Personal protective equipment"].map(l=><option key={l}>{l}</option>)}</select></NativeField>
+      <NativeField label="Control level"><NativeSelect name="level">{["Elimination","Substitution","Engineering controls","Administrative controls","Personal protective equipment"].map(l=><option key={l}>{l}</option>)}</NativeSelect></NativeField>
       <NativeField label="Corrective action"><Textarea required name="control" maxLength={1000}/></NativeField>
       <NativeField label="Responsible person"><Input required name="owner"/></NativeField>
       <NativeField label="Due date"><Input type="date" required name="due"/></NativeField>

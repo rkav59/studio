@@ -1,11 +1,12 @@
 "use client";
+import { SearchField } from "@/components/ui/search-field";
 import { useDeferredValue, useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+
 import { listMimoIncidentReports } from "@/lib/supabase/mimo-reports";
 import { mimoReportPath } from "@/lib/investigations/mimo-report";
 import { displayDate } from "@/lib/supabase/investigations";
@@ -21,7 +22,7 @@ export function MimoReportRegister() {
   });
   if(!profile||!["admin","she_officer","she_rep","authorizer"].includes(profile.role))return null;
   return <Card id="mimo-reports"><CardHeader><CardTitle><h2>Mimo incident reports</h2></CardTitle><p className="text-sm text-muted-foreground">Draft analyses submitted from Ask Mimo. Review these alongside your investigation evidence.</p></CardHeader><CardContent className="space-y-4">
-    <Input type="search" aria-label="Search Mimo incident reports" placeholder="Search Mimo reports by location or title" value={search} maxLength={180} onChange={e=>{setSearch(e.target.value);setPage(0);}}/>
+    <SearchField aria-label="Search Mimo incident reports" placeholder="Search Mimo reports by location or title" value={search} maxLength={180} onChange={e=>{setSearch(e.target.value);setPage(0);}} />
     {reports.isPending&&<p role="status">Loading Mimo reports…</p>}
     {reports.isError&&<div role="alert">Mimo reports could not be loaded. <Button type="button" variant="outline" onClick={()=>void reports.refetch()}>Retry</Button></div>}
     {reports.data&&<><p className="text-sm text-muted-foreground" role="status">{reports.data.count} saved {reports.data.count===1?"report":"reports"}</p>

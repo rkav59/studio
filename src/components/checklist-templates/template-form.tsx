@@ -1,5 +1,8 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { RecordAction } from "@/components/ui/record-action";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -16,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Save, Trash2, XCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
+import { PlusCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
 import type { ChecklistTemplate } from "@/lib/types";
 import { requiredEvidenceFor } from "@/lib/checklist-evidence";
 import { ScrollArea } from "../ui/scroll-area";
@@ -136,16 +139,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
                           </FormItem>
                         )}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => remove(index)}
-                        className="mt-6 h-11 w-11 shrink-0 text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove question {index + 1}</span>
-                      </Button>
+                      <RecordAction action="delete" label={`Remove question ${index + 1}`} onClick={() => remove(index)} />
                     </div>
 
                     <FormField
@@ -289,14 +283,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
           </CardContent>
         </Card>
 
-        <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row">
-          <Button type="submit" className="min-h-11 bg-primary hover:bg-primary/90" loading={isSubmitting}>
-            <Save className="mr-2 h-4 w-4" /> {isEditing ? "Save checklist template" : "Create checklist template"}
-          </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={onCancel}>
-            <XCircle className="mr-2 h-4 w-4" /> Cancel
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save checklist template" : "Create checklist template"} loading={isSubmitting} />
       </form>
     </Form>
   );

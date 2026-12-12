@@ -1,11 +1,16 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+import { ActionItemEditor, actionItemStatuses } from "@/components/ui/action-item-editor";
+
+
 import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -27,12 +32,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 // Removed Dialog imports
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Activity, PlusCircle, Trash2, ClipboardCheck, AlertTriangle, CheckCircle, ListChecksIcon, Sparkles } from "lucide-react";
-import type { MockDrill, DrillActionItem, EmergencyPlan, DrillActionStatus } from "@/lib/types";
+
+import { Activity, ClipboardCheck, AlertTriangle, CheckCircle, ListChecksIcon, Sparkles } from "lucide-react";
+import type { MockDrill, EmergencyPlan } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { ScrollArea } from "../ui/scroll-area";
 import { Card, CardContent, CardHeader as UiCardHeader, CardTitle as UiCardTitle, CardDescription as UiCardDescription } from "../ui/card"; 
@@ -44,7 +49,6 @@ import React from "react";
 
 const drillTypes = ['Evacuation', 'Fire', 'Medical', 'Spill', 'Security', 'Tabletop', 'Other'] as const;
 const drillStatuses = ['Planned', 'Completed', 'Cancelled'] as const;
-const actionItemStatuses = ['Open', 'In Progress', 'Completed', 'Deferred'] as const;
 
 const NO_PLAN_VALUE = "NO_PLAN_SELECTED_BY_USER";
 
@@ -80,13 +84,6 @@ interface MockDrillFormProps {
   isSubmitting?: boolean;
 }
 
-const newActionItemDefault = (): DrillActionItem => ({
-  id: crypto.randomUUID(),
-  description: "",
-  assignedTo: "",
-  dueDate: undefined,
-  status: "Open",
-});
 
 export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitting }: MockDrillFormProps) {
   const { toast } = useToast();
@@ -110,10 +107,6 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
     },
   });
 
-  const { fields: actionItemFields, append: appendActionItem, remove: removeActionItem } = useFieldArray({
-    control: form.control,
-    name: "actionItems",
-  });
 
   const onSubmit = (data: MockDrillFormValues) => {
     const drillToSave: Omit<MockDrill, 'id' | 'userId'> = { // Ensure type matches onSave prop
@@ -231,21 +224,11 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
                   )}/>
                   <FormField control={form.control} name="scheduledDate" render={({ field }) => (
                       <FormItem className="flex flex-col"><FormLabel>Scheduled Date</FormLabel>
-                      <Popover><PopoverTrigger asChild><FormControl>
-                          <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                          {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button></FormControl></PopoverTrigger>
-                          <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                      </Popover><FormMessage /></FormItem>
+                      <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                   )}/>
                   <FormField control={form.control} name="actualDate" render={({ field }) => (
                       <FormItem className="flex flex-col"><FormLabel>Actual Date (if completed)</FormLabel>
-                      <Popover><PopoverTrigger asChild><FormControl>
-                          <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                          {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button></FormControl></PopoverTrigger>
-                          <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                      </Popover><FormMessage /></FormItem>
+                      <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                   )}/>
                 </div>
 
@@ -297,45 +280,12 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
                       <UiCardDescription>Document any follow-up actions identified during or after the drill.</UiCardDescription>
                   </UiCardHeader>
                   <CardContent className="space-y-3">
-                      {actionItemFields.map((item, index) => (
-                          <Card key={item.id} className="p-3 bg-background shadow-card space-y-3">
-                              <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Action Item #{index + 1}</FormLabel><Button type="button" variant="ghost" size="icon" onClick={() => removeActionItem(index)} aria-label="Remove drill action item" className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button></div>
-                              <FormField control={form.control} name={`actionItems.${index}.description`} render={({ field }) => (
-                                  <FormItem><FormLabel className="text-xs">Description</FormLabel><FormControl><Textarea placeholder="Specific action required" rows={2} {...field} /></FormControl><FormMessage /></FormItem>
-                              )}/>
-                              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                  <FormField control={form.control} name={`actionItems.${index}.assignedTo`} render={({ field }) => (
-                                      <FormItem><FormLabel className="text-xs">Assigned To</FormLabel><FormControl><Input placeholder="Name or Team" {...field} /></FormControl><FormMessage /></FormItem>
-                                  )}/>
-                                  <FormField control={form.control} name={`actionItems.${index}.dueDate`} render={({ field }) => (
-                                      <FormItem className="flex flex-col"><FormLabel className="text-xs">Due Date (Optional)</FormLabel>
-                                      <Popover><PopoverTrigger asChild><FormControl>
-                                          <Button variant="outline" size="sm" className={cn("w-full pl-3 text-left font-normal text-xs", !field.value && "text-muted-foreground")}>
-                                          {field.value ? format(parseISO(field.value), "PPP") : <span>Pick due date</span>} <CalendarIcon className="ml-auto h-3 w-3 opacity-50" />
-                                          </Button></FormControl></PopoverTrigger>
-                                          <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                                      </Popover><FormMessage /></FormItem>
-                                  )}/>
-                                  <FormField control={form.control} name={`actionItems.${index}.status`} render={({ field }) => (
-                                      <FormItem><FormLabel className="text-xs">Status</FormLabel>
-                                      <Select onValueChange={field.onChange} value={field.value || undefined}>
-                                          <FormControl><SelectTrigger className="text-xs"><SelectValue placeholder="Status" /></SelectTrigger></FormControl>
-                                          <SelectContent>{actionItemStatuses.map(s => <SelectItem key={s} value={s} className="text-xs">{s}</SelectItem>)}</SelectContent>
-                                      </Select><FormMessage /></FormItem>
-                                  )}/>
-                              </div>
-                          </Card>
-                      ))}
-                      <Button type="button" variant="outline" size="sm" onClick={() => appendActionItem(newActionItemDefault())}><PlusCircle className="mr-2 h-4 w-4"/>Add Action Item</Button>
-                      <FormField name="actionItems" control={form.control} render={() => <FormMessage />} />
+                      <ActionItemEditor />
                   </CardContent>
               </Card>
               </div>
             </ScrollArea>
-            <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-                <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" /> Cancel</Button>
-                <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" /> {initialData ? "Save drill" : "Save Drill"}</Button>
-            </div>
+            <FormActions onCancel={onCancel} submitLabel={initialData ? "Save drill" : "Save Drill"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
   );

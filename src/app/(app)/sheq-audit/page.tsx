@@ -1,4 +1,11 @@
 "use client";
+import { Textarea } from "@/components/ui/textarea";
+import { SearchField } from "@/components/ui/search-field";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RecordMenu } from "@/components/ui/record-menu";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
@@ -8,6 +15,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { boundAuditEvidence, summarizeAuditEvidence } from "@/lib/mimo-workflow-evidence";
 import { isDraftCancellation } from "@/ai/cancellation";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 
@@ -25,7 +33,7 @@ import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { requiredEvidenceFor } from '@/lib/checklist-evidence';
 import { Separator } from '@/components/ui/separator';
 import { format, isValid, parseISO, isBefore } from 'date-fns';
-import { ChevronLeft, Eye, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Download, Archive, ArchiveRestore, Search } from "lucide-react";
+import { ChevronLeft, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Archive, ArchiveRestore } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -37,7 +45,7 @@ import { collection, query, where, getDocs, addDoc, doc, updateDoc, Timestamp, o
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Input } from '@/components/ui/input';
+
 import Link from 'next/link';
 
 const SHEQ_AUDITS_COLLECTION = 'sheqAudits';
@@ -320,28 +328,8 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
     }
   };
 
-  const getStatusColor = (status: SheqAudit['status'] | NonConformance['actionStatus']) => {
-    switch (status) {
-      case 'Planned': return 'text-blue-500 dark:text-blue-400';
-      case 'In Progress': return 'text-yellow-500 dark:text-yellow-400';
-      case 'Completed': return 'text-green-600 dark:text-green-400';
-      case 'Awaiting Review': return 'text-orange-500 dark:text-orange-400';
-      case 'Closed': return 'text-gray-500 dark:text-gray-400';
-      case 'Open': return 'text-blue-500 dark:text-blue-400';
-      case 'Overdue': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
 
-  const getChecklistItemStatusColor = (status: AuditChecklistItem['status']) => {
-    switch (status) {
-      case 'Compliant': return 'text-green-600 dark:text-green-400';
-      case 'Non-Compliant': return 'text-red-600 dark:text-red-400';
-      case 'Not Applicable': return 'text-gray-500 dark:text-gray-400';
-      case 'Pending': return 'text-yellow-500 dark:text-yellow-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
   
   const oneYearAgo = useMemo(() => {
     const date = new Date();
@@ -535,25 +523,17 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             </div>
           </div>
 
-<details className="app-card rounded-xl bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
+<details className="app-card rounded-xl bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<Textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
            {!recordView && (
-<Card>
-            <CardHeader>
-              <CardTitle>SHEQ Audit sections</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm"><Link href="/sheq-audit/capa">CAPA register</Link></Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/sheq-audit/program">Audit Program</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/sheq-audit/completed">Completed Audits</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/sheq-audit/archived">Archived Audits</Link>
-              </Button>
-            </CardContent>
-          </Card>
+            <ModuleSections
+              title="SHEQ Audit sections"
+              links={[
+                { label: "CAPA register", href: "/sheq-audit/capa" },
+                { label: "Audit Program", href: "/sheq-audit/program" },
+                { label: "Completed Audits", href: "/sheq-audit/completed" },
+                { label: "Archived Audits", href: "/sheq-audit/archived" },
+              ]}
+            />
       )}
           {!recordView && <AuditActionItems key={[user?.uid,userProfile?.organizationId].join(":")} audits={audits} canCreateCapa={Boolean(canExecute)} />}
           {recordView === "program" && <div id="audit-program">
@@ -577,16 +557,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                         <p className="text-sm text-muted-foreground">Review recent past audit records. Older audits are automatically archived.</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                        <div className="relative w-full sm:w-auto">
-                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Search completed audits" aria-label="Search completed audits"
-                                type="search"
-                               
-                                className="pl-8 w-full sm:w-[250px]"
-                                value={activeSearchTerm}
-                                onChange={(e) => setActiveSearchTerm(e.target.value)}
-                            />
-                        </div>
+                        <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search completed audits" aria-label="Search completed audits" className="w-full sm:w-[250px]" value={activeSearchTerm} onChange={(e) => setActiveSearchTerm(e.target.value)} />
                         <div className="w-full sm:w-auto min-w-[200px]">
                             <Select value={completedAuditFilterType} onValueChange={(value) => setCompletedAuditFilterType(value as SheqAudit['auditType'] | 'All')}>
                                 <SelectTrigger className="w-full">
@@ -620,17 +591,13 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
               <TableBody>
                 {filteredActiveCompletedAudits.map(audit => (
                     <TableRow key={audit.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{audit.auditName}<span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingAuditDetails(audit)}>{audit.auditName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(audit.auditDate), "PPP")}<p>{audit.auditor}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p className={getStatusColor(audit.status)}>{audit.status}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p><StatusBadge>{audit.status}</StatusBadge></p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>
-                          <Eye className="mr-2 h-4 w-4" /> View Details
-                        </Button><Button variant="outline" size="sm" onClick={() => handleDownloadAuditReport(audit)}>
-                          <Download className="mr-2 h-4 w-4" /> Download
-                        </Button><Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
-                          <Archive className="mr-2 h-4 w-4" /> Archive
-                        </Button>
+                        <RecordAction action="download" label={"Download " + audit.auditName} onClick={() => handleDownloadAuditReport(audit)} /><RecordMenu label={"More actions for " + audit.auditName} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
+                            <DropdownMenuItem onSelect={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })}>Archive</DropdownMenuItem>
+                          </RecordMenu>
                       </div></TableCell>
                     </TableRow>
                   ))}
@@ -650,16 +617,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                   </AccordionTrigger>
                   <AccordionContent>
                     <CardContent>
-                        <div className="relative mb-4">
-                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Search archived audits" aria-label="Search archived audits"
-                                type="search"
-                               
-                                className="pl-8"
-                                value={archivedSearchTerm}
-                                onChange={(e) => setArchivedSearchTerm(e.target.value)}
-                            />
-                        </div>
+                        <SearchField containerClassName="relative mb-4" placeholder="Search archived audits" aria-label="Search archived audits" className="" value={archivedSearchTerm} onChange={(e) => setArchivedSearchTerm(e.target.value)} />
 
                         {filteredArchivedAudits.length === 0 ? (
                             <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="/sheq-audit/program">Open audit programme</Link></Button>}</div>
@@ -669,11 +627,11 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                               {filteredArchivedAudits.map(audit => (
                                 <li key={audit.id} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                    <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
+                                    <p className="font-medium"><RecordName onOpen={() => setViewingAuditDetails(audit)}>{audit.auditName}</RecordName> <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                                     <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>
                                   </div>
                                   <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
-                                    <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>View</Button>
+                                    
                                     <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: false })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                                         <ArchiveRestore className="mr-2 h-4 w-4" /> Unarchive
                                     </Button>
@@ -720,7 +678,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                     </DialogTitle>
                     <DialogDescription>
                         Type: {viewingAuditDetails.auditType} | Scope: {viewingAuditDetails.scope} <br />
-                        Date: {format(parseISO(viewingAuditDetails.auditDate), "PPP")} | Auditor(s): {viewingAuditDetails.auditor} | Status: <span className={`font-semibold ${getStatusColor(viewingAuditDetails.status)}`}>{viewingAuditDetails.status}</span>
+                        Date: {format(parseISO(viewingAuditDetails.auditDate), "PPP")} | Auditor(s): {viewingAuditDetails.auditor} | Status: <StatusBadge>{viewingAuditDetails.status}</StatusBadge>
                     </DialogDescription>
                 </DialogHeader>
                 
@@ -732,7 +690,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                                 {viewingAuditDetails.checklist.map((item, index) => (
                                     <li key={item.id} className="p-3 border rounded-md bg-muted/30 text-sm space-y-1">
                                         <p className="font-medium">Item {index + 1}: {item.text}</p>
-                                        <p>Status: <span className={`font-semibold ${getChecklistItemStatusColor(item.status)}`}>{item.status}</span></p>
+                                        <p>Status: <StatusBadge>{item.status}</StatusBadge></p>
                                         {item.auditCriteriaReference && <p className="text-xs"><strong className="text-muted-foreground flex items-center gap-1"><BookCheck className="h-3 w-3"/>Criteria Ref:</strong> {item.auditCriteriaReference}</p>}
                                         <div className="space-y-1 text-sm [overflow-wrap:anywhere]">
                                           <p className="font-semibold">Required Objective Evidence</p>
@@ -785,7 +743,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                                             <p><strong className="text-destructive-foreground/80">Preventive Actions Proposed:</strong> {nc.preventiveActionsProposed || "N/A"}</p>
                                             <p><strong className="text-destructive-foreground/80">Assigned To:</strong> {nc.actionAssignedTo || "N/A"}</p>
                                             <p><strong className="text-destructive-foreground/80">Due Date:</strong> {nc.actionDueDate && isValid(parseISO(nc.actionDueDate)) ? format(parseISO(nc.actionDueDate), "PPP") : "N/A"}</p>
-                                            <p><strong className="text-destructive-foreground/80">Status:</strong> <span className={`font-semibold ${getStatusColor(nc.actionStatus || 'Open')}`}>{nc.actionStatus || "Open"}</span></p>
+                                            <p><strong className="text-destructive-foreground/80">Status:</strong> <StatusBadge>{nc.actionStatus || "Open"}</StatusBadge></p>
                                             {nc.actionStatus === 'Completed' && (
                                                 <>
                                                     <p><strong className="text-destructive-foreground/80">Completion Date:</strong> {nc.actionCompletionDate && isValid(parseISO(nc.actionCompletionDate)) ? format(parseISO(nc.actionCompletionDate), "PPP") : "N/A"}</p>

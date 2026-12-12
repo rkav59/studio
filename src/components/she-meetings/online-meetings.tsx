@@ -1,5 +1,6 @@
 "use client";
 
+import { SearchField } from "@/components/ui/search-field";
 import { useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -290,7 +291,7 @@ function EditorForm({ candidates, invitees, meeting, onClose }: {
         <p role="status">{values.invitees.length} of 50 selected</p>
         {candidates.length === 0 ? <p>No eligible members in this workspace.</p> : <>
           <Label htmlFor="online-invite-search">Find a workspace member</Label>
-          <Input className="min-h-11 text-base" id="online-invite-search" type="search" placeholder="Search by name" value={search} onChange={e => setSearch(e.target.value)} />
+          <SearchField className="min-h-11 text-base" id="online-invite-search" placeholder="Search by name" value={search} onChange={e => setSearch(e.target.value)} />
           {shown.length === 0 ? <p>No members match that search.</p> : <ul className="max-h-60 overflow-y-auto">
             {shown.map(candidate => {
               const selected = values.invitees.includes(candidate.id);

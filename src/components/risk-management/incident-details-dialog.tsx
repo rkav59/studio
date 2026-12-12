@@ -1,6 +1,9 @@
-
 "use client";
 
+import { RecordAction } from "@/components/ui/record-action";
+
+
+import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
 import { classificationState } from "@/lib/audit-workflows";
 import {
@@ -17,7 +20,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { Incident } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
-import { Map, Megaphone, CalendarDays, MapPin, User, Rows3, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3, Info, AlertTriangle, CheckSquare, XCircle, FileDown } from "lucide-react";
+import { Map, Megaphone, CalendarDays, MapPin, User, Rows3, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3, Info, AlertTriangle, CheckSquare, XCircle } from "lucide-react";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { spillResponseRows } from "@/lib/spill-response";
@@ -95,15 +98,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
     }
 };
 
-  const getIncidentStatusColor = (status?: Incident['status']) => {
-    switch (status) {
-      case 'Open': return 'text-blue-600 dark:text-blue-400';
-      case 'Under Investigation': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Actions Pending': return 'text-orange-500 dark:text-orange-400';
-      case 'Closed': return 'text-green-600 dark:text-green-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
   
   const getIncidentTypeIcon = (type: Incident['type']) => {
     switch (type) {
@@ -234,7 +229,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
                 <section>
                     <h3 className="text-md font-semibold mb-1 border-b pb-1">Status & Follow-up</h3>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
-                        <p className="flex items-center gap-1"><Activity className="h-4 w-4 text-muted-foreground" /><strong>Status:</strong> <span className={`font-semibold ${getIncidentStatusColor(incident.status)}`}>{incident.status || 'N/A'}</span></p>
+                        <p className="flex items-center gap-1"><Activity className="h-4 w-4 text-muted-foreground" /><strong>Status:</strong> <StatusBadge>{incident.status || 'N/A'}</StatusBadge></p>
                         <p className="flex items-center gap-1">{incident.rootCauseAnalyzed ? <CheckSquare className="h-4 w-4 text-green-500"/> : <XCircle className="h-4 w-4 text-muted-foreground"/>} Root Cause Analysis Done</p>
                     </div>
                 </section>
@@ -259,10 +254,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
         </ScrollArea>
 
         <DialogFooter className="pt-4 border-t flex justify-between">
-          <Button variant="outline" onClick={handleDownloadPdf}>
-            <FileDown className="mr-2 h-4 w-4" />
-            Download PDF
-          </Button>
+          <RecordAction action="download" label="Download incident PDF" onClick={handleDownloadPdf} />
           <DialogClose asChild>
             <Button variant="outline" onClick={onClose}>Close</Button>
           </DialogClose>

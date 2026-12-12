@@ -1,4 +1,13 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SearchField } from "@/components/ui/search-field";
+import { ModuleSections } from "@/components/ui/module-sections";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RecordMenu } from "@/components/ui/record-menu";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { BackButton } from "@/components/ui/back-button";
@@ -16,7 +25,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { PlusCircle, Edit2, Trash2, Eye, ClipboardList, FileText, CheckSquare, ShieldAlert, Download, Users, Settings, Search, ListChecks, ClipboardCheck, GraduationCap } from "lucide-react"; // Added ClipboardCheck, GraduationCap
+import { PlusCircle, ClipboardList, FileText, ShieldAlert, Users, Settings, ClipboardCheck, GraduationCap } from "lucide-react"; // Added ClipboardCheck, GraduationCap
 import type { Contractor, PermitToWork, ContractorVettingStatus, PtwStatus, ContractorDocument, PtwSupervisionRecord, JobCard, JobCardStatus } from "@/lib/types"; // Added JobCard types
 import { ContractorDetailsDialog } from "@/components/contractor-safety/contractor-details-dialog";
 import { PtwDetailsDialog } from "@/components/contractor-safety/ptw-details-dialog";
@@ -24,24 +33,14 @@ import { JobCardDetailsDialog } from "@/components/contractor-safety/job-card-de
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid } from 'date-fns';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { useAuth } from '@/contexts/auth-context';
 import { db, storage } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
 import { ref as storageRef, deleteObject } from "@/lib/supabase/storage";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Input } from '@/components/ui/input';
+
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
@@ -362,36 +361,26 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
         </Alert>
       </div>
 
-       {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>Contractor Safety sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/training-competence/she-induction">SHE Induction</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/contractor-safety/contractors">Contractor Register</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm"><Link href="/contractor-safety/onboarding">Contractor Onboarding</Link></Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/job-cards">Job Cards</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/permit-to-work">Permit to Work</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      {!recordView && (
+        <ModuleSections title="Contractor Safety sections" links={[
+          { label: "SHE Induction", href: "/training-competence/she-induction" },
+          { label: "Contractor Register", href: "/contractor-safety/contractors" },
+          { label: "Contractor Onboarding", href: "/contractor-safety/onboarding" },
+          { label: "Job Cards", href: "/job-cards" },
+          { label: "Permit to Work", href: "/permit-to-work" },
+        ]} />
       )}
 
-      {(recordView === "ptws" || recordView === "job-cards") && <Card>
-        <CardHeader><CardTitle>{recordView === "ptws" ? "Permit to Work sections" : "Job Cards sections"}</CardTitle><CardDescription>Manage internal work or associate records with a contractor.</CardDescription></CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" size="sm"><Link href="/contractor-safety">Contractor Safety</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href={recordView === "ptws" ? "/job-cards" : "/permit-to-work"}>{recordView === "ptws" ? "Job Cards" : "Permit to Work"}</Link></Button>
-        </CardContent>
-      </Card>}
+      {(recordView === "ptws" || recordView === "job-cards") && (
+        <ModuleSections
+          title={recordView === "ptws" ? "Permit to Work sections" : "Job Cards sections"}
+          description="Manage internal work or associate records with a contractor."
+          links={[
+            { label: "Contractor Safety", href: "/contractor-safety" },
+            recordView === "ptws" ? { label: "Job Cards", href: "/job-cards" } : { label: "Permit to Work", href: "/permit-to-work" },
+          ]}
+        />
+      )}
       {/* Online Safety Induction Section */}
       {!recordView && <section id="online-induction" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header>
@@ -402,7 +391,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
             <Button onClick={() => router.push('/training-competence/she-induction')}>
                 Book SHE induction
             </Button>
-            <Button variant="outline" onClick={() => router.push('/contractor-safety/induction')}>Previous contractor induction records</Button>
+            <Link className="ui-text-link" href="/contractor-safety/induction">Previous contractor induction records</Link>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -426,17 +415,8 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
             </div>
             <div className="flex min-w-0 w-full flex-col flex-wrap gap-3 sm:w-auto sm:flex-row">
-                <div className="relative w-full sm:w-auto">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search contractors" aria-label="Search contractors"
-                        type="search"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={contractorSearchTerm}
-                        onChange={(e) => setContractorSearchTerm(e.target.value)}
-                    />
-                </div>
-                <label className="grid min-w-0 gap-1 text-xs">Job status filter<select aria-label="Filter contractor job status" className="min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-52" value={contractorJobStatusFilter} onChange={e => setContractorJobStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(status => <option key={status}>{status}</option>)}<option value="unrecorded">Status not recorded</option></select></label>
+                <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search contractors" aria-label="Search contractors" className="w-full sm:w-[250px]" value={contractorSearchTerm} onChange={(e) => setContractorSearchTerm(e.target.value)} />
+                <label className="grid min-w-0 gap-1 text-xs">Job status filter<NativeSelect aria-label="Filter contractor job status" className="sm:w-52" value={contractorJobStatusFilter} onChange={e => setContractorJobStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(status => <option key={status}>{status}</option>)}<option value="unrecorded">Status not recorded</option></NativeSelect></label>
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -464,22 +444,18 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
               <TableBody>
                 {filteredContractors.map(contractor => (
                             <TableRow key={contractor.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{contractor.companyName}</th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <strong className="text-foreground">{jobStatusLabel(contractor.jobStatus)}</strong></p></TableCell>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingContractor(contractor)}>{contractor.companyName}</RecordName></th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <StatusBadge>{jobStatusLabel(contractor.jobStatus)}</StatusBadge></p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingContractor(contractor)} aria-label="View contractor" title="View contractor"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Button asChild variant="outline" size="sm" className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto"><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></Button><Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditContractor(contractor.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
+                        <RecordMenu label={"More actions for " + contractor.companyName}><DropdownMenuItem asChild><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></DropdownMenuItem></RecordMenu><Tooltip>
+                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + contractor.companyName} onClick={() => handleEditContractor(contractor.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
                                         <Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deleteContractorMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>
+                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + contractor.companyName} disabled={!canManage || deleteContractorMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader><AlertDialogTitle>Delete Contractor?</AlertDialogTitle>
-                                                <AlertDialogDescription>Are you sure you want to delete {contractor.companyName}? This will also delete associated documents from storage. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteContractor(contractor.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                            </AlertDialogContent>
+                                            <DeleteConfirmation title="Delete Contractor?" onConfirm={() => handleDeleteContractor(contractor.id)}>Are you sure you want to delete {contractor.companyName}? This will also delete associated documents from storage. This action cannot be undone.</DeleteConfirmation>
                                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -504,16 +480,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search job cards" aria-label="Search job cards"
-                        type="search"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={jobCardSearchTerm}
-                        onChange={(e) => setJobCardSearchTerm(e.target.value)}
-                    />
-                </div>
+                <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search job cards" aria-label="Search job cards" className="w-full sm:w-[250px]" value={jobCardSearchTerm} onChange={(e) => setJobCardSearchTerm(e.target.value)} />
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -542,22 +509,18 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
               <TableBody>
                 {filteredJobCards.map(jc => (
                           <TableRow key={jc.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">Job Card #: {jc.jobCardNumber}</th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingJobCard(jc)}>Job Card #: {jc.jobCardNumber}</RecordName></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingJobCard(jc)} aria-label="View job card" title="View job card"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditJobCard(jc.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>
+                        <Tooltip>
+                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + jc.jobCardNumber} onClick={() => handleEditJobCard(jc.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
                                         <Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deleteJobCardMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>
+                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + jc.jobCardNumber} disabled={!canManage || deleteJobCardMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip>
-                                          <AlertDialogContent>
-                                              <AlertDialogHeader><AlertDialogTitle>Delete Job Card?</AlertDialogTitle>
-                                              <AlertDialogDescription>Are you sure you want to delete Job Card #{jc.jobCardNumber}? This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteJobCard(jc.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                          </AlertDialogContent>
+                                          <DeleteConfirmation title="Delete Job Card?" onConfirm={() => handleDeleteJobCard(jc.id)}>Are you sure you want to delete Job Card #{jc.jobCardNumber}? This action cannot be undone.</DeleteConfirmation>
                                       </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -587,16 +550,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search permits to work" aria-label="Search permits to work"
-                        type="search"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={ptwSearchTerm}
-                        onChange={(e) => setPtwSearchTerm(e.target.value)}
-                    />
-                </div>
+                <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search permits to work" aria-label="Search permits to work" className="w-full sm:w-[250px]" value={ptwSearchTerm} onChange={(e) => setPtwSearchTerm(e.target.value)} />
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -627,24 +581,18 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                           const supervisionCount = ptwSupervisionRecords.filter(sr => sr.ptwId === ptw.id).length;
                           return (
                             <TableRow key={ptw.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">PTW #: {ptw.ptwNumber}</th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPtw(ptw)}>PTW #: {ptw.ptwNumber}</RecordName></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingPtw(ptw)} aria-label="View permit to work" title="View permit to work"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Button variant="outline" size="sm" onClick={() => handleManageSupervision(ptw.id)}>
-                                            <Search className="mr-1 h-3 w-3" /> Supervision ({supervisionCount})
-                                        </Button><Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => handleEditPtw(ptw.id)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit PTW</Button></div></TooltipTrigger>
+                        <RecordMenu label={"More actions for permit " + ptw.ptwNumber}><DropdownMenuItem onSelect={() => handleManageSupervision(ptw.id)}>Supervision ({supervisionCount})</DropdownMenuItem></RecordMenu><Tooltip>
+                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + ptw.ptwNumber} onClick={() => handleEditPtw(ptw.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
                                             <Tooltip>
-                                                <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePtwMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete PTW</Button></AlertDialogTrigger></div></TooltipTrigger>
+                                                <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + ptw.ptwNumber} disabled={!canManage || deletePtwMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                                 {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                             </Tooltip>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader><AlertDialogTitle>Delete PTW?</AlertDialogTitle>
-                                                <AlertDialogDescription>Are you sure you want to delete PTW #{ptw.ptwNumber}? This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePtw(ptw.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                            </AlertDialogContent>
+                                            <DeleteConfirmation title="Delete PTW?" onConfirm={() => handleDeletePtw(ptw.id)}>Are you sure you want to delete PTW #{ptw.ptwNumber}? This action cannot be undone.</DeleteConfirmation>
                                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>

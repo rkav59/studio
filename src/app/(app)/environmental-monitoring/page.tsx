@@ -1,4 +1,8 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
+import { RecordAction } from "@/components/ui/record-action";
+import Link from "next/link";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -7,7 +11,7 @@ import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { useBillingPlan } from "@/lib/billing/use-billing-plan";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
@@ -21,7 +25,6 @@ import {
 import { canStartMonitoringAdd } from "@/lib/empty-state-actions";
 
 const table = "environmental_readings";
-const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const actionClass = "min-h-11 w-full whitespace-normal sm:w-auto";
 
 async function loadReadings(organizationId: string) {
@@ -167,10 +170,10 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="reading-category">Category</Label>
-                  <select className={selectClass} id="reading-category" name="category" defaultValue={record?.category ?? ""} required>
+                  <NativeSelect id="reading-category" name="category" defaultValue={record?.category ?? ""} required>
                     <option value="">Select a category</option>
                     {Object.entries(monitoringCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                  </select>
+                  </NativeSelect>
                 </div>
                 {fields.map(field => (
                   <div key={field.name} className="min-w-0 space-y-2">
@@ -207,22 +210,22 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
           </div>
           <div className="space-y-2">
             <Label htmlFor="monitoring-category-filter">Category</Label>
-            <select className={selectClass} id="monitoring-category-filter" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
+            <NativeSelect id="monitoring-category-filter" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
               <option value="">All categories</option>
               {Object.entries(monitoringCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            </NativeSelect>
           </div>
           <div className="space-y-2">
             <Label htmlFor="monitoring-status-filter">Status</Label>
-            <select className={selectClass} id="monitoring-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+            <NativeSelect id="monitoring-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
               <option value="">All statuses</option>
               {Object.entries(monitoringStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            </NativeSelect>
           </div>
         </div>
         {readings.isPending && <p role="status">Loading monitoring records…</p>}
         {readings.isError && <div role="alert" className="space-y-2"><p>Could not load the monitoring register.</p><Button variant="outline" onClick={() => void readings.refetch()}>Retry</Button></div>}
-        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Button variant="outline" onClick={() => window.location.assign("/settings#guide")}>Open guide</Button>}</div>)}
+        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>)}
         <ul className="divide-y divide-border border-y border-border">{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
           const current = readingStatus(row, today);
           const editable = manager || (profile.role === "she_rep" && row.created_by === profile.id);
@@ -231,7 +234,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <p className="text-sm text-muted-foreground">{monitoringCategories[row.category]} · {row.site} · {row.monitoring_point}</p>
                 <h3 className="font-semibold">{row.parameter}</h3>
               </div>
-              <Badge variant={["outside_limit", "overdue"].includes(current) ? "destructive" : "secondary"}>{monitoringStatuses[current]}</Badge>
+              <StatusBadge tone={["outside_limit", "overdue"].includes(current) ? "critical" : undefined}>{monitoringStatuses[current]}</StatusBadge>
             </div><p className="text-sm">{row.result !== null ? `${row.result} ${row.unit} · Sampled ${row.sampled_on}` : `Sampling due ${row.due_on}`}</p><details>
               <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Record details</summary>
               <dl className="grid gap-3 sm:grid-cols-2">
@@ -242,7 +245,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <div><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap">{row.notes || "—"}</dd></div>
                 <div><dt className="font-medium">Follow-up actions</dt><dd className="whitespace-pre-wrap">{row.follow_up || "—"}</dd></div>
               </dl>
-            </details>{editable && <Button variant="outline" className={actionClass} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)}>Edit record</Button>}</li>;
+            </details>{editable && <RecordAction action="edit" label={`Edit record: ${row.parameter}`} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)} />}</li>;
         })}</ul>
         {filtered.length > 20 && <div className="flex flex-wrap gap-2">
           <Button className="min-h-11" variant="outline" disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>Previous</Button>

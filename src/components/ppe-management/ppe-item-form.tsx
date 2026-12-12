@@ -1,10 +1,13 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -18,10 +21,10 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { PpeItem, PpeItemStatus } from "@/lib/types";
-import { Save, XCircle, CalendarIcon, Package, Activity, RefreshCw } from "lucide-react";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Calendar } from "../ui/calendar";
-import { cn } from "@/lib/utils";
+import { Package, Activity, RefreshCw } from "lucide-react";
+
+
+
 import { format, parseISO, isValid } from "date-fns";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as UiCardDescription } from "@/components/ui/card"; // Renamed CardDescription to avoid conflict
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../ui/select";
@@ -131,19 +134,11 @@ export function PpeItemForm({ initialData, onSave, onCancel, isSubmitting }: Ppe
               )}/>
                <FormField control={form.control} name="lastStocktakeDate" render={({ field }) => (
                   <FormItem className="flex flex-col"><FormLabel>Last Stocktake Date (Optional)</FormLabel>
-                  <Popover><PopoverTrigger asChild><FormControl>
-                      <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                      {field.value ? format(parseISO(field.value), "PPP") : <span>Pick stocktake date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button></FormControl></PopoverTrigger>
-                      <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /></PopoverContent>
-                  </Popover><FormMessage /></FormItem>
+                  <FormDatePicker placeholder="Pick stocktake date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /><FormMessage /></FormItem>
               )}/>
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" loading={isSubmitting}><Save className="mr-2 h-4 w-4" />{isEditing ? "Save PPE item" : "Add PPE item"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save PPE item" : "Add PPE item"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

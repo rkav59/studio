@@ -1,30 +1,23 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
+import { RecordAction } from "@/components/ui/record-action";
+import { RecordName } from "@/components/ui/record-name";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
+
 
 import { useState, useRef, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Edit2, Trash2, Copy, Eye, Library, Lock, Download } from "lucide-react";
+import { PlusCircle, Copy, Library, Lock, Download } from "lucide-react";
 import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
 import { TemplateForm } from "@/components/checklist-templates/template-form";
 import { ChecklistDocumentPreview } from "@/components/checklist-templates/checklist-document-preview";
 import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { useToast } from '@/hooks/use-toast';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/auth-context';
@@ -250,7 +243,7 @@ export default function ChecklistTemplatesPage() {
             <li key={template.id} className="min-w-0 space-y-3 py-4">
               <header>
                 <h2 className="text-lg font-semibold flex flex-wrap items-center justify-between gap-3">
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{template.name}</span>
+                  <RecordName onOpen={event => handleViewTemplate(template, event.currentTarget)}>{template.name}</RecordName>
                   {template.isSystemDefault && <Lock className="h-4 w-4 text-muted-foreground shrink-0" aria-label="System Default Template (Read-Only)" />}
                 </h2>
                 <p className="text-sm text-muted-foreground">{template.items.length} {template.items.length === 1 ? "question" : "questions"}</p>
@@ -266,37 +259,18 @@ export default function ChecklistTemplatesPage() {
                  </div>
               </details>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" className="min-h-11" onClick={event => handleViewTemplate(template, event.currentTarget)}>
-                  <Eye className="mr-1 h-3 w-3" /> View
-                </Button>
+                
                 <Button variant="outline" size="sm" className="min-h-11" onClick={() => handleCopy(template)}>
                   <Copy className="mr-1 h-3 w-3" /> Copy
                 </Button>
                 {!template.isSystemDefault && (
                   <>
-                    <Button variant="secondary" size="sm" className="min-h-11" onClick={() => handleEdit(template)}>
-                      <Edit2 className="mr-1 h-3 w-3" /> Edit
-                    </Button>
+                    <RecordAction action="edit" label={`Edit ${template.name}`} onClick={() => handleEdit(template)} />
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm" className="min-h-11" disabled={deleteTemplateMutation.isPending} loading={deleteTemplateMutation.isPending} done={deleteTemplateMutation.isSuccess}>
-                          {deleteTemplateMutation.isPending ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
-                        </Button>
+                        <RecordAction action="delete" label={`Delete ${template.name}`} disabled={deleteTemplateMutation.isPending} loading={deleteTemplateMutation.isPending} done={deleteTemplateMutation.isSuccess} />
                       </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete the template "{template.name}".
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDelete(template.id)}>
-                            Delete Template
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
+                      <DeleteConfirmation title="Are you sure?" onConfirm={() => handleDelete(template.id)} confirmLabel="Delete Template">This action cannot be undone. This will permanently delete the template "{template.name}".</DeleteConfirmation>
                     </AlertDialog>
                   </>
                 )}

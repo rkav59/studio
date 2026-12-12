@@ -1,4 +1,5 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -11,7 +12,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { IncidentForm, type IncidentFormValues } from "@/components/risk-management/incident-form";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -94,17 +95,7 @@ export default function EditIncidentPage() {
   };
 
   if (isLoadingIncident) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card className="shadow-card">
-          <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-           <CardContent className="p-6 space-y-4">
-                {[...Array(8)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-            </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (incidentError || !incidentToEdit) {

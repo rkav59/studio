@@ -1,4 +1,5 @@
 'use client';
+import { NativeSelect } from "@/components/ui/native-select";
 import Link from 'next/link';
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -9,7 +10,7 @@ export function DeletionRequests({scope,manager,onReview}:{scope:string;manager:
  const [page,setPage]=useState(0),[status,setStatus]=useState(manager?'pending':'');
  const requests=useQuery({queryKey:['library-deletion-requests',scope,page,status],queryFn:()=>listDeletionRequests(page,status),refetchInterval:5000});
  return <Card><CardHeader><CardTitle>{manager?'Deletion requests':'My deletion requests'}</CardTitle><p className="text-sm text-muted-foreground">{manager?'Review requests from users in your organisation. Approving a request deletes the document.':'Requests are reviewed by an admin or SHE officer.'}</p></CardHeader><CardContent className="space-y-4">
-  <label className="block space-y-2"><span className="text-sm font-medium">Request status</span><select className="min-h-11 w-full rounded-lg bg-card px-3" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All requests</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
+  <label className="block space-y-2"><span className="text-sm font-medium">Request status</span><NativeSelect value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All requests</option><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></NativeSelect></label>
   {requests.isPending?<p role="status">Loading requests…</p>:requests.isError?<p role="alert">Requests could not be loaded. <Button type="button" variant="outline" onClick={()=>void requests.refetch()}>Retry</Button></p>:<>
    <p role="status" className="text-sm text-muted-foreground">{requests.data.count} {requests.data.count===1?'request':'requests'}</p>
    {requests.data.rows.length?<ul className="space-y-3">{requests.data.rows.map(item=><li key={item.id} id={'request-'+item.id} className="app-card min-w-0 space-y-3 rounded-lg bg-card p-4">

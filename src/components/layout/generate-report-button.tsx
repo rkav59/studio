@@ -1,4 +1,6 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/supabase/client";
@@ -56,10 +58,10 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
       <DialogHeader><DialogTitle>Management report</DialogTitle><DialogDescription>Preview source counts before exporting. Operational totals come directly from authorised records.</DialogDescription></DialogHeader>
       <div className="grid gap-4 sm:grid-cols-2">
-        <label>From (UTC)<input type="date" className="block w-full rounded-md border bg-background p-3 text-base" value={start} onChange={e => {setStart(e.target.value);setReport(null);}} /></label>
-        <label>Through (UTC)<input type="date" className="block w-full rounded-md border bg-background p-3 text-base" value={end} onChange={e => {setEnd(e.target.value);setReport(null);}} /></label>
+        <label>From (UTC)<Input type="date" className="block w-full rounded-md border bg-background p-3 text-base" value={start} onChange={e => {setStart(e.target.value);setReport(null);}} /></label>
+        <label>Through (UTC)<Input type="date" className="block w-full rounded-md border bg-background p-3 text-base" value={end} onChange={e => {setEnd(e.target.value);setReport(null);}} /></label>
       </div>
-      <label>Report scope<select className="block w-full rounded-md border bg-background p-3 text-base" value={scope} onChange={e => {setScope(e.target.value);setReport(null);}}><option value="personal">My records</option>{manager && <option value="workspace">Workspace incidents and my other records</option>}</select></label>
+      <label>Report scope<NativeSelect value={scope} onChange={e => {setScope(e.target.value);setReport(null);}}><option value="personal">My records</option>{manager && <option value="workspace">Workspace incidents and my other records</option>}</NativeSelect></label>
       <label className="flex items-center gap-3"><input type="checkbox" checked={sample} onChange={e => {setSample(e.target.checked);setReport(null);}} />Preview sample report - example only</label>
       <Button loading={busy} onClick={() => void prepare()}>Preview source counts</Button>
       {error && <p role="alert">{error}</p>}

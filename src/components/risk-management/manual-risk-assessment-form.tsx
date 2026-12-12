@@ -1,5 +1,9 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { RecordAction } from "@/components/ui/record-action";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
@@ -26,12 +30,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as UiCardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, PlusCircle, Trash2, Activity, Users, Briefcase, ShieldCheck, BarChart, ShieldAlert, ListChecks, Zap, Lightbulb } from "lucide-react"; 
+import { PlusCircle, Activity, Users, Briefcase, ShieldCheck, BarChart, ShieldAlert, ListChecks, Zap, Lightbulb } from "lucide-react"; 
 import type { ManualRiskAssessment, RiskAssessmentControl, Likelihood, Severity, RiskLevel, ManualHazard } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { likelihoodLevels, severityLevels, getRiskLevel, riskMatrix, controlActionStatuses, riskAssessmentStatuses } from "@/lib/risk-assessment-config";
@@ -201,12 +205,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                       )}/>
                       <FormField control={form.control} name="assessmentDate" render={({ field }) => (
                           <FormItem className="flex flex-col"><FormLabel>Assessment Date</FormLabel>
-                          <Popover><PopoverTrigger asChild><FormControl>
-                              <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                              {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                              </Button></FormControl></PopoverTrigger>
-                              <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} initialFocus/></PopoverContent>
-                          </Popover><FormMessage /></FormItem>
+                          <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                       )}/>
                       <FormField control={form.control} name="assessedBy" render={({ field }) => (
                           <FormItem><FormLabel>Assessed By</FormLabel><FormControl><Input placeholder="Lead Assessor Name" {...field} /></FormControl><FormMessage /></FormItem>
@@ -311,7 +310,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                 <CardContent className="space-y-4">
                     {controlFields.map((item, index) => (
                         <Card key={item.id} className="p-3 bg-muted/20 shadow-card space-y-3">
-                            <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Control #{index + 1}</FormLabel><Button type="button" variant="ghost" size="icon" onClick={() => removeControl(index)} aria-label="Remove risk control" className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button></div>
+                            <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Control #{index + 1}</FormLabel><RecordAction action="delete" label={`Remove risk control ${index + 1}`} onClick={() => removeControl(index)} /></div>
                             <FormField control={form.control} name={`additionalControls.${index}.description`} render={({ field }) => (
                                 <FormItem><FormLabel className="text-xs">Control Description</FormLabel><FormControl><Textarea placeholder="Specific action to implement" rows={2} {...field} /></FormControl><FormMessage /></FormItem>
                             )}/>
@@ -321,12 +320,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                                 )}/>
                                 <FormField control={form.control} name={`additionalControls.${index}.dueDate`} render={({ field }) => (
                                     <FormItem className="flex flex-col"><FormLabel className="text-xs">Due Date (Optional)</FormLabel>
-                                    <Popover><PopoverTrigger asChild><FormControl>
-                                        <Button variant="outline" size="sm" className={cn("w-full pl-3 text-left font-normal text-xs", !field.value && "text-muted-foreground")}>
-                                        {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-3 w-3 opacity-50" />
-                                        </Button></FormControl></PopoverTrigger>
-                                        <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                                    </Popover><FormMessage /></FormItem>
+                                    <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                                 )}/>
                                 <FormField control={form.control} name={`additionalControls.${index}.status`} render={({ field }) => (
                                     <FormItem><FormLabel className="text-xs">Status</FormLabel>
@@ -379,12 +373,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                   <div className={cn(watchedStatus === 'Closed' || watchedStatus === 'Superseded' ? 'hidden' : 'block')}>
                     <FormField control={form.control} name="reviewDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Next Review Date (Optional)</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick review date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                        </Popover><FormMessage /></FormItem>
+                        <FormDatePicker placeholder="Pick review date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                     )}/>
                   </div>
                    <FormField control={form.control} name="overallComments" render={({ field }) => (
@@ -403,14 +392,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
               </Card>
             </div>
         </ScrollArea>
-        <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData?.id ? "Save risk assessment" : "Save Assessment"}
-            </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData?.id ? "Save risk assessment" : "Save Assessment"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

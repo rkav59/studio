@@ -1,8 +1,14 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
+import { SearchField } from "@/components/ui/search-field";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 
@@ -16,19 +22,19 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, Eye, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
+import { PlusCircle, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Mail } from "lucide-react"; // Added Search & Mail
 import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
 
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { SheProgramDetailsDialog } from '@/components/she-meetings/she-program-details-dialog';
 import { SheMeetingDetailsDialog } from '@/components/she-meetings/she-meeting-details-dialog';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Input } from '@/components/ui/input';
+
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
@@ -166,9 +172,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
   const handleEditMeeting = (meeting: SheMeeting) => router.push(`/she-meetings/meetings/edit/${meeting.id}`);
   const handleDeleteMeeting = (meetingId: string) => deleteMeetingMutation.mutate(meetingId);
 
-  const getProgramStatusColor = (status: SheProgram['status']) => ({
-    'Planned': 'text-blue-500', 'Ongoing': 'text-green-600', 'Completed': 'text-gray-500', 'On Hold': 'text-yellow-500', 'Cancelled': 'text-red-500'
-  }[status] || 'text-muted-foreground');
 
   const getMeetingTypeColor = (type: SheMeeting['meetingType']) => ({
     'Safety Committee': 'text-orange-500', 'Management Review': 'text-purple-500', 'Toolbox Talk': 'text-blue-500', 'Program Kick-off': 'text-blue-500', 'Program Review': 'text-indigo-500', 'Other': 'text-gray-500'
@@ -225,15 +228,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
     return 'text-muted-foreground';
   };
 
-  const getActionItemStatusIcon = (status: MeetingActionItemStatus) => {
-    switch (status) {
-      case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case 'In Progress': return <ClockIcon className="h-4 w-4 text-blue-500" />;
-      case 'Completed': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'Deferred': return <ListChecks className="h-4 w-4 text-gray-500" />;
-      default: return null;
-    }
-  };
+  
 
   const handleDownloadMinutesTemplate = () => {
     const htmlContent = `<!DOCTYPE html>
@@ -417,18 +412,16 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       </div>
 
        {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>SHE Meetings & Programs sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#timeline-section">Timeline</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/programs">SHE Programs</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/meetings">SHE Meetings</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/online">Online meetings</Link></Button>
-        </CardContent>
-      </Card>
+        <ModuleSections
+          title="SHE Meetings &amp; Programs sections"
+          links={[
+            { label: "Reminders", href: "#reminders-section" },
+            { label: "Timeline", href: "#timeline-section" },
+            { label: "SHE Programs", href: "/she-meetings/programs" },
+            { label: "SHE Meetings", href: "/she-meetings/meetings" },
+            { label: "Online meetings", href: "/she-meetings/online" },
+          ]}
+        />
       )}
 
       {/* Reminders Section */}
@@ -442,17 +435,17 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           </CardHeader>
           <CardContent>
             {upcomingMeetings.length === 0 ? (
-              <div className="py-4 text-center">{canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>
+              <div className="py-4 text-center">{canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
               <ScrollArea className="max-h-[300px] pr-3">
                 <ul className="space-y-3">
                   {upcomingMeetings.map(meeting => (
                     <li key={meeting.id} className="p-3 border rounded-md bg-blue-50 dark:bg-blue-900/20">
-                      <h4 className="font-semibold">{meeting.title} <span className={`text-xs ${getMeetingTypeColor(meeting.meetingType)}`}>({meeting.meetingType})</span></h4>
+                      <h4 className="font-semibold"><RecordName onOpen={() => setViewingMeeting(meeting)}>{meeting.title}</RecordName> <span className={`text-xs ${getMeetingTypeColor(meeting.meetingType)}`}>({meeting.meetingType})</span></h4>
                       <p className="text-sm text-muted-foreground">
                         Date: {format(parseISO(meeting.meetingDate), "PPP, p")}
                       </p>
-                      <Button variant="outline" size="xs" className="mt-1 h-7 text-xs" onClick={() => setViewingMeeting(meeting)}>View Details</Button>
+                      
                     </li>
                   ))}
                 </ul>
@@ -505,11 +498,9 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                         {item.isDueSoon && !item.isOverdue && " (Due Soon)"}
                       </p>
                       <div className="flex items-center gap-1 text-xs">
-                        {getActionItemStatusIcon(item.status)} Status: {item.status}
+                        Status: <StatusBadge>{item.status}</StatusBadge>
                       </div>
-                      <Button variant="link" size="xs" className="p-0 h-auto text-xs text-blue-600 hover:underline" onClick={() => { const m = meetings.find(meet => meet.id === item.meetingId); if (m) setViewingMeeting(m); }}>
-                        From: {item.meetingTitle}
-                      </Button>
+                      <RecordName onOpen={() => { const meeting = meetings.find(m => m.id === item.meetingId); if (meeting) setViewingMeeting(meeting); }}>From: {item.meetingTitle}</RecordName>
                     </li>
                   ))}
                 </ul>
@@ -539,15 +530,13 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                                     <div className="pl-4">
                                         <p className="text-xs text-muted-foreground">{format(parseISO(event.date), "PPP")}</p>
                                         <p className="font-semibold">
-                                            {event.title} 
+                                            <RecordName onOpen={() => event.type === 'Program' ? setViewingProgram(event.data as SheProgram) : setViewingMeeting(event.data as SheMeeting)}>{event.title}</RecordName>
                                             <span className={`text-xs ml-2 font-normal ${event.type === 'Program' ? 'text-primary' : 'text-accent-foreground'}`}>({event.type})</span>
                                         </p>
                                         {event.type === 'Program' && (
-                                            <p className={`text-xs font-medium ${getProgramStatusColor((event.data as SheProgram).status)}`}>Status: {(event.data as SheProgram).status}</p>
+                                            <p className="text-xs">Status: <StatusBadge>{(event.data as SheProgram).status}</StatusBadge></p>
                                         )}
-                                        <Button size="xs" variant="outline" className="mt-1 h-7 text-xs" onClick={() => event.type === 'Program' ? setViewingProgram(event.data as SheProgram) : setViewingMeeting(event.data as SheMeeting)}>
-                                            View Details
-                                        </Button>
+                                        
                                     </div>
                                 </li>
                             ))}
@@ -592,14 +581,14 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
               <TableBody>
                 {programs.map(program => (
                   <TableRow key={program.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{program.programName}<span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingProgram(program)}>{program.programName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{program.objective.substring(0, 100)}{program.objective.length > 100 ? "…" : ""}</TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={getProgramStatusColor(program.status)}>{program.status}</span></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{program.status}</StatusBadge></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingProgram(program)}>View</Button><Tooltip>
+                        <Tooltip>
                           <TooltipTrigger asChild>
                             <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                                <Button variant="secondary" size="sm" onClick={() => canManage && handleEditProgram(program)} disabled={!canManage}>Edit</Button>
+                                <RecordAction action="edit" label={"Edit " + program.programName} onClick={() => canManage && handleEditProgram(program)} disabled={!canManage} />
                             </div>
                           </TooltipTrigger>
                           {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -608,16 +597,13 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                   <AlertDialogTrigger asChild>
-                                      <Button variant="destructive" size="sm" disabled={!canManage || deleteProgramMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button>
+                                      <RecordAction action="delete" label={"Delete " + program.programName} disabled={!canManage || deleteProgramMutation.isPending} />
                                   </AlertDialogTrigger>
                                 </div>
                               </TooltipTrigger>
                               {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                           </Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Program?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone. This will permanently delete the program "{program.programName}".</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteProgram(program.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Program?" onConfirm={() => handleDeleteProgram(program.id)}>This action cannot be undone. This will permanently delete the program "{program.programName}".</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -644,16 +630,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
             </p>
           </div>
           <div className="flex flex-wrap gap-2 w-full min-w-0">
-             <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search SHE meetings" aria-label="Search SHE meetings"
-                    type="search"
-
-                    className="pl-8 w-full"
-                    value={meetingSearchTerm}
-                    onChange={(e) => setMeetingSearchTerm(e.target.value)}
-                />
-            </div>
+             <SearchField containerClassName="relative w-full sm:flex-1 sm:min-w-[200px]" placeholder="Search SHE meetings" aria-label="Search SHE meetings" className="w-full" value={meetingSearchTerm} onChange={(e) => setMeetingSearchTerm(e.target.value)} />
             <div className="flex w-full max-w-full flex-wrap gap-2 sm:w-auto">
              <Button asChild variant="outline" className="flex-1 min-w-0 sm:flex-none"><Link href="/she-meetings/online">Online meetings</Link></Button>
              <Button onClick={handleDownloadMinutesTemplate} variant="outline" className="flex-1 min-w-0 whitespace-normal h-auto min-h-11">
@@ -674,7 +651,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         </header>
         <div>
           {filteredMeetings.length === 0 ? (
-            <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>
+            <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
           ) : (
             <Table aria-label="SHE meetings" scrollLabel="SHE meetings table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
@@ -688,14 +665,14 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
               <TableBody>
                 {filteredMeetings.map(meeting => (
                   <TableRow key={meeting.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{meeting.title}<span className={`block text-sm ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingMeeting(meeting)}>{meeting.title}</RecordName><span className={`block text-sm ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(meeting.meetingDate), "PPP")}<p>{meeting.locationOrPlatform}</p></TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{meeting.actionItems.filter(item => item.status === "Open" || item.status === "In Progress").length} open of {meeting.actionItems.length}</p>{meeting.linkedProgramName && <p className="text-muted-foreground">{meeting.linkedProgramName}</p>}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingMeeting(meeting)}>View</Button><Tooltip>
+                        <Tooltip>
                             <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                                    <Button variant="secondary" size="sm" onClick={() => canManage && handleEditMeeting(meeting)} disabled={!canManage}>Edit</Button>
+                                    <RecordAction action="edit" label={"Edit " + meeting.title} onClick={() => canManage && handleEditMeeting(meeting)} disabled={!canManage} />
                                 </div>
                             </TooltipTrigger>
                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -704,16 +681,13 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                   <AlertDialogTrigger asChild>
-                                      <Button variant="destructive" size="sm" disabled={!canManage || deleteMeetingMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button>
+                                      <RecordAction action="delete" label={"Delete " + meeting.title} disabled={!canManage || deleteMeetingMutation.isPending} />
                                   </AlertDialogTrigger>
                                 </div>
                               </TooltipTrigger>
                               {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                           </Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Meeting?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone. This will permanently delete the meeting "{meeting.title}".</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteMeeting(meeting.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Meeting?" onConfirm={() => handleDeleteMeeting(meeting.id)}>This action cannot be undone. This will permanently delete the meeting "{meeting.title}".</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>

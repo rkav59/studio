@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -18,7 +19,6 @@ import {
 } from "@/lib/supabase/she-notices";
 
 const touchButton = "min-h-11 w-full whitespace-normal sm:w-auto";
-const selectStyle = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function SheNotificationsPage() {
   const { userProfile: profile } = useAuth();
@@ -110,16 +110,16 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <Label htmlFor="notice-category">Category</Label>
-                <select id="notice-category" name="category" className={selectStyle} defaultValue="" required>
+                <NativeSelect id="notice-category" name="category" defaultValue="" required>
                   <option value="" disabled>Select a category</option>
                   {Object.entries(noticeCategories).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="notice-priority">Priority</Label>
-                <select id="notice-priority" name="priority" className={selectStyle} defaultValue="routine">
+                <NativeSelect id="notice-priority" name="priority" defaultValue="routine">
                   {Object.entries(noticePriorities).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
-                </select>
+                </NativeSelect>
               </div>
             </div>
             <div className="space-y-2"><Label htmlFor="notice-title">Title</Label>
@@ -148,10 +148,10 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
           </div>
           <div className="space-y-2">
             <Label htmlFor="notice-category-filter">Filter by category</Label>
-            <select id="notice-category-filter" value={category} className={selectStyle} onChange={event => { setCategory(event.target.value); setPage(0); }}>
+            <NativeSelect id="notice-category-filter" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
               <option value="">All categories</option>
               {Object.entries(noticeCategories).map(([id, label]) => <option value={id} key={id}>{label}</option>)}
-            </select>
+            </NativeSelect>
           </div>
         </div>
         {feed.isPending && <p role="status">Loading SHE notices…</p>}

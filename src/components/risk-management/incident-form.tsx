@@ -1,10 +1,14 @@
-
 "use client";
+
+import { NativeSelect } from "@/components/ui/native-select";
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -24,14 +28,14 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardDescription as UiCardDescription } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, AlertTriangle, MapPin, User, Type, Rows, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3 } from "lucide-react";
+
+import { AlertTriangle, MapPin, User, Type, Rows, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3 } from "lucide-react";
 import type { Incident, Severity } from "@/lib/types";
-import { format, parseISO, isValid, set } from 'date-fns';
+import { parseISO, isValid, set } from 'date-fns';
 import { Separator } from "../ui/separator";
 import { severityOptions } from "@/lib/risk-assessment-config"; // Changed import
 import { emptySpillResponse, spillPathways, spillResponseSchema, spillStages, validateSpillClosure } from "@/lib/spill-response";
@@ -97,36 +101,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
     onSave(data);
   };
   
-  const DateTimePicker = ({ field, label }: { field: any, label: string }) => (
-    <Popover>
-      <PopoverTrigger asChild>
-        <FormControl>
-          <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-            {field.value ? format(field.value, "PPP HH:mm") : <span>{label}</span>}
-            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-          </Button>
-        </FormControl>
-      </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
-        <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} initialFocus />
-        <div className="p-3 border-t border-border">
-          <FormLabel className="text-sm">Time</FormLabel>
-          <Input
-            type="time"
-            className="mt-1"
-            defaultValue={field.value ? format(field.value, "HH:mm") : ""}
-            onChange={(e) => {
-              const time = e.target.value;
-              const [hours, minutes] = time.split(':').map(Number);
-              const newDate = field.value ? new Date(field.value) : new Date();
-              newDate.setHours(hours, minutes, 0, 0);
-              field.onChange(newDate);
-            }}
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
-  );
+
 
   return (
     <Card className="flex-1 flex flex-col min-h-0 shadow-card">
@@ -149,7 +124,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
                     </Select><FormMessage /></FormItem>
                 )}/>
                  <FormField control={form.control} name="timestamp" render={({ field }) => (
-                    <FormItem className="flex flex-col"><FormLabel>Date & Time of Occurrence</FormLabel><DateTimePicker field={field} label="Select date & time" /><FormMessage /></FormItem>
+                    <FormItem className="flex flex-col"><FormLabel>Date & Time of Occurrence</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select date & time" /><FormMessage /></FormItem>
                 )}/>
             </div>
 
@@ -201,9 +176,9 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
                     <FormField key={name} control={form.control} name={name} render={({ field }) => (
                       <FormItem className="min-w-0"><FormLabel>{label}</FormLabel>
                         <FormControl>
-                          <select className="form-select" {...field}>
+                          <NativeSelect {...field}>
                             {Object.entries(options).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
-                          </select>
+                          </NativeSelect>
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -243,14 +218,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
             {!initialData && <p className="rounded-lg border p-4">This report will await officer classification. Describe what happened; a reporting framework decision is not required.</p>}
             </CardContent>
           </ScrollArea>
-          <div className="form-actions shrink-0 border-t bg-background p-4 md:p-6">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save incident" : "Log Incident"}
-            </Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={initialData ? "Save incident" : "Log Incident"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

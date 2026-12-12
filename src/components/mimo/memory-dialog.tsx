@@ -1,5 +1,7 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
+import { RecordAction } from "@/components/ui/record-action";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -102,10 +104,10 @@ export function MemoryDialog({ owner, correction, onClose }: {
           <form className="space-y-4" onSubmit={save}>
             {!editing && state?.canPropose && (
               <label className="grid gap-2 text-sm font-medium">Memory scope
-                <select className="form-select" value={scope} disabled={busy} onChange={event => setScope(event.target.value === "workspace" ? "workspace" : "personal")}>
+                <NativeSelect value={scope} disabled={busy} onChange={event => setScope(event.target.value === "workspace" ? "workspace" : "personal")}>
                   <option value="personal">Personal preference</option>
                   <option value="workspace">Workspace proposal</option>
-                </select>
+                </NativeSelect>
               </label>
             )}
             {(editing ? editing.scope === "workspace" : scope === "workspace") && <p className="text-sm text-muted-foreground">Workspace entries require approval before Mimo uses them. Editing an approved entry sends it back for review.</p>}
@@ -136,10 +138,10 @@ export function MemoryDialog({ owner, correction, onClose }: {
                   <p className="whitespace-pre-wrap text-sm">{memory.body}</p>
                   <p className="text-xs text-muted-foreground">{memory.status === "pending" ? "Awaiting approval" : memory.enabled ? "Enabled" : "Disabled"} · {new Date(memory.updated_at).toLocaleDateString()}</p>
                   {manage && <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" disabled={busy} onClick={() => { setEditing(memory); setTitle(memory.title); setBody(memory.body); setShowEditor(true); }}>Edit {memory.title}</Button>
+                    <RecordAction action="edit" label={`Edit ${memory.title}`} disabled={busy} onClick={() => { setEditing(memory); setTitle(memory.title); setBody(memory.body); setShowEditor(true); }} />
                     {memory.status === "approved" && <Button variant="outline" disabled={busy} onClick={() => void update({ action: "toggle", ...version, enabled: !memory.enabled }, "Memory availability updated.")}>{memory.enabled ? "Disable" : "Enable"}</Button>}
                     {memory.status === "pending" && state.canReview && <Button disabled={busy} onClick={() => void update({ action: "approve", ...version }, "Workspace memory approved.")}>Approve</Button>}
-                    <Button variant="outline" disabled={busy} onClick={() => setDeleting(memory.id)}>Delete</Button>
+                    <RecordAction action="delete" label={`Delete ${memory.title}`} disabled={busy} onClick={() => setDeleting(memory.id)} />
                   </div>}
                   {deleting === memory.id && <div className="form-actions">
                     <Button variant="outline" disabled={busy} onClick={() => setDeleting(undefined)}>Keep memory</Button>

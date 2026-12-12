@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -12,9 +13,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import type { PpeInspectionRecord, PpeInspectionChecklistItemResult } from "@/lib/types";
+import type { PpeInspectionRecord } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
-import { ShieldCheck, User, Package, CalendarDays, AlertCircle, StickyNote, Clock, RefreshCcwDot, Tag, CheckSquare, AlertTriangle, CircleOff } from "lucide-react"; // Added Tag
+import { ShieldCheck, User, Package, CalendarDays, AlertCircle, StickyNote, Clock, RefreshCcwDot, Tag } from "lucide-react"; // Added Tag
 import { Separator } from "../ui/separator";
 
 interface PpeInspectionDetailsDialogProps {
@@ -25,35 +26,9 @@ interface PpeInspectionDetailsDialogProps {
 
 export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }: PpeInspectionDetailsDialogProps) {
   
-  const getOverallStatusColor = (status: PpeInspectionRecord['overallStatus']) => {
-    switch (status) {
-      case 'Pass': return 'text-green-600 dark:text-green-400';
-      case 'Requires Repair': return 'text-yellow-600 dark:text-yellow-400';
-      case 'To be Replaced': return 'text-red-600 dark:text-red-400';
-      case 'Action Pending': return 'text-blue-500 dark:text-blue-400';
-      default: return 'text-muted-foreground';
-    }
-  };
-
-  const getChecklistItemStatusColor = (status: PpeInspectionChecklistItemResult) => {
-    switch (status) {
-      case 'Pass': return 'text-green-500';
-      case 'Fail': return 'text-red-500';
-      case 'N/A': return 'text-gray-500';
-      case 'Pending': return 'text-yellow-500';
-      default: return 'text-muted-foreground';
-    }
-  };
   
-  const getChecklistItemStatusIcon = (status: PpeInspectionChecklistItemResult) => {
-    switch (status) {
-      case 'Pass': return <CheckSquare className="h-3 w-3 mr-1 text-green-500" />;
-      case 'Fail': return <AlertTriangle className="h-3 w-3 mr-1 text-red-500" />;
-      case 'N/A': return <CircleOff className="h-3 w-3 mr-1 text-gray-500" />;
-      case 'Pending': return <Clock className="h-3 w-3 mr-1 text-yellow-500" />;
-      default: return null;
-    }
-  };
+
+  
   
   return (
     <Dialog open={true} onOpenChange={onClose}>
@@ -74,7 +49,7 @@ export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }:
                     {inspection.uniquePpeIdentifier && <div className="flex items-center"><Tag className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Unique ID:</strong> <span className="ml-1">{inspection.uniquePpeIdentifier}</span></div>}
                     <div className="flex items-center"><User className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Inspector:</strong> <span className="ml-1">{inspection.inspectorName}</span></div>
                     <div className="flex items-center"><CalendarDays className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Insp. Date:</strong> <span className="ml-1">{format(parseISO(inspection.inspectionDate), "PPP")}</span></div>
-                    <div className="flex items-center col-span-1 md:col-span-2"><AlertCircle className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Overall Status:</strong> <span className={`ml-1 font-semibold ${getOverallStatusColor(inspection.overallStatus)}`}>{inspection.overallStatus}</span></div>
+                    <div className="flex items-center col-span-1 md:col-span-2"><AlertCircle className="h-4 w-4 mr-2 text-muted-foreground" /><strong>Overall Status:</strong> <StatusBadge>{inspection.overallStatus}</StatusBadge></div>
                 </div>
                 
                 {inspection.checklistItems && inspection.checklistItems.length > 0 && (
@@ -86,10 +61,7 @@ export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }:
                                 <li key={item.id} className="py-1 border-b border-dashed border-muted last:border-b-0">
                                     <div className="flex justify-between items-start">
                                         <span className="flex-1 pr-2">{item.text}</span>
-                                        <span className={`font-semibold flex items-center shrink-0 ${getChecklistItemStatusColor(item.result)}`}>
-                                          {getChecklistItemStatusIcon(item.result)}
-                                          {item.result}
-                                        </span>
+                                        <StatusBadge>{item.result}</StatusBadge>
                                     </div>
                                     {item.remarks && <p className="text-xs text-muted-foreground/80 italic mt-0.5 ml-4">- {item.remarks}</p>}
                                 </li>

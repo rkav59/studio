@@ -1,4 +1,8 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
+import { RecordName } from "@/components/ui/record-name";
+import { SectionLinks } from "@/components/ui/module-sections";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -9,7 +13,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,7 +23,6 @@ import { canStart, displayDate, investigationPath, listInvestigations, messageFo
 import { MimoReportRegister } from "@/components/risk-management/mimo-report-register";
 import type { Incident } from "@/lib/types";
 
-const selectStyle = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function focusInvestigationSummary(node: HTMLHeadingElement | null) {
   node?.focus();
@@ -91,9 +94,11 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
         )}
       </header>
 
-      <nav aria-label="Investigation sections" className="flex flex-wrap gap-2">
-        <Button asChild variant={view==="investigations"?"default":"outline"}><Link href={investigationPath} aria-current={view==="investigations"?"page":undefined}>Investigations</Link></Button>
-        <Button asChild variant={view==="mimo"?"default":"outline"}><Link href={investigationPath+"?view=mimo"} aria-current={view==="mimo"?"page":undefined}>Mimo reports</Link></Button>
+      <nav aria-label="Investigation sections">
+        <SectionLinks links={[
+          { label: "Investigations", href: investigationPath, current: view === "investigations" },
+          { label: "Mimo reports", href: investigationPath + "?view=mimo", current: view === "mimo" },
+        ]} />
       </nav>
       {view==="mimo"?<MimoReportRegister key={scope.join(":")} />:<>
 
@@ -107,11 +112,11 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="min-w-0 space-y-2">
                   <Label htmlFor="incident">Incident from your log</Label>
-                  <select key={incidents.isSuccess ? "ready" : "loading"} id="incident" name="incident" className={selectStyle}
+                  <NativeSelect key={incidents.isSuccess ? "ready" : "loading"} id="incident" name="incident"
                     defaultValue={incidents.data?.some(incident => incident.id === source) ? source : ""} required>
                     <option value="" disabled>Select an incident</option>
                     {incidents.data?.map(incident => <option key={incident.id} value={incident.id}>{incident.spillResponse ? "Environmental spill" : incident.type} · {incident.description.slice(0, 80)}</option>)}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="investigation-title">Investigation title</Label>
@@ -131,10 +136,10 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
         </div>
         <div className="space-y-2">
           <Label htmlFor="investigation-status">Status</Label>
-          <select id="investigation-status" className={selectStyle} value={status} onChange={event => { setStatus(event.target.value); setPage(0); setPreviewId(null); }}>
+          <NativeSelect id="investigation-status" value={status} onChange={event => { setStatus(event.target.value); setPage(0); setPreviewId(null); }}>
             <option value="">All statuses</option>
             {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+          </NativeSelect>
         </div>
       </div>
       {list.isPending && <p role="status">Loading investigations…</p>}
@@ -156,8 +161,8 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
               <h2 key={preview.id} id="investigation-summary-title" ref={focusInvestigationSummary} tabIndex={-1} className="break-words text-lg font-semibold">{preview.title}</h2>
               <p className="break-words">{preview.incident.type} · {preview.incident.location}</p>
               <p className="text-sm text-muted-foreground">{preview.due_date ? `Due ${displayDate(preview.due_date)}` : "No due date"}</p>
-              <Badge variant="secondary">{statuses[preview.status]}</Badge>
-              <div><Button asChild className="min-h-11 w-full sm:w-auto"><Link href={`${investigationPath}/${preview.id}`}>Open investigation</Link></Button></div>
+              <StatusBadge>{statuses[preview.status]}</StatusBadge>
+              <RecordName href={`${investigationPath}/${preview.id}`}>Open investigation</RecordName>
             </section>
           )}
           <ul className="min-w-0 divide-y divide-border border-y border-border xl:col-start-1 xl:row-start-1">
@@ -170,7 +175,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
                   <p className="text-sm text-muted-foreground">{row.incident.location}</p>
                 </div>
                 <div className="space-y-1 sm:text-right">
-                  <Badge variant="secondary">{statuses[row.status]}</Badge>
+                  <StatusBadge>{statuses[row.status]}</StatusBadge>
                   {row.due_date && <p className="text-xs text-muted-foreground">Due {displayDate(row.due_date)}</p>}
                 </div>
               </Link>

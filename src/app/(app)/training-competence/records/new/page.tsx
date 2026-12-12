@@ -1,4 +1,5 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -10,7 +11,7 @@ import { useRouter } from 'next/navigation';
 import { TrainingRecordForm, type TrainingRecordFormValues } from "@/components/training-competence/training-record-form";
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -94,19 +95,7 @@ export default function NewTrainingRecordPage() {
   };
 
   if (isLoadingCourses || isLoadingJobRoleMatrix) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card className="shadow-card">
-          <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-           <CardContent className="p-0">
-            <div className="p-6 space-y-4">
-              {[...Array(5)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (coursesError || jobRoleMatrixError) {

@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -13,9 +14,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import type { MockDrill, DrillActionItem } from "@/lib/types";
+import type { MockDrill } from "@/lib/types";
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
-import { Activity, CalendarDays, FileText, Users, MessageSquare, BookOpen, ClipboardCheck, AlertTriangle, CheckCircle, ListChecks, Link, ClockIcon } from "lucide-react";
+import { Activity, CalendarDays, FileText, Users, MessageSquare, BookOpen, ClipboardCheck, AlertTriangle, Link, ClockIcon } from "lucide-react";
 
 interface MockDrillDetailsDialogProps {
   drill: MockDrill;
@@ -48,24 +49,8 @@ function getActionItemDateStatusInfo(dateString?: string, leadDays: number = REM
 
 export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDetailsDialogProps) {
   
-  const getDrillStatusColor = (status: MockDrill['status']) => {
-    switch (status) {
-      case 'Planned': return 'text-blue-500';
-      case 'Completed': return 'text-green-600';
-      case 'Cancelled': return 'text-red-500';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
-  const getActionItemStatusIcon = (status: DrillActionItem['status']) => {
-    switch (status) {
-      case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case 'In Progress': return <Activity className="h-4 w-4 text-blue-500" />;
-      case 'Completed': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'Deferred': return <ListChecks className="h-4 w-4 text-gray-500" />;
-      default: return null;
-    }
-  };
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
@@ -85,7 +70,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                     <h3 className="text-md font-semibold mb-1">Drill Information</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
                         <p><strong>Type:</strong> {drill.drillType}</p>
-                        <p><strong>Status:</strong> <span className={`font-semibold ${getDrillStatusColor(drill.status)}`}>{drill.status}</span></p>
+                        <p><strong>Status:</strong> <StatusBadge>{drill.status}</StatusBadge></p>
                         <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Scheduled:</strong> {format(parseISO(drill.scheduledDate), "PPP")}</p>
                         {drill.actualDate && isValid(parseISO(drill.actualDate)) && (
                             <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Actual Date:</strong> {format(parseISO(drill.actualDate), "PPP")}</p>
@@ -141,8 +126,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                                         <div className="grid grid-cols-2 gap-x-2 text-xs text-muted-foreground">
                                             <p><strong>Assigned:</strong> {item.assignedTo}</p>
                                             <p className="flex items-center">
-                                                {getActionItemStatusIcon(item.status)}
-                                                <strong className="ml-1">Status:</strong> {item.status}
+                                                <strong className="mr-1">Status:</strong> <StatusBadge>{item.status}</StatusBadge>
                                             </p>
                                             {item.dueDate && isValid(parseISO(item.dueDate)) && (
                                                 <p className={`flex items-center ${dueDateStatus?.textClass || 'text-muted-foreground'}`}>

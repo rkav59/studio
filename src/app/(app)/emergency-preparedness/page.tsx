@@ -1,4 +1,9 @@
 "use client";
+import { ModuleSections } from "@/components/ui/module-sections";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -13,8 +18,8 @@ import { Button } from "@/components/ui/button";
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { PlusCircle, Edit2, Trash2, Eye, Siren, FileText, Box, ShieldAlert, Activity, Users, CalendarClock, ClockIcon, AlertTriangle, ListChecksIcon, Link as LinkIcon } from "lucide-react";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { PlusCircle, Siren, FileText, Box, ShieldAlert, Activity, Users, CalendarClock, ClockIcon, AlertTriangle, ListChecksIcon, Link as LinkIcon } from "lucide-react";
 import { format, isValid, parseISO, differenceInDays, isBefore } from 'date-fns';
 import { useToast } from '@/hooks/use-toast';
 import { EmergencyResourceDetailsDialog } from '@/components/emergency-preparedness/emergency-resource-details-dialog';
@@ -193,8 +198,8 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     </div></ScrollArea>
   );
 
-  const getDrillStatusColor = (status: MockDrill['status']) => ({Planned:'text-blue-500',Completed:'text-green-600',Cancelled:'text-red-500'}[status]||'text-muted-foreground');
-  const getResourceStatusColor = (status: EmergencyResource['status']) => ({Operational:'text-green-600','Requires Maintenance':'text-yellow-600','Requires Refill':'text-yellow-600','Expired':'text-yellow-600','Out of Service':'text-red-600'}[status]||'text-muted-foreground');
+  
+  
   const pendingDrillActions = useMemo(() => drills.reduce((acc, drill) => acc + (drill.actionItems?.filter(item => item.status === 'Open' || item.status === 'In Progress').length || 0), 0), [drills]);
 
   const isLoading = (!recordView || recordView === "plans") && isLoadingPlans
@@ -221,18 +226,16 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         </PageHeading>
       </div>
 
-      {!recordView && <ul aria-label="Emergency preparedness sections" className="divide-y divide-border border-y border-border">
-        {[
+      {!recordView && <ModuleSections title="Emergency Preparedness sections" links={[
           { title: "Emergency Plans", description: "Response procedures and plan review dates.", href: "/emergency-preparedness/plans", count: plans.length, loading: isLoadingPlans, error: plansError, retry: reloadPlans },
           { title: "Resource Inventory", description: "Emergency equipment, stock and inspection dates.", href: "/emergency-preparedness/resources", count: resources.length, loading: isLoadingResources, error: resourcesError, retry: reloadResources },
           { title: "Mock Drill Logbook", description: "Scheduled drills, completed exercises and follow-up actions.", href: "/emergency-preparedness/drills", count: drills.length, loading: isLoadingDrills, error: drillsError, retry: reloadDrills },
-        ].map(section => <li key={section.href} className="grid min-w-0 gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
-  <div><h2 className="text-lg font-semibold"><Link className="ui-text-link" href={section.href}>{section.title}</Link></h2><p className="text-sm text-muted-foreground">{section.description}</p></div>
-  <div className="flex flex-wrap items-center gap-3">
-{section.loading ? <p role="status" className="text-muted-foreground">Loading summary.</p> : section.error ? <div className="space-y-2"><p role="alert">Summary unavailable.</p><Button onClick={() => void section.retry()}>Retry summary</Button></div> : <p className="text-muted-foreground"><strong className="text-2xl font-semibold text-foreground">{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>}
-  </div>
-</li>)}
-      </ul>}
+        ].map(section => ({
+          href: section.href, label: section.title, description: section.description,
+          summary: section.loading ? <p role="status">Loading summary.</p> : section.error ? (
+            <div><p role="alert">Summary unavailable.</p><Button variant="outline" onClick={() => void section.retry()}>Retry summary</Button></div>
+          ) : <p className="text-muted-foreground"><strong>{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>,
+        }))} />}
 
       {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent-foreground">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
 
@@ -262,11 +265,11 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
               <TableBody>
                 {plans.map(plan => { const reviewDateStatus = getDateStatusInfo(plan.nextReviewDate); return (
             <TableRow key={plan.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{plan.planName}</th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPlan(plan)}>{plan.planName}</RecordName></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{plan.planType}</p><p>{plan.scope}</p></TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "—"}</span></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingPlan(plan)} aria-label="View emergency plan" title="View emergency plan"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPlan(plan)} disabled={!canManage} aria-label="Edit emergency plan"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deletePlanMutation.isPending && deletePlanMutation.variables === plan.id)} aria-label="Delete emergency plan"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Plan?</AlertDialogTitle><AlertDialogDescription>Delete "{plan.planName}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePlan(plan.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + plan.planName} onClick={() => canManage && handleEditPlan(plan)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + plan.planName} disabled={!canManage || (deletePlanMutation.isPending && deletePlanMutation.variables === plan.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Plan?" onConfirm={() => handleDeletePlan(plan.id)}>Delete "{plan.planName}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
           );})}
@@ -275,7 +278,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         )}</div>
       </section>
       )}
-      {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} className="bg-primary hover:bg-primary/90"><Edit2 className="mr-2 h-4 w-4"/>Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
+      {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={`Edit emergency plan`} onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
 
       {recordView === "resources" && (
 <section id="resource-inventory" className="min-w-0 space-y-4 border-t border-border pt-4">
@@ -303,11 +306,11 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
               <TableBody>
                 {resources.map(resource => { const checkDateStatus = getDateStatusInfo(resource.nextCheckDate); return(
             <TableRow key={resource.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{resource.name}<span className="block text-sm font-normal text-muted-foreground">{resource.type}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingResource(resource)}>{resource.name}</RecordName><span className="block text-sm font-normal text-muted-foreground">{resource.type}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{resource.location}</p><p>{resource.quantity} available</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className={getResourceStatusColor(resource.status)}>{resource.status}</p>{checkDateStatus && <p className={checkDateStatus.textClass}>{checkDateStatus.displayText}</p>}</TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p><StatusBadge>{resource.status}</StatusBadge></p>{checkDateStatus && <p className={checkDateStatus.textClass}>{checkDateStatus.displayText}</p>}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingResource(resource)} aria-label="View emergency resource" title="View emergency resource"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditResource(resource)} disabled={!canManage} aria-label="Edit emergency resource"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteResourceMutation.isPending && deleteResourceMutation.variables === resource.id)} aria-label="Delete emergency resource"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Resource?</AlertDialogTitle><AlertDialogDescription>Delete "{resource.name}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteResource(resource.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + resource.name} onClick={() => canManage && handleEditResource(resource)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + resource.name} disabled={!canManage || (deleteResourceMutation.isPending && deleteResourceMutation.variables === resource.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Resource?" onConfirm={() => handleDeleteResource(resource.id)}>Delete "{resource.name}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
           );})}
@@ -349,11 +352,11 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
               <TableBody>
                 {drills.map(drill => { const scheduledDateStatus = drill.status === 'Planned' ? getDateStatusInfo(drill.scheduledDate, 0) : null; return (
             <TableRow key={drill.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{drill.drillName}<span className="block text-sm font-normal text-muted-foreground">{drill.drillType}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingDrill(drill)}>{drill.drillName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{drill.drillType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{scheduledDateStatus?.status === 'Overdue' ? <span className={scheduledDateStatus.textClass}>{scheduledDateStatus.displayText}</span> : format(parseISO(drill.scheduledDate), "PPP")}</TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={getDrillStatusColor(drill.status)}>{drill.status}</span></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{drill.status}</StatusBadge></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingDrill(drill)} aria-label="View emergency drill" title="View emergency drill"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditDrill(drill)} disabled={!canManage} aria-label="Edit emergency drill"><Edit2 className="h-3 w-3"/></Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || (deleteDrillMutation.isPending && deleteDrillMutation.variables === drill.id)} aria-label="Delete emergency drill"><Trash2 className="h-3 w-3"/></Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Delete Drill?</AlertDialogTitle><AlertDialogDescription>Delete "{drill.drillName}"?</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteDrill(drill.id)}>Delete</AlertDialogAction></AlertDialogFooter></AlertDialogContent></AlertDialog>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + drill.drillName} onClick={() => canManage && handleEditDrill(drill)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + drill.drillName} disabled={!canManage || (deleteDrillMutation.isPending && deleteDrillMutation.variables === drill.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Drill?" onConfirm={() => handleDeleteDrill(drill.id)}>Delete "{drill.drillName}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
           );})}

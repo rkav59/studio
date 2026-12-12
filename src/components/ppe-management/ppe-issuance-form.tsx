@@ -1,10 +1,13 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -23,13 +26,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, PackagePlus, RotateCcw, HelpCircle } from "lucide-react";
+
+import { PackagePlus, RotateCcw, HelpCircle } from "lucide-react";
 import type { PpeItem, PpeIssuanceRecord, PpeJobRoleMatrixEntry } from "@/lib/types";
-import { format, parseISO, isValid } from 'date-fns';
+import { parseISO, isValid } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { useMemo, useEffect } from "react";
@@ -179,12 +182,7 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
                   )}/>
                   <FormField control={form.control} name="issuedDate" render={({ field }) => (
                     <FormItem className="flex flex-col"><FormLabel>Issued Date</FormLabel>
-                    <Popover><PopoverTrigger asChild><FormControl>
-                        <Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                        {field.value ? format(field.value, "PPP") : <span>Pick issued date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button></FormControl></PopoverTrigger>
-                        <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} initialFocus /></PopoverContent>
-                    </Popover><FormMessage /></FormItem>
+                    <FormDatePicker placeholder="Pick issued date" selected={field.value ?? undefined} onSelect={field.onChange} /><FormMessage /></FormItem>
                 )}/>
               </div>
 
@@ -201,27 +199,11 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="expectedReturnDate" render={({ field }) => (
                       <FormItem className="flex flex-col"><FormLabel>Expected Return Date</FormLabel>
-                      <Popover><PopoverTrigger asChild><FormControl>
-                        <Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                          {field.value ? format(field.value, "PPP") : <span>Pick expected return date</span>}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button></FormControl></PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} />
-                        </PopoverContent>
-                      </Popover><FormMessage /></FormItem>
+                      <FormDatePicker placeholder="Pick expected return date" selected={field.value ?? undefined} onSelect={field.onChange} /><FormMessage /></FormItem>
                     )}/>
                      <FormField control={form.control} name="actualReturnDate" render={({ field }) => (
                       <FormItem className="flex flex-col"><FormLabel>Actual Return Date</FormLabel>
-                      <Popover><PopoverTrigger asChild><FormControl>
-                        <Button variant={"outline"} className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                          {field.value ? format(field.value, "PPP") : <span>Pick actual return date</span>}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button></FormControl></PopoverTrigger>
-                        <PopoverContent className="w-auto p-0" align="start">
-                          <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} />
-                        </PopoverContent>
-                      </Popover><FormMessage /></FormItem>
+                      <FormDatePicker placeholder="Pick actual return date" selected={field.value ?? undefined} onSelect={field.onChange} /><FormMessage /></FormItem>
                     )}/>
                   </div>
                   <FormField control={form.control} name="returnNotes" render={({ field }) => (
@@ -234,10 +216,7 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
               </div>
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" />{isEditing ? "Save PPE issuance" : "Log Issuance"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save PPE issuance" : "Log Issuance"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

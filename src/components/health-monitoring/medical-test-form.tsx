@@ -1,10 +1,13 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -24,11 +27,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, ShieldCheck, Users, AlignLeft, Activity, Link2, Briefcase, AlertTriangle } from "lucide-react";
+
+import { ShieldCheck, Users, AlignLeft, Activity, Link2, Briefcase, AlertTriangle } from "lucide-react";
 import type { MedicalTestRecord, MedicalTestRecordType, SimilarExposureGroup, MedicalScreeningPurpose, MedicalTestPrefillData } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 
@@ -115,12 +118,7 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
               </div>
               <FormField control={form.control} name="testDate" render={({ field }) => (
                   <FormItem className="flex flex-col"><FormLabel>Test/Screening Date</FormLabel>
-                  <Popover><PopoverTrigger asChild><FormControl>
-                      <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                      {field.value ? format(parseISO(field.value), "PPP") : <span>Pick test date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button></FormControl></PopoverTrigger>
-                      <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} initialFocus /></PopoverContent>
-                  </Popover><FormMessage /></FormItem>
+                  <FormDatePicker placeholder="Pick test date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /><FormMessage /></FormItem>
               )}/>
               <FormField control={form.control} name="testType" render={({ field }) => (
                   <FormItem><FormLabel className="flex items-center gap-1"><Activity className="h-4 w-4"/>Test Type</FormLabel>
@@ -176,12 +174,7 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
               </div>
               <FormField control={form.control} name="certificateExpiryDate" render={({ field }) => (
                   <FormItem className="flex flex-col"><FormLabel>Certificate/Validity Expiry Date (Optional)</FormLabel>
-                  <Popover><PopoverTrigger asChild><FormControl>
-                      <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                      {field.value ? format(parseISO(field.value), "PPP") : <span>Pick expiry date (or leave blank)</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                      </Button></FormControl></PopoverTrigger>
-                      <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : null)} /></PopoverContent>
-                  </Popover><FormMessage /></FormItem>
+                  <FormDatePicker placeholder="Pick expiry date (or leave blank)" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : null)} /><FormMessage /></FormItem>
               )}/>
               <FormField
                   control={form.control}
@@ -206,14 +199,7 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
               )}/>
             </div>
           </ScrollArea>
-          <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {isEditing ? "Save medical test record" : "Log Test Record"}
-            </Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save medical test record" : "Log Test Record"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
     </Form>
   );

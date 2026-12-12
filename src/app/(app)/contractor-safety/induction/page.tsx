@@ -1,10 +1,11 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
 
 
-import { Skeleton } from "@/components/ui/skeleton";
+
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useRouter } from 'next/navigation';
@@ -44,12 +45,7 @@ export default function OnlineInductionPage() {
     };
 
     if (isLoadingContractors) {
-        return (
-            <div className="space-y-6">
-                <Skeleton className="h-10 w-64" />
-                <Card><CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader><CardContent><div className="flex justify-center items-center h-48"><Skeleton className="h-36 w-full rounded-md" aria-hidden="true" /></div></CardContent></Card>
-            </div>
-        );
+        return <PageLoadingSkeleton />;
     }
     
     if (contractorsError) {

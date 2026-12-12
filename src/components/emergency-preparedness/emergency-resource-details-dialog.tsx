@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -24,16 +25,7 @@ interface EmergencyResourceDetailsDialogProps {
 
 export function EmergencyResourceDetailsDialog({ resource, onClose }: EmergencyResourceDetailsDialogProps) {
   
-  const getStatusColor = (status: EmergencyResource['status']) => {
-    switch(status) {
-        case 'Operational': return 'text-green-600';
-        case 'Requires Maintenance':
-        case 'Requires Refill':
-        case 'Expired': return 'text-yellow-600';
-        case 'Out of Service': return 'text-red-600';
-        default: return 'text-muted-foreground';
-    }
-  };
+  
   const getStatusIcon = (status: EmergencyResource['status']) => {
     switch(status) {
         case 'Operational': return <CheckSquare className="h-4 w-4 text-green-500" />;
@@ -65,7 +57,7 @@ export function EmergencyResourceDetailsDialog({ resource, onClose }: EmergencyR
                 <p className="flex items-center">
                     {getStatusIcon(resource.status)}
                     <strong className="ml-1 text-muted-foreground">Status:</strong> 
-                    <span className={`ml-1 font-semibold ${getStatusColor(resource.status)}`}>{resource.status}</span>
+                    <StatusBadge>{resource.status}</StatusBadge>
                 </p>
                 
                 <Separator className="my-2"/>

@@ -1,12 +1,15 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+
+
 import { BackButton } from "@/components/ui/back-button";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -19,7 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Save, XCircle, ArrowLeft } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import type { InductionQuestion } from "@/lib/types";
 
 const questionFormSchema = z.object({
@@ -110,10 +113,7 @@ export function InductionQuestionForm({ initialData, onSave, onCancel, isSubmitt
               )}/>
             </CardContent>
           </Card>
-          <div className="flex justify-end gap-2">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4"/>Cancel</Button>
-            <Button type="submit" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4"/>{isEditing ? 'Save induction question' : 'Add Question'}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? 'Save induction question' : 'Add Question'} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </div>

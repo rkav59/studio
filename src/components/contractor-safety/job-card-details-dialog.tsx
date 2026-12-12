@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
 import {
   Dialog,
@@ -27,16 +28,7 @@ interface JobCardDetailsDialogProps {
 
 export function JobCardDetailsDialog({ jobCard, contractorName, onClose }: JobCardDetailsDialogProps) {
 
-  const getStatusColor = (status: JobCard['status']) => {
-    switch (status) {
-      case 'Issued':
-      case 'In Progress': return 'text-green-600 dark:text-green-400';
-      case 'Draft': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Completed': return 'text-gray-500 dark:text-gray-400';
-      case 'Cancelled': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
@@ -65,7 +57,7 @@ export function JobCardDetailsDialog({ jobCard, contractorName, onClose }: JobCa
                                 {jobCard.maintenanceType && <span> · {maintenanceKinds[jobCard.maintenanceType]}</span>}
                             </p>
                         )}
-                         <p><strong>Status:</strong> <span className={`font-semibold ${getStatusColor(jobCard.status)}`}>{jobCard.status}</span></p>
+                         <p><strong>Status:</strong> <StatusBadge tone={jobCard.status === "Cancelled" ? "critical" : undefined}>{jobCard.status}</StatusBadge></p>
                         <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground"/><strong>Work Date:</strong> {format(parseISO(jobCard.workDate), "PPP")}</p>
                     </div>
                 </section>

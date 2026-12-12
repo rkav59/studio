@@ -1,4 +1,5 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -9,9 +10,9 @@ import { CardTitle } from "@/components/ui/card";
 
 import { useRouter, useParams } from 'next/navigation';
 import { ManualRiskAssessmentForm, type ManualRiskAssessmentFormValues } from "@/components/risk-management/manual-risk-assessment-form";
-import { Card, CardHeader, CardContent, CardDescription } from "@/components/ui/card";
+import { Card, CardHeader, CardContent } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -150,12 +151,7 @@ export default function EditManualRiskAssessmentPage() {
   };
 
   if (isLoadingAssessment || isLoadingHazards) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Skeleton className="h-[500px] w-full" />
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (assessmentError || !assessmentToEdit || hazardsError) {

@@ -1,5 +1,7 @@
-
 "use client";
+
+import { StatusBadge } from "@/components/ui/status-badge";
+
 
 import {
   Dialog,
@@ -15,7 +17,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { format, parseISO, isValid, isBefore } from 'date-fns';
-import { Users, CalendarDays, MapPin, FileText, ListChecks, ClipboardList, AlertTriangle, CheckCircle, ClockIcon, Link as LinkIcon } from "lucide-react";
+import { Users, CalendarDays, MapPin, FileText, ClipboardList, AlertTriangle, ClockIcon, Link as LinkIcon } from "lucide-react";
 
 interface SheMeetingDetailsDialogProps {
   meeting: SheMeeting;
@@ -28,15 +30,6 @@ export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsD
     'Safety Committee': 'text-orange-700 dark:text-orange-300', 'Management Review': 'text-purple-700 dark:text-purple-300', 'Toolbox Talk': 'text-blue-700 dark:text-blue-300', 'Program Kick-off': 'text-blue-700 dark:text-blue-300', 'Program Review': 'text-indigo-700 dark:text-indigo-300', 'Other': 'text-muted-foreground'
   }[type] || 'text-muted-foreground');
 
-  const getActionItemStatusIcon = (status: MeetingActionItemStatus) => {
-    switch (status) {
-      case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-700 dark:text-yellow-300" />;
-      case 'In Progress': return <ClockIcon className="h-4 w-4 text-blue-700 dark:text-blue-300" />;
-      case 'Completed': return <CheckCircle className="h-4 w-4 text-green-700 dark:text-green-300" />;
-      case 'Deferred': return <ListChecks className="h-4 w-4 text-muted-foreground" />;
-      default: return null;
-    }
-  };
    const getActionItemDateStatusInfo = (dateString?: string, itemStatus?: MeetingActionItemStatus ): { textClass: string; icon?: JSX.Element; displayText: string; } | null => {
     if (!dateString || !isValid(parseISO(dateString)) || itemStatus === 'Completed' || itemStatus === 'Deferred') return null;
     const date = parseISO(dateString);
@@ -101,8 +94,7 @@ export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsD
                                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-2 gap-y-1 text-xs text-muted-foreground mt-1">
                                         <p><strong>Assigned:</strong> {item.assignedTo}</p>
                                         <p className="flex items-center">
-                                            {getActionItemStatusIcon(item.status)}
-                                            <strong className="ml-1">Status:</strong> {item.status}
+                                            <strong className="mr-1">Status:</strong> <StatusBadge>{item.status}</StatusBadge>
                                         </p>
                                         {item.dueDate && (
                                             <p className={`flex items-center sm:col-span-2 ${dueDateInfo?.textClass || ''}`}>

@@ -1,6 +1,9 @@
-
 "use client";
 
+import { RecordAction } from "@/components/ui/record-action";
+
+
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -15,7 +18,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { PermitToWork } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
-import { FileText, User, MapPin, Clock, AlertTriangle, CheckCircle2, ShieldCheck, UserCheck, CalendarX2, Search, Download } from "lucide-react";
+import { FileText, User, MapPin, Clock, AlertTriangle, CheckCircle2, ShieldCheck, UserCheck, CalendarX2, Search } from "lucide-react";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { useToast } from "@/hooks/use-toast";
@@ -43,17 +46,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
     }
   };
   
-  const getPtwStatusColor = (status: PermitToWork['status']) => {
-    switch (status) {
-      case 'Approved':
-      case 'Active': return 'text-green-600 dark:text-green-400';
-      case 'Requested': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Closed': return 'text-gray-500 dark:text-gray-400';
-      case 'Cancelled': 
-      case 'Expired': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const handleDownloadPdf = () => {
     const reportElement = document.getElementById(`pdf-report-ptw-${ptw.id}`);
@@ -103,7 +96,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
                         <p><strong>Location:</strong> {ptw.location}</p>
                         <div className="flex items-center gap-2">
                            {getPtwStatusIcon(ptw.status)}
-                           <strong>Status:</strong> <span className={`font-semibold ${getPtwStatusColor(ptw.status)}`}>{ptw.status}</span>
+                           <strong>Status:</strong> <StatusBadge tone={ptw.status === "Cancelled" ? "critical" : undefined}>{ptw.status}</StatusBadge>
                         </div>
                     </div>
                 </section>
@@ -170,10 +163,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
         </ScrollArea>
 
         <DialogFooter className="pt-4 border-t flex justify-between">
-            <Button variant="outline" onClick={handleDownloadPdf}>
-                <Download className="mr-2 h-4 w-4" />
-                Download PDF
-            </Button>
+            <RecordAction action="download" label="Download permit PDF" onClick={handleDownloadPdf} />
             <DialogClose asChild>
                 <Button variant="outline" onClick={onClose}>Close</Button>
             </DialogClose>

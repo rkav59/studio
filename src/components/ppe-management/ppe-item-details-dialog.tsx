@@ -1,6 +1,7 @@
 
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import {
   Dialog,
   DialogContent,
@@ -24,16 +25,7 @@ interface PpeItemDetailsDialogProps {
 
 export function PpeItemDetailsDialog({ item, onClose }: PpeItemDetailsDialogProps) {
 
-  const getStatusColor = (status?: PpeItem['status']) => {
-    switch (status) {
-      case 'Available': return 'text-green-600 dark:text-green-400';
-      case 'Under Inspection':
-      case 'Awaiting Repair':
-      case 'Awaiting Replacement': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Discarded': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
@@ -82,7 +74,7 @@ export function PpeItemDetailsDialog({ item, onClose }: PpeItemDetailsDialogProp
                 </div>
                  <div className="flex items-center">
                     <Activity className="h-4 w-4 mr-2 text-muted-foreground" />
-                    <strong>Status:</strong> <span className={`ml-1 font-semibold ${getStatusColor(item.status)}`}>{item.status || 'N/A'}</span>
+                    <strong>Status:</strong> <StatusBadge>{item.status || 'N/A'}</StatusBadge>
                 </div>
                  {item.supplier && (
                     <div className="flex items-center">

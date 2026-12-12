@@ -1,7 +1,14 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
+import { SearchField } from "@/components/ui/search-field";
+import { StatusBadge } from "@/components/ui/status-badge";
+import Link from "next/link";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -14,22 +21,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, Eye, CheckCheck, ClipboardList, Settings2, AlertTriangle, Search, ShieldCheck, Activity, CalendarClock, ClockIcon, AlertCircle, Users, HardHat } from "lucide-react";
+import { PlusCircle, CheckCheck, ClipboardList, Settings2, AlertTriangle, ShieldCheck, Activity, CalendarClock, ClockIcon, AlertCircle, Users, HardHat } from "lucide-react";
 import type { PpeItem, PpeIssuanceRecord, PpeInspectionRecord, PpeItemStatus, PpeJobRoleMatrixEntry } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, differenceInDays, isBefore } from 'date-fns';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { PpeItemDetailsDialog } from '@/components/ppe-management/ppe-item-details-dialog';
 import { PpeIssuanceDetailsDialog } from '@/components/ppe-management/ppe-issuance-details-dialog';
@@ -39,8 +36,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc, Timestamp } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Input } from '@/components/ui/input';
-import Link from 'next/link';
+
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
 
@@ -302,26 +298,9 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
   const filteredJobRoleMatrix = useMemo(() => ppeJobRoleMatrix.filter(entry => entry.jobRole.toLowerCase().includes(jobRoleSearchTerm.toLowerCase())), [ppeJobRoleMatrix, jobRoleSearchTerm]);
 
 
-  const getPpeItemStatusColor = (status?: PpeItemStatus) => {
-    switch (status) {
-      case 'Available': return 'text-green-600 dark:text-green-400';
-      case 'Under Inspection': return 'text-blue-500 dark:text-blue-400';
-      case 'Awaiting Repair':
-      case 'Awaiting Replacement': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Discarded': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
-  const getPpeInspectionStatusColor = (status: PpeInspectionRecord['overallStatus']) => {
-    switch (status) {
-      case 'Pass': return 'text-green-600 dark:text-green-400';
-      case 'Requires Repair':
-      case 'To be Replaced': return 'text-red-600 dark:text-red-400';
-      case 'Action Pending': return 'text-yellow-500 dark:text-yellow-400';
-      default: return 'text-muted-foreground';
-    }
-  };
+  
 
   const getDueDateStatusColor = (dueStatus?: PpeItemWithInspectionInfo['dueStatus']) => {
     if (!dueStatus) return 'text-muted-foreground';
@@ -381,28 +360,16 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       )}
 
        {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>PPE Management sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="#inspection-schedule">Inspection Schedule</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/items">PPE Inventory</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/issuances">Issuance Log</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/inspections">Inspection Log</Link>
-          </Button>
-           <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/job-role-matrix">Job Role Matrix</Link>
-          </Button>
-        </CardContent>
-      </Card>
+        <ModuleSections
+          title="PPE Management sections"
+          links={[
+            { label: "Inspection Schedule", href: "#inspection-schedule" },
+            { label: "PPE Inventory", href: "/ppe-management/items" },
+            { label: "Issuance Log", href: "/ppe-management/issuances" },
+            { label: "Inspection Log", href: "/ppe-management/inspections" },
+            { label: "Job Role Matrix", href: "/ppe-management/job-role-matrix" },
+          ]}
+        />
       )}
 
       {!recordView && <section id="inspection-schedule" className="min-w-0 space-y-4 border-t border-border pt-4">
@@ -445,13 +412,13 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE inventory" aria-label="Search PPE inventory" type="search" className="pl-8 w-full sm:w-[200px]" value={inventorySearchTerm} onChange={(e) => setInventorySearchTerm(e.target.value)} /></div>
+            <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search PPE inventory" aria-label="Search PPE inventory" className="w-full sm:w-[200px]" value={inventorySearchTerm} onChange={(e) => setInventorySearchTerm(e.target.value)} />
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewPpeItemForm()} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><PlusCircle className="mr-2 h-4 w-4" /> Add Item</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
         </header>
         <div>
           {filteredPpeItems.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 py-4 text-center">{inventorySearchTerm ? <Button variant="outline" onClick={() => setInventorySearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeItemForm()}>Add PPE item</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{inventorySearchTerm ? <Button variant="outline" onClick={() => setInventorySearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeItemForm()}>Add PPE item</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>)}</div>
           ) : (
             <Table aria-label="PPE inventory" scrollLabel="PPE inventory table scroll area" scrollClassName="max-h-[400px]" className="min-w-[760px]">
                   <TableHeader>
@@ -466,18 +433,15 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                   <TableBody>
                 {filteredPpeItems.map(item => (
                   <TableRow key={item.id}>
-                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><span className="block">{item.name}</span><span className="text-sm font-normal text-muted-foreground">{item.type} · {item.category}</span></th>
+                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPpeItem(item)}>{item.name}</RecordName><span className="text-sm font-normal text-muted-foreground">{item.type} · {item.category}</span></th>
                               <TableCell className="align-top"><p>{item.currentStock} on hand</p><p className="text-muted-foreground">Reorder at {item.reorderLevel}</p>{item.currentStock < item.reorderLevel && <p className="font-medium text-destructive">Low stock</p>}</TableCell>
-                              <TableCell className="align-top"><span className={getPpeItemStatusColor(item.status)}>{item.status || 'Available'}</span></TableCell>
+                              <TableCell className="align-top"><StatusBadge>{item.status || 'Available'}</StatusBadge></TableCell>
                               <TableCell className="align-top">{item.nextInspectionDate && ['Available', 'Under Inspection'].includes(item.status || '') ? <span className={getDueDateStatusColor(item.dueStatus)}>{format(parseISO(item.nextInspectionDate), "PPP")}{item.dueStatus && ` (${item.dueStatus})`}</span> : '—'}</TableCell>
                               <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingPpeItem(item)} aria-label="View PPE item" title="View PPE item"><Eye aria-hidden="true" className="h-4 w-4" /></Button>
-                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeItem(item)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                        <AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeItemMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete PPE Item?</AlertDialogTitle><AlertDialogDescription>Delete "{item.name}"? This action cannot be undone. Ensure it's not linked to active records.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePpeItem(item.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                        
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + item.name} onClick={() => canManage && handleEditPpeItem(item)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                        <AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + item.name} disabled={!canManage || deletePpeItemMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                          <DeleteConfirmation title="Delete PPE Item?" onConfirm={() => handleDeletePpeItem(item.id)}>Delete "{item.name}"? This action cannot be undone. Ensure it's not linked to active records.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                             </TableRow>
@@ -498,14 +462,14 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
 
           </div>
            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE issuance records" aria-label="Search PPE issuance records" type="search" className="pl-8 w-full sm:w-[200px]" value={issuanceSearchTerm} onChange={(e) => setIssuanceSearchTerm(e.target.value)} /></div>
+            <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search PPE issuance records" aria-label="Search PPE issuance records" className="w-full sm:w-[200px]" value={issuanceSearchTerm} onChange={(e) => setIssuanceSearchTerm(e.target.value)} />
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewPpeIssuanceForm()} disabled={!canManage || ppeItems.filter(i => (i.status || 'Available') === 'Available').length === 0}><PlusCircle className="mr-2 h-4 w-4" /> Log Issuance</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
         </header>
         <div>
           {ppeItems.filter(i => (i.status || 'Available') === 'Available').length === 0 && ppeItems.length > 0 && <p className="text-center text-muted-foreground py-4">No PPE items currently marked 'Available' in inventory to log issuances.</p>}
           {filteredPpeIssuances.length === 0 && ppeItems.length > 0 && (
-            <div className="flex flex-col items-center gap-2 py-4 text-center">{issuanceSearchTerm ? <Button variant="outline" onClick={() => setIssuanceSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeIssuanceForm()}>Log issuance</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{issuanceSearchTerm ? <Button variant="outline" onClick={() => setIssuanceSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeIssuanceForm()}>Log issuance</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>)}</div>
           )}
           {filteredPpeIssuances.length > 0 && (
             <Table aria-label="PPE issuance log" scrollLabel="PPE issuance log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
@@ -520,15 +484,12 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
               <TableBody>
                 {filteredPpeIssuances.map(issuance => (
                   <TableRow key={issuance.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{issuance.employeeName}</th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPpeIssuance(issuance)}>{issuance.employeeName}</RecordName></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{getPpeItemName(issuance.ppeItemId)} × {issuance.quantityIssued}</TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(issuance.issuedDate), "PPP")}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingPpeIssuance(issuance)} aria-label="View PPE issuance" title="View PPE issuance"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeIssuance(issuance)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeIssuanceMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Issuance Record?</AlertDialogTitle><AlertDialogDescription>Delete this record? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePpeIssuance(issuance.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + issuance.employeeName} onClick={() => canManage && handleEditPpeIssuance(issuance)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + issuance.employeeName} disabled={!canManage || deletePpeIssuanceMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                          <DeleteConfirmation title="Delete Issuance Record?" onConfirm={() => handleDeletePpeIssuance(issuance.id)}>Delete this record? This cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -550,14 +511,14 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE inspections" aria-label="Search PPE inspections" type="search" className="pl-8 w-full sm:w-[200px]" value={inspectionSearchTerm} onChange={(e) => setInspectionSearchTerm(e.target.value)} /></div>
+            <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search PPE inspections" aria-label="Search PPE inspections" className="w-full sm:w-[200px]" value={inspectionSearchTerm} onChange={(e) => setInspectionSearchTerm(e.target.value)} />
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewPpeInspectionForm()} disabled={!canManage || ppeItems.length === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground"><PlusCircle className="mr-2 h-4 w-4" /> Log Inspection</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
         </header>
         <div>
           {ppeItems.length === 0 && <div className="py-4 text-center"><Button onClick={() => handleOpenNewPpeItemForm()} disabled={!canManage}>Add PPE item first</Button></div>}
           {filteredPpeInspections.length === 0 && ppeItems.length > 0 && (
-            <div className="flex flex-col items-center gap-2 py-4 text-center">{inspectionSearchTerm ? <Button variant="outline" onClick={() => setInspectionSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeInspectionForm()}>Log inspection</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{inspectionSearchTerm ? <Button variant="outline" onClick={() => setInspectionSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewPpeInspectionForm()}>Log inspection</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>)}</div>
           )}
           {filteredPpeInspections.length > 0 && (
             <Table aria-label="PPE inspection log" scrollLabel="PPE inspection log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
@@ -571,16 +532,13 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
               <TableBody>
                 {filteredPpeInspections.map(inspection => (
                   <TableRow key={inspection.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{getPpeItemName(inspection.ppeItemId)} {inspection.uniquePpeIdentifier ? `(ID: ${inspection.uniquePpeIdentifier})`: ''}</th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Inspector: {inspection.inspectorName} | Date: {format(parseISO(inspection.inspectionDate), "PPP")}</p><p className={`text-sm font-semibold ${getPpeInspectionStatusColor(inspection.overallStatus)}`}>Status: {inspection.overallStatus}</p>{inspection.nextInspectionDate && isValid(parseISO(inspection.nextInspectionDate)) && (
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPpeInspection(inspection)}>{getPpeItemName(inspection.ppeItemId)} {inspection.uniquePpeIdentifier ? `(ID: ${inspection.uniquePpeIdentifier})`: ''}</RecordName></th>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Inspector: {inspection.inspectorName} | Date: {format(parseISO(inspection.inspectionDate), "PPP")}</p><p>Status: <StatusBadge>{inspection.overallStatus}</StatusBadge></p>{inspection.nextInspectionDate && isValid(parseISO(inspection.nextInspectionDate)) && (
                              <p className="text-xs text-muted-foreground">Next Insp: {format(parseISO(inspection.nextInspectionDate), "PPP")}</p>
                         )}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingPpeInspection(inspection)} aria-label="View PPE inspection" title="View PPE inspection"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditPpeInspection(inspection)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deletePpeInspectionMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Inspection Record?</AlertDialogTitle><AlertDialogDescription>Delete this inspection record? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePpeInspection(inspection.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + (getPpeItemName(inspection.ppeItemId))} onClick={() => canManage && handleEditPpeInspection(inspection)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + (getPpeItemName(inspection.ppeItemId))} disabled={!canManage || deletePpeInspectionMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                          <DeleteConfirmation title="Delete Inspection Record?" onConfirm={() => handleDeletePpeInspection(inspection.id)}>Delete this inspection record? This cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -603,14 +561,14 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
 
           </div>
            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search PPE job roles" aria-label="Search PPE job roles" type="search" className="pl-8 w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} /></div>
+            <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search PPE job roles" aria-label="Search PPE job roles" className="w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} />
             <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={() => canManage && handleOpenNewJobRoleForm()} disabled={!canManage || ppeItems.length === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground"><PlusCircle className="mr-2 h-4 w-4" /> Define Job Role</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
           </div>
         </header>
         <div>
           {ppeItems.length === 0 && <div className="py-4 text-center"><Button onClick={() => handleOpenNewPpeItemForm()} disabled={!canManage}>Add PPE item first</Button></div>}
           {filteredJobRoleMatrix.length === 0 && ppeItems.length > 0 && (
-            <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>)}</div>
+            <div className="flex flex-col items-center gap-2 py-4 text-center">{jobRoleSearchTerm ? <Button variant="outline" onClick={() => setJobRoleSearchTerm("")}>Clear search</Button> : (canManage ? <Button onClick={() => handleOpenNewJobRoleForm()}>Define job role</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>)}</div>
           )}
           {filteredJobRoleMatrix.length > 0 && (
             <Table aria-label="PPE job role matrix" scrollLabel="PPE job role matrix table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
@@ -624,14 +582,11 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
               <TableBody>
                 {filteredJobRoleMatrix.map(entry => (
                   <TableRow key={entry.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{entry.jobRole}</th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingJobRoleEntry(entry)}>{entry.jobRole}</RecordName></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Requires: {entry.requiredPpeItemIds.length} PPE item(s)</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button type="button" variant="ghost" size="icon" onClick={() => setViewingJobRoleEntry(entry)} aria-label="View job role" title="View job role"><Eye aria-hidden="true" className="h-4 w-4" /></Button><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button variant="secondary" size="sm" onClick={() => canManage && handleEditJobRoleEntry(entry)} disabled={!canManage}><Edit2 className="mr-1 h-3 w-3" /> Edit</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManage || deleteJobRoleEntryMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Job Role Entry?</AlertDialogTitle><AlertDialogDescription>Delete requirements for "{entry.jobRole}"? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteJobRoleEntry(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + entry.jobRole} onClick={() => canManage && handleEditJobRoleEntry(entry)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + entry.jobRole} disabled={!canManage || deleteJobRoleEntryMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                          <DeleteConfirmation title="Delete Job Role Entry?" onConfirm={() => handleDeleteJobRoleEntry(entry.id)}>Delete requirements for "{entry.jobRole}"? This cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>

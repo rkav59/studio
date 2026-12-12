@@ -24,13 +24,13 @@ export function NativeField({ label, children }: { label: string; children: Reac
         const control = event.target;
         if (error && "validationMessage" in control) setError(String(control.validationMessage));
       }}>
-      <label htmlFor={id} className="text-sm font-medium">{label}</label>
+      <label htmlFor={id} className="type-label">{label}</label>
       {cloneElement(children, {
         id,
         "aria-invalid": error ? true : children.props["aria-invalid"],
         "aria-describedby": description || undefined,
       })}
-      {error && <p id={id + "-error"} className="text-sm text-destructive">{error}</p>}
+      {error && <p role="alert" id={id + "-error"} className="break-words text-sm text-destructive">{error}</p>}
     </div>
   );
 }

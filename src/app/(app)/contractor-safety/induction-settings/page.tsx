@@ -1,4 +1,6 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
+import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -17,8 +19,8 @@ import { useToast } from '@/hooks/use-toast';
 import type { InductionQuestion } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { PlusCircle, ArrowLeft, Settings, Edit, Trash, HelpCircle } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { PlusCircle, ArrowLeft, Settings, HelpCircle } from "lucide-react";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { InductionQuestionForm } from '@/components/contractor-safety/induction-question-form';
 
 const INDUCTION_QUESTIONS_COLLECTION = 'inductionQuestions';
@@ -130,19 +132,10 @@ export default function InductionSettingsPage() {
                                         </ul>
                                     </div>
                                     <div className="flex gap-2 shrink-0">
-                                        <Button variant="ghost" size="icon" onClick={() => { setEditingQuestion(q); setIsFormOpen(true); }} aria-label="Edit induction question"><Edit className="h-4 w-4"/></Button>
+                                        <RecordAction action="edit" label="Edit induction question" onClick={() => { setEditingQuestion(q); setIsFormOpen(true); }} />
                                         <AlertDialog>
-                                            <AlertDialogTrigger asChild><Button variant="ghost" size="icon" className="text-destructive hover:text-destructive" aria-label="Delete induction question"><Trash className="h-4 w-4"/></Button></AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Delete Question?</AlertDialogTitle>
-                                                    <AlertDialogDescription>This will permanently delete the question: "{q.text.substring(0, 50)}...". This action cannot be undone.</AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => deleteMutation.mutate(q.id)}>Delete</AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
+                                            <AlertDialogTrigger asChild><RecordAction action="delete" label="Delete induction question"  /></AlertDialogTrigger>
+                                            <DeleteConfirmation title="Delete Question?" onConfirm={() => deleteMutation.mutate(q.id)}>This will permanently delete the question: "{q.text.substring(0, 50)}...". This action cannot be undone.</DeleteConfirmation>
                                         </AlertDialog>
                                     </div>
                                 </Card>
