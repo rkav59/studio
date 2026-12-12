@@ -36,8 +36,8 @@ function useAssessment(id:string) {
 }
 export function PreTaskRegister() {
  const {user,userProfile}=useAuth();
- const [search,setSearch]=useRegisterValue("risk-management/pre-task-assessment:search", ""),[term,setTerm]=useState(""),[status,setStatus]=useRegisterValue("risk-management/pre-task-assessment:status", ""),[from,setFrom]=useRegisterValue("risk-management/pre-task-assessment:from", ""),[to,setTo]=useRegisterValue("risk-management/pre-task-assessment:to", ""),[page,setPage]=useRegisterValue("risk-management/pre-task-assessment:page", 0);
- useEffect(()=>{const timer=setTimeout(()=>{setTerm(search.trim().slice(0,200));setPage(0);},250);return()=>clearTimeout(timer);},[search]);
+ const [search,setSearch]=useRegisterValue("risk-management/pre-task-assessment:search", ""),[term,setTerm]=useState(() => search.trim().slice(0,200)),[status,setStatus]=useRegisterValue("risk-management/pre-task-assessment:status", ""),[from,setFrom]=useRegisterValue("risk-management/pre-task-assessment:from", ""),[to,setTo]=useRegisterValue("risk-management/pre-task-assessment:to", ""),[page,setPage]=useRegisterValue("risk-management/pre-task-assessment:page", 0);
+ useEffect(()=>{const timer=setTimeout(()=>{setTerm(search.trim().slice(0,200));},250);return()=>clearTimeout(timer);},[search]);
  const query=useQuery({queryKey:["pre-task",user?.uid,userProfile?.organizationId,"list",term,status,from,to,page],enabled:!!user&&!!userProfile,
   queryFn:async()=>{const result=await getSupabase().rpc("search_pre_task_assessments",{search_term:term,status_filter:status,from_date:from||null,to_date:to||null,page_offset:page*50});if(result.error)throw result.error;return result.data as PreTask[];}});
  return <section className="pre-task-view space-y-6">
@@ -48,7 +48,7 @@ export function PreTaskRegister() {
   </div>
   <Card><CardHeader><CardTitle>Pre-task register</CardTitle><CardDescription>Search task descriptions, people, hazards, permit numbers, job cards or PTA references.</CardDescription></CardHeader>
    <CardContent className="space-y-5"><div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-search">Search assessments</Label><SearchField id="pre-task-search" placeholder="Search task, person, permit or PTA reference" value={search} onChange={e=>setSearch(e.target.value)} /></div>
+    <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-search">Search assessments</Label><SearchField id="pre-task-search" placeholder="Search task, person, permit or PTA reference" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} /></div>
     <div className="space-y-2"><Label htmlFor="pre-task-status">Status</Label><NativeSelect id="pre-task-status" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All statuses</option>{Object.entries(preTaskStatusLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</NativeSelect></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-from">From task date (UTC)</Label><Input id="pre-task-from" type="date" value={from} onChange={e=>{setFrom(e.target.value);setPage(0);}} /></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-to">To task date (UTC)</Label><Input id="pre-task-to" type="date" min={from||undefined} value={to} onChange={e=>{setTo(e.target.value);setPage(0);}} /></div>

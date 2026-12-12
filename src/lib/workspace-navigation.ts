@@ -78,15 +78,15 @@ export function moduleFor(path: string, pages: Destination[]) {
 export function navigationTrail(path: string, pages: Destination[], role?: UserRole): Destination[] {
   const home = { href: "/dashboard", label: "Dashboard" };
   if (path === home.href) return [home];
-  const module = moduleFor(path, pages);
+  const owner = moduleFor(path, pages);
   const trail = [home];
-  if (module && module.href !== home.href) trail.push(module);
-  if (module?.href === path) return trail;
+  if (owner && owner.href !== home.href) trail.push(owner);
+  if (owner?.href === path) return trail;
   const category = path.startsWith("/records/") ? path.split("/")[2] : "";
   const record = Object.hasOwn(recordTypes, category) ? recordTypes[category] : undefined;
   const catalog = [...navigationTasks(pages, role), ...registerDestinations(pages, role)];
   const actual = record?.register ?? path;
-  const parent = catalog.filter(page => page.href !== path && page.href !== module?.href && within(actual, page.href)).sort((a,b) => b.href.length - a.href.length)[0];
+  const parent = catalog.filter(page => page.href !== path && page.href !== owner?.href && within(actual, page.href)).sort((a,b) => b.href.length - a.href.length)[0];
   if (parent && parent.href !== path) trail.push(parent);
   const segment = path.split("/").filter(Boolean).pop() || "";
   const label = record?.label ?? catalog.find(page => page.href === path)?.label ??
