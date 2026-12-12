@@ -42,7 +42,7 @@ try {
   await page.locator("#password").fill(password);
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(url => !url.pathname.includes("sign-in"));
-  const modules = ["risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence"];
+  const modules = ["risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;
     await page.setViewportSize({ width, height });
@@ -54,6 +54,20 @@ try {
         await nav.waitFor();
         assert.equal(await page.locator("html").evaluate(el => el.classList.contains("dark")), theme === "dark");
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), module + " overflow at " + width);
+      }
+      if ([320, 768, 1440].includes(width)) {
+        for (const [route, title] of Object.entries({
+          dashboard: "Dashboard", "emergency-preparedness": "Emergency Preparedness",
+          "checklist-templates": "Checklist Template Library", library: "Library", maintenance: "Asset maintenance",
+          "laboratory-safety": "Laboratory Safety", "crane-hoist-safety": "Crane and Hoist Safety",
+          "environmental-monitoring": "Environmental monitoring", "she-notifications": "SHE notifications",
+          "ai-recommendations": "Ask Mimo", "user-profile": "User Profile",
+          settings: "Settings", "user-management": "User Management", billing: "Plans for safer, smarter work",
+        })) {
+          await page.goto(base + "/" + route);
+          await page.getByRole("heading", { name: title, level: 1, exact: true }).waitFor();
+          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route + " overflow at " + width);
+        }
       }
       await page.goto(base + "/ppe-management/items");
       await page.getByRole("searchbox", { name: "Search PPE inventory" }).fill("Acceptance test");
@@ -67,6 +81,12 @@ try {
       assert.ok(box && box.x >= 0 && box.y >= 0 && box.x + box.width <= width + 1 && box.y + box.height <= height + 1, "Dialog exceeds viewport");
       await page.keyboard.press("Escape");
       await dialog.waitFor({ state: "hidden" });
+      const remove = page.getByRole("button", { name: "Delete " + itemName, exact: true });
+      await remove.click();
+      const confirm = page.getByRole("alertdialog", { name: "Delete PPE Item?" });
+      await confirm.getByRole("button", { name: "Cancel", exact: true }).click();
+      await confirm.waitFor({ state: "hidden" });
+      assert.ok(await name.isVisible(), "Cancelling deletion must preserve the item");
       console.log(`PASS authenticated modules, register search and record dialog: ${width}px ${theme}`);
     }
   }

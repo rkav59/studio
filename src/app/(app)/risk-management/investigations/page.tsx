@@ -1,4 +1,5 @@
 "use client";
+import { SectionLinks } from "@/components/ui/module-sections";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -92,9 +93,11 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
         )}
       </header>
 
-      <nav aria-label="Investigation sections" className="flex flex-wrap gap-2">
-        <Button asChild variant={view==="investigations"?"default":"outline"}><Link href={investigationPath} aria-current={view==="investigations"?"page":undefined}>Investigations</Link></Button>
-        <Button asChild variant={view==="mimo"?"default":"outline"}><Link href={investigationPath+"?view=mimo"} aria-current={view==="mimo"?"page":undefined}>Mimo reports</Link></Button>
+      <nav aria-label="Investigation sections">
+        <SectionLinks links={[
+          { label: "Investigations", href: investigationPath, current: view === "investigations" },
+          { label: "Mimo reports", href: investigationPath + "?view=mimo", current: view === "mimo" },
+        ]} />
       </nav>
       {view==="mimo"?<MimoReportRegister key={scope.join(":")} />:<>
 

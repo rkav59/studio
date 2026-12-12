@@ -211,7 +211,7 @@ export default function PtwSupervisionListPage() {
                             </AlertDialogHeader>
                             <AlertDialogFooter>
                               <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction onClick={() => handleDeleteSupervision(record.id)}>Delete</AlertDialogAction>
+                              <AlertDialogAction variant="destructive" onClick={() => handleDeleteSupervision(record.id)}>Delete</AlertDialogAction>
                             </AlertDialogFooter>
                           </AlertDialogContent>
                         </AlertDialog>

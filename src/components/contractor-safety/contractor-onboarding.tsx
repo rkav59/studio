@@ -1,6 +1,7 @@
 "use client";
 
-import { cloneElement, useId, useRef, useState, type FormEvent, type ReactElement } from "react";
+import { useRef, useState, type FormEvent } from "react";
+import { NativeField as Field } from "@/components/ui/native-field";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
@@ -18,10 +19,6 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { RecordDocument } from "@/components/records/record-document";
 
 const control = "min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50";
-function Field({ label, children }: { label: string; children: ReactElement<{ id?: string }> }) {
-  const id = useId();
-  return <div className="grid min-w-0 gap-2 text-sm"><label htmlFor={id} className="font-medium">{label}</label>{cloneElement(children, { id })}</div>;
-}
 type Save = (command: string, input: Record<string, unknown>) => Promise<void>;
 
 function OnboardingForm({ contractor, busy, save }: { contractor: Contractor; busy: boolean; save: Save }) {

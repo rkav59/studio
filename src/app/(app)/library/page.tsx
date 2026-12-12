@@ -1,4 +1,5 @@
 'use client';
+import { SectionLinks } from "@/components/ui/module-sections";
 import { Suspense,useEffect,useRef,useState } from 'react';
 import { useSearchParams,useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -63,7 +64,12 @@ function LibraryWorkspace(){
  const needsReason=action?.decision==='request'||action?.decision==='reject';
  return <main className="mx-auto w-full max-w-6xl space-y-6">
   <PageHeading>Library</PageHeading>
-  <nav aria-label="Library sections" className="flex flex-wrap gap-2"><Button asChild variant={requestsView?'outline':'default'}><Link href="/library" aria-current={!requestsView?'page':undefined}>Documents</Link></Button><Button asChild variant={requestsView?'default':'outline'}><Link href="/library?view=requests" aria-current={requestsView?'page':undefined}>{manager?'Deletion requests':'My deletion requests'}</Link></Button></nav>
+  <nav aria-label="Library sections">
+        <SectionLinks links={[
+          { label: "Documents", href: "/library", current: !requestsView },
+          { label: manager ? "Deletion requests" : "My deletion requests", href: "/library?view=requests", current: requestsView },
+        ]} />
+      </nav>
   {requestsView?<DeletionRequests scope={scope} manager={manager} onReview={(item:LibraryDeletionRequest,decision)=>showAction({id:item.document_id,title:item.document_title,requestId:item.id,decision})}/>:<>
    <details className="border-b border-border pb-3">
     <summary className="min-h-11 cursor-pointer py-3 font-medium focus-visible:outline-ring">Add a document</summary>
@@ -91,7 +97,7 @@ function LibraryWorkspace(){
     <div className="grid gap-4 sm:grid-cols-2"><Input type="search" aria-label="Search Library documents" placeholder="Search documents by filename" maxLength={160} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/><label className="block"><span className="sr-only">Filter by category</span><select className="min-h-11 w-full rounded-lg bg-card px-3" aria-label="Filter documents by category" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="">All categories</option>{DOCUMENT_CATEGORIES.map(value=><option key={value} value={value}>{value}</option>)}</select></label></div>
     {documents.isPending?<p role="status">Loading documents…</p>:documents.isError?<p role="alert">Library documents could not be loaded. <Button type="button" variant="outline" onClick={()=>void documents.refetch()}>Retry</Button></p>:<>
      <p className="text-sm text-muted-foreground" role="status">{documents.data.count} {documents.data.count===1?'document':'documents'}</p>
-     {documents.data.rows.length?<ul className="divide-y divide-border border-y border-border">{documents.data.rows.map(doc=><li key={doc.id} className="flex min-w-0 flex-col gap-3 py-3"><div className="min-w-0"><h3 className="font-medium break-words"><Link className="inline-block min-h-11 max-w-full py-2 text-primary [overflow-wrap:anywhere] underline-offset-4 hover:underline" aria-current={selected===doc.id?'true':undefined} href={'/library?document='+encodeURIComponent(doc.id)}>{doc.filename}</Link></h3><p className="text-sm text-muted-foreground">{doc.category} · {new Date(doc.created_at).toLocaleDateString()}</p></div><div className="flex shrink-0 flex-wrap gap-2"><Button type="button" variant="outline" disabled={actionBusy} aria-label={(manager?'Delete document ':'Request deletion of ')+doc.filename} onClick={()=>showAction({id:doc.id,title:doc.filename,decision:manager?'delete':'request'})}>{manager?'Delete':'Request deletion'}</Button></div></li>)}</ul>:<p className="text-sm text-muted-foreground">No documents match your search or category.</p>}
+     {documents.data.rows.length?<ul className="divide-y divide-border border-y border-border">{documents.data.rows.map(doc=><li key={doc.id} className="flex min-w-0 flex-col gap-3 py-3"><div className="min-w-0"><h3 className="font-medium break-words"><Link className="ui-text-link" aria-current={selected===doc.id?'true':undefined} href={'/library?document='+encodeURIComponent(doc.id)}>{doc.filename}</Link></h3><p className="text-sm text-muted-foreground">{doc.category} · {new Date(doc.created_at).toLocaleDateString()}</p></div><div className="flex shrink-0 flex-wrap gap-2"><Button type="button" variant="outline" disabled={actionBusy} aria-label={(manager?'Delete document ':'Request deletion of ')+doc.filename} onClick={()=>showAction({id:doc.id,title:doc.filename,decision:manager?'delete':'request'})}>{manager?'Delete':'Request deletion'}</Button></div></li>)}</ul>:<p className="text-sm text-muted-foreground">No documents match your search or category.</p>}
      <div className="flex flex-wrap items-center gap-2"><Button type="button" variant="outline" disabled={!page} onClick={()=>setPage(page-1)}>Previous</Button><span className="text-sm">Page {page+1}</span><Button type="button" variant="outline" disabled={(page+1)*20>=documents.data.count} onClick={()=>setPage(page+1)}>Next</Button></div>
     </>}
    </section>

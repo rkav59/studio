@@ -1,4 +1,5 @@
 "use client";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RecordMenu } from "@/components/ui/record-menu";
 import { RecordName } from "@/components/ui/record-name";
@@ -366,36 +367,26 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
         </Alert>
       </div>
 
-       {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>Contractor Safety sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="/training-competence/she-induction">SHE Induction</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/contractor-safety/contractors">Contractor Register</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm"><Link href="/contractor-safety/onboarding">Contractor Onboarding</Link></Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/job-cards">Job Cards</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/permit-to-work">Permit to Work</Link>
-          </Button>
-        </CardContent>
-      </Card>
+      {!recordView && (
+        <ModuleSections title="Contractor Safety sections" links={[
+          { label: "SHE Induction", href: "/training-competence/she-induction" },
+          { label: "Contractor Register", href: "/contractor-safety/contractors" },
+          { label: "Contractor Onboarding", href: "/contractor-safety/onboarding" },
+          { label: "Job Cards", href: "/job-cards" },
+          { label: "Permit to Work", href: "/permit-to-work" },
+        ]} />
       )}
 
-      {(recordView === "ptws" || recordView === "job-cards") && <Card>
-        <CardHeader><CardTitle>{recordView === "ptws" ? "Permit to Work sections" : "Job Cards sections"}</CardTitle><CardDescription>Manage internal work or associate records with a contractor.</CardDescription></CardHeader>
-        <CardContent className="flex flex-wrap gap-3">
-          <Button asChild variant="outline" size="sm"><Link href="/contractor-safety">Contractor Safety</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href={recordView === "ptws" ? "/job-cards" : "/permit-to-work"}>{recordView === "ptws" ? "Job Cards" : "Permit to Work"}</Link></Button>
-        </CardContent>
-      </Card>}
+      {(recordView === "ptws" || recordView === "job-cards") && (
+        <ModuleSections
+          title={recordView === "ptws" ? "Permit to Work sections" : "Job Cards sections"}
+          description="Manage internal work or associate records with a contractor."
+          links={[
+            { label: "Contractor Safety", href: "/contractor-safety" },
+            recordView === "ptws" ? { label: "Job Cards", href: "/job-cards" } : { label: "Permit to Work", href: "/permit-to-work" },
+          ]}
+        />
+      )}
       {/* Online Safety Induction Section */}
       {!recordView && <section id="online-induction" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header>
@@ -482,7 +473,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                             <AlertDialogContent>
                                                 <AlertDialogHeader><AlertDialogTitle>Delete Contractor?</AlertDialogTitle>
                                                 <AlertDialogDescription>Are you sure you want to delete {contractor.companyName}? This will also delete associated documents from storage. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteContractor(contractor.id)}>Delete</AlertDialogAction></AlertDialogFooter>
+                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteContractor(contractor.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
                       </div></TableCell>
@@ -560,7 +551,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                           <AlertDialogContent>
                                               <AlertDialogHeader><AlertDialogTitle>Delete Job Card?</AlertDialogTitle>
                                               <AlertDialogDescription>Are you sure you want to delete Job Card #{jc.jobCardNumber}? This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteJobCard(jc.id)}>Delete</AlertDialogAction></AlertDialogFooter>
+                                              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteJobCard(jc.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                           </AlertDialogContent>
                                       </AlertDialog>
                       </div></TableCell>
@@ -645,7 +636,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                             <AlertDialogContent>
                                                 <AlertDialogHeader><AlertDialogTitle>Delete PTW?</AlertDialogTitle>
                                                 <AlertDialogDescription>Are you sure you want to delete PTW #{ptw.ptwNumber}? This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => handleDeletePtw(ptw.id)}>Delete</AlertDialogAction></AlertDialogFooter>
+                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeletePtw(ptw.id)}>Delete</AlertDialogAction></AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
                       </div></TableCell>

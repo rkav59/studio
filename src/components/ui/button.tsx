@@ -1,5 +1,4 @@
 import * as React from "react";
-import { Skeleton } from "@/components/ui/skeleton";
 import { Slot } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
@@ -53,7 +52,7 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       >
         {asChild ? children : (
           <>
-            {loading && <Skeleton className="h-4 w-4 shrink-0" aria-hidden="true" />}
+            {loading && <span className="skeleton-shimmer h-4 w-4 shrink-0 rounded-sm" aria-hidden="true" />}
             {children}
             {done && <span className="inline-flex items-center gap-1" role="status"><span aria-hidden="true">✓</span> Done</span>}
           </>

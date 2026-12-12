@@ -14,7 +14,8 @@ import { useAuth } from "@/contexts/auth-context";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Choice, Field, formValues, MemberChoice, NotesField, TextField } from "@/components/risk-management/investigation-form-fields";
+import { NativeField } from "@/components/ui/native-field";
+import { Choice, formValues, MemberChoice, NotesField, TextField } from "@/components/risk-management/investigation-form-fields";
 import { downloadInvestigationReport } from "@/components/risk-management/investigation-report";
 import {
   attachEvidence, canReview, canStart, changeInvestigation, displayDate, downloadEvidence, entryLabels,
@@ -62,9 +63,9 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
     <form className="space-y-4 rounded-lg border p-3 sm:p-4" onSubmit={submit}>
       <h3 className="font-semibold">{entry ? "Edit" : "Add"} {entryLabels[kind].toLowerCase()}</h3>
       {kind === "evidence" ? (
-        <Field name="file" label="File (up to 10 MB)">
+        <NativeField label="File (up to 10 MB)">
           <Input id="file" name="file" className="h-auto min-h-11 text-base" type="file" accept={evidenceTypes.join(",")} required />
-        </Field>
+        </NativeField>
       ) : kind === "fishbone" ? (
         <Choice name="title" label="Fishbone category" value={entry?.title} options={fishboneCategories.map(category => ({ value: category, label: category }))} />
       ) : <TextField name="title" label={name} value={entry?.title} />}

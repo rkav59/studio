@@ -4,7 +4,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Box, Button, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Skeleton, Stack, Typography } from "@mui/material";
 import { useAuth } from "@/contexts/auth-context";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
@@ -38,7 +38,7 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
   return <Box sx={{ maxWidth: 960, mx: "auto", minWidth: 0 }}>
     {sectionView && <BackButton href="/settings" label="Back to Settings" />}
     <Typography component="h1" variant="h4">{title}</Typography>
-    {!sectionView && <Button component={Link} href="/settings/ai-assistant" variant="outlined" sx={{ mt: 2 }}>AI assistant</Button>}
+    {!sectionView && <Link href="/settings/ai-assistant" className="ui-text-link mt-2">AI assistant</Link>}
     {(!sectionView || sectionView === "accessibility") && <Box sx={{ my: 3 }}><AppearanceSettings /></Box>}
     {isLoading ? <Stack spacing={2}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={160} /></Stack> :
       error ? <Alert severity="error" action={<Button onClick={reload}>Retry</Button>}>Your saved preferences could not be loaded. Retry before making changes.</Alert> :
@@ -51,7 +51,7 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
             <Typography component="h2" variant="h6">
               <Link
                 href={`/settings/${section.id}`}
-                className="inline-flex min-h-11 max-w-full items-center rounded-sm text-primary underline decoration-primary/50 underline-offset-4 hover:decoration-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring [overflow-wrap:anywhere]"
+                className="ui-text-link"
               >
                 {section.label}
               </Link>

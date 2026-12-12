@@ -215,7 +215,7 @@ export default function UserManagementPage() {
                                                             <AlertDialogContent>
                                                                 <AlertDialogHeader><AlertDialogTitle>Are you sure?</AlertDialogTitle><AlertDialogDescription>This action will permanently remove {orgUser.displayName} from the organization, revoking their access. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
                                                                 <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                                    <AlertDialogAction className="bg-destructive hover:bg-destructive/90" onClick={() => removeUserMutation.mutate(orgUser.id)} disabled={removeUserMutation.isPending}>
+                                                                    <AlertDialogAction variant="destructive" onClick={() => removeUserMutation.mutate(orgUser.id)} disabled={removeUserMutation.isPending}>
                                                                         {removeUserMutation.isPending && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />} Remove User
                                                                     </AlertDialogAction>
                                                                 </AlertDialogFooter>

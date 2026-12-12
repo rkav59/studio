@@ -291,7 +291,7 @@ export default function ChecklistTemplatesPage() {
                         </AlertDialogHeader>
                         <AlertDialogFooter>
                           <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction onClick={() => handleDelete(template.id)}>
+                          <AlertDialogAction variant="destructive" onClick={() => handleDelete(template.id)}>
                             Delete Template
                           </AlertDialogAction>
                         </AlertDialogFooter>

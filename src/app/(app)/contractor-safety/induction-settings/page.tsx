@@ -140,7 +140,7 @@ export default function InductionSettingsPage() {
                                                 </AlertDialogHeader>
                                                 <AlertDialogFooter>
                                                     <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction onClick={() => deleteMutation.mutate(q.id)}>Delete</AlertDialogAction>
+                                                    <AlertDialogAction variant="destructive" onClick={() => deleteMutation.mutate(q.id)}>Delete</AlertDialogAction>
                                                 </AlertDialogFooter>
                                             </AlertDialogContent>
                                         </AlertDialog>
