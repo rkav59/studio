@@ -1,3 +1,4 @@
+import { NativeSelect } from "@/components/ui/native-select";
 import { NativeField } from "@/components/ui/native-field";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -20,10 +21,10 @@ export function Choice({ name, label, value, options, required = true }: {
 }) {
   return (
     <NativeField label={label}>
-      <select id={name} name={name} className="form-select" defaultValue={value ?? ""} required={required}>
+      <NativeSelect id={name} name={name} defaultValue={value ?? ""} required={required}>
         <option value="">{required ? "Select an option" : "Unassigned"}</option>
         {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
-      </select>
+      </NativeSelect>
     </NativeField>
   );
 }

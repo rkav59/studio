@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { SectionLinks } from "@/components/ui/module-sections";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -22,7 +23,6 @@ import { canStart, displayDate, investigationPath, listInvestigations, messageFo
 import { MimoReportRegister } from "@/components/risk-management/mimo-report-register";
 import type { Incident } from "@/lib/types";
 
-const selectStyle = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 function focusInvestigationSummary(node: HTMLHeadingElement | null) {
   node?.focus();
@@ -112,11 +112,11 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="min-w-0 space-y-2">
                   <Label htmlFor="incident">Incident from your log</Label>
-                  <select key={incidents.isSuccess ? "ready" : "loading"} id="incident" name="incident" className={selectStyle}
+                  <NativeSelect key={incidents.isSuccess ? "ready" : "loading"} id="incident" name="incident"
                     defaultValue={incidents.data?.some(incident => incident.id === source) ? source : ""} required>
                     <option value="" disabled>Select an incident</option>
                     {incidents.data?.map(incident => <option key={incident.id} value={incident.id}>{incident.spillResponse ? "Environmental spill" : incident.type} · {incident.description.slice(0, 80)}</option>)}
-                  </select>
+                  </NativeSelect>
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="investigation-title">Investigation title</Label>
@@ -136,10 +136,10 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
         </div>
         <div className="space-y-2">
           <Label htmlFor="investigation-status">Status</Label>
-          <select id="investigation-status" className={selectStyle} value={status} onChange={event => { setStatus(event.target.value); setPage(0); setPreviewId(null); }}>
+          <NativeSelect id="investigation-status" value={status} onChange={event => { setStatus(event.target.value); setPage(0); setPreviewId(null); }}>
             <option value="">All statuses</option>
             {Object.entries(statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-          </select>
+          </NativeSelect>
         </div>
       </div>
       {list.isPending && <p role="status">Loading investigations…</p>}

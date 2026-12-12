@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { RecordAction } from "@/components/ui/record-action";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
@@ -26,7 +27,6 @@ import {
 } from "@/lib/supabase/maintenance";
 
 const actionClass = "min-h-11 w-full whitespace-normal sm:w-auto";
-const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const textFields = [
   { name: "asset_tag", label: "Asset tag", length: 60 },
   { name: "name", label: "Asset name", length: 160 },
@@ -134,9 +134,9 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
                   required={!("optional" in field)} defaultValue={draft?.[field.name] ?? ""} />
               </div>)}
               <div className="space-y-2"><Label htmlFor="asset-status">Status</Label>
-                <select id="asset-status" name="status" className={selectClass} defaultValue={draft?.status ?? "in_service"}>
+                <NativeSelect id="asset-status" name="status" defaultValue={draft?.status ?? "in_service"}>
                   {Object.entries(assetStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                </select>
+                </NativeSelect>
               </div>
               <div className="space-y-2"><Label htmlFor="next_service_on">Next service date</Label>
                 <Input id="next_service_on" name="next_service_on" type="date" className="h-11 text-base" defaultValue={draft?.next_service_on ?? ""} />
@@ -175,10 +175,10 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
               <Input placeholder="Search assets by name or reference" id="asset-search" className="h-11 text-base" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
             </div>
             <div className="space-y-2"><Label htmlFor="asset-status-filter">Asset status</Label>
-              <select id="asset-status-filter" className={selectClass} value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+              <NativeSelect id="asset-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
                 <option value="">All statuses</option>
                 {Object.entries(assetStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-              </select>
+              </NativeSelect>
             </div>
           </div>
           <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm">

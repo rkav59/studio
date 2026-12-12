@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -175,9 +176,9 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
                     <FormField key={name} control={form.control} name={name} render={({ field }) => (
                       <FormItem className="min-w-0"><FormLabel>{label}</FormLabel>
                         <FormControl>
-                          <select className="form-select" {...field}>
+                          <NativeSelect {...field}>
                             {Object.entries(options).map(([value, title]) => <option key={value} value={value}>{title}</option>)}
-                          </select>
+                          </NativeSelect>
                         </FormControl>
                         <FormMessage />
                       </FormItem>

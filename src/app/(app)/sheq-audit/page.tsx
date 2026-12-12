@@ -1,4 +1,5 @@
 "use client";
+import { Textarea } from "@/components/ui/textarea";
 import { SearchField } from "@/components/ui/search-field";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RecordMenu } from "@/components/ui/record-menu";
@@ -522,7 +523,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             </div>
           </div>
 
-<details className="app-card rounded-xl bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
+<details className="app-card rounded-xl bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<Textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
            {!recordView && (
             <ModuleSections
               title="SHEQ Audit sections"

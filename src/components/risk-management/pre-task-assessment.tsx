@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SearchField } from "@/components/ui/search-field";
@@ -47,7 +48,7 @@ export function PreTaskRegister() {
   <Card><CardHeader><CardTitle>Pre-task register</CardTitle><CardDescription>Search task descriptions, people, hazards, permit numbers, job cards or PTA references.</CardDescription></CardHeader>
    <CardContent className="space-y-5"><div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-search">Search assessments</Label><SearchField id="pre-task-search" placeholder="Search task, person, permit or PTA reference" value={search} onChange={e=>setSearch(e.target.value)} /></div>
-    <div className="space-y-2"><Label htmlFor="pre-task-status">Status</Label><select id="pre-task-status" className="form-select" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All statuses</option>{Object.entries(preTaskStatusLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
+    <div className="space-y-2"><Label htmlFor="pre-task-status">Status</Label><NativeSelect id="pre-task-status" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All statuses</option>{Object.entries(preTaskStatusLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</NativeSelect></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-from">From task date (UTC)</Label><Input id="pre-task-from" type="date" value={from} onChange={e=>{setFrom(e.target.value);setPage(0);}} /></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-to">To task date (UTC)</Label><Input id="pre-task-to" type="date" min={from||undefined} value={to} onChange={e=>{setTo(e.target.value);setPage(0);}} /></div>
    </div>
@@ -140,7 +141,7 @@ function EditorForm({record}:{record?:PreTask}) {
      <p className="text-sm text-muted-foreground">Task date and time use your device’s time zone. Stored timestamps are retained in UTC.</p>
      <div className="space-y-2"><Label htmlFor="pta-task">Task description</Label><Textarea id="pta-task" required maxLength={4000} rows={4} value={draft.taskDescription} onChange={e=>change({taskDescription:e.target.value})}/></div>
      <div className="space-y-2"><Label htmlFor="pta-responsible">Responsible person (name)</Label><Input id="pta-responsible" required maxLength={160} value={draft.responsibleName} onChange={e=>change({responsibleName:e.target.value})}/></div>
-     <div className="space-y-2"><Label htmlFor="pta-supervisor">Supervisor who will verify</Label><select id="pta-supervisor" className="form-select" required disabled={people.isPending||people.isError} value={draft.supervisorId} onChange={e=>change({supervisorId:e.target.value})}><option value="">Choose a supervisor</option>{people.data?.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select>
+     <div className="space-y-2"><Label htmlFor="pta-supervisor">Supervisor who will verify</Label><NativeSelect id="pta-supervisor" required disabled={people.isPending||people.isError} value={draft.supervisorId} onChange={e=>change({supervisorId:e.target.value})}><option value="">Choose a supervisor</option>{people.data?.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect>
       {people.isError&&<p role="alert">Could not load workspace members. <Button type="button" variant="outline" onClick={()=>void people.refetch()}>Retry members</Button></p>}
      </div>
     </div></section>
@@ -155,9 +156,9 @@ function EditorForm({record}:{record?:PreTask}) {
      <Button type="button" variant="outline" disabled={draft.team.length>=100} onClick={()=>change({team:[...draft.team,{key:crypto.randomUUID(),name:""}]})}>Add team member</Button>
     </div></section>
     <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Permit and job card</h2><div className="grid min-w-0 gap-5 sm:grid-cols-2">
-     <div className="space-y-3"><Label htmlFor="pta-permit">Permit required?</Label><select id="pta-permit" className="form-select" value={draft.permitRequired?"yes":"no"} onChange={e=>change({permitRequired:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></select>
+     <div className="space-y-3"><Label htmlFor="pta-permit">Permit required?</Label><NativeSelect id="pta-permit" value={draft.permitRequired?"yes":"no"} onChange={e=>change({permitRequired:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></NativeSelect>
       {draft.permitRequired&&<div className="space-y-2"><Label htmlFor="pta-permit-number">Permit number</Label><Input id="pta-permit-number" required maxLength={120} value={draft.permitNumber} onChange={e=>change({permitNumber:e.target.value})}/></div>}</div>
-     <div className="space-y-3"><Label htmlFor="pta-job">Job card done?</Label><select id="pta-job" className="form-select" value={draft.jobCardDone?"yes":"no"} onChange={e=>change({jobCardDone:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></select>
+     <div className="space-y-3"><Label htmlFor="pta-job">Job card done?</Label><NativeSelect id="pta-job" value={draft.jobCardDone?"yes":"no"} onChange={e=>change({jobCardDone:e.target.value==="yes"})}><option value="no">No</option><option value="yes">Yes</option></NativeSelect>
       {draft.jobCardDone&&<div className="space-y-2"><Label htmlFor="pta-job-number">Job-card number</Label><Input id="pta-job-number" required maxLength={120} value={draft.jobCardNumber} onChange={e=>change({jobCardNumber:e.target.value})}/></div>}</div>
     </div></section>
    </fieldset>

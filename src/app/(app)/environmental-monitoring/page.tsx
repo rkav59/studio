@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { RecordAction } from "@/components/ui/record-action";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -24,7 +25,6 @@ import {
 import { canStartMonitoringAdd } from "@/lib/empty-state-actions";
 
 const table = "environmental_readings";
-const selectClass = "h-11 w-full rounded-md border border-input bg-background px-3 text-base focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const actionClass = "min-h-11 w-full whitespace-normal sm:w-auto";
 
 async function loadReadings(organizationId: string) {
@@ -170,10 +170,10 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="reading-category">Category</Label>
-                  <select className={selectClass} id="reading-category" name="category" defaultValue={record?.category ?? ""} required>
+                  <NativeSelect id="reading-category" name="category" defaultValue={record?.category ?? ""} required>
                     <option value="">Select a category</option>
                     {Object.entries(monitoringCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                  </select>
+                  </NativeSelect>
                 </div>
                 {fields.map(field => (
                   <div key={field.name} className="min-w-0 space-y-2">
@@ -210,17 +210,17 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
           </div>
           <div className="space-y-2">
             <Label htmlFor="monitoring-category-filter">Category</Label>
-            <select className={selectClass} id="monitoring-category-filter" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
+            <NativeSelect id="monitoring-category-filter" value={category} onChange={event => { setCategory(event.target.value); setPage(0); }}>
               <option value="">All categories</option>
               {Object.entries(monitoringCategories).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            </NativeSelect>
           </div>
           <div className="space-y-2">
             <Label htmlFor="monitoring-status-filter">Status</Label>
-            <select className={selectClass} id="monitoring-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
+            <NativeSelect id="monitoring-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
               <option value="">All statuses</option>
               {Object.entries(monitoringStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-            </select>
+            </NativeSelect>
           </div>
         </div>
         {readings.isPending && <p role="status">Loading monitoring records…</p>}

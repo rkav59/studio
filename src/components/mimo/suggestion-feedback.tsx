@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
@@ -35,16 +36,16 @@ export function SuggestionFeedback({ target }: { target: FeedbackTarget }) {
       <DialogDescription>Record how you used this suggestion and what could improve it.</DialogDescription>
       <form onSubmit={submit} className="space-y-4">
         <label className="grid gap-2 text-sm font-medium">Outcome
-          <select name="outcome" required className="form-select" defaultValue="">
+          <NativeSelect name="outcome" required defaultValue="">
             <option value="" disabled>Choose an outcome</option>
             {feedbackOutcomes.map(outcome => <option value={outcome} key={outcome}>{feedbackLabels[outcome]}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         <label className="grid gap-2 text-sm font-medium">Main issue (optional)
-          <select name="reason" className="form-select">
+          <NativeSelect name="reason">
             <option value="">None selected</option>
             {feedbackReasons.map(reason => <option value={reason} key={reason}>{feedbackLabels[reason]}</option>)}
-          </select>
+          </NativeSelect>
         </label>
         {error && <p role="alert">{error}</p>}
         <div className="form-actions"><Button type="submit" loading={saving} disabled={saving}>Save feedback</Button></div>

@@ -11,7 +11,7 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-test("module pages and components use the shared form, search, loading and record controls", () => {
+test("module pages and components use the shared form, search and record controls", () => {
   const violations: string[] = [];
   for (const path of sourceFiles("src")) {
     if (path.replaceAll("\\", "/").includes("/components/ui/")) continue;
@@ -20,7 +20,7 @@ test("module pages and components use the shared form, search, loading and recor
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag = node.tagName.getText(file);
         const isSearch = tag === "Input" && node.attributes.properties.some(attr => attr.getText(file) === 'type="search"');
-        if (tag === "Calendar" || tag === "AlertDialogContent" || isSearch) violations.push(path + " uses an inline " + tag);
+        if (tag === "Calendar" || tag === "select" || tag === "AlertDialogContent" || isSearch) violations.push(path + " uses an inline " + tag);
       }
       if (ts.isJsxElement(node) && node.openingElement.tagName.getText(file) === "Button") {
         const icons = node.children.filter(ts.isJsxSelfClosingElement).map(child => child.tagName.getText(file));

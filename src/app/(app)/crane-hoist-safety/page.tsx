@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -145,7 +146,7 @@ export default function CraneHoistSafety() {
         <p className="my-4 text-sm text-muted-foreground">Assign equipment-specific access after checking competency. Admin and SHE Officer can record and review, but must supply a competency reference. Core checklist requirements cannot be switched off.</p>
         <form onSubmit={e => { e.preventDefault(); if (!busy) assignment.mutate(e.currentTarget); }}>
           <fieldset disabled={busy} className="grid min-w-0 gap-4 sm:grid-cols-2">
-            <Field label="Workspace member"><select name="member" required className="form-select"><option value="">Select a member</option>{records.data.people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></Field>
+            <Field label="Workspace member"><NativeSelect name="member" required><option value="">Select a member</option>{records.data.people.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</NativeSelect></Field>
             <Field label="Competency / authorisation reference"><Input name="competencyReference" required maxLength={500} className={fieldClass}/></Field>
             <div className="space-y-2"><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="inspect"/>May record inspections</label><label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="review"/>May perform competent reviews</label></div>
             <fieldset><legend className="text-sm font-medium">Permitted equipment classes</legend>{equipmentClasses.map(c => <label key={c} className="flex min-h-11 items-center gap-3"><input type="checkbox" name="classes" value={c}/>{c}</label>)}</fieldset>
@@ -158,10 +159,10 @@ export default function CraneHoistSafety() {
       </details>}
       <section className="min-w-0 space-y-5 border-t border-border pt-4" aria-labelledby="pre-use-heading">
         <h2 id="pre-use-heading" className="type-title">Pre-use inspection</h2>
-        <Field label="Equipment class"><select className="form-select" disabled={busy} value={equipmentClass} onChange={e => {
+        <Field label="Equipment class"><NativeSelect disabled={busy} value={equipmentClass} onChange={e => {
           if (dirty.current && !window.confirm("Changing equipment class clears this unsaved inspection. Continue?")) return;
           setClass(e.target.value as EquipmentClass); setAnswers({}); setUnit("kg"); setFormKey(k => k + 1); inspectionId.current = null; dirty.current = false; save.reset(); setNotice("");
-        }}>{equipmentClasses.map(c => <option key={c}>{c}</option>)}</select></Field>
+        }}>{equipmentClasses.map(c => <option key={c}>{c}</option>)}</NativeSelect></Field>
         {!canInspect ? <p>You need inspection permission for this equipment class. Ask an Admin or SHE Officer to assign it.</p> : <form key={formKey} onSubmit={submit} onChange={() => { dirty.current = true; if (save.isSuccess) save.reset(); }}>
           <fieldset disabled={busy} className="grid min-w-0 gap-5">
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
@@ -169,10 +170,10 @@ export default function CraneHoistSafety() {
               <Field label="Work area"><Input name="location" required maxLength={500} className={fieldClass}/></Field>
               <Field label="Actual inspection date and time (your local time)"><Input name="inspectedAt" type="datetime-local" required defaultValue={localNow()} className={fieldClass}/></Field>
               <Field label="Inspector competency / authorisation reference"><Input name="competencyReference" required maxLength={500} defaultValue={permission?.competency_reference ?? ""} className={fieldClass}/></Field>
-              <Field label="Load unit"><select name="unit" value={unit} className="form-select" onChange={e => {
+              <Field label="Load unit"><NativeSelect name="unit" value={unit} onChange={e => {
                 setUnit(e.target.value); const form = e.target.form;
                 for (const name of ["capacity", "plannedLoad", "riggingWeight"]) { const input = form?.elements.namedItem(name) as HTMLInputElement | null; if (input) input.value = ""; }
-              }}><option value="kg">Kilograms (kg)</option><option value="tonnes">Metric tonnes (t)</option><option value="lb">Pounds (lb)</option></select></Field>
+              }}><option value="kg">Kilograms (kg)</option><option value="tonnes">Metric tonnes (t)</option><option value="lb">Pounds (lb)</option></NativeSelect></Field>
               <Field label={`Applicable capacity for this lift (${unit})`}><Input name="capacity" type="number" min="0.000001" max="1000000000000" step="any" required className={fieldClass}/></Field>
               <Field label={`Planned payload (${unit})`}><Input name="plannedLoad" type="number" min="0.000001" max="1000000000000" step="any" required className={fieldClass}/></Field>
               <Field label={`Rigging / accessory weight to include (${unit})`}><Input name="riggingWeight" type="number" min="0" max="1000000000000" step="any" required defaultValue="0" className={fieldClass}/></Field>
@@ -207,7 +208,7 @@ export default function CraneHoistSafety() {
         <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="history-heading" className="type-title">Inspection history</h2><Button variant="outline" onClick={exportHistory} disabled={count === 0} className="w-full sm:w-auto">Export matching records</Button></div>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Search inspections"><Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment, inspector or findings" className={fieldClass}/></Field>
-          <Field label="Inspection status"><select value={status} onChange={e => setStatus(e.target.value)} className="form-select"><option value="">All statuses</option>{["Prohibited", "Incomplete", "Awaiting review", "Reviewed", "Rejected", "Resolved by reinspection", "Legacy"].map(s => <option key={s}>{s}</option>)}</select></Field>
+          <Field label="Inspection status"><NativeSelect value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{["Prohibited", "Incomplete", "Awaiting review", "Reviewed", "Rejected", "Resolved by reinspection", "Legacy"].map(s => <option key={s}>{s}</option>)}</NativeSelect></Field>
           <Field label="Inspected from (local date)"><Input type="date" value={from} onChange={e => setFrom(e.target.value)} className={fieldClass}/></Field>
           <Field label="Inspected through (local date)"><Input type="date" value={to} onChange={e => setTo(e.target.value)} className={fieldClass}/></Field>
         </div>
@@ -228,7 +229,7 @@ export default function CraneHoistSafety() {
                   <h3 className="font-semibold">{blocked ? "Corrections and reviewed reinspection" : "Competent review"}</h3>
                   <Field label={blocked ? "Repairs, corrections and release basis" : "Review findings and decision basis"}><Textarea name="comments" required maxLength={4000} className="min-h-24 text-base"/></Field>
                   <Field label="Reviewer competency / authorisation reference"><Input name="competencyReference" required maxLength={500} defaultValue={permission?.competency_reference ?? ""} className={fieldClass}/></Field>
-                  {blocked && <Field label="Later reviewed reinspection of the same equipment"><select name="reinspectionId" required className="form-select"><option value="">Select a reviewed reinspection</option>{reinspections.map(r => <option key={r.id} value={r.id}>{new Date(r.data.inspectedAt).toLocaleString()} - {r.id}</option>)}</select></Field>}
+                  {blocked && <Field label="Later reviewed reinspection of the same equipment"><NativeSelect name="reinspectionId" required><option value="">Select a reviewed reinspection</option>{reinspections.map(r => <option key={r.id} value={r.id}>{new Date(r.data.inspectedAt).toLocaleString()} - {r.id}</option>)}</NativeSelect></Field>}
                   {blocked && reinspections.length === 0 && <p className="text-sm">Record and review a new inspection after corrections before resolving this record.</p>}
                   <label className="flex min-h-11 items-start gap-3 text-sm"><input type="checkbox" required className="mt-1"/>I confirm my competency for this review and that I have checked the evidence. Site authorisation to operate remains separate.</label>
                   <div className="flex flex-wrap gap-3">{blocked ? <div className="form-actions"><Button type="submit" value="resolve" disabled={!reinspections.length} loading={review.isPending} className="w-full sm:w-auto">Record resolution by reinspection</Button></div> : <><div className="form-actions"><Button type="submit" value="accept" loading={review.isPending} className="w-full sm:w-auto">Accept inspection evidence</Button></div><div className="form-actions"><Button type="submit" value="reject" variant="outline" className="w-full sm:w-auto">Reject inspection evidence</Button></div></>}</div>

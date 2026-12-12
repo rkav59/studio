@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { SearchField } from "@/components/ui/search-field";
 import { useEffect,useMemo,useState } from "react";
 import Link from "next/link";
@@ -39,8 +40,8 @@ export function AuditActionItems({audits,canCreateCapa=false}:{audits:SheqAudit[
   <CardContent className="min-w-0 space-y-4">
    <div className="grid min-w-0 gap-3 sm:grid-cols-3">
     <SearchField aria-label="Search audit action items" placeholder="Search actions, audits or owners" maxLength={200} value={search} onChange={event=>{setSearch(event.target.value);setPage(1);}} />
-    <label className="block space-y-1"><span className="sr-only">Action status</span><select aria-label="Filter audit actions by status" className="min-h-11 w-full rounded-lg bg-card px-3 text-base sm:text-sm" value={status} onChange={event=>{setStatus(event.target.value);setPage(1);}}><option value="open">Open actions</option><option value="overdue">Overdue</option><option value="progress">In progress</option><option value="completed">Completed</option><option value="all">All actions</option></select></label>
-    <label className="block space-y-1"><span className="sr-only">Action severity</span><select aria-label="Filter audit actions by severity" className="min-h-11 w-full rounded-lg bg-card px-3 text-base sm:text-sm" value={severity} onChange={event=>{setSeverity(event.target.value);setPage(1);}}><option value="all">All severities</option><option value="Critical">Critical</option><option value="Major">Major</option><option value="Minor">Minor</option></select></label>
+    <label className="block space-y-1"><span className="sr-only">Action status</span><NativeSelect aria-label="Filter audit actions by status" value={status} onChange={event=>{setStatus(event.target.value);setPage(1);}}><option value="open">Open actions</option><option value="overdue">Overdue</option><option value="progress">In progress</option><option value="completed">Completed</option><option value="all">All actions</option></NativeSelect></label>
+    <label className="block space-y-1"><span className="sr-only">Action severity</span><NativeSelect aria-label="Filter audit actions by severity" value={severity} onChange={event=>{setSeverity(event.target.value);setPage(1);}}><option value="all">All severities</option><option value="Critical">Critical</option><option value="Major">Major</option><option value="Minor">Minor</option></NativeSelect></label>
    </div>
    <p className="text-sm text-muted-foreground" role="status">{filtered.length} matching {filtered.length===1?"action":"actions"}</p>
    {visible.length?<div role="region" aria-label="Audit action items" tabIndex={0} className="min-w-0 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:max-h-[min(60dvh,36rem)] md:overflow-y-auto md:overscroll-contain"><ul className="space-y-3 p-1">{visible.map(({audit,action,index,status:label,overdue,completed,due})=><li key={audit.id+":"+action.id} className="app-card min-w-0 space-y-3 rounded-lg bg-card p-4">

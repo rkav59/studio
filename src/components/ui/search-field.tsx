@@ -1,9 +1,9 @@
 import { Search } from "lucide-react";
-import type { ComponentProps } from "react";
+import * as React from "react";
 import { Input } from "./input";
 import { cn } from "@/lib/utils";
 
-type SearchFieldProps = Omit<ComponentProps<typeof Input>, "type"> & { containerClassName?: string };
+type SearchFieldProps = Omit<React.ComponentProps<typeof Input>, "type"> & { containerClassName?: string };
 
 export function SearchField({ containerClassName, className, ...props }: SearchFieldProps) {
   return (

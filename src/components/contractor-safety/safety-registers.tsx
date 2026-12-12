@@ -1,4 +1,5 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SearchField } from "@/components/ui/search-field";
@@ -415,7 +416,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
             </div>
             <div className="flex min-w-0 w-full flex-col flex-wrap gap-3 sm:w-auto sm:flex-row">
                 <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search contractors" aria-label="Search contractors" className="w-full sm:w-[250px]" value={contractorSearchTerm} onChange={(e) => setContractorSearchTerm(e.target.value)} />
-                <label className="grid min-w-0 gap-1 text-xs">Job status filter<select aria-label="Filter contractor job status" className="min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-52" value={contractorJobStatusFilter} onChange={e => setContractorJobStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(status => <option key={status}>{status}</option>)}<option value="unrecorded">Status not recorded</option></select></label>
+                <label className="grid min-w-0 gap-1 text-xs">Job status filter<NativeSelect aria-label="Filter contractor job status" className="sm:w-52" value={contractorJobStatusFilter} onChange={e => setContractorJobStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(status => <option key={status}>{status}</option>)}<option value="unrecorded">Status not recorded</option></NativeSelect></label>
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>

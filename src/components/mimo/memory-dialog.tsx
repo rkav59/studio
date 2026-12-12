@@ -1,5 +1,6 @@
 "use client";
 
+import { NativeSelect } from "@/components/ui/native-select";
 import { RecordAction } from "@/components/ui/record-action";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
@@ -103,10 +104,10 @@ export function MemoryDialog({ owner, correction, onClose }: {
           <form className="space-y-4" onSubmit={save}>
             {!editing && state?.canPropose && (
               <label className="grid gap-2 text-sm font-medium">Memory scope
-                <select className="form-select" value={scope} disabled={busy} onChange={event => setScope(event.target.value === "workspace" ? "workspace" : "personal")}>
+                <NativeSelect value={scope} disabled={busy} onChange={event => setScope(event.target.value === "workspace" ? "workspace" : "personal")}>
                   <option value="personal">Personal preference</option>
                   <option value="workspace">Workspace proposal</option>
-                </select>
+                </NativeSelect>
               </label>
             )}
             {(editing ? editing.scope === "workspace" : scope === "workspace") && <p className="text-sm text-muted-foreground">Workspace entries require approval before Mimo uses them. Editing an approved entry sends it back for review.</p>}

@@ -1,4 +1,6 @@
 "use client";
+import { NativeSelect } from "@/components/ui/native-select";
+import { Input } from "@/components/ui/input";
 import { recordEditHref } from "@/lib/resource-links";
 import { RecordDocument } from "@/components/records/record-document";
 import { BackButton } from "@/components/ui/back-button";
@@ -75,10 +77,10 @@ export default function RecordDetail() {
       <RecordDocument category={category} id={id} data={record.data.data} local={record.data.local} />
       {manager && category==="incidents" && !record.data.local && <form onSubmit={e=>{e.preventDefault();if(!review.isPending)review.mutate(e.currentTarget);}} className="grid gap-4 rounded-xl border bg-card p-5">
         <h2 className="text-lg font-semibold">Officer classification review</h2>
-        <label>Reporting basis or site procedure<input className={field} name="basis" required defaultValue={String(record.data.data.reportingBasis??"")} /></label>
-        <label>Classification<select className={field} name="classification" defaultValue={String(record.data.data.classification??"Other")}>{["First Aid","Recordable","Lost Time","Fatality MVA","Non-Fatality MVA","Property Damage MVA","Environmental","Security","Other"].map(value=><option key={value}>{value}</option>)}</select></label>
-        <label>Recordable decision<select className={field} name="recordable" required defaultValue=""><option value="" disabled>Select a decision</option><option value="yes">Recordable</option><option value="no">Not recordable under the stated basis</option></select></label>
-        <label>Lost workdays<input className={field} type="number" name="days" required min="0" step="1" defaultValue={Number(record.data.data.lostWorkDays??0)} /></label>
+        <label>Reporting basis or site procedure<Input className={field} name="basis" required defaultValue={String(record.data.data.reportingBasis??"")} /></label>
+        <label>Classification<NativeSelect name="classification" defaultValue={String(record.data.data.classification??"Other")}>{["First Aid","Recordable","Lost Time","Fatality MVA","Non-Fatality MVA","Property Damage MVA","Environmental","Security","Other"].map(value=><option key={value}>{value}</option>)}</NativeSelect></label>
+        <label>Recordable decision<NativeSelect name="recordable" required defaultValue=""><option value="" disabled>Select a decision</option><option value="yes">Recordable</option><option value="no">Not recordable under the stated basis</option></NativeSelect></label>
+        <label>Lost workdays<Input className={field} type="number" name="days" required min="0" step="1" defaultValue={Number(record.data.data.lostWorkDays??0)} /></label>
         <label><input type="checkbox" name="fatality" defaultChecked={record.data.data.isFatality===true} /> Fatality confirmed</label>
         <Button type="submit" loading={review.isPending}>Save classification review</Button>{review.isError && <p role="alert">{review.error.message}</p>}
       </form>}
