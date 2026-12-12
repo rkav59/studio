@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -20,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import type { PpeItem, PpeItemStatus } from "@/lib/types";
-import { Save, XCircle, Package, Activity, RefreshCw } from "lucide-react";
+import { Package, Activity, RefreshCw } from "lucide-react";
 
 
 
@@ -137,10 +138,7 @@ export function PpeItemForm({ initialData, onSave, onCancel, isSubmitting }: Ppe
               )}/>
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" loading={isSubmitting}><Save className="mr-2 h-4 w-4" />{isEditing ? "Save PPE item" : "Add PPE item"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save PPE item" : "Add PPE item"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

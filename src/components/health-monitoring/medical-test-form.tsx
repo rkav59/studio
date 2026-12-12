@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -30,7 +31,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-import { Save, XCircle, ShieldCheck, Users, AlignLeft, Activity, Link2, Briefcase, AlertTriangle } from "lucide-react";
+import { ShieldCheck, Users, AlignLeft, Activity, Link2, Briefcase, AlertTriangle } from "lucide-react";
 import type { MedicalTestRecord, MedicalTestRecordType, SimilarExposureGroup, MedicalScreeningPurpose, MedicalTestPrefillData } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 
@@ -198,14 +199,7 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
               )}/>
             </div>
           </ScrollArea>
-          <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {isEditing ? "Save medical test record" : "Log Test Record"}
-            </Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save medical test record" : "Log Test Record"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
     </Form>
   );

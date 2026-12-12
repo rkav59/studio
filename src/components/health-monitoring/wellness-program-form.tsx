@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -29,7 +30,7 @@ import {
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-import { CalendarIcon, Save, XCircle, Award, Users, PlayCircle, Info, Users2, Percent } from "lucide-react";
+import { CalendarIcon, Award, Users, PlayCircle, Info, Users2, Percent } from "lucide-react";
 import type { WellnessProgram, WellnessProgramStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { CardDescription as UiCardDescription, CardHeader, CardTitle } from "@/components/ui/card"; // Added Card imports
@@ -126,14 +127,7 @@ export function WellnessProgramForm({ initialData, onSave, onCancel, isSubmittin
               )}/>
             </div>
           </ScrollArea>
-          <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save wellness programme" : "Add Program"}
-            </Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={initialData ? "Save wellness programme" : "Add Program"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
     </Form>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
@@ -35,7 +36,7 @@ import { useRouter } from 'next/navigation'; // Added useRouter
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import Link from 'next/link';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { TrainingJobRoleMatrixDetailsDialog } from '@/components/training-competence/training-job-role-matrix-details-dialog';
@@ -536,10 +537,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={`Delete ${entry.jobRole}`} disabled={!canManageCourses || (deleteJobRoleEntryMutation.isPending && deleteJobRoleEntryMutation.variables === entry.id)} /></AlertDialogTrigger></div></TooltipTrigger>
                             {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                         </Tooltip>
-                        <AlertDialogContent>
-                          <AlertDialogHeader><AlertDialogTitle>Delete Job Role?</AlertDialogTitle><AlertDialogDescription>This will delete the training requirements for "{entry.jobRole}". It will not delete existing training records.</AlertDialogDescription></AlertDialogHeader>
-                          <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteJobRoleEntry(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                        </AlertDialogContent>
+                        <DeleteConfirmation title="Delete Job Role?" onConfirm={() => handleDeleteJobRoleEntry(entry.id)}>This will delete the training requirements for "{entry.jobRole}". It will not delete existing training records.</DeleteConfirmation>
                       </AlertDialog>
                     </div>
                   </li>
@@ -582,7 +580,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                 {filteredCourses.map(course => (
                   <li key={course.id} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between py-3">
                     <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                      <h4 className="font-semibold [overflow-wrap:anywhere]">{course.name}</h4>
+                      <h4 className="font-semibold [overflow-wrap:anywhere]"><RecordName href={recordHref("trainingCourses", course.id)}>{course.name}</RecordName></h4>
                       <p className="text-xs text-muted-foreground">{course.category || "Uncategorized"}</p>
                       <p className="mt-1 text-sm text-muted-foreground [overflow-wrap:anywhere]">{course.description || "No description."}</p>
                     </div>
@@ -606,16 +604,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                             </TooltipTrigger>
                             {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                         </Tooltip>
-                        <AlertDialogContent>
-                          <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Course?</AlertDialogTitle>
-                            <AlertDialogDescription>Are you sure you want to delete the course "{course.name}"? This action cannot be undone.</AlertDialogDescription>
-                          </AlertDialogHeader>
-                          <AlertDialogFooter>
-                            <AlertDialogCancel>Cancel</AlertDialogCancel>
-                            <AlertDialogAction variant="destructive" onClick={() => handleDeleteCourse(course.id)}>Delete</AlertDialogAction>
-                          </AlertDialogFooter>
-                        </AlertDialogContent>
+                        <DeleteConfirmation title="Delete Course?" onConfirm={() => handleDeleteCourse(course.id)}>Are you sure you want to delete the course "{course.name}"? This action cannot be undone.</DeleteConfirmation>
                       </AlertDialog>
                     </div>
                   </li>
@@ -693,16 +682,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                 </TooltipTrigger>
                                 {!canManageRecords && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                             </Tooltip>
-                            <AlertDialogContent>
-                                <AlertDialogHeader>
-                                    <AlertDialogTitle>Delete Record?</AlertDialogTitle>
-                                    <AlertDialogDescription>Are you sure you want to delete this training record for {record.employeeName}?</AlertDialogDescription>
-                                </AlertDialogHeader>
-                                <AlertDialogFooter>
-                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                    <AlertDialogAction variant="destructive" onClick={() => handleDeleteRecord(record.id)}>Delete</AlertDialogAction>
-                                </AlertDialogFooter>
-                            </AlertDialogContent>
+                            <DeleteConfirmation title="Delete Record?" onConfirm={() => handleDeleteRecord(record.id)}>Are you sure you want to delete this training record for {record.employeeName}?</DeleteConfirmation>
                           </AlertDialog>
                       </div></TableCell>
                     </TableRow>

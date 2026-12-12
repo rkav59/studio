@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -29,7 +30,7 @@ import {
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-import { CalendarIcon, Save, XCircle, ShieldCheck, Package, User, StickyNote, AlertCircle, Clock, ListChecks, CheckSquare, CircleOff, AlertTriangle as AlertTriangleIcon } from "lucide-react"; 
+import { CalendarIcon, ShieldCheck, Package, User, StickyNote, AlertCircle, Clock, ListChecks, CheckSquare, CircleOff, AlertTriangle as AlertTriangleIcon } from "lucide-react"; 
 import type { PpeItem, PpeInspectionRecord, PpeInspectionOverallStatus, PpeInspectionChecklistItemInstance, PpeInspectionChecklistItemResult } from "@/lib/types";
 import { format, parseISO, isValid, addDays } from 'date-fns';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -264,10 +265,7 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
 
             </CardContent>
           </ScrollArea>
-          <div className="p-4 md:p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
-            <Button disabled={isSubmitting} type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" loading={isSubmitting}><Save className="mr-2 h-4 w-4" />{isEditing ? "Save PPE inspection" : "Log Inspection"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save PPE inspection" : "Log Inspection"} loading={isSubmitting} />
         </form>
       </Form>
     </Card>

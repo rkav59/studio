@@ -1,4 +1,5 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
 import { SectionLinks } from "@/components/ui/module-sections";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
@@ -161,7 +162,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
               <p className="break-words">{preview.incident.type} · {preview.incident.location}</p>
               <p className="text-sm text-muted-foreground">{preview.due_date ? `Due ${displayDate(preview.due_date)}` : "No due date"}</p>
               <StatusBadge>{statuses[preview.status]}</StatusBadge>
-              <div><Button asChild className="min-h-11 w-full sm:w-auto"><Link href={`${investigationPath}/${preview.id}`}>Open investigation</Link></Button></div>
+              <RecordName href={`${investigationPath}/${preview.id}`}>Open investigation</RecordName>
             </section>
           )}
           <ul className="min-w-0 divide-y divide-border border-y border-border xl:col-start-1 xl:row-start-1">

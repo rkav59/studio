@@ -1,4 +1,5 @@
 "use client";
+import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
@@ -81,10 +82,7 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
       )}
       <NotesField label={kind === "witness" ? "Statement" : kind === "why" ? "Answer" : kind === "fishbone" ? "Contributing cause" : "Details"}
         value={entry?.details} required={["timeline", "witness", "why", "fishbone"].includes(kind)} />
-      <div className="flex flex-wrap gap-2">
-        <Button type="submit" className={touchButton} disabled={pending} loading={pending}>{pending ? "Saving…" : "Save investigation notes"}</Button>
-        <Button type="button" variant="outline" className={touchButton} disabled={pending} onClick={onCancel}>Cancel</Button>
-      </div>
+      <FormActions onCancel={onCancel} submitLabel={pending ? "Saving…" : "Save investigation notes"} loading={pending} cancelDisabled={pending} />
     </form>
   );
 }

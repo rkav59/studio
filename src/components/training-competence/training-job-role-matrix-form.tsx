@@ -1,10 +1,12 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -18,7 +20,7 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { TrainingCourse, TrainingJobRoleMatrixEntry } from "@/lib/types";
-import { Save, XCircle } from "lucide-react";
+
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 
 const trainingJobRoleMatrixFormSchema = z.object({
@@ -123,10 +125,7 @@ export function TrainingJobRoleMatrixForm({ courses, initialData, onSave, onCanc
               )}
             />
           </CardContent>
-          <div className="p-6 border-t flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" />{isEditing ? "Save training requirements" : "Define Requirements"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save training requirements" : "Define Requirements"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

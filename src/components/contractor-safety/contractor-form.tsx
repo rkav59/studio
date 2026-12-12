@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -37,7 +38,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardDescription as UiCardDescription } from "@/components/ui/card";
 
-import { Save, XCircle, PlusCircle, FileText, UploadCloud, Sparkles } from "lucide-react";
+import { PlusCircle, FileText, UploadCloud, Sparkles } from "lucide-react";
 import type { Contractor, ContractorDocument, ContractorVettingStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import React, { useState } from "react";
@@ -392,14 +393,7 @@ ${result.recommendationReasoning}
             </div>
             </CardContent>
           </ScrollArea>
-          <div className="form-actions shrink-0 border-t bg-background p-4 md:p-6">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting || uploading}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting || uploading} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save contractor" : "Add Contractor"}
-            </Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={initialData ? "Save contractor" : "Add Contractor"} loading={isSubmitting} disabled={isSubmitting || uploading} cancelDisabled={isSubmitting || uploading} />
         </form>
       </Form>
     </Card>

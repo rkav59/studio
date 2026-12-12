@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
@@ -25,17 +26,7 @@ import type { PpeItem, PpeIssuanceRecord, PpeInspectionRecord, PpeItemStatus, Pp
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, differenceInDays, isBefore } from 'date-fns';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { PpeItemDetailsDialog } from '@/components/ppe-management/ppe-item-details-dialog';
 import { PpeIssuanceDetailsDialog } from '@/components/ppe-management/ppe-issuance-details-dialog';
@@ -450,10 +441,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                         
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + item.name} onClick={() => canManage && handleEditPpeItem(item)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                         <AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + item.name} disabled={!canManage || deletePpeItemMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete PPE Item?</AlertDialogTitle><AlertDialogDescription>Delete "{item.name}"? This action cannot be undone. Ensure it's not linked to active records.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeletePpeItem(item.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete PPE Item?" onConfirm={() => handleDeletePpeItem(item.id)}>Delete "{item.name}"? This action cannot be undone. Ensure it's not linked to active records.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                             </TableRow>
@@ -501,10 +489,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(issuance.issuedDate), "PPP")}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + issuance.employeeName} onClick={() => canManage && handleEditPpeIssuance(issuance)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + issuance.employeeName} disabled={!canManage || deletePpeIssuanceMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Issuance Record?</AlertDialogTitle><AlertDialogDescription>Delete this record? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeletePpeIssuance(issuance.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Issuance Record?" onConfirm={() => handleDeletePpeIssuance(issuance.id)}>Delete this record? This cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -553,10 +538,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                         )}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + (getPpeItemName(inspection.ppeItemId))} onClick={() => canManage && handleEditPpeInspection(inspection)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + (getPpeItemName(inspection.ppeItemId))} disabled={!canManage || deletePpeInspectionMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Inspection Record?</AlertDialogTitle><AlertDialogDescription>Delete this inspection record? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeletePpeInspection(inspection.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Inspection Record?" onConfirm={() => handleDeletePpeInspection(inspection.id)}>Delete this inspection record? This cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -604,10 +586,7 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Requires: {entry.requiredPpeItemIds.length} PPE item(s)</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + entry.jobRole} onClick={() => canManage && handleEditJobRoleEntry(entry)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + entry.jobRole} disabled={!canManage || deleteJobRoleEntryMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Job Role Entry?</AlertDialogTitle><AlertDialogDescription>Delete requirements for "{entry.jobRole}"? This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteJobRoleEntry(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Job Role Entry?" onConfirm={() => handleDeleteJobRoleEntry(entry.id)}>Delete requirements for "{entry.jobRole}"? This cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>

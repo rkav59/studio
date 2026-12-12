@@ -11,7 +11,7 @@ function sourceFiles(directory: string): string[] {
   });
 }
 
-test("module pages and components use the shared form calendar, search field and record controls", () => {
+test("module pages and components use the shared form, search, loading and record controls", () => {
   const violations: string[] = [];
   for (const path of sourceFiles("src")) {
     if (path.replaceAll("\\", "/").includes("/components/ui/")) continue;
@@ -20,12 +20,19 @@ test("module pages and components use the shared form calendar, search field and
       if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
         const tag = node.tagName.getText(file);
         const isSearch = tag === "Input" && node.attributes.properties.some(attr => attr.getText(file) === 'type="search"');
-        if (tag === "Calendar" || isSearch) violations.push(path + " uses an inline " + tag);
+        if (tag === "Calendar" || tag === "AlertDialogContent" || isSearch) violations.push(path + " uses an inline " + tag);
       }
       if (ts.isJsxElement(node) && node.openingElement.tagName.getText(file) === "Button") {
         const icons = node.children.filter(ts.isJsxSelfClosingElement).map(child => child.tagName.getText(file));
         if (icons.some(icon => ["Pencil", "Edit", "Edit2", "Trash", "Trash2"].includes(icon))) {
           violations.push(path + " renders its own edit or delete button");
+        }
+      }
+      if (ts.isJsxElement(node) && node.openingElement.tagName.getText(file) === "div") {
+        const buttons = node.children.filter(ts.isJsxElement).filter(child => child.openingElement.tagName.getText(file) === "Button");
+        const attrs = buttons.map(button => button.openingElement.attributes.getText(file));
+        if (attrs.some(value => value.includes("onClick={onCancel}")) && attrs.some(value => value.includes('type="submit"'))) {
+          violations.push(path + " duplicates the save and cancel controls");
         }
       }
       ts.forEachChild(node, check);

@@ -1,10 +1,12 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -16,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Save, XCircle, Users, Info, Activity } from "lucide-react";
+import { Users, Info, Activity } from "lucide-react";
 import type { SimilarExposureGroup } from "@/lib/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
@@ -95,14 +97,7 @@ export function SegForm({ initialData, onSave, onCancel, isSubmitting }: SegForm
             />
           </div>
         </ScrollArea>
-        <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save exposure group" : "Add SEG"}
-            </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData ? "Save exposure group" : "Add SEG"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

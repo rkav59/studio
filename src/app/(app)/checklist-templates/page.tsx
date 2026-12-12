@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { RecordAction } from "@/components/ui/record-action";
 import { RecordName } from "@/components/ui/record-name";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -16,17 +17,7 @@ import { TemplateForm } from "@/components/checklist-templates/template-form";
 import { ChecklistDocumentPreview } from "@/components/checklist-templates/checklist-document-preview";
 import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { useToast } from '@/hooks/use-toast';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/auth-context';
@@ -279,20 +270,7 @@ export default function ChecklistTemplatesPage() {
                       <AlertDialogTrigger asChild>
                         <RecordAction action="delete" label={`Delete ${template.name}`} disabled={deleteTemplateMutation.isPending} loading={deleteTemplateMutation.isPending} done={deleteTemplateMutation.isSuccess} />
                       </AlertDialogTrigger>
-                      <AlertDialogContent>
-                        <AlertDialogHeader>
-                          <AlertDialogTitle>Are you sure?</AlertDialogTitle>
-                          <AlertDialogDescription>
-                            This action cannot be undone. This will permanently delete the template "{template.name}".
-                          </AlertDialogDescription>
-                        </AlertDialogHeader>
-                        <AlertDialogFooter>
-                          <AlertDialogCancel>Cancel</AlertDialogCancel>
-                          <AlertDialogAction variant="destructive" onClick={() => handleDelete(template.id)}>
-                            Delete Template
-                          </AlertDialogAction>
-                        </AlertDialogFooter>
-                      </AlertDialogContent>
+                      <DeleteConfirmation title="Are you sure?" onConfirm={() => handleDelete(template.id)} confirmLabel="Delete Template">This action cannot be undone. This will permanently delete the template "{template.name}".</DeleteConfirmation>
                     </AlertDialog>
                   </>
                 )}

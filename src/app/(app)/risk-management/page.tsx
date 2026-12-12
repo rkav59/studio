@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
@@ -22,24 +23,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, ListChecks, Activity, PlusCircle, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, RefreshCw } from "lucide-react";
+import { AlertTriangle, ListChecks, Activity, PlusCircle, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, RefreshCw } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy, updateDoc } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { ManualHazard, ManualRiskAssessment, RiskLevel, RiskAssessmentControl, RiskRegisterEntry, SheqAudit, Incident } from "@/lib/types";
 import { format, parseISO, isBefore, differenceInDays, isValid } from 'date-fns';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
 import { riskMatrix, controlActionStatuses, riskAssessmentStatuses } from "@/lib/risk-assessment-config";
 import { IncidentDetailsDialog } from "@/components/risk-management/incident-details-dialog";
@@ -527,10 +518,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                             <AlertDialogTrigger asChild>
                                                 <RecordAction action="delete" label={"Delete " + incident.type} disabled={incident.userId !== user?.uid || (deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id)} loading={deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id} />
                                             </AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader><AlertDialogTitle>Delete Incident?</AlertDialogTitle><AlertDialogDescription>Are you sure you want to delete this {incident.type.toLowerCase()} record?</AlertDialogDescription></AlertDialogHeader>
-                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => deleteIncidentMutation.mutate(incident.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                            </AlertDialogContent>
+                                            <DeleteConfirmation title="Delete Incident?" onConfirm={() => deleteIncidentMutation.mutate(incident.id)}>Are you sure you want to delete this {incident.type.toLowerCase()} record?</DeleteConfirmation>
                                         </AlertDialog>
                                     </div></TableCell>
                             </TableRow>
@@ -576,10 +564,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                       <RecordAction action="edit" label={`Edit hazard: ${hazard.hazardDescription}`} onClick={() => router.push(`/risk-management/hazards/edit/${hazard.id}`)} />
                                       <AlertDialog>
                                           <AlertDialogTrigger asChild><RecordAction action="delete" label={`Delete hazard: ${hazard.hazardDescription}`} disabled={deleteHazardMutation.isPending && deleteHazardMutation.variables === hazard.id} /></AlertDialogTrigger>
-                                          <AlertDialogContent>
-                                              <AlertDialogHeader><AlertDialogTitle>Delete Hazard?</AlertDialogTitle><AlertDialogDescription>This will not delete linked risk assessments, but the link will be broken. Are you sure you want to delete this hazard record?</AlertDialogDescription></AlertDialogHeader>
-                                              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => deleteHazardMutation.mutate(hazard.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                          </AlertDialogContent>
+                                          <DeleteConfirmation title="Delete Hazard?" onConfirm={() => deleteHazardMutation.mutate(hazard.id)}>This will not delete linked risk assessments, but the link will be broken. Are you sure you want to delete this hazard record?</DeleteConfirmation>
                                       </AlertDialog>
                                   </div>
                               </div></li>
@@ -636,13 +621,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                                 <AlertDialogTrigger asChild>
                                                     <RecordAction action="delete" label={"Delete " + assessment.activityOrProcess} disabled={deleteAssessmentMutation.isPending && deleteAssessmentMutation.variables === assessment.id} />
                                                 </AlertDialogTrigger>
-                                                <AlertDialogContent>
-                                                    <AlertDialogHeader>
-                                                        <AlertDialogTitle>Delete Risk Assessment?</AlertDialogTitle>
-                                                        <AlertDialogDescription>Are you sure you want to delete the assessment for "{assessment.activityOrProcess}"?</AlertDialogDescription>
-                                                    </AlertDialogHeader>
-                                                    <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => deleteAssessmentMutation.mutate(assessment.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                                </AlertDialogContent>
+                                                <DeleteConfirmation title="Delete Risk Assessment?" onConfirm={() => deleteAssessmentMutation.mutate(assessment.id)}>Are you sure you want to delete the assessment for "{assessment.activityOrProcess}"?</DeleteConfirmation>
                                             </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -701,10 +680,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                             <RecordAction action="edit" label={"Edit " + entry.riskTitle} onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)} />
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + entry.riskTitle}  /></AlertDialogTrigger>
-                                                <AlertDialogContent>
-                                                    <AlertDialogHeader><AlertDialogTitle>Delete Risk Entry?</AlertDialogTitle><AlertDialogDescription>Are you sure you want to delete "{entry.riskTitle}"?</AlertDialogDescription></AlertDialogHeader>
-                                                    <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => deleteRiskRegisterEntryMutation.mutate(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                                </AlertDialogContent>
+                                                <DeleteConfirmation title="Delete Risk Entry?" onConfirm={() => deleteRiskRegisterEntryMutation.mutate(entry.id)}>Are you sure you want to delete "{entry.riskTitle}"?</DeleteConfirmation>
                                             </AlertDialog>
                                         </div></TableCell>
                             </TableRow>
@@ -742,9 +718,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                           <p className="font-semibold text-md leading-tight">{control.description}</p>
                           <p className="text-xs text-muted-foreground mt-0.5">
                             From Assessment:
-                            <Button variant="link" size="sm" className="h-auto p-0 ml-1 text-xs text-blue-600 hover:underline" onClick={() => router.push(`/risk-management/assessments/edit/${control.assessmentId}`)}>
-                                <LinkIcon className="h-3 w-3 mr-1"/>{control.assessmentActivity}
-                            </Button>
+                            <RecordName href={`/risk-management/assessments/edit/${control.assessmentId}`}>{control.assessmentActivity}</RecordName>
                              (Status: {control.assessmentStatus})
                           </p>
                           <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs mt-1">

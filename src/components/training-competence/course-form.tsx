@@ -1,9 +1,10 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -16,7 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 // Removed Dialog imports
 import type { TrainingCourse } from "@/lib/types";
-import { Save, XCircle } from "lucide-react";
+
 import { ScrollArea } from "@/components/ui/scroll-area"; // Added ScrollArea
 
 const courseFormSchema = z.object({
@@ -94,14 +95,7 @@ export function CourseForm({ initialData, onSave, onCancel, isSubmitting }: Cour
             )}
           />
         </ScrollArea>
-        <div className="p-6 border-t flex justify-end gap-2 bg-background"> {/* Replaced DialogFooter */}
-          <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-            <XCircle className="mr-2 h-4 w-4" /> Cancel
-          </Button>
-          <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-            <Save className="mr-2 h-4 w-4" /> {initialData ? "Save course" : "Create Course"}
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData ? "Save course" : "Create Course"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
     // Removed DialogContent closing tag

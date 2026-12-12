@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { RecordMenuButton } from "@/components/ui/record-menu";
 import { SearchField } from "@/components/ui/search-field";
@@ -16,7 +17,7 @@ import { db } from "@/lib/supabase/client";
 
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
 import { UserPlus, Users, Crown, AlertTriangle, Mail, KeyRound } from "lucide-react";
 import { UserProfile, UserRole } from "@/lib/types";
@@ -210,14 +211,7 @@ export default function UserManagementPage() {
                                                         <DropdownMenuSeparator />
                                                          <AlertDialog>
                                                             <AlertDialogTrigger asChild><DropdownMenuItem onSelect={(e) => e.preventDefault()} className="text-destructive focus:bg-destructive/10 focus:text-destructive">Remove User</DropdownMenuItem></AlertDialogTrigger>
-                                                            <AlertDialogContent>
-                                                                <AlertDialogHeader><AlertDialogTitle>Are you sure?</AlertDialogTitle><AlertDialogDescription>This action will permanently remove {orgUser.displayName} from the organization, revoking their access. This cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                                    <AlertDialogAction variant="destructive" onClick={() => removeUserMutation.mutate(orgUser.id)} disabled={removeUserMutation.isPending}>
-                                                                        {removeUserMutation.isPending && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />} Remove User
-                                                                    </AlertDialogAction>
-                                                                </AlertDialogFooter>
-                                                            </AlertDialogContent>
+                                                            <DeleteConfirmation title="Are you sure?" onConfirm={() => removeUserMutation.mutate(orgUser.id)} confirmLabel={<> {removeUserMutation.isPending && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />} Remove User</>} disabled={removeUserMutation.isPending}>This action will permanently remove {orgUser.displayName} from the organization, revoking their access. This cannot be undone.</DeleteConfirmation>
                                                         </AlertDialog>
                                                     </DropdownMenuContent>
                                                 </DropdownMenu>

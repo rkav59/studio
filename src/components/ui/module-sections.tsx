@@ -7,14 +7,21 @@ type SectionLink = {
   href: string;
   hidden?: boolean;
   current?: boolean;
+  description?: string;
+  summary?: React.ReactNode;
 };
 
 export function SectionLinks({ links }: { links: readonly SectionLink[] }) {
+  const detailed = links.some(link => link.description || link.summary);
   return (
-    <ul className="flex min-w-0 flex-col gap-x-6 sm:flex-row sm:flex-wrap">
-      {links.filter(link => !link.hidden).map(({ label, href, current }) => (
-        <li key={href} className="min-w-0 max-w-full">
-          <Link href={href} aria-current={current ? "page" : undefined} className="ui-text-link aria-[current=page]:font-bold">{label}</Link>
+    <ul className={detailed ? "divide-y divide-border" : "flex min-w-0 flex-col gap-x-6 sm:flex-row sm:flex-wrap"}>
+      {links.filter(link => !link.hidden).map(({ label, href, current, description, summary }) => (
+        <li key={href} className={detailed ? "grid min-w-0 gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" : "min-w-0 max-w-full"}>
+          <div>
+            <Link href={href} aria-current={current ? "page" : undefined} className="ui-text-link aria-[current=page]:font-bold">{label}</Link>
+            {description && <p className="text-sm text-muted-foreground">{description}</p>}
+          </div>
+          {summary}
         </li>
       ))}
     </ul>

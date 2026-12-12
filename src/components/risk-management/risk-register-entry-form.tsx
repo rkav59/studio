@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
@@ -7,7 +8,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -31,7 +32,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as UiCardDescription } from "@/components/ui/card";
 
-import { Save, XCircle, User, Tag, AlertTriangle, BarChart, BookOpen, ShieldAlert, Users, FileSignature, Link as LinkIconSheq, ShieldCheck } from "lucide-react";
+import { User, Tag, AlertTriangle, BarChart, BookOpen, ShieldAlert, Users, FileSignature, Link as LinkIconSheq, ShieldCheck } from "lucide-react";
 import type { RiskRegisterEntry, Likelihood, Severity, RiskLevel, RiskRegisterStatus, SheqAudit } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { likelihoodLevels, severityLevels, getRiskLevel, riskMatrix, riskRegisterStatuses, riskCategories, riskSources } from "@/lib/risk-assessment-config";
@@ -312,14 +313,7 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                 </Card>
             </CardContent>
         </ScrollArea>
-        <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData?.id ? "Save risk register entry" : "Add Risk to Register"}
-            </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData?.id ? "Save risk register entry" : "Add Risk to Register"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

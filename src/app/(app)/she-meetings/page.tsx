@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
@@ -26,7 +27,7 @@ import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
 
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { SheProgramDetailsDialog } from '@/components/she-meetings/she-program-details-dialog';
 import { SheMeetingDetailsDialog } from '@/components/she-meetings/she-meeting-details-dialog';
 import { useAuth } from '@/contexts/auth-context';
@@ -227,15 +228,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
     return 'text-muted-foreground';
   };
 
-  const getActionItemStatusIcon = (status: MeetingActionItemStatus) => {
-    switch (status) {
-      case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case 'In Progress': return <ClockIcon className="h-4 w-4 text-blue-500" />;
-      case 'Completed': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'Deferred': return <ListChecks className="h-4 w-4 text-gray-500" />;
-      default: return null;
-    }
-  };
+  
 
   const handleDownloadMinutesTemplate = () => {
     const htmlContent = `<!DOCTYPE html>
@@ -505,11 +498,9 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                         {item.isDueSoon && !item.isOverdue && " (Due Soon)"}
                       </p>
                       <div className="flex items-center gap-1 text-xs">
-                        {getActionItemStatusIcon(item.status)} Status: {item.status}
+                        Status: <StatusBadge>{item.status}</StatusBadge>
                       </div>
-                      <Button variant="link" size="xs" className="p-0 h-auto text-xs text-blue-600 hover:underline" onClick={() => { const m = meetings.find(meet => meet.id === item.meetingId); if (m) setViewingMeeting(m); }}>
-                        From: {item.meetingTitle}
-                      </Button>
+                      <RecordName onOpen={() => { const meeting = meetings.find(m => m.id === item.meetingId); if (meeting) setViewingMeeting(meeting); }}>From: {item.meetingTitle}</RecordName>
                     </li>
                   ))}
                 </ul>
@@ -612,10 +603,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               </TooltipTrigger>
                               {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                           </Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Program?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone. This will permanently delete the program "{program.programName}".</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteProgram(program.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Program?" onConfirm={() => handleDeleteProgram(program.id)}>This action cannot be undone. This will permanently delete the program "{program.programName}".</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -699,10 +687,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               </TooltipTrigger>
                               {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                           </Tooltip>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Meeting?</AlertDialogTitle><AlertDialogDescription>This action cannot be undone. This will permanently delete the meeting "{meeting.title}".</AlertDialogDescription></AlertDialogHeader>
-                            <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteMeeting(meeting.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Meeting?" onConfirm={() => handleDeleteMeeting(meeting.id)}>This action cannot be undone. This will permanently delete the meeting "{meeting.title}".</DeleteConfirmation>
                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>

@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 import { ActionItemEditor, actionItemStatuses } from "@/components/ui/action-item-editor";
 
@@ -35,7 +36,7 @@ import {
 
 // Removed Dialog imports
 
-import { Save, XCircle, Activity, ClipboardCheck, AlertTriangle, CheckCircle, ListChecksIcon, Sparkles } from "lucide-react";
+import { Activity, ClipboardCheck, AlertTriangle, CheckCircle, ListChecksIcon, Sparkles } from "lucide-react";
 import type { MockDrill, EmergencyPlan } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { ScrollArea } from "../ui/scroll-area";
@@ -284,10 +285,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
               </Card>
               </div>
             </ScrollArea>
-            <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-                <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" /> Cancel</Button>
-                <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" /> {initialData ? "Save drill" : "Save Drill"}</Button>
-            </div>
+            <FormActions onCancel={onCancel} submitLabel={initialData ? "Save drill" : "Save Drill"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
   );

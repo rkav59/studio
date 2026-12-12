@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -28,7 +29,7 @@ import {
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-import { Save, XCircle, Activity, Users, Briefcase, DollarSign, ListChecks, Target } from "lucide-react";
+import { Activity, Users, Briefcase, DollarSign, ListChecks, Target } from "lucide-react";
 import type { SheProgram, SheProgramType, SheProgramStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { CardContent } from "@/components/ui/card";
@@ -143,14 +144,7 @@ export function SheProgramForm({ initialData, onSave, onCancel, isSubmitting }: 
                 </div>
             </CardContent>
         </ScrollArea>
-        <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save programme" : "Create Program"}
-            </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData ? "Save programme" : "Create Program"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

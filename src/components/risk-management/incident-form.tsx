@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -31,7 +32,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardDescription as UiCardDescription } from "@/components/ui/card";
 
-import { Save, XCircle, AlertTriangle, MapPin, User, Type, Rows, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3 } from "lucide-react";
+import { AlertTriangle, MapPin, User, Type, Rows, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3 } from "lucide-react";
 import type { Incident, Severity } from "@/lib/types";
 import { parseISO, isValid, set } from 'date-fns';
 import { Separator } from "../ui/separator";
@@ -216,14 +217,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
             {!initialData && <p className="rounded-lg border p-4">This report will await officer classification. Describe what happened; a reporting framework decision is not required.</p>}
             </CardContent>
           </ScrollArea>
-          <div className="form-actions shrink-0 border-t bg-background p-4 md:p-6">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save incident" : "Log Incident"}
-            </Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={initialData ? "Save incident" : "Log Incident"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

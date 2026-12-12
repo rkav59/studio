@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 import { ActionItemEditor, actionItemStatuses } from "@/components/ui/action-item-editor";
 
@@ -7,7 +8,7 @@ import { ActionItemEditor, actionItemStatuses } from "@/components/ui/action-ite
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -30,7 +31,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardDescription as UiCardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { Save, XCircle, Users, FileText, ClipboardList, Link as LinkIcon } from "lucide-react";
+import { Users, FileText, ClipboardList, Link as LinkIcon } from "lucide-react";
 import type { SheMeeting, SheProgram, SheMeetingType } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
@@ -179,14 +180,7 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
                 </Card>
             </CardContent>
         </ScrollArea>
-        <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save meeting log" : "Create Meeting Log"}
-            </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData ? "Save meeting log" : "Create Meeting Log"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

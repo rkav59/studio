@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -22,7 +23,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 import { ScrollArea } from "@/components/ui/scroll-area";
 
-import { CalendarIcon, Save, XCircle, Activity, AlertTriangle, User, MapPin, Lightbulb } from "lucide-react";
+import { CalendarIcon, Activity, AlertTriangle, User, MapPin, Lightbulb } from "lucide-react";
 import type { ManualHazard } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { CardContent } from "@/components/ui/card";
@@ -112,14 +113,7 @@ export function ManualHazardForm({ initialData, onSave, onCancel, isSubmitting }
                 </div>
             </CardContent>
         </ScrollArea>
-        <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-red-500 hover:bg-red-600 text-white" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData ? "Save hazard" : "Log Hazard"}
-            </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData ? "Save hazard" : "Log Hazard"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

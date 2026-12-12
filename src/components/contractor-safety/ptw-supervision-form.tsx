@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -29,7 +30,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 
-import { Save, XCircle, Search, User, ListChecks, CheckSquare, AlertTriangle as AlertTriangleIcon, CircleOff, Clock, Activity, FileText } from "lucide-react";
+import { Search, User, ListChecks, CheckSquare, AlertTriangle as AlertTriangleIcon, CircleOff, Clock, Activity, FileText } from "lucide-react";
 import type { PtwSupervisionRecord, SupervisionChecklistItemInstance, PtwPerformanceRating, SupervisionChecklistItemResult } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
@@ -182,10 +183,7 @@ export function PtwSupervisionForm({ ptwNumber, initialData, onSave, onCancel, i
             <FormItem><FormLabel className="flex items-center gap-1"><AlertTriangleIcon className="h-4 w-4 text-yellow-500"/>Action Items Required (Optional)</FormLabel><FormControl><Textarea placeholder="List specific immediate actions required from the work party or others..." rows={3} {...field} /></FormControl><FormMessage /></FormItem>
           )}/>
 
-          <div className="flex justify-end gap-2 pt-4">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" /> Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" /> {isEditing ? "Save permit supervision record" : "Log Record"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save permit supervision record" : "Log Record"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </CardContent>

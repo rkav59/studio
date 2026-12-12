@@ -1,12 +1,13 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -28,7 +29,7 @@ import {
 
 // Removed Dialog imports
 
-import { Save, XCircle } from "lucide-react";
+
 import type { EmergencyPlan } from "@/lib/types";
 import { parseISO, isValid } from 'date-fns';
 import { ScrollArea } from "../ui/scroll-area";
@@ -258,14 +259,7 @@ export function EmergencyPlanForm({ initialData, onSave, onCancel, isSubmitting 
                 />
             </div>
             </ScrollArea>
-            <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-                <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-                    <XCircle className="mr-2 h-4 w-4" /> Cancel
-                </Button>
-                <Button type="submit" className="bg-primary hover:bg-primary/90" disabled={isSubmitting} loading={isSubmitting}>
-                <Save className="mr-2 h-4 w-4" /> {initialData ? "Save emergency plan" : "Create Plan"}
-                </Button>
-            </div>
+            <FormActions onCancel={onCancel} submitLabel={initialData ? "Save emergency plan" : "Create Plan"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

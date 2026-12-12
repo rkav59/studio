@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -34,7 +35,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription as UiCardDescription } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { Save, XCircle, PlusCircle, Activity, Users, Briefcase, ShieldCheck, BarChart, ShieldAlert, ListChecks, Zap, Lightbulb } from "lucide-react"; 
+import { PlusCircle, Activity, Users, Briefcase, ShieldCheck, BarChart, ShieldAlert, ListChecks, Zap, Lightbulb } from "lucide-react"; 
 import type { ManualRiskAssessment, RiskAssessmentControl, Likelihood, Severity, RiskLevel, ManualHazard } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { likelihoodLevels, severityLevels, getRiskLevel, riskMatrix, controlActionStatuses, riskAssessmentStatuses } from "@/lib/risk-assessment-config";
@@ -391,14 +392,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
               </Card>
             </div>
         </ScrollArea>
-        <div className="p-6 border-t flex-shrink-0 flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}>
-              <XCircle className="mr-2 h-4 w-4" /> Cancel
-            </Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}>
-              <Save className="mr-2 h-4 w-4" /> {initialData?.id ? "Save risk assessment" : "Save Assessment"}
-            </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={initialData?.id ? "Save risk assessment" : "Save Assessment"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -19,7 +20,7 @@ import type { InductionQuestion } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { PlusCircle, ArrowLeft, Settings, HelpCircle } from "lucide-react";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { InductionQuestionForm } from '@/components/contractor-safety/induction-question-form';
 
 const INDUCTION_QUESTIONS_COLLECTION = 'inductionQuestions';
@@ -134,16 +135,7 @@ export default function InductionSettingsPage() {
                                         <RecordAction action="edit" label="Edit induction question" onClick={() => { setEditingQuestion(q); setIsFormOpen(true); }} />
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild><RecordAction action="delete" label="Delete induction question"  /></AlertDialogTrigger>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader>
-                                                    <AlertDialogTitle>Delete Question?</AlertDialogTitle>
-                                                    <AlertDialogDescription>This will permanently delete the question: "{q.text.substring(0, 50)}...". This action cannot be undone.</AlertDialogDescription>
-                                                </AlertDialogHeader>
-                                                <AlertDialogFooter>
-                                                    <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                                    <AlertDialogAction variant="destructive" onClick={() => deleteMutation.mutate(q.id)}>Delete</AlertDialogAction>
-                                                </AlertDialogFooter>
-                                            </AlertDialogContent>
+                                            <DeleteConfirmation title="Delete Question?" onConfirm={() => deleteMutation.mutate(q.id)}>This will permanently delete the question: "{q.text.substring(0, 50)}...". This action cannot be undone.</DeleteConfirmation>
                                         </AlertDialog>
                                     </div>
                                 </Card>

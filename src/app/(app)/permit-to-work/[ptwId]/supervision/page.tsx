@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
@@ -19,17 +20,7 @@ import type { PtwSupervisionRecord, PermitToWork, Contractor } from "@/lib/types
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO } from 'date-fns';
 import { Separator } from '@/components/ui/separator';
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
@@ -193,15 +184,7 @@ export default function PtwSupervisionListPage() {
                           <AlertDialogTrigger asChild>
                             <RecordAction action="delete" label={`Delete supervision record for ${record.supervisorName}`} disabled={deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id} loading={deleteSupervisionMutation.isPending && deleteSupervisionMutation.variables === record.id} />
                           </AlertDialogTrigger>
-                          <AlertDialogContent>
-                            <AlertDialogHeader><AlertDialogTitle>Delete Supervision Record?</AlertDialogTitle>
-                              <AlertDialogDescription>Are you sure you want to delete this record from {format(parseISO(record.supervisionDate), "PPP")}? This action cannot be undone.</AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                              <AlertDialogCancel>Cancel</AlertDialogCancel>
-                              <AlertDialogAction variant="destructive" onClick={() => handleDeleteSupervision(record.id)}>Delete</AlertDialogAction>
-                            </AlertDialogFooter>
-                          </AlertDialogContent>
+                          <DeleteConfirmation title="Delete Supervision Record?" onConfirm={() => handleDeleteSupervision(record.id)}>Are you sure you want to delete this record from {format(parseISO(record.supervisionDate), "PPP")}? This action cannot be undone.</DeleteConfirmation>
                         </AlertDialog>
                       </div>
                     </div>

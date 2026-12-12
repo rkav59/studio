@@ -1,4 +1,5 @@
 "use client";
+import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SearchField } from "@/components/ui/search-field";
 import { ModuleSections } from "@/components/ui/module-sections";
@@ -31,17 +32,7 @@ import { JobCardDetailsDialog } from "@/components/contractor-safety/job-card-de
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid } from 'date-fns';
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Alert, AlertTitle } from '@/components/ui/alert';
 import { useAuth } from '@/contexts/auth-context';
 import { db, storage } from '@/lib/supabase/client';
@@ -463,11 +454,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + contractor.companyName} disabled={!canManage || deleteContractorMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader><AlertDialogTitle>Delete Contractor?</AlertDialogTitle>
-                                                <AlertDialogDescription>Are you sure you want to delete {contractor.companyName}? This will also delete associated documents from storage. This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteContractor(contractor.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                            </AlertDialogContent>
+                                            <DeleteConfirmation title="Delete Contractor?" onConfirm={() => handleDeleteContractor(contractor.id)}>Are you sure you want to delete {contractor.companyName}? This will also delete associated documents from storage. This action cannot be undone.</DeleteConfirmation>
                                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -532,11 +519,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + jc.jobCardNumber} disabled={!canManage || deleteJobCardMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip>
-                                          <AlertDialogContent>
-                                              <AlertDialogHeader><AlertDialogTitle>Delete Job Card?</AlertDialogTitle>
-                                              <AlertDialogDescription>Are you sure you want to delete Job Card #{jc.jobCardNumber}? This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                              <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeleteJobCard(jc.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                          </AlertDialogContent>
+                                          <DeleteConfirmation title="Delete Job Card?" onConfirm={() => handleDeleteJobCard(jc.id)}>Are you sure you want to delete Job Card #{jc.jobCardNumber}? This action cannot be undone.</DeleteConfirmation>
                                       </AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -608,11 +591,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                                                 <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + ptw.ptwNumber} disabled={!canManage || deletePtwMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                                 {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                             </Tooltip>
-                                            <AlertDialogContent>
-                                                <AlertDialogHeader><AlertDialogTitle>Delete PTW?</AlertDialogTitle>
-                                                <AlertDialogDescription>Are you sure you want to delete PTW #{ptw.ptwNumber}? This action cannot be undone.</AlertDialogDescription></AlertDialogHeader>
-                                                <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => handleDeletePtw(ptw.id)}>Delete</AlertDialogAction></AlertDialogFooter>
-                                            </AlertDialogContent>
+                                            <DeleteConfirmation title="Delete PTW?" onConfirm={() => handleDeletePtw(ptw.id)}>Are you sure you want to delete PTW #{ptw.ptwNumber}? This action cannot be undone.</DeleteConfirmation>
                                         </AlertDialog>
                       </div></TableCell>
                     </TableRow>

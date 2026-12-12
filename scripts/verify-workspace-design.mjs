@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readdirSync, existsSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -41,7 +42,9 @@ try {
   page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
   const overflow = new Map();
+  const visited = new Set();
   async function checkPageWidth(route, width, theme) {
+    visited.add(route.split("/")[0]);
     const details = await page.evaluate(() => {
       if (document.documentElement.scrollWidth <= innerWidth) return null;
       return Array.from(document.querySelectorAll("main *")).filter(el => {
@@ -69,7 +72,7 @@ try {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(url => url.pathname === "/settings");
   console.log("Signed in and reached first-time workspace setup.");
-  const modules = ["risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
+  const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;
     await page.setViewportSize({ width, height });
@@ -139,6 +142,15 @@ try {
       console.log(`Checked authenticated modules, register search and record dialog: ${width}px ${theme}`);
     }
   }
+  for (const [route, destination] of [["workspace", "/settings"], ["document-ai", "/library"]]) {
+    await page.goto(base + "/" + route);
+    await page.waitForURL(url => url.pathname === destination);
+    visited.add(route);
+  }
+  const directory = "src/app/(app)";
+  const modulesWithHome = readdirSync(directory).filter(name => existsSync(join(directory, name, "page.tsx")));
+  assert.deepEqual(modulesWithHome.filter(name => !visited.has(name)), [], "Every workspace module home must be exercised");
+  console.log(`Verified all ${modulesWithHome.length} workspace module homes and entry routes.`);
   assert.deepEqual(errors, []);
   assert.equal(overflow.size, 0, JSON.stringify(Object.fromEntries(overflow)));
 } catch (error) {

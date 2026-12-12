@@ -1,11 +1,13 @@
-
 "use client";
+
+import { FormActions } from "@/components/ui/form-actions";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { useEffect, useState } from "react"; 
-import { Button } from "@/components/ui/button";
+
 import {
   Form,
   FormControl,
@@ -20,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { PpeItem, PpeJobRoleMatrixEntry, ManualRiskAssessment } from "@/lib/types";
-import { Save, XCircle, Users, Link as LinkIcon } from "lucide-react";
+import { Users, Link as LinkIcon } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "../ui/select";
 import { format, parseISO } from "date-fns";
@@ -182,10 +184,7 @@ export function PpeJobRoleMatrixForm({ ppeItems, riskAssessments, initialData, o
             />
 
           </CardContent>
-          <div className="p-6 border-t flex justify-end gap-2 bg-background">
-            <Button type="button" variant="outline" onClick={onCancel} disabled={isSubmitting}><XCircle className="mr-2 h-4 w-4" />Cancel</Button>
-            <Button type="submit" className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={isSubmitting} loading={isSubmitting}><Save className="mr-2 h-4 w-4" />{isEditing ? "Save PPE requirements" : "Define Requirements"}</Button>
-          </div>
+          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save PPE requirements" : "Define Requirements"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

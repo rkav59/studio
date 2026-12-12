@@ -1,5 +1,6 @@
 "use client";
 
+import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
 
 
@@ -18,7 +19,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Save, XCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
+import { PlusCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
 import type { ChecklistTemplate } from "@/lib/types";
 import { requiredEvidenceFor } from "@/lib/checklist-evidence";
 import { ScrollArea } from "../ui/scroll-area";
@@ -282,14 +283,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
           </CardContent>
         </Card>
 
-        <div className="flex flex-col gap-2 border-t pt-4 sm:flex-row">
-          <Button type="submit" className="min-h-11 bg-primary hover:bg-primary/90" loading={isSubmitting}>
-            <Save className="mr-2 h-4 w-4" /> {isEditing ? "Save checklist template" : "Create checklist template"}
-          </Button>
-          <Button type="button" variant="outline" className="min-h-11" onClick={onCancel}>
-            <XCircle className="mr-2 h-4 w-4" /> Cancel
-          </Button>
-        </div>
+        <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save checklist template" : "Create checklist template"} loading={isSubmitting} />
       </form>
     </Form>
   );
