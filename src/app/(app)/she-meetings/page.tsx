@@ -3,6 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 
@@ -417,18 +418,16 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       </div>
 
        {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>SHE Meetings & Programs sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#timeline-section">Timeline</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/programs">SHE Programs</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/meetings">SHE Meetings</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/she-meetings/online">Online meetings</Link></Button>
-        </CardContent>
-      </Card>
+        <ModuleSections
+          title="SHE Meetings &amp; Programs sections"
+          links={[
+            { label: "Reminders", href: "#reminders-section" },
+            { label: "Timeline", href: "#timeline-section" },
+            { label: "SHE Programs", href: "/she-meetings/programs" },
+            { label: "SHE Meetings", href: "/she-meetings/meetings" },
+            { label: "Online meetings", href: "/she-meetings/online" },
+          ]}
+        />
       )}
 
       {/* Reminders Section */}

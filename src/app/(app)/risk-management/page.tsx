@@ -2,6 +2,7 @@
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 
@@ -473,7 +474,18 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         </PageHeading>
       </div>
 
-      {!recordView && <Card><CardHeader><CardTitle>Risk Management sections</CardTitle></CardHeader><CardContent className="flex flex-wrap gap-2"><Button asChild variant="outline" size="sm"><Link href="/risk-management/pre-task">Pre-task Risk Assessment</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/assessments">Risk Assessments</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/risk-register">Risk Register</Link></Button><Button asChild variant="outline" size="sm"><Link href="/risk-management/controls">Control Monitoring</Link></Button><Button asChild variant="outline" size="sm"><Link href="#ai-tools">AI Tools</Link></Button></CardContent></Card>}
+      {!recordView && (
+        <ModuleSections
+          title="Risk Management sections"
+          links={[
+            { label: "Pre-task Risk Assessment", href: "/risk-management/pre-task" },
+            { label: "Risk Assessments", href: "/risk-management/assessments" },
+            { label: "Risk Register", href: "/risk-management/risk-register" },
+            { label: "Control Monitoring", href: "/risk-management/controls" },
+            { label: "AI Tools", href: "#ai-tools" },
+          ]}
+        />
+      )}
 
     {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
     <section id="incident-log" className="space-y-4">

@@ -2,6 +2,7 @@
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 
@@ -348,19 +349,17 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
         </PageHeading>
       </div>
       {recordView === 'overview' && <>
-       <Card>
-        <CardHeader>
-          <CardTitle>Training &amp; Competence sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-            <Button asChild variant="outline" size="sm"><Link href="/training-competence/she-induction">SHE Induction</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#reminders-section">Reminders</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="#training-matrix">Training Matrix</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/training-competence/job-role-matrix">Job Role Matrix</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/training-competence/courses">Course Catalog</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link href="/training-competence/records">Training Records</Link></Button>
-        </CardContent>
-      </Card>
+        <ModuleSections
+          title="Training &amp; Competence sections"
+          links={[
+            { label: "SHE Induction", href: "/training-competence/she-induction" },
+            { label: "Reminders", href: "#reminders-section", hidden: recordsRequiringAttention.length === 0 },
+            { label: "Training Matrix", href: "#training-matrix" },
+            { label: "Job Role Matrix", href: "/training-competence/job-role-matrix" },
+            { label: "Course Catalog", href: "/training-competence/courses" },
+            { label: "Training Records", href: "/training-competence/records" },
+          ]}
+        />
       {recordsRequiringAttention.length > 0 && (
         <section id="reminders-section" className="min-w-0 space-y-4 border-t border-border pt-4">
           <header>

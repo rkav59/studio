@@ -3,6 +3,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -32,7 +33,6 @@ import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
 
@@ -244,28 +244,16 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
       </div>
 
        {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>Health Monitoring sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="#certificate-expiries">Certificate Expiries</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/health-monitoring/segs">Similar Exposure Groups</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/health-monitoring/ih-samples">IH Sampling</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/health-monitoring/medical-tests">Medical Tests</Link>
-          </Button>
-           <Button asChild variant="outline" size="sm">
-            <Link href="/health-monitoring/wellness-programs">Wellness Programs</Link>
-          </Button>
-        </CardContent>
-      </Card>
+        <ModuleSections
+          title="Health Monitoring sections"
+          links={[
+            { label: "Certificate Expiries", href: "#certificate-expiries" },
+            { label: "Similar Exposure Groups", href: "/health-monitoring/segs" },
+            { label: "IH Sampling", href: "/health-monitoring/ih-samples" },
+            { label: "Medical Tests", href: "/health-monitoring/medical-tests" },
+            { label: "Wellness Programs", href: "/health-monitoring/wellness-programs" },
+          ]}
+        />
       )}
 
       {!recordView && <section id="certificate-expiries" className="min-w-0 space-y-4 border-t border-border pt-4">

@@ -8,6 +8,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { boundAuditEvidence, summarizeAuditEvidence } from "@/lib/mimo-workflow-evidence";
 import { isDraftCancellation } from "@/ai/cancellation";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 
@@ -537,23 +538,15 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
 
 <details className="app-card rounded-xl bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
            {!recordView && (
-<Card>
-            <CardHeader>
-              <CardTitle>SHEQ Audit sections</CardTitle>
-            </CardHeader>
-            <CardContent className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm"><Link href="/sheq-audit/capa">CAPA register</Link></Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/sheq-audit/program">Audit Program</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/sheq-audit/completed">Completed Audits</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm">
-                <Link href="/sheq-audit/archived">Archived Audits</Link>
-              </Button>
-            </CardContent>
-          </Card>
+            <ModuleSections
+              title="SHEQ Audit sections"
+              links={[
+                { label: "CAPA register", href: "/sheq-audit/capa" },
+                { label: "Audit Program", href: "/sheq-audit/program" },
+                { label: "Completed Audits", href: "/sheq-audit/completed" },
+                { label: "Archived Audits", href: "/sheq-audit/archived" },
+              ]}
+            />
       )}
           {!recordView && <AuditActionItems key={[user?.uid,userProfile?.organizationId].join(":")} audits={audits} canCreateCapa={Boolean(canExecute)} />}
           {recordView === "program" && <div id="audit-program">

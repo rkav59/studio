@@ -2,6 +2,7 @@
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -40,7 +41,6 @@ import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc, Timestamp } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Input } from '@/components/ui/input';
-import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
 
@@ -381,28 +381,16 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
       )}
 
        {!recordView && (
-<Card>
-        <CardHeader>
-          <CardTitle>PPE Management sections</CardTitle>
-        </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Button asChild variant="outline" size="sm">
-            <Link href="#inspection-schedule">Inspection Schedule</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/items">PPE Inventory</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/issuances">Issuance Log</Link>
-          </Button>
-          <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/inspections">Inspection Log</Link>
-          </Button>
-           <Button asChild variant="outline" size="sm">
-            <Link href="/ppe-management/job-role-matrix">Job Role Matrix</Link>
-          </Button>
-        </CardContent>
-      </Card>
+        <ModuleSections
+          title="PPE Management sections"
+          links={[
+            { label: "Inspection Schedule", href: "#inspection-schedule" },
+            { label: "PPE Inventory", href: "/ppe-management/items" },
+            { label: "Issuance Log", href: "/ppe-management/issuances" },
+            { label: "Inspection Log", href: "/ppe-management/inspections" },
+            { label: "Job Role Matrix", href: "/ppe-management/job-role-matrix" },
+          ]}
+        />
       )}
 
       {!recordView && <section id="inspection-schedule" className="min-w-0 space-y-4 border-t border-border pt-4">
