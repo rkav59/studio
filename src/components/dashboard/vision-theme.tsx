@@ -36,6 +36,12 @@ const darkColors = {
   info: "#38BDF8",
 } as const;
 
+const containedAction = {
+  backgroundColor: "hsl(var(--primary))", color: "hsl(var(--primary-foreground))",
+  "&:hover": { backgroundColor: "hsl(var(--action-hover))" },
+  "&:active": { backgroundColor: "hsl(var(--action-active))" },
+};
+
 function createAppTheme(mode: "light" | "dark") {
   const colors = mode === "dark" ? darkColors : visionColors;
   return createTheme({
@@ -74,7 +80,7 @@ function createAppTheme(mode: "light" | "dark") {
     shape: { borderRadius: 12 },
     components: {
       MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
-      MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: mode === "dark" ? "#E2E8F0" : "#0F172A", color: mode === "dark" ? "#0F172A" : "#F8FAFC" }, arrow: { color: mode === "dark" ? "#E2E8F0" : "#0F172A" } } },
+      MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: "hsl(var(--foreground))", color: "hsl(var(--background))" }, arrow: { color: "hsl(var(--foreground))" } } },
       MuiCard: {
         defaultProps: { elevation: 0 },
         styleOverrides: { root: { ...cardSurfaceSx, borderRadius: 12, backgroundColor: colors.paper } },
@@ -87,10 +93,10 @@ function createAppTheme(mode: "light" | "dark") {
             "&:active": { transform: "translateY(1px)", boxShadow: "none" },
             "&[aria-busy=\"true\"]": { pointerEvents: "none", opacity: 0.8 },
             "&[data-state=\"done\"]": { outline: "2px solid #166534", outlineOffset: 2 },
-            "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
+            "&.Mui-focusVisible": { outline: "2px solid hsl(var(--ring))", outlineOffset: 2 },
           },
-          containedPrimary: { color: "#FFFFFF", backgroundColor: "#1D4ED8", "&:hover": { backgroundColor: "#1E40AF" }, "&:active": { backgroundColor: "#1E3A8A" } },
-          containedSecondary: { color: "#FFFFFF", backgroundColor: "#1D4ED8", "&:hover": { backgroundColor: "#1E40AF" }, "&:active": { backgroundColor: "#1E3A8A" } },
+          containedPrimary: containedAction,
+          containedSecondary: containedAction,
         },
       },
       MuiSkeleton: {
@@ -112,11 +118,11 @@ function createAppTheme(mode: "light" | "dark") {
       MuiIconButton: { styleOverrides: { root: {
         minWidth: 48, minHeight: 48,
         "&:active": { transform: "translateY(1px)" },
-        "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
+        "&.Mui-focusVisible": { outline: "2px solid hsl(var(--ring))", outlineOffset: 2 },
       } } },
       MuiListItemButton: { styleOverrides: { root: {
         minHeight: 44,
-        "&.Mui-focusVisible": { outline: "3px solid rgba(37, 99, 235, 0.5)", outlineOffset: 2 },
+        "&.Mui-focusVisible": { outline: "2px solid hsl(var(--ring))", outlineOffset: 2 },
       } } },
       MuiMenu: { styleOverrides: { paper: { borderRadius: 12, border: 0, boxShadow: "var(--app-menu-shadow)", marginTop: 6 }, list: { padding: 8 } } },
       MuiSelect: { styleOverrides: { icon: { color: colors.muted } } },

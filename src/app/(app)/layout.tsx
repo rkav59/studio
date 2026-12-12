@@ -1,6 +1,6 @@
 "use client"; // Make this a client component to use hooks
 
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 
 import type { ReactNode } from 'react';
 import { Button } from "@/components/ui/button";
@@ -40,7 +40,7 @@ export default function ProtectedAppLayout({ children }: { children: ReactNode }
   if (isLoading || (!user && pathname !== '/welcome')) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background p-5">
-        <LoadingSpinner size={96} label="Loading workspace" />
+        <PageLoadingSkeleton label="Loading workspace" />
       </div>
     );
   }

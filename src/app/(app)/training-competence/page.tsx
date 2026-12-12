@@ -1,4 +1,7 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
+import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -683,7 +686,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                   const derivedStatus = getDerivedStatus(record);
                   return (
                     <TableRow key={record.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{record.employeeName}<span className="block text-sm font-normal text-muted-foreground">{getCourseName(record.courseId)}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("trainingRecords", record.id)}>{record.employeeName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{getCourseName(record.courseId)}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>Trained {record.trainingDate ? format(parseISO(record.trainingDate), "PPP") : "—"}</p><p>{record.expiryDate ? format(parseISO(record.expiryDate), "'Expires' PPP") : "No expiry"}</p></TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={`inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ${getStatusColor(derivedStatus)}`}><StatusIcon status={derivedStatus} />{derivedStatus}</span><p className="mt-1">{record.trainer || "—"}</p></TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{record.certificateUrl && <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer" className="inline-block min-h-11 py-2 text-primary underline">View certificate</a>}{record.notes && <details><summary className="min-h-11 cursor-pointer py-2 font-medium">Notes</summary><p className="whitespace-pre-wrap">{record.notes}</p></details>}{!record.certificateUrl && !record.notes && "—"}</TableCell>
@@ -691,9 +694,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                         <Tooltip>
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
-                                  <Button variant="outline" size="sm" onClick={() => canManageRecords && handleEditRecord(record)} disabled={!canManageRecords}>
-                                    <Edit2 className="mr-1 h-3 w-3" /> Edit
-                                  </Button>
+                                  <RecordAction action="edit" label={"Edit " + (record.employeeName)} onClick={() => canManageRecords && handleEditRecord(record)} disabled={!canManageRecords} />
                                 </div>
                               </TooltipTrigger>
                               {!canManageRecords && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -702,9 +703,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                 <TooltipTrigger asChild>
                                   <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
                                     <AlertDialogTrigger asChild>
-                                      <Button variant="destructive" size="sm" disabled={!canManageRecords || (deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id)}>
-                                        {deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
-                                      </Button>
+                                      <RecordAction action="delete" label={"Delete " + (record.employeeName)} disabled={!canManageRecords || (deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id)} loading={deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id} />
                                     </AlertDialogTrigger>
                                   </div>
                                 </TooltipTrigger>

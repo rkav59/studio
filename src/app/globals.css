@@ -94,6 +94,8 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     --popover-foreground: 222 47% 11%;
     --primary: 224 76% 48%;
     --primary-foreground: 0 0% 100%;
+    --action-hover: 226 71% 40%;
+    --action-active: 224 64% 33%;
     --secondary: 221.2 83.2% 53.3%;
     --secondary-foreground: 0 0% 100%;
     --muted: 210 40% 96%;
@@ -143,6 +145,8 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     --popover-foreground: 210 40% 98%;
     --primary: 213 94% 68%;
     --primary-foreground: 222 47% 11%;
+    --action-hover: 212 96% 78%;
+    --action-active: 214 95% 85%;
     --secondary: 221.2 83.2% 60%;
     --secondary-foreground: 0 0% 100%;
     --muted: 215 28% 17%;
@@ -204,6 +208,7 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
     @apply inline-flex min-h-11 max-w-full items-center rounded-sm text-primary underline underline-offset-4;
     overflow-wrap: anywhere;
   }
+  button.ui-text-link { padding: 0; }
   .ui-text-link:hover {
     @apply decoration-2;
   }
@@ -242,7 +247,7 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
   .form-actions > button {
     @apply min-h-11 w-full sm:w-auto;
   }
-  .ui-input[aria-invalid="true"] {
+  :is(.ui-input, .form-select, .ui-select)[aria-invalid="true"] {
     @apply border-destructive;
   }
   form p[role="alert"] {
@@ -450,7 +455,7 @@ html[data-workspace-motion="reduced"] :is(.workspace-shell, .MuiDrawer-root, .Mu
   min-height: 48px !important;
 }
 
-:is(button, .ui-button, .MuiButton-root):not(.MuiIconButton-root):not(.MuiSwitch-switchBase):not(.MuiCheckbox-root):not(.MuiRadio-root):not([aria-label]:has(> svg:only-child)) {
+:is(button, .ui-button, .MuiButton-root):not(.ui-text-link):not(.MuiIconButton-root):not(.MuiSwitch-switchBase):not(.MuiCheckbox-root):not(.MuiRadio-root):not([aria-label]:has(> svg:only-child)) {
   padding-block: 12px;
   padding-inline: 24px;
 }

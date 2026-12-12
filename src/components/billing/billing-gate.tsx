@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { LoadingSpinner } from "@/components/ui/loading-spinner";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { useBillingStatus } from "@/lib/billing/use-billing-status";
 import { resolveBillingGateState } from "@/lib/billing/billing-gate-state";
 import { Button } from "@/components/ui/button";
@@ -9,7 +9,7 @@ export function BillingGate({ children }: { children: React.ReactNode }) {
   const { data, isPending, isError, refetch } = useBillingStatus();
   const state = resolveBillingGateState(data, isPending, isError);
 
-  if (state === "loading") return <div className="flex min-h-[60svh] items-center justify-center p-5"><LoadingSpinner size={96} label="Loading workspace" /></div>;
+  if (state === "loading") return <div className="flex min-h-[60svh] items-center justify-center p-5"><PageLoadingSkeleton label="Loading workspace" /></div>;
   if (state === "unavailable") return <main className="mx-auto flex min-h-[60svh] max-w-xl flex-col items-start justify-center gap-4 p-5">
     <h1 className="text-2xl font-semibold">Workspace temporarily unavailable</h1>
     <p className="text-muted-foreground">We could not verify workspace access. Your saved records remain unchanged.</p>

@@ -1,4 +1,6 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -528,7 +530,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                   <TableBody>
                         {visibleIncidents.map(incident => (
                            <TableRow key={incident.id}>
-                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><Link className="ui-text-link" href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></Link></th>
+                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></RecordName></th>
                               <TableCell className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
                               <TableCell className="align-top"><p>{classificationState(incident)}</p><p className={getIncidentStatusColor(incident.status)}>{incident.status || 'Open'}</p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
                               <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
@@ -537,12 +539,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                             <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>{incident.spillResponse ? "Investigate spill" : "Investigate"}</Link>
                                           </Button>
                                         )}
-                                        <Button disabled={incident.userId !== user?.uid} variant="secondary" size="sm" onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
+                                        <RecordAction action="edit" label={"Edit " + (incident.type)} disabled={incident.userId !== user?.uid} onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)} />
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
-                                                <Button aria-label={`Delete incident: ${incident.description}`} variant="destructive" size="sm" disabled={incident.userId !== user?.uid || (deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id)}>
-                                                    {deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id ? <Skeleton className="h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="h-3 w-3"/>}
-                                                </Button>
+                                                <RecordAction action="delete" label={"Delete " + (incident.type)} disabled={incident.userId !== user?.uid || (deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id)} loading={deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id} />
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader><AlertDialogTitle>Delete Incident?</AlertDialogTitle><AlertDialogDescription>Are you sure you want to delete this {incident.type.toLowerCase()} record?</AlertDialogDescription></AlertDialogHeader>
@@ -583,9 +583,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
               <ScrollArea className="max-h-[400px] pr-3">
                   <ul className="divide-y divide-border border-y border-border">
                       {filteredHazards.map(hazard => (
-                          <li key={hazard.id} className="min-w-0 space-y-2 py-3 [overflow-wrap:anywhere]"><Button asChild variant="outline"><Link href={recordHref("manualHazards", hazard.id)}>View hazard</Link></Button><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                          <li key={hazard.id} className="min-w-0 space-y-2 py-3 [overflow-wrap:anywhere]"><div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                      <h4 className="font-semibold">{hazard.hazardDescription}</h4>
+                                      <h4 className="font-semibold"><RecordName href={recordHref("manualHazards", hazard.id)}>{hazard.hazardDescription}</RecordName></h4>
                                       <p className="text-xs text-muted-foreground">Activity: {hazard.activityDescription}</p>
                                       <p className="text-xs text-muted-foreground">Identified by: {hazard.identifiedBy} on {format(parseISO(hazard.dateIdentified), "PPP")}</p>
                                   </div>
@@ -655,16 +655,12 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                             const displayRiskLevel = assessment.residualRiskLevel || assessment.initialRiskLevel;
                             return (
                                 <TableRow key={assessment.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{assessment.activityOrProcess}</th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("manualRiskAssessments", assessment.id)}>{assessment.activityOrProcess}</RecordName></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p><p className="text-xs">Status: {assessment.status}</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)}>
-                                                <Edit2 className="mr-1 h-3 w-3" />Edit
-                                            </Button><AlertDialog>
+                        <RecordAction action="edit" label={"Edit " + (assessment.activityOrProcess)} onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)} /><AlertDialog>
                                                 <AlertDialogTrigger asChild>
-                                                    <Button variant="destructive" size="sm" disabled={deleteAssessmentMutation.isPending && deleteAssessmentMutation.variables === assessment.id}>
-                                                        <Trash2 className="mr-1 h-3 w-3" />Delete
-                                                    </Button>
+                                                    <RecordAction action="delete" label={"Delete " + (assessment.activityOrProcess)} disabled={deleteAssessmentMutation.isPending && deleteAssessmentMutation.variables === assessment.id} />
                                                 </AlertDialogTrigger>
                                                 <AlertDialogContent>
                                                     <AlertDialogHeader>
@@ -723,14 +719,14 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                             const reviewDateStatus = getReviewDateStatusInfo(entry.nextReviewDate);
                             return (
                                 <TableRow key={entry.id}>
-                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{entry.riskTitle}</th>
+                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("riskRegisterEntries", entry.id)}>{entry.riskTitle}</RecordName></th>
                               <TableCell className="align-top"><p>{entry.category || "N/A"}</p><p className="text-muted-foreground">{entry.riskOwner || "N/A"}</p></TableCell>
                               <TableCell className="align-top"><span className={`rounded-full px-2 py-0.5 text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span><p className={getRiskRegisterStatusColor(entry.status)}>{entry.status}</p></TableCell>
                               <TableCell className="align-top"><p className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "No review date"}</p>{entry.linkedSheqAuditName && <p className="text-muted-foreground">Audit: {entry.linkedSheqAuditName}</p>}</TableCell>
                               <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                                            <Button variant="outline" size="sm" onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)}><Edit2 className="mr-1 h-3 w-3"/>Edit</Button>
+                                            <RecordAction action="edit" label={"Edit " + (entry.riskTitle)} onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)} />
                                             <AlertDialog>
-                                                <AlertDialogTrigger asChild><Button variant="destructive" size="sm"><Trash2 className="mr-1 h-3 w-3"/>Delete</Button></AlertDialogTrigger>
+                                                <AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + (entry.riskTitle)}  /></AlertDialogTrigger>
                                                 <AlertDialogContent>
                                                     <AlertDialogHeader><AlertDialogTitle>Delete Risk Entry?</AlertDialogTitle><AlertDialogDescription>Are you sure you want to delete "{entry.riskTitle}"?</AlertDialogDescription></AlertDialogHeader>
                                                     <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteRiskRegisterEntryMutation.mutate(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>

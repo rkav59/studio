@@ -1,4 +1,6 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -591,14 +593,14 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
               <TableBody>
                 {programs.map(program => (
                   <TableRow key={program.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{program.programName}<span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingProgram(program)}>{program.programName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{program.objective.substring(0, 100)}{program.objective.length > 100 ? "…" : ""}</TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={getProgramStatusColor(program.status)}>{program.status}</span></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingProgram(program)}>View</Button><Tooltip>
+                        <Tooltip>
                           <TooltipTrigger asChild>
                             <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                                <Button variant="secondary" size="sm" onClick={() => canManage && handleEditProgram(program)} disabled={!canManage}>Edit</Button>
+                                <RecordAction action="edit" label={"Edit " + (program.programName)} onClick={() => canManage && handleEditProgram(program)} disabled={!canManage} />
                             </div>
                           </TooltipTrigger>
                           {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -607,7 +609,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                   <AlertDialogTrigger asChild>
-                                      <Button variant="destructive" size="sm" disabled={!canManage || deleteProgramMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button>
+                                      <RecordAction action="delete" label={"Delete " + (program.programName)} disabled={!canManage || deleteProgramMutation.isPending} />
                                   </AlertDialogTrigger>
                                 </div>
                               </TooltipTrigger>
@@ -687,14 +689,14 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
               <TableBody>
                 {filteredMeetings.map(meeting => (
                   <TableRow key={meeting.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{meeting.title}<span className={`block text-sm ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingMeeting(meeting)}>{meeting.title}</RecordName><span className={`block text-sm ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(meeting.meetingDate), "PPP")}<p>{meeting.locationOrPlatform}</p></TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{meeting.actionItems.filter(item => item.status === "Open" || item.status === "In Progress").length} open of {meeting.actionItems.length}</p>{meeting.linkedProgramName && <p className="text-muted-foreground">{meeting.linkedProgramName}</p>}</TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingMeeting(meeting)}>View</Button><Tooltip>
+                        <Tooltip>
                             <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                                    <Button variant="secondary" size="sm" onClick={() => canManage && handleEditMeeting(meeting)} disabled={!canManage}>Edit</Button>
+                                    <RecordAction action="edit" label={"Edit " + (meeting.title)} onClick={() => canManage && handleEditMeeting(meeting)} disabled={!canManage} />
                                 </div>
                             </TooltipTrigger>
                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -703,7 +705,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                   <AlertDialogTrigger asChild>
-                                      <Button variant="destructive" size="sm" disabled={!canManage || deleteMeetingMutation.isPending}><Trash2 className="mr-1 h-3 w-3" /> Delete</Button>
+                                      <RecordAction action="delete" label={"Delete " + (meeting.title)} disabled={!canManage || deleteMeetingMutation.isPending} />
                                   </AlertDialogTrigger>
                                 </div>
                               </TooltipTrigger>

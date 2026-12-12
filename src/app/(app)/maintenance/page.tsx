@@ -1,4 +1,5 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -187,7 +188,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
   <Table aria-label="Asset register" scrollLabel="Asset register table scroll area" className="min-w-[620px]">
     <TableHeader><TableRow><TableHead scope="col">Asset</TableHead><TableHead scope="col">Tag and category</TableHead><TableHead scope="col">Location</TableHead><TableHead scope="col">Status</TableHead></TableRow></TableHeader>
     <TableBody>{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(item => <TableRow key={item.id}>
-  <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><Link className="inline-block min-h-11 py-2 text-primary underline-offset-4 hover:underline" href={assetHref(item.id)}>{item.name}</Link></th>
+  <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={assetHref(item.id)}>{item.name}</RecordName></th>
   <TableCell className="align-top [overflow-wrap:anywhere]"><p>{item.asset_tag}</p><p>{item.category}</p></TableCell>
   <TableCell className="align-top [overflow-wrap:anywhere]">{item.location}</TableCell>
   <TableCell className="align-top"><div className="flex flex-wrap gap-2"><Badge variant="secondary">{assetStatuses[item.status]}</Badge>{due(item) && <Badge variant="destructive">Service due</Badge>}</div></TableCell>

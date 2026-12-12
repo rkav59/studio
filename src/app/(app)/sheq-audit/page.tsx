@@ -1,4 +1,6 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LinkedRecordTarget } from "@/components/records/linked-record-target";
 import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
@@ -613,15 +615,11 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
               <TableBody>
                 {filteredActiveCompletedAudits.map(audit => (
                     <TableRow key={audit.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]">{audit.auditName}<span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
+                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingAuditDetails(audit)}>{audit.auditName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(audit.auditDate), "PPP")}<p>{audit.auditor}</p></TableCell>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p className={getStatusColor(audit.status)}>{audit.status}</p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>
-                          <Eye className="mr-2 h-4 w-4" /> View Details
-                        </Button><Button variant="outline" size="sm" onClick={() => handleDownloadAuditReport(audit)}>
-                          <Download className="mr-2 h-4 w-4" /> Download
-                        </Button><Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
+                        <RecordAction action="download" label={"Download " + (audit.auditName)} onClick={() => handleDownloadAuditReport(audit)} /><Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                           <Archive className="mr-2 h-4 w-4" /> Archive
                         </Button>
                       </div></TableCell>
