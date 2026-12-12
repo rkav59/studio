@@ -1,4 +1,6 @@
 "use client";
+import Link from "next/link";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -7,7 +9,7 @@ import { format } from "date-fns";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { useBillingPlan } from "@/lib/billing/use-billing-plan";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
@@ -222,7 +224,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         </div>
         {readings.isPending && <p role="status">Loading monitoring records…</p>}
         {readings.isError && <div role="alert" className="space-y-2"><p>Could not load the monitoring register.</p><Button variant="outline" onClick={() => void readings.refetch()}>Retry</Button></div>}
-        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Button variant="outline" onClick={() => window.location.assign("/settings#guide")}>Open guide</Button>}</div>)}
+        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>)}
         <ul className="divide-y divide-border border-y border-border">{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
           const current = readingStatus(row, today);
           const editable = manager || (profile.role === "she_rep" && row.created_by === profile.id);
@@ -231,7 +233,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <p className="text-sm text-muted-foreground">{monitoringCategories[row.category]} · {row.site} · {row.monitoring_point}</p>
                 <h3 className="font-semibold">{row.parameter}</h3>
               </div>
-              <Badge variant={["outside_limit", "overdue"].includes(current) ? "destructive" : "secondary"}>{monitoringStatuses[current]}</Badge>
+              <StatusBadge tone={["outside_limit", "overdue"].includes(current) ? "critical" : undefined}>{monitoringStatuses[current]}</StatusBadge>
             </div><p className="text-sm">{row.result !== null ? `${row.result} ${row.unit} · Sampled ${row.sampled_on}` : `Sampling due ${row.due_on}`}</p><details>
               <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Record details</summary>
               <dl className="grid gap-3 sm:grid-cols-2">

@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -9,7 +10,7 @@ import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -286,7 +287,7 @@ export default function InvestigationPage() {
           <p className="text-sm text-muted-foreground">IN-{item.number}</p>
           <PageHeading className="">{item.title}</PageHeading>
         </div>
-        <Badge variant="secondary">{statuses[item.status]}</Badge>
+        <StatusBadge>{statuses[item.status]}</StatusBadge>
       </header>
       <nav aria-label="Investigation sections" className="flex flex-wrap gap-2">
         {tabs.map(tab => <Button key={tab} type="button" size="sm" variant={section === tab ? "default" : "outline"}

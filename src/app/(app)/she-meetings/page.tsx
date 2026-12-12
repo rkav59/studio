@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -19,7 +20,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, Eye, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
+import { PlusCircle, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
 import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
@@ -169,9 +170,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
   const handleEditMeeting = (meeting: SheMeeting) => router.push(`/she-meetings/meetings/edit/${meeting.id}`);
   const handleDeleteMeeting = (meetingId: string) => deleteMeetingMutation.mutate(meetingId);
 
-  const getProgramStatusColor = (status: SheProgram['status']) => ({
-    'Planned': 'text-blue-500', 'Ongoing': 'text-green-600', 'Completed': 'text-gray-500', 'On Hold': 'text-yellow-500', 'Cancelled': 'text-red-500'
-  }[status] || 'text-muted-foreground');
 
   const getMeetingTypeColor = (type: SheMeeting['meetingType']) => ({
     'Safety Committee': 'text-orange-500', 'Management Review': 'text-purple-500', 'Toolbox Talk': 'text-blue-500', 'Program Kick-off': 'text-blue-500', 'Program Review': 'text-indigo-500', 'Other': 'text-gray-500'
@@ -443,17 +441,17 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           </CardHeader>
           <CardContent>
             {upcomingMeetings.length === 0 ? (
-              <div className="py-4 text-center">{canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>
+              <div className="py-4 text-center">{canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
               <ScrollArea className="max-h-[300px] pr-3">
                 <ul className="space-y-3">
                   {upcomingMeetings.map(meeting => (
                     <li key={meeting.id} className="p-3 border rounded-md bg-blue-50 dark:bg-blue-900/20">
-                      <h4 className="font-semibold">{meeting.title} <span className={`text-xs ${getMeetingTypeColor(meeting.meetingType)}`}>({meeting.meetingType})</span></h4>
+                      <h4 className="font-semibold"><RecordName onOpen={() => setViewingMeeting(meeting)}>{meeting.title}</RecordName> <span className={`text-xs ${getMeetingTypeColor(meeting.meetingType)}`}>({meeting.meetingType})</span></h4>
                       <p className="text-sm text-muted-foreground">
                         Date: {format(parseISO(meeting.meetingDate), "PPP, p")}
                       </p>
-                      <Button variant="outline" size="xs" className="mt-1 h-7 text-xs" onClick={() => setViewingMeeting(meeting)}>View Details</Button>
+                      
                     </li>
                   ))}
                 </ul>
@@ -540,15 +538,13 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                                     <div className="pl-4">
                                         <p className="text-xs text-muted-foreground">{format(parseISO(event.date), "PPP")}</p>
                                         <p className="font-semibold">
-                                            {event.title} 
+                                            <RecordName onOpen={() => event.type === 'Program' ? setViewingProgram(event.data as SheProgram) : setViewingMeeting(event.data as SheMeeting)}>{event.title}</RecordName>
                                             <span className={`text-xs ml-2 font-normal ${event.type === 'Program' ? 'text-primary' : 'text-accent-foreground'}`}>({event.type})</span>
                                         </p>
                                         {event.type === 'Program' && (
-                                            <p className={`text-xs font-medium ${getProgramStatusColor((event.data as SheProgram).status)}`}>Status: {(event.data as SheProgram).status}</p>
+                                            <p className="text-xs">Status: <StatusBadge>{(event.data as SheProgram).status}</StatusBadge></p>
                                         )}
-                                        <Button size="xs" variant="outline" className="mt-1 h-7 text-xs" onClick={() => event.type === 'Program' ? setViewingProgram(event.data as SheProgram) : setViewingMeeting(event.data as SheMeeting)}>
-                                            View Details
-                                        </Button>
+                                        
                                     </div>
                                 </li>
                             ))}
@@ -595,12 +591,12 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                   <TableRow key={program.id}>
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingProgram(program)}>{program.programName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{program.objective.substring(0, 100)}{program.objective.length > 100 ? "…" : ""}</TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={getProgramStatusColor(program.status)}>{program.status}</span></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{program.status}</StatusBadge></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                                <RecordAction action="edit" label={"Edit " + (program.programName)} onClick={() => canManage && handleEditProgram(program)} disabled={!canManage} />
+                                <RecordAction action="edit" label={"Edit " + program.programName} onClick={() => canManage && handleEditProgram(program)} disabled={!canManage} />
                             </div>
                           </TooltipTrigger>
                           {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -609,7 +605,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                   <AlertDialogTrigger asChild>
-                                      <RecordAction action="delete" label={"Delete " + (program.programName)} disabled={!canManage || deleteProgramMutation.isPending} />
+                                      <RecordAction action="delete" label={"Delete " + program.programName} disabled={!canManage || deleteProgramMutation.isPending} />
                                   </AlertDialogTrigger>
                                 </div>
                               </TooltipTrigger>
@@ -675,7 +671,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         </header>
         <div>
           {filteredMeetings.length === 0 ? (
-            <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Button asChild variant="outline"><Link href="/settings#guide">Open guide</Link></Button>}</div>
+            <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
           ) : (
             <Table aria-label="SHE meetings" scrollLabel="SHE meetings table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
@@ -696,7 +692,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                                    <RecordAction action="edit" label={"Edit " + (meeting.title)} onClick={() => canManage && handleEditMeeting(meeting)} disabled={!canManage} />
+                                    <RecordAction action="edit" label={"Edit " + meeting.title} onClick={() => canManage && handleEditMeeting(meeting)} disabled={!canManage} />
                                 </div>
                             </TooltipTrigger>
                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -705,7 +701,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
                                   <AlertDialogTrigger asChild>
-                                      <RecordAction action="delete" label={"Delete " + (meeting.title)} disabled={!canManage || deleteMeetingMutation.isPending} />
+                                      <RecordAction action="delete" label={"Delete " + meeting.title} disabled={!canManage || deleteMeetingMutation.isPending} />
                                   </AlertDialogTrigger>
                                 </div>
                               </TooltipTrigger>

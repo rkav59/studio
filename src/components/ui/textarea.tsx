@@ -1,3 +1,4 @@
+import { fieldControlClass } from "./field-styles";
 import * as React from 'react';
 
 import {cn} from '@/lib/utils';
@@ -7,7 +8,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, React.ComponentProps<'tex
     return (
       <textarea
         className={cn(
-          'ui-input flex min-h-[100px] w-full min-w-0 resize-y rounded-[10px] border border-input bg-card px-3 py-2 text-base ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 md:text-sm',
+          fieldControlClass,
+          "min-h-[100px] resize-y",
           className
         )}
         ref={ref}

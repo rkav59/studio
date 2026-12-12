@@ -1,9 +1,9 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { MouseEventHandler, ReactNode } from "react";
 
 type RecordNameProps = { children: ReactNode } & (
   | { href: string; onOpen?: never }
-  | { href?: never; onOpen: () => void }
+  | { href?: never; onOpen: MouseEventHandler<HTMLButtonElement> }
 );
 
 export function RecordName({ href, onOpen, children }: RecordNameProps) {

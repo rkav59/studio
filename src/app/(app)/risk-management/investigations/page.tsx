@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -9,7 +10,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
-import { Badge } from "@/components/ui/badge";
+
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -156,7 +157,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
               <h2 key={preview.id} id="investigation-summary-title" ref={focusInvestigationSummary} tabIndex={-1} className="break-words text-lg font-semibold">{preview.title}</h2>
               <p className="break-words">{preview.incident.type} · {preview.incident.location}</p>
               <p className="text-sm text-muted-foreground">{preview.due_date ? `Due ${displayDate(preview.due_date)}` : "No due date"}</p>
-              <Badge variant="secondary">{statuses[preview.status]}</Badge>
+              <StatusBadge>{statuses[preview.status]}</StatusBadge>
               <div><Button asChild className="min-h-11 w-full sm:w-auto"><Link href={`${investigationPath}/${preview.id}`}>Open investigation</Link></Button></div>
             </section>
           )}
@@ -170,7 +171,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
                   <p className="text-sm text-muted-foreground">{row.incident.location}</p>
                 </div>
                 <div className="space-y-1 sm:text-right">
-                  <Badge variant="secondary">{statuses[row.status]}</Badge>
+                  <StatusBadge>{statuses[row.status]}</StatusBadge>
                   {row.due_date && <p className="text-xs text-muted-foreground">Due {displayDate(row.due_date)}</p>}
                 </div>
               </Link>

@@ -1,4 +1,7 @@
 "use client";
+import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
+import { RecordMenu } from "@/components/ui/record-menu";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -28,7 +31,7 @@ import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { requiredEvidenceFor } from '@/lib/checklist-evidence';
 import { Separator } from '@/components/ui/separator';
 import { format, isValid, parseISO, isBefore } from 'date-fns';
-import { ChevronLeft, Eye, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Download, Archive, ArchiveRestore, Search } from "lucide-react";
+import { ChevronLeft, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Archive, ArchiveRestore, Search } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -323,18 +326,6 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
     }
   };
 
-  const getStatusColor = (status: SheqAudit['status'] | NonConformance['actionStatus']) => {
-    switch (status) {
-      case 'Planned': return 'text-blue-500 dark:text-blue-400';
-      case 'In Progress': return 'text-yellow-500 dark:text-yellow-400';
-      case 'Completed': return 'text-green-600 dark:text-green-400';
-      case 'Awaiting Review': return 'text-orange-500 dark:text-orange-400';
-      case 'Closed': return 'text-gray-500 dark:text-gray-400';
-      case 'Open': return 'text-blue-500 dark:text-blue-400';
-      case 'Overdue': return 'text-red-600 dark:text-red-400';
-      default: return 'text-muted-foreground';
-    }
-  };
 
   const getChecklistItemStatusColor = (status: AuditChecklistItem['status']) => {
     switch (status) {
@@ -617,11 +608,11 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                     <TableRow key={audit.id}>
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingAuditDetails(audit)}>{audit.auditName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
                       <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(audit.auditDate), "PPP")}<p>{audit.auditor}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p className={getStatusColor(audit.status)}>{audit.status}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p><StatusBadge>{audit.status}</StatusBadge></p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <RecordAction action="download" label={"Download " + (audit.auditName)} onClick={() => handleDownloadAuditReport(audit)} /><Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
-                          <Archive className="mr-2 h-4 w-4" /> Archive
-                        </Button>
+                        <RecordAction action="download" label={"Download " + audit.auditName} onClick={() => handleDownloadAuditReport(audit)} /><RecordMenu label={"More actions for " + audit.auditName} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
+                            <DropdownMenuItem onSelect={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })}>Archive</DropdownMenuItem>
+                          </RecordMenu>
                       </div></TableCell>
                     </TableRow>
                   ))}
@@ -660,11 +651,11 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                               {filteredArchivedAudits.map(audit => (
                                 <li key={audit.id} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between py-3">
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                                    <p className="font-medium">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
+                                    <p className="font-medium"><RecordName onOpen={() => setViewingAuditDetails(audit)}>{audit.auditName}</RecordName> <span className="text-xs text-muted-foreground">({audit.auditType})</span></p>
                                     <p className="text-xs text-muted-foreground">Date: {format(parseISO(audit.auditDate), "PPP")} | Auditor(s): {audit.auditor}</p>
                                   </div>
                                   <div className="flex w-full min-w-0 flex-wrap gap-2 self-start sm:w-auto sm:justify-end">
-                                    <Button variant="outline" size="sm" onClick={() => setViewingAuditDetails(audit)}>View</Button>
+                                    
                                     <Button variant="outline" size="sm" onClick={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: false })} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id} loading={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                                         <ArchiveRestore className="mr-2 h-4 w-4" /> Unarchive
                                     </Button>
@@ -711,7 +702,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                     </DialogTitle>
                     <DialogDescription>
                         Type: {viewingAuditDetails.auditType} | Scope: {viewingAuditDetails.scope} <br />
-                        Date: {format(parseISO(viewingAuditDetails.auditDate), "PPP")} | Auditor(s): {viewingAuditDetails.auditor} | Status: <span className={`font-semibold ${getStatusColor(viewingAuditDetails.status)}`}>{viewingAuditDetails.status}</span>
+                        Date: {format(parseISO(viewingAuditDetails.auditDate), "PPP")} | Auditor(s): {viewingAuditDetails.auditor} | Status: <StatusBadge>{viewingAuditDetails.status}</StatusBadge>
                     </DialogDescription>
                 </DialogHeader>
                 
@@ -776,7 +767,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                                             <p><strong className="text-destructive-foreground/80">Preventive Actions Proposed:</strong> {nc.preventiveActionsProposed || "N/A"}</p>
                                             <p><strong className="text-destructive-foreground/80">Assigned To:</strong> {nc.actionAssignedTo || "N/A"}</p>
                                             <p><strong className="text-destructive-foreground/80">Due Date:</strong> {nc.actionDueDate && isValid(parseISO(nc.actionDueDate)) ? format(parseISO(nc.actionDueDate), "PPP") : "N/A"}</p>
-                                            <p><strong className="text-destructive-foreground/80">Status:</strong> <span className={`font-semibold ${getStatusColor(nc.actionStatus || 'Open')}`}>{nc.actionStatus || "Open"}</span></p>
+                                            <p><strong className="text-destructive-foreground/80">Status:</strong> <StatusBadge>{nc.actionStatus || "Open"}</StatusBadge></p>
                                             {nc.actionStatus === 'Completed' && (
                                                 <>
                                                     <p><strong className="text-destructive-foreground/80">Completion Date:</strong> {nc.actionCompletionDate && isValid(parseISO(nc.actionCompletionDate)) ? format(parseISO(nc.actionCompletionDate), "PPP") : "N/A"}</p>

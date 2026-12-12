@@ -1,4 +1,5 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -8,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useState, useRef, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Edit2, Trash2, Copy, Eye, Library, Lock, Download } from "lucide-react";
+import { PlusCircle, Edit2, Trash2, Copy, Library, Lock, Download } from "lucide-react";
 import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
 import { TemplateForm } from "@/components/checklist-templates/template-form";
 import { ChecklistDocumentPreview } from "@/components/checklist-templates/checklist-document-preview";
@@ -250,7 +251,7 @@ export default function ChecklistTemplatesPage() {
             <li key={template.id} className="min-w-0 space-y-3 py-4">
               <header>
                 <h2 className="text-lg font-semibold flex flex-wrap items-center justify-between gap-3">
-                  <span className="min-w-0 [overflow-wrap:anywhere]">{template.name}</span>
+                  <RecordName onOpen={event => handleViewTemplate(template, event.currentTarget)}>{template.name}</RecordName>
                   {template.isSystemDefault && <Lock className="h-4 w-4 text-muted-foreground shrink-0" aria-label="System Default Template (Read-Only)" />}
                 </h2>
                 <p className="text-sm text-muted-foreground">{template.items.length} {template.items.length === 1 ? "question" : "questions"}</p>
@@ -266,9 +267,7 @@ export default function ChecklistTemplatesPage() {
                  </div>
               </details>
               <div className="flex flex-wrap gap-2">
-                <Button variant="outline" size="sm" className="min-h-11" onClick={event => handleViewTemplate(template, event.currentTarget)}>
-                  <Eye className="mr-1 h-3 w-3" /> View
-                </Button>
+                
                 <Button variant="outline" size="sm" className="min-h-11" onClick={() => handleCopy(template)}>
                   <Copy className="mr-1 h-3 w-3" /> Copy
                 </Button>

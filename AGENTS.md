@@ -17,3 +17,6 @@
 - Standard card design: use the shared Card or MUI Card, or mark native card panels with app-card. Cards have no decorative borders; use the shared card shadow and 3px lift on fine-pointer hover. Preserve keyboard focus indicators, reduced-motion settings, print formatting and explicit status text. Do not add local card-border or shadow overrides.
 
 - Search bars, select triggers, dropdown menus and combobox popovers use borderless shared control/menu surfaces and shadows. Preserve keyboard focus indicators, error states, selected options and disabled states; do not add local decorative border overrides.
+
+- Use RecordName on a register row or list heading to open its read view. Supply href for a record page or onOpen for a dialog. Use RecordAction for edit, delete, and download, with a descriptive label. Keep additional row actions in RecordMenu. Preserve existing permissions, confirmation dialogs, loading states, and navigation targets.
+- Use StatusBadge for workflow status text and preserve domain-specific severity scales. Use PageLoadingSkeleton for workspace content, and keep saved appearance and motion preferences in effect for overlays and loading states.

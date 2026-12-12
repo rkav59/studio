@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
@@ -11,7 +12,7 @@ import { ModuleSections } from "@/components/ui/module-sections";
 import { reviewIncidents } from "@/lib/incident-review";
 import { classificationState, recordHref, incidentMatchesFilters } from "@/lib/audit-workflows";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
+
 import { toIso } from "@/lib/supabase/serialization";
 
 import { Suspense, useState, useMemo } from "react";
@@ -25,7 +26,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy, updateDoc } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import type { ManualHazard, ManualRiskAssessment, RiskLevel, RiskAssessmentControl, RiskRegisterEntry, RiskRegisterStatus, SheqAudit, Incident } from "@/lib/types";
+import type { ManualHazard, ManualRiskAssessment, RiskLevel, RiskAssessmentControl, RiskRegisterEntry, SheqAudit, Incident } from "@/lib/types";
 import { format, parseISO, isBefore, differenceInDays, isValid } from 'date-fns';
 import {
   AlertDialog,
@@ -245,25 +246,6 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
   });
 
   const getRiskLevelColor = (level: RiskLevel | undefined) => level ? riskMatrix[level]?.color : 'bg-gray-200 text-gray-700';
-  const getRiskRegisterStatusColor = (status: RiskRegisterStatus) => {
-    switch (status) {
-      case 'Open': return 'text-blue-600';
-      case 'In Progress': return 'text-yellow-600';
-      case 'Mitigated': return 'text-green-600';
-      case 'Closed': return 'text-gray-500';
-      case 'Accepted': return 'text-purple-600';
-      default: return 'text-muted-foreground';
-    }
-  };
-  const getIncidentStatusColor = (status?: Incident['status']) => {
-    switch (status) {
-      case 'Open': return 'text-blue-600 dark:text-blue-400';
-      case 'Under Investigation': return 'text-yellow-600 dark:text-yellow-400';
-      case 'Actions Pending': return 'text-orange-500 dark:text-orange-400';
-      case 'Closed': return 'text-green-600 dark:text-green-400';
-      default: return 'text-muted-foreground';
-    }
-  };
 
   const filteredAssessments = useMemo(() => {
     if (!assessmentSearchTerm) return manualRiskAssessments;
@@ -532,17 +514,17 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                            <TableRow key={incident.id}>
                               <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></RecordName></th>
                               <TableCell className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
-                              <TableCell className="align-top"><p>{classificationState(incident)}</p><p className={getIncidentStatusColor(incident.status)}>{incident.status || 'Open'}</p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
+                              <TableCell className="align-top"><p>{classificationState(incident)}</p><p><StatusBadge>{incident.status || 'Open'}</StatusBadge></p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
                               <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                         {canCreate && (
                                           <Button asChild variant="outline" className="min-h-11">
                                             <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>{incident.spillResponse ? "Investigate spill" : "Investigate"}</Link>
                                           </Button>
                                         )}
-                                        <RecordAction action="edit" label={"Edit " + (incident.type)} disabled={incident.userId !== user?.uid} onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)} />
+                                        <RecordAction action="edit" label={"Edit " + incident.type} disabled={incident.userId !== user?.uid} onClick={() => router.push(`/risk-management/incidents/edit/${incident.id}`)} />
                                         <AlertDialog>
                                             <AlertDialogTrigger asChild>
-                                                <RecordAction action="delete" label={"Delete " + (incident.type)} disabled={incident.userId !== user?.uid || (deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id)} loading={deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id} />
+                                                <RecordAction action="delete" label={"Delete " + incident.type} disabled={incident.userId !== user?.uid || (deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id)} loading={deleteIncidentMutation.isPending && deleteIncidentMutation.variables === incident.id} />
                                             </AlertDialogTrigger>
                                             <AlertDialogContent>
                                                 <AlertDialogHeader><AlertDialogTitle>Delete Incident?</AlertDialogTitle><AlertDialogDescription>Are you sure you want to delete this {incident.type.toLowerCase()} record?</AlertDialogDescription></AlertDialogHeader>
@@ -578,7 +560,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
           {recordView && isLoadingHazards && <p role="status">Loading hazards.</p>}
           {hazardsError && <div role="alert"><p>Hazards could not be refreshed.</p><Button onClick={() => void queryClient.refetchQueries({queryKey:[MANUAL_HAZARDS_COLLECTION, user?.uid]})}>Retry hazards</Button></div>}
           {!recordView ? <Link className="ui-text-link" href="/risk-management/hazards">View logged hazards</Link> : filteredHazards.length === 0 ? (
-              <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
+              <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">
                   <ul className="divide-y divide-border border-y border-border">
@@ -640,7 +622,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         </header>
         <div>
             {filteredAssessments.length === 0 ? (
-                <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create assessment</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
+                <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create assessment</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
                 <Table aria-label="Risk assessments" scrollLabel="Risk assessments table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
@@ -656,11 +638,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                             return (
                                 <TableRow key={assessment.id}>
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("manualRiskAssessments", assessment.id)}>{assessment.activityOrProcess}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p><p className="text-xs">Status: {assessment.status}</p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p><p className="text-xs">Status: <StatusBadge>{assessment.status}</StatusBadge></p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <RecordAction action="edit" label={"Edit " + (assessment.activityOrProcess)} onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)} /><AlertDialog>
+                        <RecordAction action="edit" label={"Edit " + assessment.activityOrProcess} onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)} /><AlertDialog>
                                                 <AlertDialogTrigger asChild>
-                                                    <RecordAction action="delete" label={"Delete " + (assessment.activityOrProcess)} disabled={deleteAssessmentMutation.isPending && deleteAssessmentMutation.variables === assessment.id} />
+                                                    <RecordAction action="delete" label={"Delete " + assessment.activityOrProcess} disabled={deleteAssessmentMutation.isPending && deleteAssessmentMutation.variables === assessment.id} />
                                                 </AlertDialogTrigger>
                                                 <AlertDialogContent>
                                                     <AlertDialogHeader>
@@ -701,7 +683,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         </header>
         <div>
             {riskRegisterEntries.length === 0 ? (
-                <div className="py-4 text-center">{canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create a risk assessment</Button> : <Button variant="outline" onClick={() => router.push("/settings#guide")}>Open guide</Button>}</div>
+                <div className="py-4 text-center">{canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create a risk assessment</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
                 <Table aria-label="Risk register" scrollLabel="Risk register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[760px]">
                   <TableHeader>
@@ -721,12 +703,12 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                 <TableRow key={entry.id}>
                               <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("riskRegisterEntries", entry.id)}>{entry.riskTitle}</RecordName></th>
                               <TableCell className="align-top"><p>{entry.category || "N/A"}</p><p className="text-muted-foreground">{entry.riskOwner || "N/A"}</p></TableCell>
-                              <TableCell className="align-top"><span className={`rounded-full px-2 py-0.5 text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span><p className={getRiskRegisterStatusColor(entry.status)}>{entry.status}</p></TableCell>
+                              <TableCell className="align-top"><span className={`rounded-full px-2 py-0.5 text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span><p><StatusBadge>{entry.status}</StatusBadge></p></TableCell>
                               <TableCell className="align-top"><p className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "No review date"}</p>{entry.linkedSheqAuditName && <p className="text-muted-foreground">Audit: {entry.linkedSheqAuditName}</p>}</TableCell>
                               <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                                            <RecordAction action="edit" label={"Edit " + (entry.riskTitle)} onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)} />
+                                            <RecordAction action="edit" label={"Edit " + entry.riskTitle} onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)} />
                                             <AlertDialog>
-                                                <AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + (entry.riskTitle)}  /></AlertDialogTrigger>
+                                                <AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + entry.riskTitle}  /></AlertDialogTrigger>
                                                 <AlertDialogContent>
                                                     <AlertDialogHeader><AlertDialogTitle>Delete Risk Entry?</AlertDialogTitle><AlertDialogDescription>Are you sure you want to delete "{entry.riskTitle}"?</AlertDialogDescription></AlertDialogHeader>
                                                     <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction onClick={() => deleteRiskRegisterEntryMutation.mutate(entry.id)}>Delete</AlertDialogAction></AlertDialogFooter>
