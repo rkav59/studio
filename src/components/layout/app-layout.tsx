@@ -221,14 +221,14 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const scope = JSON.stringify([user?.uid, userProfile?.organizationId, userProfile?.role]);
   const [history, setHistory] = useState<{ scope: string; paths: string[] } | null>(null);
   useEffect(() => {
-    if (!user?.uid || !userProfile?.organizationId) return;
+    if (!user?.uid || !userProfile?.role) return;
     const key = "sheiqpro:recent:" + scope;
     let stored: unknown = [];
     try { stored = JSON.parse(sessionStorage.getItem(key) ?? "[]"); } catch {}
     const paths = recentDestinations(stored, pathname, catalog);
     try { sessionStorage.setItem(key, JSON.stringify(paths)); } catch {}
     setHistory({ scope, paths });
-  }, [pathname, scope, catalog, user?.uid, userProfile?.organizationId]);
+  }, [pathname, scope, catalog, user?.uid, userProfile?.role]);
   const recent = (history?.scope === scope ? history.paths : []).flatMap(href => {
     const page = catalog.find(item => item.href === href);
     return page ? [{ ...page, icon: nav.find(item => item.href === moduleFor(href, nav)?.href)?.icon ?? DescriptionOutlined }] : [];

@@ -17,8 +17,9 @@ const { data, error } = await client.auth.signUp({ email, password, options: { d
 assert.ifError(error);
 assert.ok(data.session, "Local email confirmation must allow the test user to sign in");
 const itemName = "Acceptance test safety glasses";
+const itemId = randomUUID();
 const seed = await client.rpc("write_record", {
-  collection_name: "ppeItems", record_id: randomUUID(), write_mode: "create",
+  collection_name: "ppeItems", record_id: itemId, write_mode: "create",
   payload: { userId: data.user.id, name: itemName, type: "Safety glasses", category: "Eye protection", status: "Active", currentStock: 12, reorderLevel: 3, unit: "pairs" },
 });
 assert.ifError(seed.error);
@@ -91,12 +92,31 @@ try {
     await page.getByRole("navigation", { name: "PPE Management sections" }).getByRole("link", { name: /inventory|items/i }).first().click();
     await inventory.waitFor();
     assert.equal(await inventory.inputValue(), "Acceptance test", "Register search survives a module round trip");
-    if (width >= 600) {
+    if (width < 600) {
+      await page.setViewportSize({ width, height: 420 });
+      const edit = page.getByRole("button", { name: "Edit " + itemName, exact: true });
+      await edit.scrollIntoViewIfNeeded();
+      await edit.evaluate(button => button.addEventListener("click", () => sessionStorage.setItem("test-departure-y", String(window.scrollY)), { capture: true, once: true }));
+      await edit.click();
+      await page.waitForURL("**/ppe-management/items/edit/" + itemId);
+      const position = await page.evaluate(() => Number(sessionStorage.getItem("test-departure-y")));
+      assert.ok(position > 0, "The mobile register must be scrolled before entering the edit form");
+      await page.goBack();
+      await edit.waitFor();
+      await page.waitForFunction(y => Math.abs(window.scrollY - y) < 3, position);
+    } else {
+      await page.getByRole("button", { name: "Pin page", exact: true }).click();
+      await page.getByRole("button", { name: "Unpin page", exact: true }).click();
+      await page.getByRole("button", { name: "Pin page", exact: true }).waitFor();
       await page.getByRole("button", { name: "Recent pages navigation" }).click();
       await page.getByRole("list").filter({ has: page.getByRole("link", { name: "PPE inventory", exact: true }) }).first().waitFor();
     }
+    if (width < 600) await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+    await search.fill(itemName);
+    await page.getByRole("option", { name: new RegExp(itemName, "i") }).first().click();
+    await page.waitForURL("**/records/ppeItems/" + itemId);
   }
-  console.log("Dashboard tasks, breadcrumbs, global search and register return passed on mobile and desktop.");
+  console.log("Signed-in checks passed for tasks, breadcrumbs, page and record search, pins, recent pages and register return.");
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;

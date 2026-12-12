@@ -23,7 +23,8 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
   const { user, userProfile } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [input, setInput] = useState("");
-  useEffect(() => { try { setInput(sessionStorage.getItem("workspace-search:" + user?.uid + ":" + userProfile?.organizationId) ?? ""); } catch {} }, [user?.uid, userProfile?.organizationId]);
+  const searchKey = "workspace-search:" + JSON.stringify([user?.uid, userProfile?.organizationId, userProfile?.role]);
+  useEffect(() => { try { setInput(sessionStorage.getItem(searchKey) ?? ""); } catch {} }, [searchKey]);
 
   const [term, setTerm] = useState("");
   useEffect(() => { const timer = window.setTimeout(() => setTerm(input.trim().slice(0, 100)), 250); return () => window.clearTimeout(timer); }, [input]);
@@ -73,7 +74,7 @@ export function GlobalSearch({ pages }: { pages: Page[] }) {
   }, [input, pages, records.data, term, userProfile]);
   const select = (option: SearchOption | null) => {
     if (!option) return;
-    try { sessionStorage.setItem("workspace-search:" + user?.uid + ":" + userProfile?.organizationId, input); } catch {}
+    try { sessionStorage.setItem(searchKey, input); } catch {}
     setMobileOpen(false);
     if (option.id === "report") window.dispatchEvent(new Event("sheiqpro:generate-report"));
     else router.push(option.href);
