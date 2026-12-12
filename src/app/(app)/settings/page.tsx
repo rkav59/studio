@@ -4,7 +4,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Box, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Skeleton, Stack, Typography } from "@mui/material";
 import { useAuth } from "@/contexts/auth-context";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
