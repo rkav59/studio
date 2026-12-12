@@ -1,4 +1,7 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { RecordMenuButton } from "@/components/ui/record-menu";
+import { SearchField } from "@/components/ui/search-field";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -10,12 +13,12 @@ import { useAuth } from "@/contexts/auth-context";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { collection, query, where, getDocs, doc, updateDoc, deleteDoc, addDoc } from "@/lib/supabase/records";
 import { db } from "@/lib/supabase/client";
-import { Card, CardHeader, CardContent } from "@/components/ui/card";
+
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter, DialogClose, DialogTrigger } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
-import { UserPlus, Users, Crown, AlertTriangle, Search, Mail, KeyRound, MoreHorizontal } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator } from "@/components/ui/dropdown-menu";
+import { UserPlus, Users, Crown, AlertTriangle, Mail, KeyRound } from "lucide-react";
 import { UserProfile, UserRole } from "@/lib/types";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -152,12 +155,7 @@ export default function UserManagementPage() {
     if (!canAccessManagement) return <Alert><AlertTitle>User Management unavailable</AlertTitle><AlertDescription>User Management is available to administrators on organisation plans.</AlertDescription></Alert>;
 
     if (isLoading) {
-        return (
-             <div className="space-y-6">
-                <Skeleton className="h-10 w-64" />
-                <Card><CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader><CardContent><Skeleton className="h-16 w-full" /></CardContent></Card>
-            </div>
-        );
+        return <PageLoadingSkeleton />;
     }
 
     return (
@@ -171,7 +169,7 @@ export default function UserManagementPage() {
                 <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                     <h2 className="text-lg font-semibold">Organization Users</h2>
                      <div className="flex w-full md:w-auto items-center gap-2">
-                        <div className="relative flex-grow"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search users by name or email" aria-label="Search users by name or email" className="pl-8" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} /></div>
+                        <SearchField containerClassName="flex-grow" placeholder="Search users by name or email" aria-label="Search users by name or email" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                         <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
                           <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageUsers && "cursor-not-allowed")}><DialogTrigger asChild><Button disabled={!canManageUsers}><UserPlus className="mr-2 h-4 w-4"/>Invite User</Button></DialogTrigger></div></TooltipTrigger>{!canManageUsers && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                              <DialogContent>
@@ -205,7 +203,7 @@ export default function UserManagementPage() {
                                             <TableCell className="text-right">
                                                 <DropdownMenu>
                                                     <Tooltip><TooltipTrigger asChild>
-                                                        <div tabIndex={0} className={cn(!canManageUsers || orgUser.id === user?.uid, "cursor-not-allowed")}><DropdownMenuTrigger asChild><Button variant="ghost" size="icon" aria-label="Manage user actions" disabled={!canManageUsers || orgUser.id === user?.uid}><MoreHorizontal className="h-4 w-4"/></Button></DropdownMenuTrigger></div>
+                                                        <div tabIndex={0} className={cn(!canManageUsers || orgUser.id === user?.uid, "cursor-not-allowed")}><RecordMenuButton label={`Manage user actions for ${orgUser.displayName || orgUser.email}`} disabled={!canManageUsers || orgUser.id === user?.uid} /></div>
                                                     </TooltipTrigger>{(!canManageUsers || orgUser.id === user?.uid) && <TooltipContent><p>{orgUser.id === user?.uid ? "You cannot manage your own account." : disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                                                     <DropdownMenuContent align="end">
                                                         <DropdownMenuItem onClick={() => handleOpenRoleDialog(orgUser)}>Change Role</DropdownMenuItem>

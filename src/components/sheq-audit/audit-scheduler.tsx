@@ -1,5 +1,7 @@
-
 "use client";
+
+import { SearchField } from "@/components/ui/search-field";
+
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useState, useMemo } from "react"; // Added useMemo
@@ -10,7 +12,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from "date-fns";
 import type { SheqAudit, ChecklistItemTemplate, ChecklistTemplate } from "@/lib/types";
-import { PlusCircle, CalendarDays, ListChecks, PlayCircle, BookOpenCheck, Search } from "lucide-react"; // Added Search
+import { PlusCircle, CalendarDays, ListChecks, PlayCircle, BookOpenCheck } from "lucide-react"; // Added Search
 import {
   Dialog,
   DialogContent,
@@ -107,17 +109,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                 <CardTitle>Audit Program</CardTitle>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search planned audits"
-                        type="search"
-                        aria-label="Search planned audits"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value)}
-                    />
-                </div>
+                <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search planned audits" aria-label="Search planned audits" className="w-full sm:w-[250px]" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                 <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
                     <TooltipProvider>
                       <Tooltip>

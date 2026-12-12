@@ -1,5 +1,7 @@
-
 "use client";
+
+import { RecordAction } from "@/components/ui/record-action";
+
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import {
@@ -16,7 +18,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { PermitToWork } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
-import { FileText, User, MapPin, Clock, AlertTriangle, CheckCircle2, ShieldCheck, UserCheck, CalendarX2, Search, Download } from "lucide-react";
+import { FileText, User, MapPin, Clock, AlertTriangle, CheckCircle2, ShieldCheck, UserCheck, CalendarX2, Search } from "lucide-react";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { useToast } from "@/hooks/use-toast";
@@ -161,10 +163,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
         </ScrollArea>
 
         <DialogFooter className="pt-4 border-t flex justify-between">
-            <Button variant="outline" onClick={handleDownloadPdf}>
-                <Download className="mr-2 h-4 w-4" />
-                Download PDF
-            </Button>
+            <RecordAction action="download" label="Download permit PDF" onClick={handleDownloadPdf} />
             <DialogClose asChild>
                 <Button variant="outline" onClick={onClose}>Close</Button>
             </DialogClose>

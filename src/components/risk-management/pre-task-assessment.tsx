@@ -1,4 +1,8 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SearchField } from "@/components/ui/search-field";
+import { RecordAction } from "@/components/ui/record-action";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -42,7 +46,7 @@ export function PreTaskRegister() {
   </div>
   <Card><CardHeader><CardTitle>Pre-task register</CardTitle><CardDescription>Search task descriptions, people, hazards, permit numbers, job cards or PTA references.</CardDescription></CardHeader>
    <CardContent className="space-y-5"><div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-    <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-search">Search assessments</Label><Input id="pre-task-search" type="search" placeholder="Search task, person, permit or PTA reference" value={search} onChange={e=>setSearch(e.target.value)} /></div>
+    <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-search">Search assessments</Label><SearchField id="pre-task-search" placeholder="Search task, person, permit or PTA reference" value={search} onChange={e=>setSearch(e.target.value)} /></div>
     <div className="space-y-2"><Label htmlFor="pre-task-status">Status</Label><select id="pre-task-status" className="form-select" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All statuses</option>{Object.entries(preTaskStatusLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-from">From task date (UTC)</Label><Input id="pre-task-from" type="date" value={from} onChange={e=>{setFrom(e.target.value);setPage(0);}} /></div>
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-to">To task date (UTC)</Label><Input id="pre-task-to" type="date" min={from||undefined} value={to} onChange={e=>{setTo(e.target.value);setPage(0);}} /></div>
@@ -50,7 +54,7 @@ export function PreTaskRegister() {
    {query.isPending?<PageLoadingSkeleton/>:query.isError?<div role="alert" className="space-y-3"><p>{errorMessage(query.error)}</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry register</Button></div>:
    !query.data?.length?<p role="status">{search||status||from||to?"No assessments match these filters.":"No pre-task assessments have been created yet."}</p>:
    <ul className="divide-y divide-border">{query.data.slice(0,50).map(record=><li key={record.id} className="flex min-w-0 flex-wrap items-center justify-between gap-4 py-5">
-    <div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]"><p className="text-sm font-semibold text-primary">PTA-{record.number} · {preTaskStatusLabels[record.status]}</p><h2 className="font-semibold"><Link className="ui-text-link" href={route + "/" + record.id}>{record.task_description || `PTA-${record.number}`}</Link></h2>
+    <div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]"><p className="text-sm font-semibold text-primary">PTA-{record.number} · <StatusBadge>{preTaskStatusLabels[record.status]}</StatusBadge></p><h2 className="font-semibold"><RecordName href={route + "/" + record.id}>{record.task_description || `PTA-${record.number}`}</RecordName></h2>
      <p className="text-sm text-muted-foreground">{showTime(record.task_at)} · Responsible: {record.responsible_name}</p></div>
    </li>)}</ul>}
    {(page>0||(query.data?.length??0)>50)&&<div className="flex flex-wrap items-center gap-3"><Button variant="outline" disabled={page===0||query.isFetching} onClick={()=>setPage(p=>p-1)}>Previous page</Button><span>Page {page+1}</span><Button variant="outline" disabled={(query.data?.length??0)<=50||query.isFetching} onClick={()=>setPage(p=>p+1)}>Next page</Button></div>}
@@ -143,11 +147,11 @@ function EditorForm({record}:{record?:PreTask}) {
     <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Hazards, risks and control measures</h2><p className="text-sm text-muted-foreground">Keep each hazard beside its corresponding risk and controls.</p><div className="space-y-5">
      {draft.hazards.map((h,index)=><fieldset key={h.key} className="min-w-0 space-y-3 rounded-xl bg-muted p-4"><legend className="px-1 font-semibold">Hazard {index+1}</legend><div className="grid min-w-0 gap-4 lg:grid-cols-3">
       {(["hazard","risk","controls"] as const).map(key=><div key={key} className="min-w-0 space-y-2"><Label htmlFor={"pta-"+h.key+"-"+key}>{key==="hazard"?"Hazard":key==="risk"?"Corresponding risk":"Control measures"}</Label><Textarea id={"pta-"+h.key+"-"+key} rows={4} required maxLength={2000} value={h[key]} onChange={e=>change({hazards:draft.hazards.map(item=>item.key===h.key?{...item,[key]:e.target.value}:item)})}/></div>)}</div>
-      <Button type="button" variant="outline" disabled={draft.hazards.length===1} onClick={()=>change({hazards:draft.hazards.filter(item=>item.key!==h.key)})}>Remove hazard {index+1}</Button></fieldset>)}
+      <RecordAction action="delete" label={`Remove hazard ${index + 1}`} disabled={draft.hazards.length===1} onClick={()=>change({hazards:draft.hazards.filter(item=>item.key!==h.key)})} /></fieldset>)}
      <Button type="button" variant="outline" disabled={draft.hazards.length>=100} onClick={()=>change({hazards:[...draft.hazards,{key:crypto.randomUUID(),hazard:"",risk:"",controls:""}]})}>Add hazard, risk and controls</Button>
     </div></section>
     <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Team</h2><p className="text-sm text-muted-foreground">Add the team before verification. Attendance times are recorded from the saved assessment after authorization.</p><div className="space-y-4">
-     {draft.team.map((member,index)=><div key={member.key} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end"><div className="min-w-0 flex-1 space-y-2"><Label htmlFor={"pta-member-"+member.key}>Team member {index+1}</Label><Input id={"pta-member-"+member.key} required maxLength={160} value={member.name} onChange={e=>change({team:draft.team.map(item=>item.key===member.key?{...item,name:e.target.value}:item)})}/></div><Button type="button" variant="outline" disabled={draft.team.length===1} onClick={()=>change({team:draft.team.filter(item=>item.key!==member.key)})}>Remove member {index+1}</Button></div>)}
+     {draft.team.map((member,index)=><div key={member.key} className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end"><div className="min-w-0 flex-1 space-y-2"><Label htmlFor={"pta-member-"+member.key}>Team member {index+1}</Label><Input id={"pta-member-"+member.key} required maxLength={160} value={member.name} onChange={e=>change({team:draft.team.map(item=>item.key===member.key?{...item,name:e.target.value}:item)})}/></div><RecordAction action="delete" label={`Remove member ${index + 1}`} disabled={draft.team.length===1} onClick={()=>change({team:draft.team.filter(item=>item.key!==member.key)})} /></div>)}
      <Button type="button" variant="outline" disabled={draft.team.length>=100} onClick={()=>change({team:[...draft.team,{key:crypto.randomUUID(),name:""}]})}>Add team member</Button>
     </div></section>
     <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Permit and job card</h2><div className="grid min-w-0 gap-5 sm:grid-cols-2">

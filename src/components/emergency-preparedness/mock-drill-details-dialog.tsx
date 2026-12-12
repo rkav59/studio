@@ -14,9 +14,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import type { MockDrill, DrillActionItem } from "@/lib/types";
+import type { MockDrill } from "@/lib/types";
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
-import { Activity, CalendarDays, FileText, Users, MessageSquare, BookOpen, ClipboardCheck, AlertTriangle, CheckCircle, ListChecks, Link, ClockIcon } from "lucide-react";
+import { Activity, CalendarDays, FileText, Users, MessageSquare, BookOpen, ClipboardCheck, AlertTriangle, Link, ClockIcon } from "lucide-react";
 
 interface MockDrillDetailsDialogProps {
   drill: MockDrill;
@@ -51,15 +51,6 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
   
   
 
-  const getActionItemStatusIcon = (status: DrillActionItem['status']) => {
-    switch (status) {
-      case 'Open': return <AlertTriangle className="h-4 w-4 text-yellow-500" />;
-      case 'In Progress': return <Activity className="h-4 w-4 text-blue-500" />;
-      case 'Completed': return <CheckCircle className="h-4 w-4 text-green-500" />;
-      case 'Deferred': return <ListChecks className="h-4 w-4 text-gray-500" />;
-      default: return null;
-    }
-  };
 
   return (
     <Dialog open={true} onOpenChange={onClose}>
@@ -135,8 +126,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                                         <div className="grid grid-cols-2 gap-x-2 text-xs text-muted-foreground">
                                             <p><strong>Assigned:</strong> {item.assignedTo}</p>
                                             <p className="flex items-center">
-                                                {getActionItemStatusIcon(item.status)}
-                                                <strong className="ml-1">Status:</strong> {item.status}
+                                                <strong className="mr-1">Status:</strong> <StatusBadge>{item.status}</StatusBadge>
                                             </p>
                                             {item.dueDate && isValid(parseISO(item.dueDate)) && (
                                                 <p className={`flex items-center ${dueDateStatus?.textClass || 'text-muted-foreground'}`}>

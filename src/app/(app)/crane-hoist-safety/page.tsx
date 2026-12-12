@@ -1,5 +1,6 @@
 "use client";
 
+import { StatusBadge } from "@/components/ui/status-badge";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -218,7 +219,7 @@ export default function CraneHoistSafety() {
           const reinspections = records.data.rows.filter(r => sameAsset(row, r) && r.id !== row.id && r.status === "Reviewed" && Date.parse(r.created_at) >= Date.parse(row.created_at) && Date.parse(r.data.inspectedAt) >= Date.parse(row.data.inspectedAt));
           const blocked = ["Prohibited", "Incomplete", "Rejected"].includes(row.status);
           return <details key={row.id} id={row.id} className="min-w-0 rounded-lg bg-muted p-4 sm:p-5">
-            <summary className="min-h-11 cursor-pointer space-y-1"><span className="font-semibold">{row.data.equipmentId} - {row.data.equipmentClass}</span><span className="block text-sm">{row.status} � {new Date(row.data.inspectedAt).toLocaleString()} � {row.data.inspectorName}</span></summary>
+            <summary className="min-h-11 cursor-pointer space-y-1"><span className="font-semibold">{row.data.equipmentId} - {row.data.equipmentClass}</span><span className="block text-sm"><StatusBadge>{row.status}</StatusBadge> � {new Date(row.data.inspectedAt).toLocaleString()} � {row.data.inspectorName}</span></summary>
             <div className="mt-5 min-w-0 space-y-5">
               {unresolved.length > 0 && <p className="rounded-lg bg-background p-4 font-medium">Equipment hold: {unresolved.length} unresolved prohibited, incomplete or rejected inspection(s). Competent review of another inspection does not clear these holds.</p>}
               <RecordDocument category="manualHazards" id={row.id} data={{ ...row.data, title: "Crane / hoist inspection - " + row.data.equipmentId, status: row.status, recordedAt: row.created_at, version: row.version }}/>

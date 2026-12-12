@@ -1,5 +1,7 @@
-
 "use client";
+
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -22,11 +24,11 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Activity, Users, Briefcase, DollarSign, ListChecks, Target } from "lucide-react";
+
+import { Save, XCircle, Activity, Users, Briefcase, DollarSign, ListChecks, Target } from "lucide-react";
 import type { SheProgram, SheProgramType, SheProgramStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { CardContent } from "@/components/ui/card";
@@ -115,21 +117,11 @@ export function SheProgramForm({ initialData, onSave, onCancel, isSubmitting }: 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="startDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Start Date</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} initialFocus/></PopoverContent>
-                        </Popover><FormMessage /></FormItem>
+                        <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="endDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>End Date (Optional)</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                        </Popover><FormMessage /></FormItem>
+                        <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                     )}/>
                 </div>
                  <FormField control={form.control} name="targetAudience" render={({ field }) => (

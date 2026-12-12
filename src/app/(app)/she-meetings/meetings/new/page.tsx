@@ -1,4 +1,5 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -8,7 +9,7 @@ import { PageHeading } from "@/components/ui/page-heading";
 
 import { useRouter } from 'next/navigation';
 import { SheMeetingForm } from "@/components/she-meetings/she-meeting-form";
-import { Card, CardHeader, CardDescription, CardContent } from "@/components/ui/card";
+import { Card, CardHeader, CardDescription } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
@@ -18,7 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { SheMeeting, SheProgram, MeetingActionItem } from '@/lib/types';
 import { ArrowLeft, Users } from 'lucide-react';
 import { parseISO } from 'date-fns';
-import { Skeleton } from '@/components/ui/skeleton';
+
 
 const MEETINGS_COLLECTION = 'sheMeetings';
 const PROGRAMS_COLLECTION = 'shePrograms';
@@ -73,17 +74,7 @@ export default function NewSheMeetingPage() {
   };
 
   if (isLoadingPrograms) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card className="shadow-card">
-          <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-           <CardContent className="p-6 space-y-4">
-                {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-            </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (programsError) {

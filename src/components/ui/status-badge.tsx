@@ -10,6 +10,9 @@ const tones = {
 };
 
 const statusTones: ReadonlyMap<string, keyof typeof tones> = new Map([
+  ["on target", "success"], ["above target", "warning"], ["below target", "warning"],
+  ["gap", "critical"], ["deferred", "neutral"], ["complete", "success"], ["enabled", "success"],
+  ["pending handover", "warning"], ["onboarding", "info"],
   ["open", "info"], ["planned", "info"], ["accepted", "info"],
   ["in progress", "warning"], ["awaiting review", "warning"], ["on hold", "warning"],
   ["under investigation", "warning"], ["actions pending", "warning"],

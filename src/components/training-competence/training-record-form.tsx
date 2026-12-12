@@ -1,5 +1,7 @@
-
 "use client";
+
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useWatch } from "react-hook-form";
@@ -23,13 +25,13 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle } from "lucide-react";
+
+import { Save, XCircle } from "lucide-react";
 import type { TrainingCourse, TrainingRecord, TrainingRecordStatus, TrainingJobRoleMatrixEntry } from "@/lib/types";
-import { format, parseISO, isValid } from 'date-fns';
+import { parseISO, isValid } from 'date-fns';
 import { useMemo, useEffect } from "react";
 
 const trainingRecordFormSchema = z.object({
@@ -188,22 +190,7 @@ export function TrainingRecordForm({ courses, trainingJobRoleMatrix, initialData
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>Training Date</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
-                          >
-                            {field.value ? format(field.value, "PPP") : <span>Pick a date</span>}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} initialFocus />
-                      </PopoverContent>
-                    </Popover>
+                    <FormDatePicker placeholder="Pick a date" selected={field.value ?? undefined} onSelect={field.onChange} />
                     <FormMessage />
                   </FormItem>
                 )}
@@ -214,22 +201,7 @@ export function TrainingRecordForm({ courses, trainingJobRoleMatrix, initialData
                 render={({ field }) => (
                   <FormItem className="flex flex-col">
                     <FormLabel>Expiry Date (Optional)</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
-                        <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}
-                          >
-                            {field.value ? format(field.value, "PPP") : <span>Pick an expiry date</span>}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} />
-                      </PopoverContent>
-                    </Popover>
+                    <FormDatePicker placeholder="Pick an expiry date" selected={field.value ?? undefined} onSelect={field.onChange} />
                     <FormMessage />
                   </FormItem>
                 )}

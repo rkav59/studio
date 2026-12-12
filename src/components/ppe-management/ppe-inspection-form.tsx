@@ -1,5 +1,7 @@
-
 "use client";
+
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray, useWatch } from "react-hook-form";
@@ -23,10 +25,10 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
+
 import { CalendarIcon, Save, XCircle, ShieldCheck, Package, User, StickyNote, AlertCircle, Clock, ListChecks, CheckSquare, CircleOff, AlertTriangle as AlertTriangleIcon } from "lucide-react"; 
 import type { PpeItem, PpeInspectionRecord, PpeInspectionOverallStatus, PpeInspectionChecklistItemInstance, PpeInspectionChecklistItemResult } from "@/lib/types";
 import { format, parseISO, isValid, addDays } from 'date-fns';
@@ -173,12 +175,7 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
                 )}/>
                 <FormField control={form.control} name="inspectionDate" render={({ field }) => (
                     <FormItem className="flex flex-col"><FormLabel className="flex items-center gap-1"><CalendarIcon className="h-4 w-4"/>Inspection Date</FormLabel>
-                    <Popover><PopoverTrigger asChild><FormControl>
-                        <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                        {field.value ? format(parseISO(field.value), "PPP") : <span>Pick inspection date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button></FormControl></PopoverTrigger>
-                        <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /></PopoverContent>
-                    </Popover><FormMessage /></FormItem>
+                    <FormDatePicker placeholder="Pick inspection date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /><FormMessage /></FormItem>
                 )}/>
               </div>
               
@@ -259,12 +256,7 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
               )}/>
               <FormField control={form.control} name="nextInspectionDate" render={({ field }) => (
                 <FormItem className="flex flex-col"><FormLabel className="flex items-center gap-1"><Clock className="h-4 w-4"/>Next Inspection Date</FormLabel>
-                <Popover><PopoverTrigger asChild><FormControl>
-                    <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                    {field.value ? format(parseISO(field.value), "PPP") : <span>Pick next inspection date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button></FormControl></PopoverTrigger>
-                    <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /></PopoverContent>
-                </Popover>
+                <FormDatePicker placeholder="Pick next inspection date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} />
                 <FormDescription>Auto-suggested if 'Pass' and item has an inspection interval. Can be overridden.</FormDescription>
                 <FormMessage />
                 </FormItem>

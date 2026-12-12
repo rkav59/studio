@@ -1,5 +1,8 @@
-
 "use client";
+
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+
+
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -9,7 +12,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { MockDrillForm } from "@/components/emergency-preparedness/mock-drill-form";
 import { Card, CardHeader, CardTitle, CardContent, CardDescription } from "@/components/ui/card";
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
@@ -106,19 +109,7 @@ export default function EditMockDrillPage() {
   };
 
   if (isLoadingPlans || isLoadingDrill) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card className="shadow-card">
-          <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-           <CardContent className="p-0">
-            <div className="p-6 space-y-4">
-                {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (plansError || drillError || !drillToEdit) {

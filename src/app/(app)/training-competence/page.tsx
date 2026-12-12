@@ -1,4 +1,5 @@
 "use client";
+import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
@@ -11,7 +12,7 @@ import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
+
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -19,7 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // Removed Dialog import as forms are now on separate pages
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, Edit2, Trash2, BookOpen, UserCheck, CalendarClock, AlertTriangle, CheckCircle2, BookUser, Search, XCircle, Briefcase } from "lucide-react"; // Added Briefcase
+import { PlusCircle, BookOpen, UserCheck, CalendarClock, AlertTriangle, CheckCircle2, BookUser, XCircle, Briefcase } from "lucide-react"; // Added Briefcase
 import type { TrainingCourse, TrainingRecord, TrainingRecordStatus, TrainingJobRoleMatrixEntry } from "@/lib/types"; // Added TrainingJobRoleMatrixEntry
 // Removed CourseForm and TrainingRecordForm imports
 import { useToast } from '@/hooks/use-toast';
@@ -31,7 +32,7 @@ import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'next/navigation'; // Added useRouter
-import { Input } from '@/components/ui/input';
+
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
@@ -460,10 +461,10 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                                   <div className="text-sm space-y-1">
                                     <p className="font-semibold">{employeeName}</p>
                                     <p className="text-muted-foreground">{course.name}</p>
-                                    <p>Requirement: <span className={complianceStatus === 'Gap' ? 'text-red-500 font-semibold' : ''}>{complianceStatus}</span></p>
+                                    <p>Requirement: <StatusBadge>{complianceStatus}</StatusBadge></p>
                                     {record ? (
                                       <>
-                                        <p>Status: {derivedStatus}</p>
+                                        <p>Status: <StatusBadge>{derivedStatus}</StatusBadge></p>
                                         <p>Trained: {format(parseISO(record.trainingDate), 'PPP')}</p>
                                         {record.expiryDate && <p>Expires: {format(parseISO(record.expiryDate), 'PPP')}</p>}
                                       </>
@@ -497,7 +498,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search training job roles" aria-label="Search training job roles" type="search" className="pl-8 w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} /></div>
+            <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search training job roles" aria-label="Search training job roles" className="w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
@@ -527,12 +528,12 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                     <div className="flex w-full flex-wrap gap-2 sm:ml-4 sm:w-auto sm:shrink-0 sm:justify-end">
                       
                       <Tooltip>
-                          <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><Button variant="outline" size="sm" onClick={() => canManageCourses && handleEditJobRoleEntry(entry)} disabled={!canManageCourses}>Edit</Button></div></TooltipTrigger>
+                          <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><RecordAction action="edit" label={`Edit ${entry.jobRole}`} onClick={() => canManageCourses && handleEditJobRoleEntry(entry)} disabled={!canManageCourses} /></div></TooltipTrigger>
                           {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                       </Tooltip>
                       <AlertDialog>
                         <Tooltip>
-                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><AlertDialogTrigger asChild><Button variant="destructive" size="sm" disabled={!canManageCourses || (deleteJobRoleEntryMutation.isPending && deleteJobRoleEntryMutation.variables === entry.id)}>Delete</Button></AlertDialogTrigger></div></TooltipTrigger>
+                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={`Delete ${entry.jobRole}`} disabled={!canManageCourses || (deleteJobRoleEntryMutation.isPending && deleteJobRoleEntryMutation.variables === entry.id)} /></AlertDialogTrigger></div></TooltipTrigger>
                             {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                         </Tooltip>
                         <AlertDialogContent>
@@ -559,7 +560,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input aria-label="Search training courses" placeholder="Search courses by name or category" type="search" className="pl-8 w-full sm:w-[200px]" value={courseSearchTerm} onChange={(e) => setCourseSearchTerm(e.target.value)} /></div>
+            <SearchField containerClassName="relative w-full sm:w-auto" aria-label="Search training courses" placeholder="Search courses by name or category" className="w-full sm:w-[200px]" value={courseSearchTerm} onChange={(e) => setCourseSearchTerm(e.target.value)} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
@@ -589,9 +590,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                       <Tooltip>
                           <TooltipTrigger asChild>
                               <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
-                                  <Button variant="outline" size="sm" onClick={() => canManageCourses && handleEditCourse(course)} disabled={!canManageCourses}>
-                                      <Edit2 className="mr-1 h-3 w-3" /> Edit
-                                  </Button>
+                                  <RecordAction action="edit" label={`Edit ${course.name}`} onClick={() => canManageCourses && handleEditCourse(course)} disabled={!canManageCourses} />
                               </div>
                           </TooltipTrigger>
                           {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -601,9 +600,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                             <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
                                     <AlertDialogTrigger asChild>
-                                        <Button variant="destructive" size="sm" onClick={(e) => !canManageCourses && e.preventDefault()} disabled={!canManageCourses || (deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id)}>
-                                            {deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
-                                        </Button>
+                                        <RecordAction action="delete" label={`Delete ${course.name}`} onClick={(e) => !canManageCourses && e.preventDefault()} disabled={!canManageCourses || (deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id)} loading={deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id} />
                                     </AlertDialogTrigger>
                                 </div>
                             </TooltipTrigger>
@@ -638,7 +635,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
             <p className="text-sm text-muted-foreground">Log and track employee training. Status is automatically updated based on expiry dates.</p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-            <div className="relative w-full sm:w-auto"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search training records" aria-label="Search training records" type="search" className="pl-8 w-full sm:w-[200px]" value={recordSearchTerm} onChange={(e) => setRecordSearchTerm(e.target.value)} /></div>
+            <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search training records" aria-label="Search training records" className="w-full sm:w-[200px]" value={recordSearchTerm} onChange={(e) => setRecordSearchTerm(e.target.value)} />
             <Tooltip>
               <TooltipTrigger asChild>
                 <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>

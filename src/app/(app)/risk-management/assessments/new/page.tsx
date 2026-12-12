@@ -1,4 +1,5 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -9,7 +10,7 @@ import { getRiskLevel, likelihoodLevels, severityLevels } from "@/lib/risk-asses
 
 import { useRouter } from 'next/navigation';
 import { ManualRiskAssessmentForm, type ManualRiskAssessmentFormValues } from "@/components/risk-management/manual-risk-assessment-form";
-import { Card, CardHeader, CardDescription } from "@/components/ui/card";
+
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
@@ -19,7 +20,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { ManualRiskAssessment, RiskRegisterEntry, ManualHazard } from '@/lib/types';
 import { ArrowLeft } from 'lucide-react';
 import { parseISO } from 'date-fns';
-import { Skeleton } from '@/components/ui/skeleton';
+
 
 const MANUAL_RISK_ASSESSMENTS_COLLECTION = 'manualRiskAssessments';
 const MANUAL_HAZARDS_COLLECTION = 'manualHazards';
@@ -133,12 +134,7 @@ export default function NewManualRiskAssessmentPage() {
   };
 
   if (isLoadingHazards) {
-    return (
-        <div className="space-y-6">
-            <Skeleton className="h-10 w-64" />
-            <Skeleton className="h-[500px] w-full" />
-        </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (hazardsError) {

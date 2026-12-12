@@ -21,6 +21,11 @@ const seed = await client.rpc("write_record", {
   payload: { userId: data.user.id, name: itemName, type: "Safety glasses", category: "Eye protection", status: "Active", currentStock: 12, reorderLevel: 3, unit: "pairs" },
 });
 assert.ifError(seed.error);
+const plan = await client.rpc("write_record", {
+  collection_name: "emergencyPlans", record_id: randomUUID(), write_mode: "create",
+  payload: { userId: data.user.id, planName: "Acceptance test plan" },
+});
+assert.ifError(plan.error);
 
 const { chromium } = createRequire(join(process.env.CRANE_BROWSER_DIR, "package.json"))("playwright");
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "-p", "3100"], { stdio: "inherit" });
@@ -79,6 +84,9 @@ try {
       }
       if ([320, 768, 1440].includes(width)) {
         for (const [route, title] of Object.entries({
+          "contact-support": "Contact Support", faq: "Frequently Asked Questions",
+          payments: "Billing & Payments", "data-visualization": "Data Visualization",
+          "dashboard/kpi-settings": "KPI settings", "risk-management/investigations": "Incident investigations",
           dashboard: "Dashboard", "emergency-preparedness": "Emergency Preparedness",
           "checklist-templates": "Checklist Template Library", library: "Library", maintenance: "Asset maintenance",
           "laboratory-safety": "Laboratory Safety", "crane-hoist-safety": "Crane and Hoist Safety",
@@ -89,6 +97,25 @@ try {
           await page.goto(base + "/" + route);
           await page.getByRole("heading", { name: title, level: 1, exact: true }).waitFor();
           await checkPageWidth(route, width, theme);
+        }
+        await page.goto(base + "/mimo");
+        await page.getByRole("textbox", { name: "Message Mimo" }).first().waitFor();
+        await checkPageWidth("mimo", width, theme);
+        await page.goto(base + "/welcome");
+        await page.getByRole("heading", { level: 1, name: /You.re in,/ }).waitFor();
+        await checkPageWidth("welcome", width, theme);
+        for (const route of ["she-meetings/meetings/new", "emergency-preparedness/drills/new"]) {
+          await page.goto(base + "/" + route);
+          await page.getByRole("button", { name: "Add Action Item" }).click();
+          await page.getByPlaceholder("Specific action required").fill("Verify barriers");
+          await page.getByPlaceholder("Name or Team").fill("Shift lead");
+          const picker = page.getByRole("button", { name: "Due Date (Optional)", exact: true });
+          await picker.click();
+          await page.getByRole("grid").waitFor();
+          await page.keyboard.press("Escape");
+          await checkPageWidth(route, width, theme);
+          await page.getByRole("button", { name: "Remove action item 1" }).click();
+          assert.equal(await page.getByPlaceholder("Specific action required").count(), 0);
         }
       }
       await page.goto(base + "/ppe-management/items");

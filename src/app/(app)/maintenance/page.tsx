@@ -1,4 +1,5 @@
 "use client";
+import { RecordAction } from "@/components/ui/record-action";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -115,7 +116,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
         </div>
         {!selected && manager && <Button className={actionClass} disabled={!!edit} onClick={event => openForm("new", event.currentTarget)}>Add asset</Button>}
         {asset && manager && <div className="flex w-full flex-wrap gap-2 sm:w-auto">
-          <Button variant="outline" className={actionClass} disabled={!!edit} onClick={event => openForm(asset, event.currentTarget)}>Edit asset</Button>
+          <RecordAction action="edit" label={`Edit asset: ${asset.name}`} disabled={!!edit} onClick={event => openForm(asset, event.currentTarget)} />
           {asset.status !== "retired" && <Button asChild className={actionClass}>
             <Link href={`/job-cards/new?asset=${asset.id}`}>Create maintenance Job Card</Link>
           </Button>}
@@ -228,7 +229,7 @@ function WorkHistory({ assetId, profile, manager }: {
         {history.data.rows.map(work => <li key={work.job_card_id} className="space-y-2 [overflow-wrap:anywhere] py-3">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <h3 className="font-medium">{work.card_number}</h3>
-            <Badge variant="secondary">{work.status}{work.removed_at && " · Card deleted"}</Badge>
+            <StatusBadge>{work.status}</StatusBadge>{work.removed_at && " · Card deleted"}
           </div>
           <p className="text-sm text-muted-foreground">{maintenanceKinds[work.kind]} · {format(new Date(work.work_at), "PPP")}</p>
           {manager && work.card_owner_id === profile.id && !work.removed_at && <Button asChild variant="outline" className={actionClass}>

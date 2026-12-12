@@ -1,4 +1,5 @@
 "use client";
+import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
@@ -20,7 +21,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Search, Mail } from "lucide-react"; // Added Search & Mail
+import { PlusCircle, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Mail } from "lucide-react"; // Added Search & Mail
 import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
@@ -32,7 +33,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Input } from '@/components/ui/input';
+
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
@@ -641,16 +642,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
             </p>
           </div>
           <div className="flex flex-wrap gap-2 w-full min-w-0">
-             <div className="relative w-full sm:flex-1 sm:min-w-[200px]">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search SHE meetings" aria-label="Search SHE meetings"
-                    type="search"
-
-                    className="pl-8 w-full"
-                    value={meetingSearchTerm}
-                    onChange={(e) => setMeetingSearchTerm(e.target.value)}
-                />
-            </div>
+             <SearchField containerClassName="relative w-full sm:flex-1 sm:min-w-[200px]" placeholder="Search SHE meetings" aria-label="Search SHE meetings" className="w-full" value={meetingSearchTerm} onChange={(e) => setMeetingSearchTerm(e.target.value)} />
             <div className="flex w-full max-w-full flex-wrap gap-2 sm:w-auto">
              <Button asChild variant="outline" className="flex-1 min-w-0 sm:flex-none"><Link href="/she-meetings/online">Online meetings</Link></Button>
              <Button onClick={handleDownloadMinutesTemplate} variant="outline" className="flex-1 min-w-0 whitespace-normal h-auto min-h-11">

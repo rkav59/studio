@@ -1,5 +1,8 @@
-
 "use client";
+
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+
+
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -12,7 +15,7 @@ import { db } from '@/lib/supabase/client';
 import { collection, addDoc, Timestamp, query, where, getDocs } from '@/lib/supabase/records';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import type { PpeItem, PpeIssuanceRecord, PpeJobRoleMatrixEntry } from "@/lib/types";
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
@@ -101,14 +104,7 @@ export default function NewPpeIssuancePage() {
   const isLoading = isLoadingPpeItems || isLoadingJobRoleMatrix;
 
   if (isLoading) {
-    return (
-      <div className="h-full flex flex-col">
-        <Card className="flex-1 flex flex-col min-h-0 shadow-card">
-          <CardHeader><Skeleton className="h-8 w-3/4" /><Skeleton className="h-4 w-1/2" /></CardHeader>
-          <CardContent className="space-y-6 p-4 md:p-6">{[...Array(5)].map((_, i) => (<div key={i} className="space-y-2"><Skeleton className="h-4 w-1/4" /><Skeleton className="h-10 w-full" /></div>))}</CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (ppeItemsError || jobRoleMatrixError) {

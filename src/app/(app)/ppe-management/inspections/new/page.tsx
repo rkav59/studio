@@ -1,5 +1,8 @@
-
 "use client";
+
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+
+
 import { recordHref } from "@/lib/resource-links";
 
 import { Suspense } from 'react';
@@ -12,8 +15,8 @@ import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, addDoc, Timestamp, query, where, getDocs, doc, updateDoc } from '@/lib/supabase/records';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
+
+
 
 const PPE_INSPECTIONS_COLLECTION = 'ppeInspections';
 const PPE_ITEMS_COLLECTION = 'ppeItems';
@@ -94,14 +97,7 @@ function NewPpeInspectionPageContent() {
     };
     
     if (isLoadingPpeItems) {
-        return (
-          <div className="h-full flex flex-col">
-            <Card className="flex-1 flex flex-col min-h-0 shadow-card">
-              <CardHeader><Skeleton className="h-8 w-3/4" /><Skeleton className="h-4 w-1/2" /></CardHeader>
-              <CardContent className="space-y-6 p-4 md:p-6">{[...Array(8)].map((_, i) => (<div key={i} className="space-y-2"><Skeleton className="h-4 w-1/4" /><Skeleton className="h-10 w-full" /></div>))}</CardContent>
-            </Card>
-          </div>
-        );
+        return <PageLoadingSkeleton />;
     }
 
     if (ppeItemsError) {

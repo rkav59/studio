@@ -1,15 +1,16 @@
 "use client";
+import { RecordAction } from "@/components/ui/record-action";
 import { RecordName } from "@/components/ui/record-name";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
+
 
 import { useState, useRef, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Edit2, Trash2, Copy, Library, Lock, Download } from "lucide-react";
+import { PlusCircle, Copy, Library, Lock, Download } from "lucide-react";
 import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
 import { TemplateForm } from "@/components/checklist-templates/template-form";
 import { ChecklistDocumentPreview } from "@/components/checklist-templates/checklist-document-preview";
@@ -273,14 +274,10 @@ export default function ChecklistTemplatesPage() {
                 </Button>
                 {!template.isSystemDefault && (
                   <>
-                    <Button variant="secondary" size="sm" className="min-h-11" onClick={() => handleEdit(template)}>
-                      <Edit2 className="mr-1 h-3 w-3" /> Edit
-                    </Button>
+                    <RecordAction action="edit" label={`Edit ${template.name}`} onClick={() => handleEdit(template)} />
                     <AlertDialog>
                       <AlertDialogTrigger asChild>
-                        <Button variant="destructive" size="sm" className="min-h-11" disabled={deleteTemplateMutation.isPending} loading={deleteTemplateMutation.isPending} done={deleteTemplateMutation.isSuccess}>
-                          {deleteTemplateMutation.isPending ? <Skeleton className="mr-1 h-3 w-3 rounded-sm" aria-hidden="true" /> : <Trash2 className="mr-1 h-3 w-3" />} Delete
-                        </Button>
+                        <RecordAction action="delete" label={`Delete ${template.name}`} disabled={deleteTemplateMutation.isPending} loading={deleteTemplateMutation.isPending} done={deleteTemplateMutation.isSuccess} />
                       </AlertDialogTrigger>
                       <AlertDialogContent>
                         <AlertDialogHeader>

@@ -1,5 +1,7 @@
-
 "use client";
+
+import { RecordAction } from "@/components/ui/record-action";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -16,7 +18,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Save, Trash2, XCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
+import { PlusCircle, Save, XCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
 import type { ChecklistTemplate } from "@/lib/types";
 import { requiredEvidenceFor } from "@/lib/checklist-evidence";
 import { ScrollArea } from "../ui/scroll-area";
@@ -136,16 +138,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
                           </FormItem>
                         )}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => remove(index)}
-                        className="mt-6 h-11 w-11 shrink-0 text-destructive hover:bg-destructive/10"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove question {index + 1}</span>
-                      </Button>
+                      <RecordAction action="delete" label={`Remove question ${index + 1}`} onClick={() => remove(index)} />
                     </div>
 
                     <FormField

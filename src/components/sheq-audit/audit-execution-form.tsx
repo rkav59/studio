@@ -1,6 +1,9 @@
-
-
 "use client";
+
+import { RecordAction } from "@/components/ui/record-action";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
@@ -29,12 +32,12 @@ import {
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
-import { PlusCircle, Trash2, AlertTriangle, Save, CheckCircle, XCircle, Edit3, CalendarIcon, User, FileText, MessageSquare, ListPlus, BookCheck, SearchCheck } from "lucide-react";
+import { PlusCircle, AlertTriangle, Save, CheckCircle, XCircle, Edit3, User, FileText, MessageSquare, ListPlus, BookCheck, SearchCheck } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import type { SheqAudit, AuditChecklistItem, NonConformance, AuditObservationEntry } from "@/lib/types";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
-import { Calendar } from "../ui/calendar";
-import { cn } from "@/lib/utils";
+
+
+
 import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
 import type { AiDocumentUploadProps } from '@/components/ai-recommendations/ai-document-upload';
 import { requiredEvidenceFor } from "@/lib/checklist-evidence";
@@ -221,17 +224,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
               const currentStatus = form.watch(`nonConformances.${index}.actionStatus`);
               return (
                 <Card key={ncItem.id} className="p-4 relative bg-destructive/10 border-destructive/50 space-y-3">
-                  <Button 
-                      type="button" 
-                      variant="ghost" 
-                      size="icon" 
-                      disabled={uploading}
-                onClick={() => removeNc(index)} 
-                      className="absolute top-2 right-2 text-destructive hover:bg-destructive/20"
-                    >
-                      <Trash2 className="h-4 w-4" />
-                      <span className="sr-only">Remove NC {index + 1}</span>
-                  </Button>
+                  <RecordAction action="delete" label={`Remove nonconformity ${index + 1}`} className="absolute top-2 right-2" disabled={uploading} onClick={() => removeNc(index)} />
                   <FormField
                     control={form.control}
                     name={`nonConformances.${index}.description`}
@@ -361,30 +354,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                       render={({ field }) => (
                         <FormItem className="flex flex-col">
                           <FormLabel>Due Date</FormLabel>
-                          <Popover>
-                              <PopoverTrigger asChild>
-                                  <FormControl>
-                                  <Button
-                                      variant={"outline"}
-                                      className={cn(
-                                      "w-full pl-3 text-left font-normal",
-                                      !field.value && "text-muted-foreground"
-                                      )}
-                                  >
-                                      {field.value ? format(parseISO(field.value), "PPP") : <span>Pick a date</span>}
-                                      <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                  </Button>
-                                  </FormControl>
-                              </PopoverTrigger>
-                              <PopoverContent className="w-auto p-0" align="start">
-                                  <Calendar
-                                  mode="single"
-                                  selected={field.value ? parseISO(field.value) : undefined}
-                                  onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")}
-                                  initialFocus
-                                  />
-                              </PopoverContent>
-                          </Popover>
+                          <FormDatePicker placeholder="Pick a date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} />
                           <FormMessage />
                         </FormItem>
                       )}
@@ -422,30 +392,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
                         render={({ field }) => (
                           <FormItem className="flex flex-col">
                             <FormLabel>Completion Date</FormLabel>
-                             <Popover>
-                                <PopoverTrigger asChild>
-                                    <FormControl>
-                                    <Button
-                                        variant={"outline"}
-                                        className={cn(
-                                        "w-full pl-3 text-left font-normal",
-                                        !field.value && "text-muted-foreground"
-                                        )}
-                                    >
-                                        {field.value ? format(parseISO(field.value), "PPP") : <span>Pick a date</span>}
-                                        <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                                    </Button>
-                                    </FormControl>
-                                </PopoverTrigger>
-                                <PopoverContent className="w-auto p-0" align="start">
-                                    <Calendar
-                                    mode="single"
-                                    selected={field.value ? parseISO(field.value) : undefined}
-                                    onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")}
-                                    initialFocus
-                                    />
-                                </PopoverContent>
-                            </Popover>
+                             <FormDatePicker placeholder="Pick a date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} />
                             <FormMessage />
                           </FormItem>
                         )}
@@ -566,17 +513,7 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem,uploa
                             )}
                         />
                     </div>
-                    <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={uploading}
-                onClick={() => removeChecklistItem(checklistIndex)}
-                        className="text-destructive hover:bg-destructive/10 mt-1"
-                    >
-                        <Trash2 className="h-4 w-4" />
-                        <span className="sr-only">Remove Item</span>
-                    </Button>
+                    <RecordAction action="delete" label={`Remove checklist item ${checklistIndex + 1}`} disabled={uploading} onClick={() => removeChecklistItem(checklistIndex)} />
                 </div>
 
                 {item.auditCriteriaReference && (
@@ -667,17 +604,7 @@ function ChecklistItemEditor({item,checklistIndex,form,removeChecklistItem,uploa
                           </FormItem>
                         )}
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        disabled={uploading}
-                onClick={() => removeObservation(observationIndex)}
-                        className="text-destructive hover:bg-destructive/10 mt-1 shrink-0"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                        <span className="sr-only">Remove Observation</span>
-                      </Button>
+                      <RecordAction action="delete" label={`Remove observation ${observationIndex + 1}`} disabled={uploading} onClick={() => removeObservation(observationIndex)} />
                     </div>
                   ))}
                   <Button

@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { recordHref } from "@/lib/resource-links";
 
 import { kpiSourceHref } from "@/lib/empty-state-actions";
@@ -189,14 +190,6 @@ function ProgressPanel({ audits }: { audits: SheqAudit[] }) {
     </Stack>
   </Box>;
 }
-function StatusChip({ status }: { status: "On target" | "Below target" | "Above target" | "No target" | "Not available" }) {
-  const tone = status === "On target"
-    ? { color: "hsl(var(--success))", backgroundColor: "hsl(var(--success-background))", borderColor: "hsl(var(--success))" }
-    : status === "No target" || status === "Not available"
-      ? { color: c.muted, backgroundColor: c.background, borderColor: c.border }
-      : { color: "hsl(var(--warning))", backgroundColor: "hsl(var(--warning-background))", borderColor: "hsl(var(--warning))" };
-  return <Chip label={status} size="small" variant="outlined" sx={{ ...tone, borderWidth: 1, fontSize: "var(--type-label-size)", fontWeight: 500 }} />;
-}
 function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: c.border, py: 2 }}>
     <SurfaceHeading title="SHEQ performance overview" subtitle="Operational KPIs based on your recorded data and configured targets"
@@ -205,7 +198,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
       {rows.map(row => <Box component="article" key={row.kpiKey ?? row.name} sx={{ border: 0, boxShadow: "0 2px 10px rgba(15,23,42,0.08)", borderRadius: 2, p: 1.5, bgcolor: c.paper }}>
         <Stack direction="row" justifyContent="space-between" alignItems="flex-start" gap={1} sx={{ mb: 1.25 }}>
           <Typography component="h3" sx={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 500, overflowWrap: "anywhere" }}>{row.name}</Typography>
-          {row.status === "No target" ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.status === "Not available" ? <Button component={Link} href={kpiSourceHref(row.metricKey)} size="small">Add source data</Button> : <StatusChip status={row.status} />}
+          {row.status === "No target" ? <Button component={Link} href="/dashboard/kpi-settings" size="small">Set target</Button> : row.status === "Not available" ? <Button component={Link} href={kpiSourceHref(row.metricKey)} size="small">Add source data</Button> : <StatusBadge>{row.status}</StatusBadge>}
         </Stack>
         <Grid container spacing={1}>
           <Grid item xs={6}><Typography variant="caption" color="text.secondary">Current value</Typography><Typography sx={{ fontSize: 13, fontWeight: 500, overflowWrap: "anywhere" }}>{row.value}</Typography></Grid>
@@ -220,7 +213,7 @@ function PerformanceTable({ rows }: { rows: PerformanceRow[] }) {
           <TableCell sx={{ fontSize: 13, fontWeight: 500, py: 2 }}>{row.name}</TableCell>
           <TableCell sx={{ fontSize: 13, fontWeight: 500 }}>{row.value}</TableCell>
           <TableCell sx={{ fontSize: 12.5, color: c.muted }}>{row.target === null ? "Not set" : row.target + row.unit}</TableCell>
-          <TableCell><StatusChip status={row.status} /></TableCell>
+          <TableCell><StatusBadge>{row.status}</StatusBadge></TableCell>
         </TableRow>)}</TableBody>
       </Table>
     </TableContainer>

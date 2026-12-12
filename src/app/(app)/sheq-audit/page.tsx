@@ -1,4 +1,5 @@
 "use client";
+import { SearchField } from "@/components/ui/search-field";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RecordMenu } from "@/components/ui/record-menu";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -31,7 +32,7 @@ import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { requiredEvidenceFor } from '@/lib/checklist-evidence';
 import { Separator } from '@/components/ui/separator';
 import { format, isValid, parseISO, isBefore } from 'date-fns';
-import { ChevronLeft, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Archive, ArchiveRestore, Search } from "lucide-react";
+import { ChevronLeft, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Archive, ArchiveRestore } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -43,7 +44,7 @@ import { collection, query, where, getDocs, addDoc, doc, updateDoc, Timestamp, o
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Input } from '@/components/ui/input';
+
 import Link from 'next/link';
 
 const SHEQ_AUDITS_COLLECTION = 'sheqAudits';
@@ -555,16 +556,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                         <p className="text-sm text-muted-foreground">Review recent past audit records. Older audits are automatically archived.</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                        <div className="relative w-full sm:w-auto">
-                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Search completed audits" aria-label="Search completed audits"
-                                type="search"
-                               
-                                className="pl-8 w-full sm:w-[250px]"
-                                value={activeSearchTerm}
-                                onChange={(e) => setActiveSearchTerm(e.target.value)}
-                            />
-                        </div>
+                        <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search completed audits" aria-label="Search completed audits" className="w-full sm:w-[250px]" value={activeSearchTerm} onChange={(e) => setActiveSearchTerm(e.target.value)} />
                         <div className="w-full sm:w-auto min-w-[200px]">
                             <Select value={completedAuditFilterType} onValueChange={(value) => setCompletedAuditFilterType(value as SheqAudit['auditType'] | 'All')}>
                                 <SelectTrigger className="w-full">
@@ -624,16 +616,7 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
                   </AccordionTrigger>
                   <AccordionContent>
                     <CardContent>
-                        <div className="relative mb-4">
-                            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                            <Input placeholder="Search archived audits" aria-label="Search archived audits"
-                                type="search"
-                               
-                                className="pl-8"
-                                value={archivedSearchTerm}
-                                onChange={(e) => setArchivedSearchTerm(e.target.value)}
-                            />
-                        </div>
+                        <SearchField containerClassName="relative mb-4" placeholder="Search archived audits" aria-label="Search archived audits" className="" value={archivedSearchTerm} onChange={(e) => setArchivedSearchTerm(e.target.value)} />
 
                         {filteredArchivedAudits.length === 0 ? (
                             <div className="py-4 text-center">{archivedSearchTerm ? <Button variant="outline" onClick={() => setArchivedSearchTerm("")}>Clear search</Button> : <Button asChild variant="outline"><Link href="/sheq-audit/program">Open audit programme</Link></Button>}</div>

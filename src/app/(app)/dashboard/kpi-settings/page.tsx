@@ -1,4 +1,5 @@
 "use client";
+import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
@@ -8,7 +9,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
-import { Pencil, Plus, Save, Trash2 } from "lucide-react";
+import { Plus, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -430,8 +431,8 @@ export default function KpiSettingsPage() {
                         </label>
                       </div>
                       <div className="flex flex-wrap gap-2">
-                        <Button type="button" size="sm" variant="outline" onClick={() => editCustomKpi(item)}><Pencil className="mr-2 h-4 w-4" />Edit</Button>
-                        <Button type="button" size="sm" variant="ghost" onClick={() => void removeCustomKpi(item)}><Trash2 className="mr-2 h-4 w-4" />Delete</Button>
+                        <RecordAction action="edit" label={`Edit ${item.title || item.kpiKey}`} onClick={() => editCustomKpi(item)} />
+                        <RecordAction action="delete" label={`Delete ${item.title || item.kpiKey}`} onClick={() => void removeCustomKpi(item)} />
                       </div>
                     </li>;
                   })}
@@ -460,7 +461,7 @@ export default function KpiSettingsPage() {
                   {[...workHours].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
                     <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                       <span><strong>{record.period}</strong> · {record.hoursWorked.toLocaleString()} hours</span>
-                      <Button type="button" variant="outline" size="sm" aria-label={`Edit work hours for ${record.period}`} onClick={() => editWorkHours(record)}>Edit</Button>
+                      <RecordAction action="edit" label={`Edit work hours for ${record.period}`} onClick={() => editWorkHours(record)} />
                     </div>
                   ))}
                 </div>
@@ -488,7 +489,7 @@ export default function KpiSettingsPage() {
                   {[...staffComplements].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
                     <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
                       <span><strong>{record.period}</strong> · {record.staffComplement.toLocaleString()} employees</span>
-                      <Button type="button" variant="outline" size="sm" aria-label={`Edit staff count for ${record.period}`} onClick={() => editStaffComplement(record)}>Edit</Button>
+                      <RecordAction action="edit" label={`Edit staff count for ${record.period}`} onClick={() => editStaffComplement(record)} />
                     </div>
                   ))}
                 </div>

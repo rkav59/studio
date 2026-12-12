@@ -1,5 +1,7 @@
-
 "use client";
+
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
@@ -22,12 +24,12 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Search, User, ListChecks, CheckSquare, AlertTriangle as AlertTriangleIcon, CircleOff, Clock, Activity, FileText } from "lucide-react";
+
+import { Save, XCircle, Search, User, ListChecks, CheckSquare, AlertTriangle as AlertTriangleIcon, CircleOff, Clock, Activity, FileText } from "lucide-react";
 import type { PtwSupervisionRecord, SupervisionChecklistItemInstance, PtwPerformanceRating, SupervisionChecklistItemResult } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
@@ -121,12 +123,7 @@ export function PtwSupervisionForm({ ptwNumber, initialData, onSave, onCancel, i
             )}/>
             <FormField control={form.control} name="supervisionDate" render={({ field }) => (
               <FormItem className="flex flex-col"><FormLabel>Supervision Date</FormLabel>
-              <Popover><PopoverTrigger asChild><FormControl>
-                <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                  {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                </Button></FormControl></PopoverTrigger>
-                <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-              </Popover><FormMessage /></FormItem>
+              <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
             )}/>
           </div>
 

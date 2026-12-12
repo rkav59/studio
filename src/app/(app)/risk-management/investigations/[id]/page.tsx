@@ -1,4 +1,5 @@
 "use client";
+import { RecordAction } from "@/components/ui/record-action";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -242,14 +243,14 @@ export default function InvestigationPage() {
         {entry.details && <p className="whitespace-pre-wrap">{entry.details}</p>}
         {entry.verification && <p className="whitespace-pre-wrap text-sm">Verified {displayDate(entry.completed_at)} · {entry.verification}</p>}
         <div className="flex flex-wrap gap-2 empty:hidden">
-          {entry.object_path && <Button variant="outline" className={touchButton} onClick={async () => {
+          {entry.object_path && <RecordAction action="download" label={`Download file: ${entry.title}`} onClick={async () => {
             setDownloadError("");
             try { await downloadEvidence(entry); } catch (error) { setDownloadError(messageFor(error)); }
-          }}>Download file</Button>}
+          }} />}
           {canEdit && entry.kind !== "evidence" && !entry.completed_at && (
             <>
-              <Button variant="outline" disabled={pending} className={touchButton} onClick={() => { setEdit({ kind: entry.kind, entry }); setCompletion(null); setConfirmRemove(null); mutation.reset(); }}>Edit {entryLabels[entry.kind].toLowerCase()}</Button>
-              <Button variant="ghost" disabled={pending} className={touchButton} onClick={() => { setConfirmRemove(entry.id); setEdit(null); setCompletion(null); mutation.reset(); }}>Remove</Button>
+              <RecordAction action="edit" label={`Edit ${entryLabels[entry.kind].toLowerCase()}: ${entry.title}`} disabled={pending} onClick={() => { setEdit({ kind: entry.kind, entry }); setCompletion(null); setConfirmRemove(null); mutation.reset(); }} />
+              <RecordAction action="delete" label={`Remove ${entry.title}`} disabled={pending} onClick={() => { setConfirmRemove(entry.id); setEdit(null); setCompletion(null); mutation.reset(); }} />
             </>
           )}
           {canComplete && <Button variant="outline" disabled={pending} className={touchButton} onClick={() => { setCompletion(entry.id); setEdit(null); setConfirmRemove(null); mutation.reset(); }}>Record completion</Button>}

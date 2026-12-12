@@ -8,7 +8,7 @@ import { computeAccessibleName } from "dom-accessibility-api";
 import ts from "typescript";
 import SearchRounded from "@mui/icons-material/SearchRounded";
 import { InputAdornment, TextField } from "@mui/material";
-import { Input } from "../src/components/ui/input";
+import { SearchField } from "../src/components/ui/search-field";
 import { Command, CommandInput } from "../src/components/ui/command";
 
 // Render the actual JSX controls extracted from each page without requiring
@@ -57,7 +57,7 @@ const cases: Record<string, string[]> = {
 };
 for (const [path, names] of Object.entries(cases)) {
   test(`search names persist when empty and populated: ${path}`, () => {
-    const inputs = elements(path, "Input").filter(n => literal(n, "type") === "search" || attribute(n, "value")?.getText().includes("searchTerm"));
+    const inputs = elements(path, "SearchField");
     assert.equal(inputs.length, names.length);
     inputs.forEach((input, index) => {
       assert.equal(literal(input, "aria-label"), names[index]);
@@ -67,8 +67,8 @@ for (const [path, names] of Object.entries(cases)) {
         assert.equal(literal(input, "placeholder"), names[index], "Each search includes its descriptive hint.");
       }
       const attrs = input.attributes.properties.filter(p => !ts.isJsxAttribute(p) || !["value", "onChange"].includes(p.name.getText()));
-      const jsx = `<Input ${attrs.map(p => p.getText()).join(" ")} value={value} onChange={() => {}} />`;
-      for (const value of ["", "inspection"]) checkName(evaluate(jsx, { React, Input, value }), names[index], value, undefined, literal(input, "placeholder"));
+      const jsx = `<SearchField ${attrs.map(p => p.getText()).join(" ")} value={value} onChange={() => {}} />`;
+      for (const value of ["", "inspection"]) checkName(evaluate(jsx, { React, SearchField, value }), names[index], value, undefined, literal(input, "placeholder"));
     });
   });
 }

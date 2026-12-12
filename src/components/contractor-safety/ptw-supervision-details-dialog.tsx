@@ -1,5 +1,7 @@
-
 "use client";
+
+import { StatusBadge } from "@/components/ui/status-badge";
+
 
 import {
   Dialog,
@@ -13,9 +15,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
-import type { PtwSupervisionRecord, SupervisionChecklistItemResult } from "@/lib/types";
+import type { PtwSupervisionRecord } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
-import { Search, User, CalendarDays, CheckSquare, AlertTriangle, CircleOff, Clock, FileText, Activity } from "lucide-react";
+import { Search, User, CalendarDays, AlertTriangle, FileText, Activity } from "lucide-react";
 
 interface PtwSupervisionDetailsDialogProps {
   record: PtwSupervisionRecord;
@@ -24,25 +26,7 @@ interface PtwSupervisionDetailsDialogProps {
 
 export function PtwSupervisionDetailsDialog({ record, onClose }: PtwSupervisionDetailsDialogProps) {
 
-  const getChecklistItemStatusColor = (status: SupervisionChecklistItemResult) => {
-    switch (status) {
-      case 'Satisfactory': return 'text-green-500';
-      case 'Needs Improvement': return 'text-yellow-500';
-      case 'Unsatisfactory': return 'text-red-500';
-      case 'N/A': return 'text-gray-500';
-      default: return 'text-muted-foreground';
-    }
-  };
   
-  const getChecklistItemStatusIcon = (status: SupervisionChecklistItemResult) => {
-    switch (status) {
-      case 'Satisfactory': return <CheckSquare className="h-3 w-3 mr-1 text-green-500" />;
-      case 'Needs Improvement': return <AlertTriangle className="h-3 w-3 mr-1 text-yellow-500" />;
-      case 'Unsatisfactory': return <AlertTriangle className="h-3 w-3 mr-1 text-red-500" />;
-      case 'N/A': return <CircleOff className="h-3 w-3 mr-1 text-gray-500" />;
-      default: return null;
-    }
-  };
 
   const getPerformanceRatingColor = (rating: PtwSupervisionRecord['overallPerformanceRating']) => {
     switch (rating) {
@@ -81,10 +65,7 @@ export function PtwSupervisionDetailsDialog({ record, onClose }: PtwSupervisionD
                         <li key={item.id} className="py-1 border-b border-dashed border-muted last:border-b-0">
                             <div className="flex justify-between items-start">
                                 <span className="flex-1 pr-2">{item.questionText}</span>
-                                <span className={`font-semibold flex items-center shrink-0 ${getChecklistItemStatusColor(item.result)}`}>
-                                    {getChecklistItemStatusIcon(item.result)}
-                                    {item.result}
-                                </span>
+                                <StatusBadge>{item.result}</StatusBadge>
                             </div>
                             {item.observations && <p className="text-xs text-muted-foreground/80 italic mt-0.5 ml-4">- {item.observations}</p>}
                         </li>

@@ -1,5 +1,8 @@
-
 "use client";
+
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+
+
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -14,7 +17,7 @@ import { collection, query, where, getDocs, doc, getDoc, updateDoc, Timestamp } 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { PpeIssuanceRecord, PpeItem, PpeJobRoleMatrixEntry } from "@/lib/types";
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Skeleton } from '@/components/ui/skeleton';
+
 import { Button } from '@/components/ui/button';
 import { parseISO } from 'date-fns';
 
@@ -132,14 +135,7 @@ export default function EditPpeIssuancePage() {
   const isLoading = isLoadingPpeItems || isLoadingIssuance || isLoadingJobRoleMatrix;
 
   if (isLoading) {
-    return (
-      <div className="h-full flex flex-col">
-        <Card className="flex-1 flex flex-col min-h-0 shadow-card">
-          <CardHeader><Skeleton className="h-8 w-3/4" /><Skeleton className="h-4 w-1/2" /></CardHeader>
-          <CardContent className="space-y-6 p-4 md:p-6">{[...Array(6)].map((_, i) => (<div key={i} className="space-y-2"><Skeleton className="h-4 w-1/4" /><Skeleton className="h-10 w-full" /></div>))}</CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (issuanceError || ppeItemsError || !issuanceToEdit || jobRoleMatrixError) {

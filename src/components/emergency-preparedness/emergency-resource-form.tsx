@@ -1,5 +1,7 @@
-
 "use client";
+
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -22,15 +24,15 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 // Removed Dialog imports
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Box } from "lucide-react";
+
+import { Save, XCircle, Box } from "lucide-react";
 import type { EmergencyResource, EmergencyResourceType, EmergencyResourceStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { ScrollArea } from "../ui/scroll-area";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const resourceTypes = ['First Aid Kit', 'Fire Extinguisher', 'Spill Kit', 'AED', 'Evacuation Chair', 'Emergency Lighting', 'Alarm System', 'Communication Device', 'Other'] as const;
 const resourceStatuses = ['Operational', 'Requires Maintenance', 'Requires Refill', 'Out of Service', 'Expired'] as const;
@@ -116,21 +118,11 @@ export function EmergencyResourceForm({ initialData, onSave, onCancel, isSubmitt
                     <div></div>
                     <FormField control={form.control} name="lastCheckedDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Last Checked Date (Optional)</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick a date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                        </Popover><FormMessage /></FormItem>
+                        <FormDatePicker placeholder="Pick a date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="nextCheckDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Next Check Date (Optional)</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick a date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                        </Popover><FormMessage /></FormItem>
+                        <FormDatePicker placeholder="Pick a date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                     )}/>
                 </div>
                  <FormField control={form.control} name="notes" render={({ field }) => (

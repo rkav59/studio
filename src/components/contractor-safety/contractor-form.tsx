@@ -1,5 +1,9 @@
-
 "use client";
+
+import { RecordAction } from "@/components/ui/record-action";
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
+
 import { AiFieldUpload, useAiUploads } from '@/components/ai-recommendations/ai-field-upload';
 import { isDraftCancellation } from "@/ai/cancellation";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -28,12 +32,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardDescription as UiCardDescription } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, PlusCircle, Trash2, FileText, UploadCloud, Sparkles } from "lucide-react";
+
+import { Save, XCircle, PlusCircle, FileText, UploadCloud, Sparkles } from "lucide-react";
 import type { Contractor, ContractorDocument, ContractorVettingStatus } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import React, { useState } from "react";
@@ -315,12 +319,7 @@ ${result.recommendationReasoning}
                 {form.watch("inductionCompleted") && (
                     <FormField control={form.control} name="inductionDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Induction Date (if completed)</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick induction date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /></PopoverContent>
-                        </Popover><FormMessage /></FormItem>
+                        <FormDatePicker placeholder="Pick induction date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(date) => field.onChange(date ? format(date, "yyyy-MM-dd") : "")} /><FormMessage /></FormItem>
                     )}/>
                 )}
             </div>
@@ -333,7 +332,7 @@ ${result.recommendationReasoning}
                     <Card key={docItem.id} className="p-3 bg-muted/50 space-y-3">
                         <div className="flex justify-between items-center">
                             <FormLabel className="text-sm font-medium">Document #{index + 1}</FormLabel>
-                            <Button type="button" variant="ghost" size="icon" onClick={() => handleRemoveDocument(index)} aria-label="Remove contractor document" className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button>
+                            <RecordAction action="delete" label={`Remove contractor document ${index + 1}`} onClick={() => handleRemoveDocument(index)} />
                         </div>
                         <FormField control={form.control} name={`documents.${index}.name`} render={({ field }) => (
                              <FormItem><FormLabel className="text-xs">Document Name/Title</FormLabel><FormControl><Input placeholder="e.g., Public Liability Insurance" {...field} /></FormControl><FormMessage /></FormItem>
@@ -348,12 +347,7 @@ ${result.recommendationReasoning}
                             )}/>
                             <FormField control={form.control} name={`documents.${index}.expiryDate`} render={({ field }) => (
                                 <FormItem className="flex flex-col"><FormLabel className="text-xs">Expiry Date (Optional)</FormLabel>
-                                <Popover><PopoverTrigger asChild><FormControl>
-                                    <Button variant="outline" size="sm" className={cn("w-full pl-3 text-left font-normal text-xs", !field.value && "text-muted-foreground")}>
-                                    {field.value ? format(parseISO(field.value), "PPP") : <span>Pick expiry</span>} <CalendarIcon className="ml-auto h-3 w-3 opacity-50" />
-                                    </Button></FormControl></PopoverTrigger>
-                                    <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                                </Popover><FormMessage /></FormItem>
+                                <FormDatePicker placeholder="Pick expiry" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                             )}/>
                         </div>
                         <FormItem>

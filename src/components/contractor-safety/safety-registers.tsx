@@ -1,4 +1,6 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SearchField } from "@/components/ui/search-field";
 import { ModuleSections } from "@/components/ui/module-sections";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 import { RecordMenu } from "@/components/ui/record-menu";
@@ -21,7 +23,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { PlusCircle, ClipboardList, FileText, CheckSquare, ShieldAlert, Users, Settings, Search, ListChecks, ClipboardCheck, GraduationCap } from "lucide-react"; // Added ClipboardCheck, GraduationCap
+import { PlusCircle, ClipboardList, FileText, ShieldAlert, Users, Settings, ClipboardCheck, GraduationCap } from "lucide-react"; // Added ClipboardCheck, GraduationCap
 import type { Contractor, PermitToWork, ContractorVettingStatus, PtwStatus, ContractorDocument, PtwSupervisionRecord, JobCard, JobCardStatus } from "@/lib/types"; // Added JobCard types
 import { ContractorDetailsDialog } from "@/components/contractor-safety/contractor-details-dialog";
 import { PtwDetailsDialog } from "@/components/contractor-safety/ptw-details-dialog";
@@ -46,7 +48,7 @@ import { db, storage } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
 import { ref as storageRef, deleteObject } from "@/lib/supabase/storage";
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Input } from '@/components/ui/input';
+
 import Link from 'next/link';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from '@/lib/utils';
@@ -421,16 +423,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
             </div>
             <div className="flex min-w-0 w-full flex-col flex-wrap gap-3 sm:w-auto sm:flex-row">
-                <div className="relative w-full sm:w-auto">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search contractors" aria-label="Search contractors"
-                        type="search"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={contractorSearchTerm}
-                        onChange={(e) => setContractorSearchTerm(e.target.value)}
-                    />
-                </div>
+                <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search contractors" aria-label="Search contractors" className="w-full sm:w-[250px]" value={contractorSearchTerm} onChange={(e) => setContractorSearchTerm(e.target.value)} />
                 <label className="grid min-w-0 gap-1 text-xs">Job status filter<select aria-label="Filter contractor job status" className="min-h-12 w-full min-w-0 rounded-lg bg-background px-3 py-2 text-base text-foreground shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:w-52" value={contractorJobStatusFilter} onChange={e => setContractorJobStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(status => <option key={status}>{status}</option>)}<option value="unrecorded">Status not recorded</option></select></label>
                  <Tooltip>
                     <TooltipTrigger asChild>
@@ -460,7 +453,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                 {filteredContractors.map(contractor => (
                             <TableRow key={contractor.id}>
                       <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingContractor(contractor)}>{contractor.companyName}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <strong className="text-foreground">{jobStatusLabel(contractor.jobStatus)}</strong></p></TableCell>
+                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <StatusBadge>{jobStatusLabel(contractor.jobStatus)}</StatusBadge></p></TableCell>
                       <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordMenu label={"More actions for " + contractor.companyName}><DropdownMenuItem asChild><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></DropdownMenuItem></RecordMenu><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + contractor.companyName} onClick={() => handleEditContractor(contractor.id)} disabled={!canManage} /></div></TooltipTrigger>
@@ -499,16 +492,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search job cards" aria-label="Search job cards"
-                        type="search"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={jobCardSearchTerm}
-                        onChange={(e) => setJobCardSearchTerm(e.target.value)}
-                    />
-                </div>
+                <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search job cards" aria-label="Search job cards" className="w-full sm:w-[250px]" value={jobCardSearchTerm} onChange={(e) => setJobCardSearchTerm(e.target.value)} />
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -582,16 +566,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
-                <div className="relative w-full sm:w-auto">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search permits to work" aria-label="Search permits to work"
-                        type="search"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={ptwSearchTerm}
-                        onChange={(e) => setPtwSearchTerm(e.target.value)}
-                    />
-                </div>
+                <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search permits to work" aria-label="Search permits to work" className="w-full sm:w-[250px]" value={ptwSearchTerm} onChange={(e) => setPtwSearchTerm(e.target.value)} />
                  <Tooltip>
                     <TooltipTrigger asChild>
                         <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>

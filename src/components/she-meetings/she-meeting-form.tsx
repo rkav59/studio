@@ -1,8 +1,11 @@
-
 "use client";
 
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+import { ActionItemEditor, actionItemStatuses } from "@/components/ui/action-item-editor";
+
+
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import {
@@ -22,20 +25,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardDescription as UiCardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, PlusCircle, Trash2, Users, FileText, ClipboardList, Link as LinkIcon } from "lucide-react";
-import type { SheMeeting, SheProgram, MeetingActionItem, SheMeetingType, MeetingActionItemStatus } from "@/lib/types";
+
+import { Save, XCircle, Users, FileText, ClipboardList, Link as LinkIcon } from "lucide-react";
+import type { SheMeeting, SheProgram, SheMeetingType } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
 import { useEffect } from "react";
 
 
 const meetingTypes = ['Safety Committee', 'Management Review', 'Toolbox Talk', 'Program Kick-off', 'Program Review', 'Other'] as const;
-const actionItemStatuses = ['Open', 'In Progress', 'Completed', 'Deferred'] as const;
 
 const NO_PROGRAM_VALUE = "NO_PROGRAM_SELECTED_BY_USER"; // Defined constant
 
@@ -70,13 +72,6 @@ interface SheMeetingFormProps {
   isSubmitting?: boolean;
 }
 
-const newActionItemDefault = (): MeetingActionItem => ({
-  id: crypto.randomUUID(),
-  description: "",
-  assignedTo: "",
-  dueDate: undefined,
-  status: "Open",
-});
 
 export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubmitting }: SheMeetingFormProps) {
   const form = useForm<SheMeetingFormValues>({
@@ -95,10 +90,6 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
     },
   });
 
-  const { fields: actionItemFields, append: appendActionItem, remove: removeActionItem } = useFieldArray({
-    control: form.control,
-    name: "actionItems",
-  });
 
   const watchedLinkedProgramId = form.watch("linkedProgramId");
 
@@ -137,12 +128,7 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="meetingDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Meeting Date</FormLabel>
-                        <Popover><PopoverTrigger asChild><FormControl>
-                            <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                            </Button></FormControl></PopoverTrigger>
-                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} initialFocus/></PopoverContent>
-                        </Popover><FormMessage /></FormItem>
+                        <FormDatePicker placeholder="Pick date" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /><FormMessage /></FormItem>
                     )}/>
                     <FormField control={form.control} name="meetingType" render={({ field }) => (
                         <FormItem><FormLabel>Meeting Type</FormLabel>
@@ -188,36 +174,7 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
                         <UiCardDescription>Track follow-up actions arising from the meeting.</UiCardDescription>
                     </CardHeader>
                     <CardContent className="space-y-3">
-                        {actionItemFields.map((item, index) => (
-                            <Card key={item.id} className="p-3 bg-background shadow-card space-y-3">
-                                <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Action Item #{index + 1}</FormLabel><Button type="button" variant="ghost" size="icon" onClick={() => removeActionItem(index)} aria-label="Remove action item" className="text-destructive h-6 w-6"><Trash2 className="h-4 w-4"/></Button></div>
-                                <FormField control={form.control} name={`actionItems.${index}.description`} render={({ field }) => (
-                                    <FormItem><FormLabel className="text-xs">Description</FormLabel><FormControl><Textarea placeholder="Specific action required" rows={2} {...field} /></FormControl><FormMessage /></FormItem>
-                                )}/>
-                                <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                                    <FormField control={form.control} name={`actionItems.${index}.assignedTo`} render={({ field }) => (
-                                        <FormItem><FormLabel className="text-xs">Assigned To</FormLabel><FormControl><Input placeholder="Name or Team" {...field} /></FormControl><FormMessage /></FormItem>
-                                    )}/>
-                                    <FormField control={form.control} name={`actionItems.${index}.dueDate`} render={({ field }) => (
-                                        <FormItem className="flex flex-col"><FormLabel className="text-xs">Due Date (Optional)</FormLabel>
-                                        <Popover><PopoverTrigger asChild><FormControl>
-                                            <Button variant="outline" size="sm" className={cn("w-full pl-3 text-left font-normal text-xs", !field.value && "text-muted-foreground")}>
-                                            {field.value ? format(parseISO(field.value), "PPP") : <span>Pick date</span>} <CalendarIcon className="ml-auto h-3 w-3 opacity-50" />
-                                            </Button></FormControl></PopoverTrigger>
-                                            <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ? parseISO(field.value) : undefined} onSelect={(d) => field.onChange(d ? format(d, "yyyy-MM-dd"):"")} /></PopoverContent>
-                                        </Popover><FormMessage /></FormItem>
-                                    )}/>
-                                    <FormField control={form.control} name={`actionItems.${index}.status`} render={({ field }) => (
-                                        <FormItem><FormLabel className="text-xs">Status</FormLabel>
-                                        <Select onValueChange={field.onChange} value={field.value}><FormControl><SelectTrigger className="text-xs"><SelectValue placeholder="Status" /></SelectTrigger></FormControl>
-                                            <SelectContent>{actionItemStatuses.map(s => <SelectItem key={s} value={s} className="text-xs">{s}</SelectItem>)}</SelectContent>
-                                        </Select><FormMessage /></FormItem>
-                                    )}/>
-                                </div>
-                            </Card>
-                        ))}
-                        <Button type="button" variant="outline" size="sm" onClick={() => appendActionItem(newActionItemDefault())}><PlusCircle className="mr-2 h-4 w-4"/>Add Action Item</Button>
-                        <FormField name="actionItems" control={form.control} render={() => <FormMessage />} />
+                        <ActionItemEditor />
                     </CardContent>
                 </Card>
             </CardContent>

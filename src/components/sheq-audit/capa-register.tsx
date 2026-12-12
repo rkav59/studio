@@ -1,11 +1,14 @@
 "use client";
+import { RecordName } from "@/components/ui/record-name";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SearchField } from "@/components/ui/search-field";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
+
 import { Button } from "@/components/ui/button";
 import { BackButton } from "@/components/ui/back-button";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -54,14 +57,14 @@ export function CapaRegister() {
   </form></CardContent></Card>}
   <Card><CardHeader className="pb-4 sm:pb-4"><CardTitle>CAPA register</CardTitle></CardHeader><CardContent className="space-y-4">
    <div className="space-y-3">
-   <div className="grid gap-3 sm:grid-cols-3"><Input type="search" aria-label="Search CAPAs" placeholder="Search CAPA, audit or action" value={search} maxLength={200} onChange={e=>{setSearch(e.target.value);reset();}}/>
+   <div className="grid gap-3 sm:grid-cols-3"><SearchField aria-label="Search CAPAs" placeholder="Search CAPA, audit or action" value={search} maxLength={200} onChange={e=>{setSearch(e.target.value);reset();}} />
    <select aria-label="Filter CAPAs by status" className="form-select" value={status} onChange={e=>{setStatus(e.target.value);reset();}}><option value="">All statuses</option>{Object.entries(capaStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</select>
    <select aria-label="Filter CAPAs by severity" className="form-select" value={severity} onChange={e=>{setSeverity(e.target.value);reset();}}><option value="">All severities</option>{["Minor","Major","Critical"].map(s=><option key={s}>{s}</option>)}</select></div>
    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><div className="flex flex-wrap gap-x-6 gap-y-1"><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={e=>{setMine(e.target.checked);reset();}}/>My responsibilities</label><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={overdue} onChange={e=>{setOverdue(e.target.checked);reset();}}/>Overdue only</label></div>
    <p role="status" className="shrink-0 text-sm text-muted-foreground">{filtered.length} matching CAPAs</p></div></div>
    {!rows.error&&!filtered.length&&<p className="rounded-lg bg-muted/40 px-4 py-5 text-sm leading-6 text-muted-foreground">{data.length?"No CAPAs match these filters.":"No CAPAs have been created yet."}</p>}
    {visible.length>0&&<ul className="space-y-4">{visible.map(c=><li key={c.id} className="app-card min-w-0 space-y-3 rounded-xl bg-card p-4">
-    <div className="flex flex-wrap justify-between gap-3"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.source.auditName}</p><h2 className="mt-1 font-semibold break-words"><Link className="ui-text-link" href={capaHref(c.id)}>{c.title || `CAPA-${c.number}`}</Link></h2></div><p className={isCapaOverdue(c)?"text-destructive":"text-muted-foreground"}>{capaStatuses[c.status]}{isCapaOverdue(c)?" · Overdue":""}</p></div>
+    <div className="flex flex-wrap justify-between gap-3"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.source.auditName}</p><h2 className="mt-1 font-semibold break-words"><RecordName href={capaHref(c.id)}>{c.title || `CAPA-${c.number}`}</RecordName></h2></div><p className="flex flex-wrap gap-2"><StatusBadge>{capaStatuses[c.status]}</StatusBadge>{isCapaOverdue(c) && <StatusBadge>Overdue</StatusBadge>}</p></div>
     <dl className="grid gap-3 text-sm sm:grid-cols-3"><div><dt className="text-muted-foreground">Lead</dt><dd>{memberName(members.data||[],c.lead_id)}</dd></div><div><dt className="text-muted-foreground">Severity</dt><dd>{c.severity}</dd></div><div><dt className="text-muted-foreground">Action progress</dt><dd>{c.audit_capa_actions.filter(a=>a.completed_at).length} of {c.audit_capa_actions.length} complete</dd></div></dl>
    </li>)}</ul>}
    {filtered.length>20&&<nav aria-label="CAPA pagination" className="flex flex-wrap items-center gap-3"><Button variant="outline" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Previous</Button><span>Page {Math.min(page+1,Math.ceil(filtered.length/20))} of {Math.ceil(filtered.length/20)}</span><Button variant="outline" disabled={(page+1)*20>=filtered.length} onClick={()=>setPage(p=>p+1)}>Next</Button></nav>}

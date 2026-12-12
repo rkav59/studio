@@ -1,5 +1,6 @@
 "use client";
 
+import { FormDatePicker } from "@/components/ui/form-date-picker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { z } from "zod";
@@ -21,14 +22,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Trash2, PlusCircle, CheckSquare, Square } from "lucide-react";
+
+import { Save, XCircle, CheckSquare, Square } from "lucide-react";
 import type { JobCard, Contractor, JobCardStatus, JobCardCheck } from "@/lib/types";
-import { format, parseISO, isValid } from 'date-fns';
+import { parseISO, isValid } from 'date-fns';
 import { Separator } from "@/components/ui/separator";
 import { Checkbox } from "@/components/ui/checkbox";
 import { useQuery } from "@tanstack/react-query";
@@ -197,12 +198,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
 
              <FormField control={form.control} name="workDate" render={({ field }) => (
                 <FormItem className="flex flex-col"><FormLabel>Work Date</FormLabel>
-                <Popover><PopoverTrigger asChild><FormControl>
-                    <Button variant="outline" className={cn("w-full pl-3 text-left font-normal", !field.value && "text-muted-foreground")}>
-                    {field.value ? format(field.value, "PPP") : <span>Pick a date</span>} <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                    </Button></FormControl></PopoverTrigger>
-                    <PopoverContent className="w-auto p-0"><Calendar mode="single" selected={field.value ?? undefined} onSelect={field.onChange} /></PopoverContent>
-                </Popover><FormMessage /></FormItem>
+                <FormDatePicker placeholder="Pick a date" selected={field.value ?? undefined} onSelect={field.onChange} /><FormMessage /></FormItem>
             )}/>
             
             <FormField control={form.control} name="jobDescription" render={({ field }) => (

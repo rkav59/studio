@@ -1,4 +1,5 @@
 "use client";
+import { RecordAction } from "@/components/ui/record-action";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeading } from "@/components/ui/page-heading";
@@ -244,7 +245,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <div><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap">{row.notes || "—"}</dd></div>
                 <div><dt className="font-medium">Follow-up actions</dt><dd className="whitespace-pre-wrap">{row.follow_up || "—"}</dd></div>
               </dl>
-            </details>{editable && <Button variant="outline" className={actionClass} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)}>Edit record</Button>}</li>;
+            </details>{editable && <RecordAction action="edit" label={`Edit record: ${row.parameter}`} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)} />}</li>;
         })}</ul>
         {filtered.length > 20 && <div className="flex flex-wrap gap-2">
           <Button className="min-h-11" variant="outline" disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>Previous</Button>

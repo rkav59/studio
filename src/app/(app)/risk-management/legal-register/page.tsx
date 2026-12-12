@@ -1,4 +1,5 @@
 "use client";
+import { SearchField } from "@/components/ui/search-field";
 import { AiDocumentUpload } from "@/components/ai-recommendations/ai-document-upload";
 import { useAiUploads } from "@/components/ai-recommendations/ai-field-upload";
 import { BackButton } from "@/components/ui/back-button";
@@ -15,7 +16,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Alert, AlertDescription as UiAlertDescription, AlertTitle as UiAlertTitle } from "@/components/ui/alert";
-import { ArrowLeft, AlertCircle, FileText, Landmark, Tag, BookOpen, Search, ShieldAlert } from "lucide-react";
+import { ArrowLeft, AlertCircle, FileText, Landmark, Tag, BookOpen, ShieldAlert } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { doc, getDoc } from "@/lib/supabase/records";
@@ -276,16 +277,7 @@ export default function LegalRegisterPage() {
                 <UiAlertDescription>{legalRegister.disclaimer}</UiAlertDescription>
               </Alert>
 
-              <div className="relative mb-4">
-                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                <Input
-                  type="search"
-                  placeholder="Highlight keywords (e.g., risk, hazard, noise)..."
-                  className="pl-8 w-full"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
-              </div>
+              <SearchField containerClassName="relative mb-4" placeholder="Highlight keywords (e.g., risk, hazard, noise)..." className="w-full" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
               
               <ScrollArea className="h-[60vh] -mx-6 px-6">
                 <div className="space-y-4 pr-4">

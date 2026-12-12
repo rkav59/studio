@@ -1,5 +1,7 @@
-
 "use client";
+
+import { FormDatePicker } from "@/components/ui/form-date-picker";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -23,14 +25,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Calendar } from "@/components/ui/calendar";
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+
+
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { cn } from "@/lib/utils";
-import { CalendarIcon, Save, XCircle, Thermometer, Users, AlertTriangle, FileText, Tag, MapPin, Clock, Beaker, Package, User } from "lucide-react";
+
+import { Save, XCircle, Thermometer, Users, AlertTriangle, FileText, Tag, MapPin, Clock, Beaker, Package, User } from "lucide-react";
 import type { IndustrialHygieneSample, IndustrialHygieneSampleAgent, SimilarExposureGroup } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
-import { Card, CardContent, CardDescription as UiCardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { CardDescription as UiCardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
 const ihSampleAgents = ['Noise', 'Dust (Respirable)', 'Dust (Inhalable)', 'Silica', 'Asbestos', 'VOCs', 'Lead', 'Welding Fumes', 'Specific Chemical', 'Ergonomic Strain', 'Other'] as const;
 
@@ -167,38 +169,7 @@ export function IhSampleForm({ segs, initialData, onSave, onCancel, isSubmitting
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Sample Date</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={'outline'}
-                          className={cn(
-                            'w-full pl-3 text-left font-normal',
-                            !field.value && 'text-muted-foreground'
-                          )}
-                        >
-                          {field.value ? (
-                            format(parseISO(field.value), 'PPP')
-                          ) : (
-                            <span>Pick sample date</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0">
-                      <Calendar
-                        mode="single"
-                        selected={
-                          field.value ? parseISO(field.value) : undefined
-                        }
-                        onSelect={(date) =>
-                          field.onChange(date ? format(date, 'yyyy-MM-dd') : '')
-                        }
-                        initialFocus
-                      />
-                    </PopoverContent>
-                  </Popover>
+                  <FormDatePicker placeholder="Pick sample date" selected={ field.value ? parseISO(field.value) : undefined } onSelect={(date) => field.onChange(date ? format(date, 'yyyy-MM-dd') : '') } />
                   <FormMessage />
                 </FormItem>
               )}

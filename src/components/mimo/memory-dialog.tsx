@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordAction } from "@/components/ui/record-action";
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -136,10 +137,10 @@ export function MemoryDialog({ owner, correction, onClose }: {
                   <p className="whitespace-pre-wrap text-sm">{memory.body}</p>
                   <p className="text-xs text-muted-foreground">{memory.status === "pending" ? "Awaiting approval" : memory.enabled ? "Enabled" : "Disabled"} · {new Date(memory.updated_at).toLocaleDateString()}</p>
                   {manage && <div className="flex flex-wrap gap-2">
-                    <Button variant="outline" disabled={busy} onClick={() => { setEditing(memory); setTitle(memory.title); setBody(memory.body); setShowEditor(true); }}>Edit {memory.title}</Button>
+                    <RecordAction action="edit" label={`Edit ${memory.title}`} disabled={busy} onClick={() => { setEditing(memory); setTitle(memory.title); setBody(memory.body); setShowEditor(true); }} />
                     {memory.status === "approved" && <Button variant="outline" disabled={busy} onClick={() => void update({ action: "toggle", ...version, enabled: !memory.enabled }, "Memory availability updated.")}>{memory.enabled ? "Disable" : "Enable"}</Button>}
                     {memory.status === "pending" && state.canReview && <Button disabled={busy} onClick={() => void update({ action: "approve", ...version }, "Workspace memory approved.")}>Approve</Button>}
-                    <Button variant="outline" disabled={busy} onClick={() => setDeleting(memory.id)}>Delete</Button>
+                    <RecordAction action="delete" label={`Delete ${memory.title}`} disabled={busy} onClick={() => setDeleting(memory.id)} />
                   </div>}
                   {deleting === memory.id && <div className="form-actions">
                     <Button variant="outline" disabled={busy} onClick={() => setDeleting(undefined)}>Keep memory</Button>

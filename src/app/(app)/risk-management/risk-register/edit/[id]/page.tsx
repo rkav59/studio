@@ -1,4 +1,6 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { RecordAction } from "@/components/ui/record-action";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -11,15 +13,15 @@ import { CardTitle } from "@/components/ui/card";
 import { useRouter, useParams } from 'next/navigation';
 import { RiskRegisterEntryForm, type RiskRegisterEntryFormValues } from "@/components/risk-management/risk-register-entry-form";
 import { Card, CardHeader, CardContent, CardDescription } from "@/components/ui/card";
-import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
+
+
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { doc, getDoc, updateDoc, Timestamp, collection, query, where, getDocs } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { RiskRegisterEntry, SheqAudit } from '@/lib/types';
-import { ArrowLeft, BookOpen, FileDown } from 'lucide-react';
+import { ArrowLeft, BookOpen } from 'lucide-react';
 import { parseISO, format } from 'date-fns';
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
@@ -141,17 +143,7 @@ export default function EditRiskRegisterEntryPage() {
 
 
   if (isLoadingEntry || isLoadingSheqAudits) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card className="shadow-card">
-          <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-           <CardContent className="p-6 space-y-4">
-                {[...Array(10)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-            </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (entryError || !entryToEdit || sheqAuditsError) {
@@ -177,9 +169,7 @@ export default function EditRiskRegisterEntryPage() {
                   Edit Risk: {entryToEdit.riskTitle}
               </PageHeading>
             </div>
-            <Button variant="outline" onClick={handleDownloadPdf}>
-              <FileDown className="mr-2 h-4 w-4" /> Download PDF
-            </Button>
+            <RecordAction action="download" label={`Download PDF for ${entryToEdit.riskTitle}`} onClick={handleDownloadPdf} />
         </div>
       <Card className="shadow-card">
          <CardHeader>

@@ -1,5 +1,6 @@
 "use client";
 
+import { RecordAction } from "@/components/ui/record-action";
 import { useId, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -276,7 +277,7 @@ function Workflow({ tool, open, toggle }: { tool: Tool; open: boolean; toggle: (
             {saved && <SuggestionFeedback key={draft.id} target={{ draftId: draft.id }} />}
             <div className="flex flex-wrap gap-2">
               <Button type="button" onClick={() => void saveDraft()} disabled={pending || saving || saved} loading={saving}>{saved ? "Saved privately" : "Save draft"}</Button>
-              <Button type="button" variant="outline" onClick={() => downloadMimoWorkflowDraft(draft)}>Download draft</Button>
+              <RecordAction action="download" label="Download draft" onClick={() => downloadMimoWorkflowDraft(draft)} />
               {saved && <MimoDraftDestination draft={draft} />}
             </div>
             {saveError && <p role="alert" className="text-sm text-destructive">{saveError}</p>}
@@ -341,7 +342,7 @@ function SavedMimoDrafts() {
           <DraftContent value={detail.data.output} />
           <SuggestionFeedback key={detail.data.id} target={{ draftId: detail.data.id }} />
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={() => detail.data && downloadMimoWorkflowDraft(detail.data)}>Download draft</Button>
+            <RecordAction action="download" label="Download draft" onClick={() => detail.data && downloadMimoWorkflowDraft(detail.data)} />
             <MimoDraftDestination draft={detail.data} />
           </div>
         </section>

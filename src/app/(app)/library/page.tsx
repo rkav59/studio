@@ -1,4 +1,7 @@
 'use client';
+import { RecordName } from "@/components/ui/record-name";
+import { RecordAction } from "@/components/ui/record-action";
+import { SearchField } from "@/components/ui/search-field";
 import { SectionLinks } from "@/components/ui/module-sections";
 import { Suspense,useEffect,useRef,useState } from 'react';
 import { useSearchParams,useRouter } from 'next/navigation';
@@ -9,7 +12,7 @@ import { useAuth } from '@/contexts/auth-context';
 import { useToast } from '@/hooks/use-toast';
 import { PageHeading } from '@/components/ui/page-heading';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+
 import { Textarea } from '@/components/ui/textarea';
 import { BackButton } from '@/components/ui/back-button';
 import { Dialog,DialogContent,DialogHeader,DialogTitle,DialogDescription,DialogFooter } from '@/components/ui/dialog';
@@ -87,17 +90,17 @@ function LibraryWorkspace(){
    {selectedValid&&opened.isError&&<p role="alert">This document is unavailable or you do not have access.</p>}
    {result&&<div className="space-y-4">
     <div><h2 className="text-lg font-semibold break-words">{result.filename}</h2><p className="text-sm text-muted-foreground">{result.category} · added {new Date(result.created_at).toLocaleString()}</p></div>
-    <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" onClick={()=>void download()}>Download original</Button>{manager?<Button type="button" variant="outline" onClick={()=>showAction({id:result.id,title:result.filename,decision:'delete'})}>Delete document</Button>:<Button type="button" variant="outline" onClick={()=>showAction({id:result.id,title:result.filename,decision:'request'})}>Request deletion</Button>}</div>
+    <div className="flex flex-wrap gap-2"><RecordAction action="download" label={`Download original: ${result.filename}`} onClick={()=>void download()} />{manager?<RecordAction action="delete" label={`Delete document ${result.filename}`} onClick={()=>showAction({id:result.id,title:result.filename,decision:'delete'})} />:<Button type="button" variant="outline" onClick={()=>showAction({id:result.id,title:result.filename,decision:'request'})}>Request deletion</Button>}</div>
     <p className="text-sm text-muted-foreground">{result.status==='ready'?'Available to read in supported forms using “Use Library document”.':result.status==='failed'?'Original saved. Automated reading is currently unavailable.':'Original saved. Preparing for use in forms…'}</p>
     {result.status==='failed'&&(manager||result.owner_id===user?.uid)&&<Button type="button" variant="outline" disabled={busy} onClick={()=>void retryReading()}>Retry reading</Button>}
    </div>}
    </section>}
    <section aria-labelledby="library-documents" className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1">
     <h2 id="library-documents" className="text-lg font-semibold">Organisation documents</h2>
-    <div className="grid gap-4 sm:grid-cols-2"><Input type="search" aria-label="Search Library documents" placeholder="Search documents by filename" maxLength={160} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}}/><label className="block"><span className="sr-only">Filter by category</span><select className="min-h-11 w-full rounded-lg bg-card px-3" aria-label="Filter documents by category" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="">All categories</option>{DOCUMENT_CATEGORIES.map(value=><option key={value} value={value}>{value}</option>)}</select></label></div>
+    <div className="grid gap-4 sm:grid-cols-2"><SearchField aria-label="Search Library documents" placeholder="Search documents by filename" maxLength={160} value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} /><label className="block"><span className="sr-only">Filter by category</span><select className="min-h-11 w-full rounded-lg bg-card px-3" aria-label="Filter documents by category" value={filter} onChange={e=>{setFilter(e.target.value);setPage(0);}}><option value="">All categories</option>{DOCUMENT_CATEGORIES.map(value=><option key={value} value={value}>{value}</option>)}</select></label></div>
     {documents.isPending?<p role="status">Loading documents…</p>:documents.isError?<p role="alert">Library documents could not be loaded. <Button type="button" variant="outline" onClick={()=>void documents.refetch()}>Retry</Button></p>:<>
      <p className="text-sm text-muted-foreground" role="status">{documents.data.count} {documents.data.count===1?'document':'documents'}</p>
-     {documents.data.rows.length?<ul className="divide-y divide-border border-y border-border">{documents.data.rows.map(doc=><li key={doc.id} className="flex min-w-0 flex-col gap-3 py-3"><div className="min-w-0"><h3 className="font-medium break-words"><Link className="ui-text-link" aria-current={selected===doc.id?'true':undefined} href={'/library?document='+encodeURIComponent(doc.id)}>{doc.filename}</Link></h3><p className="text-sm text-muted-foreground">{doc.category} · {new Date(doc.created_at).toLocaleDateString()}</p></div><div className="flex shrink-0 flex-wrap gap-2"><Button type="button" variant="outline" disabled={actionBusy} aria-label={(manager?'Delete document ':'Request deletion of ')+doc.filename} onClick={()=>showAction({id:doc.id,title:doc.filename,decision:manager?'delete':'request'})}>{manager?'Delete':'Request deletion'}</Button></div></li>)}</ul>:<p className="text-sm text-muted-foreground">No documents match your search or category.</p>}
+     {documents.data.rows.length?<ul className="divide-y divide-border border-y border-border">{documents.data.rows.map(doc=><li key={doc.id} className="flex min-w-0 flex-col gap-3 py-3"><div className="min-w-0"><h3 className="font-medium break-words"><RecordName aria-current={selected===doc.id?'true':undefined} href={'/library?document='+encodeURIComponent(doc.id)}>{doc.filename}</RecordName></h3><p className="text-sm text-muted-foreground">{doc.category} · {new Date(doc.created_at).toLocaleDateString()}</p></div><div className="flex shrink-0 flex-wrap gap-2">{manager ? <RecordAction action="delete" disabled={actionBusy} label={`Delete document ${doc.filename}`} onClick={()=>showAction({id:doc.id,title:doc.filename,decision:"delete"})} /> : <Button type="button" variant="outline" disabled={actionBusy} aria-label={`Request deletion of ${doc.filename}`} onClick={()=>showAction({id:doc.id,title:doc.filename,decision:"request"})}>Request deletion</Button>}</div></li>)}</ul>:<p className="text-sm text-muted-foreground">No documents match your search or category.</p>}
      <div className="flex flex-wrap items-center gap-2"><Button type="button" variant="outline" disabled={!page} onClick={()=>setPage(page-1)}>Previous</Button><span className="text-sm">Page {page+1}</span><Button type="button" variant="outline" disabled={(page+1)*20>=documents.data.count} onClick={()=>setPage(page+1)}>Next</Button></div>
     </>}
    </section>

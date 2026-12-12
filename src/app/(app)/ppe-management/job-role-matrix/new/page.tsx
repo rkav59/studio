@@ -1,11 +1,12 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
 
 
-import { Skeleton } from "@/components/ui/skeleton";
+
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useRouter } from 'next/navigation';
@@ -87,12 +88,7 @@ export default function NewJobRoleMatrixPage() {
   const isLoading = isLoadingPpeItems || isLoadingRiskAssessments;
 
   if (isLoading) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card><CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader><CardContent className="space-y-4"><Skeleton className="h-10 w-full" /><Skeleton className="h-32 w-full" /></CardContent></Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (ppeItemsError || riskAssessmentsError) {

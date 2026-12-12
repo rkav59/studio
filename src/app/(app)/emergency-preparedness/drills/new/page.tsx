@@ -1,4 +1,5 @@
 "use client";
+import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { recordHref } from "@/lib/resource-links";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -18,7 +19,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { MockDrill, EmergencyPlan } from '@/lib/types';
 import { ArrowLeft, Activity } from 'lucide-react';
 import { parseISO } from 'date-fns';
-import { Skeleton } from '@/components/ui/skeleton';
+
 
 const DRILLS_COLLECTION = 'mockDrills';
 const PLANS_COLLECTION = 'emergencyPlans';
@@ -72,19 +73,7 @@ export default function NewMockDrillPage() {
   };
 
   if (isLoadingPlans) {
-    return (
-      <div className="space-y-6">
-        <Skeleton className="h-10 w-64" />
-        <Card className="shadow-card">
-          <CardHeader><Skeleton className="h-8 w-1/2" /></CardHeader>
-           <CardContent className="p-0">
-            <div className="p-6 space-y-4">
-                {[...Array(6)].map((_, i) => <Skeleton key={i} className="h-16 w-full" />)}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
+    return <PageLoadingSkeleton />;
   }
 
   if (plansError) {

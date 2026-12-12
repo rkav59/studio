@@ -1,4 +1,5 @@
 "use client";
+import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
@@ -21,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, ListChecks, Activity, PlusCircle, Edit2, Trash2, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, Search, RefreshCw } from "lucide-react";
+import { AlertTriangle, ListChecks, Activity, PlusCircle, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, Link as LinkIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, RefreshCw } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy, updateDoc } from '@/lib/supabase/records';
@@ -48,7 +49,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { cn } from "@/lib/utils";
 
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { Input } from '@/components/ui/input';
+
 import { useBillingPlan } from "@/lib/billing/use-billing-plan";
 
 
@@ -549,7 +550,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
               <p className="text-sm text-muted-foreground">A register of manually identified hazards. These can be linked to risk assessments.</p>
           </div>
           <div className="flex w-full md:w-auto items-center gap-2">
-              {recordView && <div className="relative flex-grow sm:flex-grow-0"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input placeholder="Search hazards" aria-label="Search hazards" type="search" className="pl-8 w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} /></div>}
+              {recordView && <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search hazards" aria-label="Search hazards" className="w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} />}
               <Tooltip>
                   <TooltipTrigger asChild><div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className=""><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
                   {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -572,9 +573,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                       <p className="text-xs text-muted-foreground">Identified by: {hazard.identifiedBy} on {format(parseISO(hazard.dateIdentified), "PPP")}</p>
                                   </div>
                                   <div className="flex w-full flex-wrap gap-2 sm:ml-2 sm:w-auto sm:shrink-0 sm:justify-end">
-                                      <Button variant="secondary" size="sm" aria-label={`Edit hazard: ${hazard.hazardDescription}`} onClick={() => router.push(`/risk-management/hazards/edit/${hazard.id}`)}><Edit2 className="h-3 w-3" /></Button>
+                                      <RecordAction action="edit" label={`Edit hazard: ${hazard.hazardDescription}`} onClick={() => router.push(`/risk-management/hazards/edit/${hazard.id}`)} />
                                       <AlertDialog>
-                                          <AlertDialogTrigger asChild><Button variant="destructive" size="sm" aria-label={`Delete hazard: ${hazard.hazardDescription}`} disabled={deleteHazardMutation.isPending && deleteHazardMutation.variables === hazard.id}><Trash2 className="h-3 w-3" /></Button></AlertDialogTrigger>
+                                          <AlertDialogTrigger asChild><RecordAction action="delete" label={`Delete hazard: ${hazard.hazardDescription}`} disabled={deleteHazardMutation.isPending && deleteHazardMutation.variables === hazard.id} /></AlertDialogTrigger>
                                           <AlertDialogContent>
                                               <AlertDialogHeader><AlertDialogTitle>Delete Hazard?</AlertDialogTitle><AlertDialogDescription>This will not delete linked risk assessments, but the link will be broken. Are you sure you want to delete this hazard record?</AlertDialogDescription></AlertDialogHeader>
                                               <AlertDialogFooter><AlertDialogCancel>Cancel</AlertDialogCancel><AlertDialogAction variant="destructive" onClick={() => deleteHazardMutation.mutate(hazard.id)}>Delete</AlertDialogAction></AlertDialogFooter>
@@ -598,16 +599,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
 
             </div>
              <div className="flex w-full md:w-auto items-center gap-2">
-                <div className="relative flex-grow sm:flex-grow-0">
-                    <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                    <Input placeholder="Search risk assessments" aria-label="Search risk assessments"
-                        type="search"
-
-                        className="pl-8 w-full sm:w-[250px]"
-                        value={assessmentSearchTerm}
-                        onChange={(e) => setAssessmentSearchTerm(e.target.value)}
-                    />
-                </div>
+                <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search risk assessments" aria-label="Search risk assessments" className="w-full sm:w-[250px]" value={assessmentSearchTerm} onChange={(e) => setAssessmentSearchTerm(e.target.value)} />
                 <Tooltip>
                     <TooltipTrigger asChild>
                       <div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}>
@@ -786,14 +778,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                           </Select>
                           <Tooltip>
                             <TooltipTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="icon"
-                                className="h-9 w-9"
-                                onClick={() => router.push(`/risk-management/assessments/edit/${control.assessmentId}`)}
-                              >
-                                <Edit2 className="h-4 w-4" />
-                              </Button>
+                              <RecordAction action="edit" label={`Edit assessment: ${control.assessmentActivity}`} onClick={() => router.push(`/risk-management/assessments/edit/${control.assessmentId}`)} />
                             </TooltipTrigger>
                             <TooltipContent>
                               <p>Edit full assessment</p>

@@ -1,4 +1,5 @@
 "use client";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { recordHref } from "@/lib/resource-links";
 
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -104,7 +105,7 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
       <Button onClick={() => update({ reportSearch: null, reportStatus: null, reportType: null, reportFrom: null, reportTo: null, reportPage: 1 })}>Clear report filters</Button>
     </Box>
     <PagedList items={filtered} filterKey={filterKey} pageKey="reportPage" label="reports" empty="No reports match these filters." render={item => <Box component="article" sx={rowSx}>
-      <Stack direction="row" alignItems="center" justifyContent="space-between" useFlexGap flexWrap="wrap" gap={1}><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.type} / {formatDate(dateTime(item.timestamp))}</Typography><Chip size="small" label={item.status || "Open"} /></Stack>
+      <Stack direction="row" alignItems="center" justifyContent="space-between" useFlexGap flexWrap="wrap" gap={1}><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.type} / {formatDate(dateTime(item.timestamp))}</Typography><StatusBadge>{item.status || "Open"}</StatusBadge></Stack>
       <Link className="ui-text-link mt-1" href={recordHref("incidents", item.id)}><span className="line-clamp-2">{item.description || "Read report"}</span></Link>
       <Typography sx={{ fontSize: 12, fontWeight: 400, mt: 0.5, overflowWrap: "anywhere" }} color="text.secondary">{item.location || "Location not recorded"}</Typography>
     </Box>} />
@@ -201,7 +202,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
     <PagedList items={agenda} filterKey={[q, type, status, range, view, month, selectedDay].join("|")} pageKey="eventPage" label="events & deadlines" empty="No events or deadlines match these filters." render={(item, index, visible) => {
       const day = localDay(item.date);
       return <>{(index === 0 || localDay(visible[index - 1].date) !== day) && <Typography component="h3" sx={{ fontSize: 14, fontWeight: 500, pt: 1 }}>{formatDate(item.date)}</Typography>}
-        <Box component="article" sx={rowSx}><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" label={item.type} /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.status}</Typography></Stack><Link className="ui-text-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link></Box>
+        <Box component="article" sx={rowSx}><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" label={item.type} /><StatusBadge>{item.status}</StatusBadge></Stack><Link className="ui-text-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link></Box>
       </>;
     }} />
   </Box>;

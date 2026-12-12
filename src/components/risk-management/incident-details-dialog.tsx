@@ -1,5 +1,7 @@
-
 "use client";
+
+import { RecordAction } from "@/components/ui/record-action";
+
 
 import { StatusBadge } from "@/components/ui/status-badge";
 import Link from "next/link";
@@ -18,7 +20,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Separator } from "@/components/ui/separator";
 import type { Incident } from "@/lib/types";
 import { format, parseISO } from 'date-fns';
-import { Map, Megaphone, CalendarDays, MapPin, User, Rows3, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3, Info, AlertTriangle, CheckSquare, XCircle, FileDown } from "lucide-react";
+import { Map, Megaphone, CalendarDays, MapPin, User, Rows3, ShieldAlert, Briefcase, LinkIcon, Activity, BarChart3, Info, AlertTriangle, CheckSquare, XCircle } from "lucide-react";
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
 import { spillResponseRows } from "@/lib/spill-response";
@@ -252,10 +254,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
         </ScrollArea>
 
         <DialogFooter className="pt-4 border-t flex justify-between">
-          <Button variant="outline" onClick={handleDownloadPdf}>
-            <FileDown className="mr-2 h-4 w-4" />
-            Download PDF
-          </Button>
+          <RecordAction action="download" label="Download incident PDF" onClick={handleDownloadPdf} />
           <DialogClose asChild>
             <Button variant="outline" onClick={onClose}>Close</Button>
           </DialogClose>
