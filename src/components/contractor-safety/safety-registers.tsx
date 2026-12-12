@@ -397,7 +397,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
             <Button onClick={() => router.push('/training-competence/she-induction')}>
                 Book SHE induction
             </Button>
-            <Button variant="outline" onClick={() => router.push('/contractor-safety/induction')}>Previous contractor induction records</Button>
+            <Link className="ui-text-link" href="/contractor-safety/induction">Previous contractor induction records</Link>
             <Tooltip>
                 <TooltipTrigger asChild>
                     <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>

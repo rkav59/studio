@@ -35,6 +35,27 @@ try {
   browser = await chromium.launch();
   page = await browser.newPage({ reducedMotion: "reduce" });
   const errors = [];
+  const overflow = new Map();
+  async function checkPageWidth(route, width, theme) {
+    const details = await page.evaluate(() => {
+      if (document.documentElement.scrollWidth <= innerWidth) return null;
+      return Array.from(document.querySelectorAll("main *")).filter(el => {
+        const box = el.getBoundingClientRect();
+        if (box.width === 0 || box.right <= innerWidth + 1) return false;
+        for (let parent = el.parentElement; parent && parent.tagName !== "BODY"; parent = parent.parentElement) {
+          if (["auto", "scroll", "hidden", "clip"].includes(getComputedStyle(parent).overflowX)) return false;
+        }
+        return true;
+      }).slice(0, 10).map(el => ({
+        tag: el.tagName, class: el.getAttribute("class")?.slice(0, 160),
+        width: Math.round(el.getBoundingClientRect().width), text: el.textContent?.trim().slice(0, 55),
+      }));
+    });
+    if (details && !overflow.has(route)) {
+      overflow.set(route, { width, theme, elements: details });
+      console.error("Horizontal overflow", route, width, theme, details);
+    }
+  }
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(base + "/ppe-management/items");
   await page.waitForURL("**/sign-in");
@@ -54,7 +75,7 @@ try {
         const nav = page.getByRole("navigation", { name: / sections$/ });
         await nav.waitFor();
         assert.equal(await page.locator("html").evaluate(el => el.classList.contains("dark")), theme === "dark");
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), module + " overflow at " + width);
+        await checkPageWidth(module, width, theme);
       }
       if ([320, 768, 1440].includes(width)) {
         for (const [route, title] of Object.entries({
@@ -67,7 +88,7 @@ try {
         })) {
           await page.goto(base + "/" + route);
           await page.getByRole("heading", { name: title, level: 1, exact: true }).waitFor();
-          assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), route + " overflow at " + width);
+          await checkPageWidth(route, width, theme);
         }
       }
       await page.goto(base + "/ppe-management/items");
@@ -88,10 +109,11 @@ try {
       await confirm.getByRole("button", { name: "Cancel", exact: true }).click();
       await confirm.waitFor({ state: "hidden" });
       assert.ok(await name.isVisible(), "Cancelling deletion must preserve the item");
-      console.log(`PASS authenticated modules, register search and record dialog: ${width}px ${theme}`);
+      console.log(`Checked authenticated modules, register search and record dialog: ${width}px ${theme}`);
     }
   }
   assert.deepEqual(errors, []);
+  assert.equal(overflow.size, 0, JSON.stringify(Object.fromEntries(overflow)));
 } catch (error) {
   if (page) {
     console.error("Workspace check failed on", new URL(page.url()).pathname, page.viewportSize());
