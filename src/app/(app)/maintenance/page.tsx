@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordAction } from "@/components/ui/record-action";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -50,10 +51,10 @@ function MaintenanceRoute() {
 function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<typeof useAuth>["userProfile"]>; selected: string | null }) {
   const cache = useQueryClient();
   const router = useRouter();
-  const [search, setSearch] = useState("");
-  const [status, setStatus] = useState("");
+  const [search, setSearch] = useRegisterValue("maintenance/page:search", "");
+  const [status, setStatus] = useRegisterValue("maintenance/page:status", "");
   const [dueOnly, setDueOnly] = useState(false);
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useRegisterValue("maintenance/page:page", 0);
   const [edit, setEdit] = useState<"new" | MaintenanceAsset | null>(null);
   const [notice, setNotice] = useState("");
   const heading = useRef<HTMLHeadingElement>(null);

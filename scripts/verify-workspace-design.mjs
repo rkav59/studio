@@ -72,6 +72,31 @@ try {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(url => url.pathname === "/settings");
   console.log("Signed in and reached first-time workspace setup.");
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/dashboard");
+    const frequent = page.getByRole("navigation", { name: "Frequent tasks" });
+    await frequent.getByRole("link", { name: "Report an incident" }).click();
+    await page.waitForURL("**/risk-management/incidents/new");
+    const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+    await crumbs.getByRole("link", { name: "Dashboard" }).click();
+    if (width < 600) await page.getByRole("button", { name: "Search workspace", exact: true }).click();
+    const search = page.getByRole("combobox", { name: "Search pages, functions and records" });
+    await search.fill("PPE inventory");
+    await page.getByRole("option", { name: /PPE inventory/i }).first().click();
+    await page.waitForURL("**/ppe-management/items");
+    const inventory = page.getByRole("searchbox", { name: "Search PPE inventory" });
+    await inventory.fill("Acceptance test");
+    await crumbs.getByRole("link", { name: "PPE Management", exact: true }).click();
+    await page.getByRole("navigation", { name: "PPE Management sections" }).getByRole("link", { name: /inventory|items/i }).first().click();
+    await inventory.waitFor();
+    assert.equal(await inventory.inputValue(), "Acceptance test", "Register search survives a module round trip");
+    if (width >= 600) {
+      await page.getByRole("button", { name: "Recent pages navigation" }).click();
+      await page.getByRole("list").filter({ has: page.getByRole("link", { name: "PPE inventory", exact: true }) }).first().waitFor();
+    }
+  }
+  console.log("Dashboard tasks, breadcrumbs, global search and register return passed on mobile and desktop.");
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;

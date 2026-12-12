@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { SearchField } from "@/components/ui/search-field";
 import { useEffect,useMemo,useState } from "react";
@@ -15,7 +16,7 @@ function dueTime(value?:string) {
  return Number.isFinite(time)?time:Infinity;
 }
 export function AuditActionItems({audits,canCreateCapa=false}:{audits:SheqAudit[];canCreateCapa?:boolean}) {
- const [search,setSearch]=useState(""),[status,setStatus]=useState("open"),[severity,setSeverity]=useState("all"),[requestedPage,setPage]=useState(1),[now,setNow]=useState(()=>Date.now());
+ const [search,setSearch]=useRegisterValue("sheq-audit/audit-action-items:search", ""),[status,setStatus]=useRegisterValue("sheq-audit/audit-action-items:status", "open"),[severity,setSeverity]=useState("all"),[requestedPage,setPage]=useState(1),[now,setNow]=useState(()=>Date.now());
  useEffect(()=>{const timer=window.setInterval(()=>setNow(Date.now()),60000);return()=>window.clearInterval(timer);},[]);
  const today=new Date(now);today.setHours(0,0,0,0);
  const day=today.getTime();

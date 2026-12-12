@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { SearchField } from "@/components/ui/search-field";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -54,7 +55,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
   const [viewingProgram, setViewingProgram] = useState<SheProgram | null>(null);
   const [viewingMeeting, setViewingMeeting] = useState<SheMeeting | null>(null);
   const [isRefreshingUpcomingMeetings, setIsRefreshingUpcomingMeetings] = useState(false); // State for upcoming meetings refresh
-  const [meetingSearchTerm, setMeetingSearchTerm] = useState("");
+  const [meetingSearchTerm, setMeetingSearchTerm] = useRegisterValue("she-meetings/page:meetingSearchTerm", "");
 
   const canCreate = useMemo(() => (userProfile && ['admin', 'she_officer', 'she_rep'].includes(userProfile.role)), [userProfile]);
   const canManage = useMemo(() => (userProfile && ['admin', 'she_officer'].includes(userProfile.role)), [userProfile]);

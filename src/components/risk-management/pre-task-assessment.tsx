@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -35,7 +36,7 @@ function useAssessment(id:string) {
 }
 export function PreTaskRegister() {
  const {user,userProfile}=useAuth();
- const [search,setSearch]=useState(""),[term,setTerm]=useState(""),[status,setStatus]=useState(""),[from,setFrom]=useState(""),[to,setTo]=useState(""),[page,setPage]=useState(0);
+ const [search,setSearch]=useRegisterValue("risk-management/pre-task-assessment:search", ""),[term,setTerm]=useState(""),[status,setStatus]=useRegisterValue("risk-management/pre-task-assessment:status", ""),[from,setFrom]=useRegisterValue("risk-management/pre-task-assessment:from", ""),[to,setTo]=useRegisterValue("risk-management/pre-task-assessment:to", ""),[page,setPage]=useRegisterValue("risk-management/pre-task-assessment:page", 0);
  useEffect(()=>{const timer=setTimeout(()=>{setTerm(search.trim().slice(0,200));setPage(0);},250);return()=>clearTimeout(timer);},[search]);
  const query=useQuery({queryKey:["pre-task",user?.uid,userProfile?.organizationId,"list",term,status,from,to,page],enabled:!!user&&!!userProfile,
   queryFn:async()=>{const result=await getSupabase().rpc("search_pre_task_assessments",{search_term:term,status_filter:status,from_date:from||null,to_date:to||null,page_offset:page*50});if(result.error)throw result.error;return result.data as PreTask[];}});

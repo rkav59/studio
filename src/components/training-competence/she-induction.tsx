@@ -1,4 +1,5 @@
 "use client";
+import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
@@ -100,7 +101,7 @@ function SessionForm({ guides, busy, save }: { guides: InductionGuide[]; busy: b
 
 export function SheInductionWorkspace() {
   const { user, userProfile } = useAuth(); const plan = useBillingPlan(); const cache = useQueryClient();
-  const [panel, setPanel] = useState<"bookings" | "request" | "guides" | "sessions">("bookings"), [company, setCompany] = useState(""), [search, setSearch] = useState(""), [status, setStatus] = useState(""), [notice, setNotice] = useState(""), [chosenSession, setChosenSession] = useState(""), [sessionFormVersion, setSessionFormVersion] = useState(0);
+  const [panel, setPanel] = useState<"bookings" | "request" | "guides" | "sessions">("bookings"), [company, setCompany] = useState(""), [search, setSearch] = useRegisterValue("training-competence/she-induction:search", ""), [status, setStatus] = useRegisterValue("training-competence/she-induction:status", ""), [notice, setNotice] = useState(""), [chosenSession, setChosenSession] = useState(""), [sessionFormVersion, setSessionFormVersion] = useState(0);
   const generationId = useRef<string | null>(null), lock = useRef(false);
   const [linkedContractor, setLinkedContractor] = useState("");
   const manager = ["admin", "she_officer"].includes(userProfile?.role ?? "");

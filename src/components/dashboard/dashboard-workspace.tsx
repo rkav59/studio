@@ -2,6 +2,9 @@
 import { StatusBadge } from "@/components/ui/status-badge";
 import { recordHref } from "@/lib/resource-links";
 
+import { frequentTasks } from "@/lib/workspace-navigation";
+import { workspacePages } from "@/lib/workspace-preferences";
+import { SectionLinks } from "@/components/ui/module-sections";
 import { kpiSourceHref } from "@/lib/empty-state-actions";
 
 import { useEffect, useMemo, useState } from "react";
@@ -375,6 +378,10 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
         <IconButton aria-label="Refresh dashboard" disabled={busy} onClick={() => { void refetch(); if (userProfile?.role !== "visitor") void workspaceActions.refetch(); }} sx={{ width: 44, height: 44 }}><RefreshRounded /></IconButton>
       </Stack>
     </Stack>
+    {!performance && activeTab === "overview" && <Box component="nav" aria-label="Frequent tasks" sx={{ mb: 2 }}>
+      <Typography component="h2" variant="subtitle1" fontWeight={600}>Frequent tasks</Typography>
+      <SectionLinks links={frequentTasks(workspacePages.map(([href, label]) => ({ href, label })), userProfile?.role)} />
+    </Box>}
     {!performance && <Tabs value={activeTab} variant="scrollable" scrollButtons="auto" aria-label="Dashboard sections" sx={{ mb: 3, "& .MuiTab-root": { fontWeight: 500, minHeight: 48, textTransform: "none" } }}>
       <Tab component={Link} scroll={false} href={tabHref("overview")} value="overview" label="Overview" id="dashboard-overview-tab" aria-controls="dashboard-panel" />
       <Tab component={Link} scroll={false} href={tabHref("reports")} value="reports" label="Reports & actions" id="dashboard-reports-tab" aria-controls="dashboard-panel" />
