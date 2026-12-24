@@ -105,6 +105,20 @@ try {
     const frequent = page.getByRole("navigation", { name: "Frequent tasks" });
     await frequent.getByRole("link", { name: "Report an incident" }).click();
     await page.waitForURL("**/risk-management/incidents/new");
+    const description = page.getByRole("textbox", { name: "Description of Event" });
+    const draftText = "Verify recovery of an unfinished warehouse report.";
+    await description.fill(draftText);
+    await page.getByRole("status").filter({ hasText: "Draft saved on this device" }).waitFor({ timeout: 10000 });
+    await page.reload();
+    await page.getByRole("button", { name: "Restore draft", exact: true }).click({ timeout: 10000 });
+    assert.equal(await description.inputValue(), draftText);
+    assert.equal(await page.getByRole("textbox", { name: "Reported By" }).inputValue(), "Workspace tester");
+    await page.reload();
+    await page.getByRole("button", { name: "Discard draft", exact: true }).click({ timeout: 10000 });
+    await page.reload();
+    await description.waitFor();
+    assert.equal(await description.inputValue(), "");
+    assert.equal(await page.getByRole("button", { name: "Restore draft", exact: true }).count(), 0);
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await crumbs.getByRole("link", { name: "Dashboard" }).click();
     if (width < 600) await page.getByRole("button", { name: "Search workspace", exact: true }).click();
@@ -153,6 +167,9 @@ try {
       await page.getByRole("region", { name: "Requires attention" }).getByRole("link", { name: dashboardTask }).waitFor();
       await page.getByRole("region", { name: "Key safety indicators" }).waitFor();
       await checkPageWidth("dashboard", width, theme);
+      await page.goto(base + "/risk-management/incidents/new");
+      await page.getByRole("textbox", { name: "Description of Event" }).waitFor();
+      await checkPageWidth("risk-management/incidents/new", width, theme);
       for (const module of modules) {
         await page.goto(base + "/" + module);
         const nav = page.getByRole("navigation", { name: / sections$/ });

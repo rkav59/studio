@@ -86,7 +86,7 @@ export default function NewTrainingRecordPage() {
   const handleSaveRecord = (data: Omit<TrainingRecord, 'id' | 'status' | 'userId'>, currentFormStatus: TrainingRecordStatus) => {
     // The 'status' here is the one selected in the form ('Planned' or 'Completed')
     // The actual derived status ('Expired', 'Requires Renewal') is for display only.
-    addRecordMutation.mutate({ ...data, status: currentFormStatus });
+    return addRecordMutation.mutateAsync({ ...data, status: currentFormStatus }).then(() => true, () => false);
   };
 
 
@@ -141,7 +141,8 @@ export default function NewTrainingRecordPage() {
         <TrainingRecordForm 
           courses={courses}
           trainingJobRoleMatrix={trainingJobRoleMatrix}
-          onSave={handleSaveRecord} 
+          recoverDraft
+          onSave={handleSaveRecord}
           onCancel={handleCancel}
           isSubmitting={addRecordMutation.isPending}
         />

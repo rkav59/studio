@@ -6,7 +6,9 @@ import { FormDatePicker } from "@/components/ui/form-date-picker";
 
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm, useFieldArray, Controller } from "react-hook-form";
+import { useId } from "react";
+import { useOperationalSubmission } from "@/hooks/use-operational-form";
+import { useForm, useFieldArray, Controller, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { format, isValid, parseISO } from "date-fns";
 
@@ -87,7 +89,8 @@ type AuditExecutionFormValues = z.infer<typeof auditExecutionFormSchema>;
 
 interface AuditExecutionFormProps {
   audit: SheqAudit;
-  onSaveAudit: (auditData: SheqAudit) => void;
+  onSaveAudit: (auditData: SheqAudit) => Promise<unknown>;
+  saving: boolean;
 }
 
 const getDefaultNonConformanceValues = (): z.infer<typeof nonConformanceSchema> => ({
@@ -111,8 +114,10 @@ const getDefaultObservationEntry = (): AuditObservationEntry => ({
 });
 
 
-export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormProps) {
+export function AuditExecutionForm({ audit, onSaveAudit, saving }: AuditExecutionFormProps) {
   const { toast } = useToast();
+  const jumpId = useId();
+  const run = useOperationalSubmission();
   const { uploading, onUploadBusyChange } = useAiUploads();
   
   const form = useForm<AuditExecutionFormValues>({
@@ -154,8 +159,13 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
     name: "nonConformances",
   });
 
+  const checklist = useWatch({ control: form.control, name: "checklist" });
+  const pending = checklist.filter(item => item.status === "Pending").length;
+  const nextPending = checklist.findIndex(item => item.status === "Pending");
+  const blocked = uploading || saving;
+
   async function handleSave(data: AuditExecutionFormValues, status: 'In Progress' | 'Completed') {
-    if (uploading) return;
+    if (blocked) return;
     const updatedAuditData: SheqAudit = {
       ...audit,
       status, // Use the new status
@@ -168,7 +178,7 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
       overallFindings: data.overallFindings,
       recommendations: data.recommendations,
     };
-    onSaveAudit(updatedAuditData);
+    await run(async () => { await onSaveAudit(updatedAuditData); });
   }
   
   const handleAddNewChecklistItem = () => {
@@ -198,7 +208,16 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
             <CardDescription>Go through each item, edit as needed, update status, and add relevant notes and observations.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            {checklistFields.map((item, checklistIndex) => <ChecklistItemEditor key={`${item.id}-${checklistIndex}`} item={item} checklistIndex={checklistIndex} form={form} removeChecklistItem={removeChecklistItem} uploading={uploading} onUploadBusyChange={onUploadBusyChange} />)}
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="text-sm text-muted-foreground">{pending} of {checklist.length} items awaiting assessment</p>
+              {nextPending >= 0 && <Button type="button" variant="outline" onClick={() => {
+                document.getElementById(jumpId + "-" + nextPending)?.focus();
+              }}>Go to first pending item</Button>}
+            </div>
+            {checklistFields.map((item, checklistIndex) => <div key={item.id} id={jumpId + "-" + checklistIndex} tabIndex={-1}
+              className="min-w-0 scroll-mt-16 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+              <ChecklistItemEditor item={item} checklistIndex={checklistIndex} form={form} removeChecklistItem={removeChecklistItem} uploading={uploading} onUploadBusyChange={onUploadBusyChange} />
+            </div>)}
             <Button
                 type="button"
                 variant="outline"
@@ -466,11 +485,11 @@ export function AuditExecutionForm({ audit, onSaveAudit }: AuditExecutionFormPro
             </CardContent>
         </Card>
         
-        <div className="flex justify-end pt-4 gap-2">
-            <Button type="button" disabled={uploading} variant="secondary" onClick={form.handleSubmit(data => handleSave(data, 'In Progress'))}>
+        <div className="form-actions justify-end pt-4">
+            <Button type="button" disabled={blocked} variant="secondary" onClick={form.handleSubmit(data => handleSave(data, 'In Progress'))}>
                 Save Progress
             </Button>
-            <Button type="button" disabled={uploading} className="bg-primary hover:bg-primary/90" onClick={form.handleSubmit(data => handleSave(data, 'Completed'))}>
+            <Button type="button" disabled={blocked} className="bg-primary hover:bg-primary/90" onClick={form.handleSubmit(data => handleSave(data, 'Completed'))}>
                 <Save className="mr-2 h-4 w-4" /> Save and Complete Audit
             </Button>
         </div>

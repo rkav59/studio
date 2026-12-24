@@ -94,7 +94,7 @@ export default function NewPpeIssuancePage() {
   });
 
   const handleSaveNewIssuance = (formData: PpeIssuanceFormValues) => {
-    addIssuanceMutation.mutate(formData);
+    return addIssuanceMutation.mutateAsync(formData).then(() => true, () => false);
   };
 
   const handleCancel = () => {
@@ -136,6 +136,7 @@ export default function NewPpeIssuancePage() {
       <PpeIssuanceForm
         ppeItems={ppeItems}
         ppeJobRoleMatrix={ppeJobRoleMatrix}
+        recoverDraft
         onSave={handleSaveNewIssuance}
         onCancel={handleCancel}
         isSubmitting={addIssuanceMutation.isPending}

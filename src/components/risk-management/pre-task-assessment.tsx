@@ -1,4 +1,6 @@
 "use client";
+import { useOperationalDraft } from "@/hooks/use-operational-form";
+import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
@@ -125,17 +127,29 @@ function EditorForm({record}:{record?:PreTask}) {
   permitRequired:record?.permit_required??false,permitNumber:record?.permit_number??"",jobCardDone:record?.job_card_done??false,jobCardNumber:record?.job_card_number??"",
   hazards:(record?.hazards??[{hazard:"",risk:"",controls:""}]).map(h=>({...h,key:crypto.randomUUID()})),team:(record?.team??[{name:""}]).map(t=>({name:t.name,key:crypto.randomUUID()}))}));
  const [problem,setProblem]=useState("");
+ const formDraft = useOperationalDraft<Draft>(record ? undefined : "pre-task-assessment");
  useEffect(()=>{if(!record)setDraft(d=>({...d,...(!d.date?localParts(new Date().toISOString()):{}),responsibleName:d.responsibleName||userProfile?.displayName||""}));},[record,userProfile?.displayName]);
  const people=useQuery({queryKey:["pre-task-people",user?.uid,userProfile?.organizationId],queryFn:async()=>{const r=await getSupabase().rpc("pre_task_people");if(r.error)throw r.error;return r.data as Person[];}});
  const save=useMutation({mutationFn:async(input:PreTaskInput)=>{const r=await getSupabase().rpc("save_pre_task_assessment",{assessment_id:newId.current,expected_version:record?.version??null,input});if(r.error)throw r.error;return r.data as string;},
-  onSuccess:async saved=>{await client.invalidateQueries({queryKey:["pre-task",user?.uid]});router.push(route+"/"+saved);},onSettled:()=>{inflight.current=false;}});
- const dirty=useRef(false);const change=(patch:Partial<Draft>)=>{dirty.current=true;setDraft(d=>({...d,...patch}));};
- useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(!dirty.current||save.isSuccess)return;event.preventDefault();};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard);},[save.isSuccess]);
- function submit(event:FormEvent){event.preventDefault();if(inflight.current)return;const date=new Date(draft.date+"T"+draft.time);const input:PreTaskInput={taskAt:Number.isFinite(date.getTime())?date.toISOString():"",taskDescription:draft.taskDescription,responsibleName:draft.responsibleName,supervisorId:draft.supervisorId,hazards:draft.hazards.map(({hazard,risk,controls})=>({hazard,risk,controls})),team:draft.team.map(({name})=>({name})),permitRequired:draft.permitRequired,permitNumber:draft.permitNumber,jobCardDone:draft.jobCardDone,jobCardNumber:draft.jobCardNumber};const issue=validatePreTask(input);if(issue){setProblem(issue);return;}if(localParts(input.taskAt).date!==draft.date||localParts(input.taskAt).time!==draft.time){setProblem("Enter a valid local date and time.");return;}setProblem("");inflight.current=true;save.mutate(input);}
+  onSuccess:async saved=>{formDraft.clear();await client.invalidateQueries({queryKey:["pre-task",user?.uid]});router.push(route+"/"+saved);},onSettled:()=>{inflight.current=false;}});
+ const dirty=useRef(false);
+ const change=(patch:Partial<Draft>)=>{
+  dirty.current=true;
+  const next={...draft,...patch};
+  setDraft(next);
+  formDraft.save(next);
+ };
+ useEffect(()=>{const guard=(event:BeforeUnloadEvent)=>{if(!dirty.current||save.isSuccess||(!record&&formDraft.state==="saved"))return;event.preventDefault();};window.addEventListener("beforeunload",guard);return()=>window.removeEventListener("beforeunload",guard);},[save.isSuccess,record,formDraft.state]);
+ function submit(event:FormEvent){event.preventDefault();if(inflight.current||formDraft.state==="recoverable")return;const date=new Date(draft.date+"T"+draft.time);const input:PreTaskInput={taskAt:Number.isFinite(date.getTime())?date.toISOString():"",taskDescription:draft.taskDescription,responsibleName:draft.responsibleName,supervisorId:draft.supervisorId,hazards:draft.hazards.map(({hazard,risk,controls})=>({hazard,risk,controls})),team:draft.team.map(({name})=>({name})),permitRequired:draft.permitRequired,permitNumber:draft.permitNumber,jobCardDone:draft.jobCardDone,jobCardNumber:draft.jobCardNumber};const issue=validatePreTask(input);if(issue){setProblem(issue);return;}if(localParts(input.taskAt).date!==draft.date||localParts(input.taskAt).time!==draft.time){setProblem("Enter a valid local date and time.");return;}setProblem("");inflight.current=true;save.mutate(input);}
  const canEdit=!record||(record.creator_id===user?.uid||["admin","she_officer"].includes(userProfile?.role??""))&&["draft","awaiting_verification"].includes(record.status);
  return <section className="pre-task-view space-y-6"><BackButton href={record?route+"/"+record.id:route} label={record?"Back to assessment":"Back to pre-task assessments"}/>
   <PageHeading>{record?"Edit PTA-"+record.number:"Pre-task Risk Assessment"}</PageHeading>
   {!canEdit?<p role="alert">This assessment cannot be edited. Return to its details to review the current status.</p>:<form className="space-y-6" onSubmit={submit}>
+   <FormDraftNotice state={formDraft.state} onRestore={()=>{
+    if(dirty.current&&!window.confirm("Replace your current edits with the saved draft?"))return;
+    const saved=formDraft.take();
+    if(saved){setDraft(saved);dirty.current=true;}
+   }} onDiscard={()=>{formDraft.clear();if(dirty.current)formDraft.save(draft);}} />
    <fieldset disabled={save.isPending} className="min-w-0 space-y-6">
     <section className="min-w-0 space-y-4 border-t border-border pt-5"><h2 className="type-title">Task details</h2><div className="space-y-5">
      <div className="grid min-w-0 gap-4 sm:grid-cols-2"><div className="min-w-0 space-y-2"><Label htmlFor="pta-date">Date</Label><Input id="pta-date" type="date" required value={draft.date} onChange={e=>change({date:e.target.value})}/></div><div className="min-w-0 space-y-2"><Label htmlFor="pta-time">Time</Label><Input id="pta-time" type="time" required value={draft.time} onChange={e=>change({time:e.target.value})}/></div></div>
@@ -164,7 +178,7 @@ function EditorForm({record}:{record?:PreTask}) {
     </div></section>
    </fieldset>
    {(problem||save.isError)&&<p role="alert" className="text-destructive">{problem||errorMessage(save.error)}</p>}
-   <div className="form-actions"><Button type="submit" className="w-full sm:w-auto" disabled={save.isPending||people.isPending||people.isError} loading={save.isPending}>Save assessment online</Button></div>
+   <div className="form-actions"><Button type="submit" className="w-full sm:w-auto" disabled={save.isPending||people.isPending||people.isError||formDraft.state==="recoverable"} loading={save.isPending}>Save assessment online</Button></div>
   </form>}
  </section>;
 }

@@ -1,4 +1,5 @@
 "use client";
+import { useOperationalSubmission } from "@/hooks/use-operational-form";
 import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
@@ -32,14 +33,19 @@ export function CapaRegister() {
  const rows=useQuery({queryKey:["auditCapas",scope],queryFn:listCapas,staleTime:30000,refetchInterval:60000,enabled});
  const members=useQuery({queryKey:["capaMembers",scope],queryFn:()=>listMembers(userProfile!.organizationId!),enabled});
  const sources=useQuery({queryKey:["capaSourceAudits",scope],queryFn:async()=>{const s=await getDocs(query(collection(db,"sheqAudits"),where("userId","==",user!.uid)));return s.docs.map(d=>({...d.data(),id:d.id}) as SheqAudit);},enabled:enabled&&canCreate&&creating});
- const create=useMutation({mutationFn:()=>startCapa(auditId,findingId),onSuccess:async id=>{await client.invalidateQueries({queryKey:["auditCapas"]});const draft = params.get("mimoDraft");
- if (draft && auditId === params.get("audit")) {
+ const runCreate = useOperationalSubmission();
+ const selectedAuditId = auditId || (sources.data?.length === 1 ? sources.data[0].id : "");
+ const selected = sources.data?.find(audit => audit.id === selectedAuditId);
+ const findings = selected?.nonConformances?.filter(finding => finding.id && finding.description?.trim()) ?? [];
+ const selectedFindingId = findingId || (findings.length === 1 ? findings[0].id : "");
+ const validFinding = findings.some(finding => finding.id === selectedFindingId);
+ const create=useMutation({mutationFn:()=>startCapa(selectedAuditId,selectedFindingId),onSuccess:async id=>{await client.invalidateQueries({queryKey:["auditCapas"]});const draft = params.get("mimoDraft");
+ if (draft && selectedAuditId === params.get("audit")) {
    router.push(capaHref(id) + "?mimoDraft=" + encodeURIComponent(draft));
  } else router.push(capaHref(id));}});
  const data=rows.data||[];
  const filtered=useMemo(()=>filterCapas(data,{search,status,severity,mine,userId:user?.uid||"",overdue}),[data,search,status,severity,mine,user?.uid,overdue,day]);
  const visible=filtered.slice(Math.min(page,Math.max(0,Math.ceil(filtered.length/20)-1))*20,Math.min(page,Math.max(0,Math.ceil(filtered.length/20)-1))*20+20);
- const selected=sources.data?.find(a=>a.id===auditId);
  const open=data.filter(c=>!["closed","cancelled"].includes(c.status));
  function reset(){setPage(0);}
  if(!enabled||rows.isLoading)return <PageLoadingSkeleton/>;
@@ -48,14 +54,14 @@ export function CapaRegister() {
   <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"><div className="min-w-0 flex-1"><h1>SHE audit CAPA</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Corrective and preventive actions from audit findings, through verified closure. Counts reflect records you can access.</p></div><div className="flex w-full flex-wrap gap-3 sm:w-auto lg:shrink-0"><Button className="flex-1 sm:flex-none" variant="outline" disabled={!filtered.length} onClick={()=>saveText("SHEiQpro-CAPA-register.csv",capaCsv(filtered,id=>memberName(members.data||[],id)),"text/csv;charset=utf-8")}>Export register</Button>{canCreate&&<Button className="flex-1 sm:flex-none" onClick={()=>setCreating(!creating)}>{creating?"Hide creation form":"Create CAPA"}</Button>}</div></header>
   {rows.error&&<div role="alert" className="space-y-2 text-destructive"><p>{messageFor(rows.error)}</p><Button variant="outline" onClick={()=>rows.refetch()}>Retry</Button></div>}
   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["Open CAPAs",open.length],["Overdue",data.filter(c=>isCapaOverdue(c)).length],["Awaiting verification",data.filter(c=>c.status==="verification").length],["Verified closed",data.filter(c=>c.status==="closed").length]].map(([label,value])=><Card key={label}><CardContent className="p-5 sm:p-6"><p className="text-sm leading-5 text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-semibold leading-none">{value}</p></CardContent></Card>)}</div>
-  {creating&&canCreate&&<Card><CardHeader><CardTitle>Create from an audit finding</CardTitle></CardHeader><CardContent><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!create.isPending)create.mutate();}}>
-   <div className="grid gap-4 sm:grid-cols-2"><label className="space-y-2"><span>Audit</span><NativeSelect required disabled={create.isPending||sources.isLoading} value={auditId} onChange={e=>{setAudit(e.target.value);setFinding("");}}><option value="">Choose an audit</option>{sources.data?.map(a=><option key={a.id} value={a.id}>{a.auditName}</option>)}</NativeSelect></label>
-   <label className="space-y-2"><span>Non-conformance</span><NativeSelect required disabled={create.isPending||!selected} value={findingId} onChange={e=>setFinding(e.target.value)}><option value="">Choose a finding</option>{selected?.nonConformances?.filter(n=>n.id&&n.description?.trim()).map((n,i)=><option key={n.id} value={n.id}>NC {i+1} · {n.severity} · {n.description}</option>)}</NativeSelect></label></div>
+  {creating&&canCreate&&<Card><CardHeader><CardTitle>Create from an audit finding</CardTitle></CardHeader><CardContent><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!create.isPending&&validFinding)void runCreate(async()=>{await create.mutateAsync().catch(()=>{});});}}>
+   <div className="grid gap-4 sm:grid-cols-2"><label className="space-y-2"><span>Audit</span><NativeSelect required disabled={create.isPending||sources.isLoading} value={selectedAuditId} onChange={e=>{setAudit(e.target.value);setFinding("");}}><option value="">Choose an audit</option>{sources.data?.map(a=><option key={a.id} value={a.id}>{a.auditName}</option>)}</NativeSelect></label>
+   <label className="space-y-2"><span>Non-conformance</span><NativeSelect required disabled={create.isPending||!selected} value={selectedFindingId} onChange={e=>setFinding(e.target.value)}><option value="">Choose a finding</option>{findings.map((n,i)=><option key={n.id} value={n.id}>NC {i+1} · {n.severity} · {n.description}</option>)}</NativeSelect></label></div>
    <p className="text-sm text-muted-foreground">One CAPA per finding. Selecting an existing finding opens its CAPA. Original finding details are retained as a source snapshot.</p>
    {sources.error&&<p role="alert" className="text-destructive">{messageFor(sources.error)}</p>}
    {sources.data?.length===0&&<p>No audits are available. <Link className="text-primary underline" href="/sheq-audit/program">Record an audit and its findings first.</Link></p>}
    {create.error&&<p role="alert" className="text-destructive">{messageFor(create.error)}</p>}
-   <div className="form-actions"><Button type="submit" loading={create.isPending} disabled={create.isPending||!auditId||!findingId||!!sources.error}>Create or open CAPA</Button></div>
+   <div className="form-actions"><Button type="submit" loading={create.isPending} disabled={create.isPending||!validFinding||!!sources.error}>Create or open CAPA</Button></div>
   </form></CardContent></Card>}
   <Card><CardHeader className="pb-4 sm:pb-4"><CardTitle>CAPA register</CardTitle></CardHeader><CardContent className="space-y-4">
    <div className="space-y-3">

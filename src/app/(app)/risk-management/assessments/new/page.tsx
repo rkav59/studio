@@ -126,7 +126,7 @@ export default function NewManualRiskAssessmentPage() {
   });
 
   const handleSaveAssessment = (data: ManualRiskAssessmentFormValues) => {
-    addAssessmentMutation.mutate(data);
+    return addAssessmentMutation.mutateAsync(data).then(() => true, () => false);
   };
 
   const handleCancel = () => {
@@ -151,7 +151,8 @@ export default function NewManualRiskAssessmentPage() {
         </div>
         <ManualRiskAssessmentForm 
           manualHazards={manualHazards}
-          onSave={handleSaveAssessment} 
+          recoverDraft
+          onSave={handleSaveAssessment}
           onCancel={handleCancel}
           isSubmitting={addAssessmentMutation.isPending}
         />

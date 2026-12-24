@@ -65,7 +65,7 @@ export default function NewPtwPage() {
   });
 
   const handleSavePtw = (data: Omit<PermitToWork, 'id' | 'userId'>) => {
-    addPtwMutation.mutate(data);
+    return addPtwMutation.mutateAsync(data).then(() => true, () => false);
   };
 
   const handleCancel = () => {
@@ -90,6 +90,7 @@ export default function NewPtwPage() {
       {contractorsError && <p role="status" className="text-muted-foreground">Contractor details are unavailable. You can still record internal work, or retry later to associate a contractor.</p>}
       <PermitToWorkForm 
         contractors={contractors} 
+        recoverDraft
         onSave={handleSavePtw} 
         onCancel={handleCancel}
         isSubmitting={addPtwMutation.isPending}

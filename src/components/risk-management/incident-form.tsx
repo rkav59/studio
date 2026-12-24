@@ -1,6 +1,9 @@
 "use client";
 
 import { NativeSelect } from "@/components/ui/native-select";
+import { useAuth } from "@/contexts/auth-context";
+import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
+import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -69,13 +72,16 @@ export type IncidentFormValues = z.infer<typeof incidentFormSchema>;
 
 interface IncidentFormProps {
   initialData?: Incident | null;
-  onSave: (data: IncidentFormValues) => void;
+  onSave: (data: IncidentFormValues) => OperationalSaveResult;
   onCancel: () => void;
   isSubmitting?: boolean;
+  recoverDraft?: boolean;
 }
 
-export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: IncidentFormProps) {
+export function IncidentForm({ initialData, onSave, onCancel, isSubmitting, recoverDraft }: IncidentFormProps) {
+  const { user, userProfile } = useAuth();
   const form = useForm<IncidentFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(incidentFormSchema),
     defaultValues: {
       type: initialData?.type || undefined,
@@ -83,7 +89,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
       location: initialData?.location || "",
       timestamp: initialData?.timestamp ? parseISO(initialData.timestamp) : set(new Date(), { seconds: 0, milliseconds: 0 }),
       region: initialData?.region || "",
-      reportedBy: initialData?.reportedBy || "",
+      reportedBy: initialData ? initialData.reportedBy ?? "" : userProfile?.displayName || user?.displayName || "",
       classification: initialData?.classification || undefined,
       isRecordable: initialData?.isRecordable || false,
       lostWorkDays: initialData?.lostWorkDays || 0,
@@ -97,8 +103,10 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
   });
   const isEnvironmentalSpill = form.watch("isEnvironmentalSpill");
 
+  const workflow = useOperationalForm(form, recoverDraft ? "incident" : undefined);
+
   const onSubmit = (data: IncidentFormValues) => {
-    onSave(data);
+    return onSave(data);
   };
   
 
@@ -111,37 +119,38 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
         </UiCardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
           <ScrollArea className="flex-1">
             <CardContent className="space-y-6 p-4 md:p-6">
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="type" render={({ field }) => (
-                    <FormItem><FormLabel className="flex items-center gap-1"><Type className="h-4 w-4"/>Type of Event</FormLabel>
+                    <FormItem><FormLabel required className="flex items-center gap-1"><Type className="h-4 w-4"/>Type of Event</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl><SelectTrigger><SelectValue placeholder="Select event type" /></SelectTrigger></FormControl>
+                        <FormControl><SelectTrigger aria-required="true"><SelectValue placeholder="Select event type" /></SelectTrigger></FormControl>
                         <SelectContent>{incidentTypes.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                     </Select><FormMessage /></FormItem>
                 )}/>
                  <FormField control={form.control} name="timestamp" render={({ field }) => (
-                    <FormItem className="flex flex-col"><FormLabel>Date & Time of Occurrence</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select date & time" /><FormMessage /></FormItem>
+                    <FormItem className="flex flex-col"><FormLabel required>Date & Time of Occurrence</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select date & time" /><FormMessage /></FormItem>
                 )}/>
             </div>
 
              <FormField control={form.control} name="description" render={({ field }) => (
-                <FormItem><FormLabel className="flex items-center gap-1"><Rows className="h-4 w-4"/>Description of Event</FormLabel><FormControl><Textarea placeholder="Provide a detailed description of what happened..." rows={4} {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel required className="flex items-center gap-1"><Rows className="h-4 w-4"/>Description of Event</FormLabel><FormControl><Textarea aria-required="true" placeholder="Provide a detailed description of what happened..." rows={4} {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="location" render={({ field }) => (
-                    <FormItem><FormLabel className="flex items-center gap-1"><MapPin className="h-4 w-4"/>Location</FormLabel><FormControl><Input placeholder="e.g., Workshop B, Site Road Alpha" {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel required className="flex items-center gap-1"><MapPin className="h-4 w-4"/>Location</FormLabel><FormControl><Input aria-required="true" placeholder="e.g., Workshop B, Site Road Alpha" {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="region" render={({ field }) => (
-                    <FormItem><FormLabel>Region/Department</FormLabel><FormControl><Input placeholder="e.g., North Sector, Operations Dept." {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel required>Region/Department</FormLabel><FormControl><Input aria-required="true" placeholder="e.g., North Sector, Operations Dept." {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
             </div>
              <FormField control={form.control} name="reportedBy" render={({ field }) => (
-                <FormItem><FormLabel className="flex items-center gap-1"><User className="h-4 w-4"/>Reported By</FormLabel><FormControl><Input placeholder="Name of person reporting" {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel required className="flex items-center gap-1"><User className="h-4 w-4"/>Reported By</FormLabel><FormControl><Input aria-required="true" placeholder="Name of person reporting" {...field} /></FormControl><FormMessage /></FormItem>
             )}/>
             
             <FormField control={form.control} name="isEnvironmentalSpill" render={({ field }) => (
@@ -218,7 +227,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting }: In
             {!initialData && <p className="rounded-lg border p-4">This report will await officer classification. Describe what happened; a reporting framework decision is not required.</p>}
             </CardContent>
           </ScrollArea>
-          <FormActions onCancel={onCancel} submitLabel={initialData ? "Save incident" : "Log Incident"} loading={isSubmitting} cancelDisabled={isSubmitting} />
+          <FormActions disabled={workflow.draft.state === "recoverable"} onCancel={() => workflow.guardCancel(onCancel)} submitLabel={initialData ? "Save incident" : "Log Incident"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

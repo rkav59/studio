@@ -1,5 +1,6 @@
 "use client";
 
+import { useUnsavedFormWarning } from "@/hooks/use-operational-form";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -71,6 +72,7 @@ interface MedicalTestFormProps {
 
 export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing, isSubmitting }: MedicalTestFormProps) {
   const form = useForm<MedicalTestFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(medicalTestFormSchema),
     defaultValues: {
       employeeName: initialData?.employeeName || "",
@@ -92,6 +94,7 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
 
   const watchedTestType = form.watch("testType");
 
+  const guardCancel = useUnsavedFormWarning(form.formState.isDirty && !isSubmitting);
   const onSubmit = (data: MedicalTestFormValues) => {
      const testToSave = {
         ...data,
@@ -199,7 +202,7 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
               )}/>
             </div>
           </ScrollArea>
-          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save medical test record" : "Log Test Record"} loading={isSubmitting} cancelDisabled={isSubmitting} />
+          <FormActions onCancel={() => guardCancel(onCancel)} submitLabel={isEditing ? "Save medical test record" : "Log Test Record"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
     </Form>
   );
