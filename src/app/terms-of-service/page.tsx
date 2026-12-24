@@ -4,6 +4,7 @@ import { FileText } from "lucide-react";
 export const metadata = {
   title: "Terms of Service | SHEiQpro",
   description: "Terms governing use of the SHEiQpro platform.",
+  alternates: { canonical: '/terms-of-service' },
 };
 
 export default function TermsOfServicePage() {

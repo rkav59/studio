@@ -21,4 +21,21 @@ if (actualAssetSha256 !== expectedAssetSha256) {
   throw new Error('public/sheiqpro-logo.png differs from the approved SHEiQpro icon.');
 }
 
+if (!iconsBlock.includes("url: '/favicon.ico'")) {
+  throw new Error('Root metadata must reference the conventional /favicon.ico URL.');
+}
+const favicon = readFileSync('public/favicon.ico');
+if (favicon.readUInt16LE(0) !== 0 || favicon.readUInt16LE(2) !== 1 || favicon.readUInt16LE(4) !== 4) {
+  throw new Error('public/favicon.ico must be an ICO with four image sizes.');
+}
+for (const [index, size] of [16, 32, 48, 128].entries()) {
+  const entry = 6 + index * 16;
+  const length = favicon.readUInt32LE(entry + 8);
+  const offset = favicon.readUInt32LE(entry + 12);
+  if (favicon[entry] !== size || favicon[entry + 1] !== size || offset + length > favicon.length ||
+      favicon.subarray(offset, offset + 8).toString('hex') !== '89504e470d0a1a0a') {
+    throw new Error(`public/favicon.ico is missing its valid ${size}x${size} PNG image.`);
+  }
+}
+
 console.log('Approved SHEiQpro favicon metadata and image verified.');

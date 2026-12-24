@@ -4,6 +4,7 @@ import { ShieldCheck } from "lucide-react";
 export const metadata = {
   title: "Privacy Policy | SHEiQpro",
   description: "How SHEiQpro collects, uses, stores, and protects personal information.",
+  alternates: { canonical: '/privacy-policy' },
 };
 
 export default function PrivacyPolicyPage() {

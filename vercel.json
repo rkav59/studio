@@ -2,7 +2,8 @@
   "git": {
     "deploymentEnabled": {
       "phase-1/design-system-standardisation": false,
-      "phase-2/workspace-navigation": false
+      "phase-2/workspace-navigation": false,
+      "fix/search-indexing-404": false
     }
   },
   "crons": [
