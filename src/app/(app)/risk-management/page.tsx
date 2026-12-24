@@ -79,6 +79,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
   const params = useSearchParams();
   const incidentFilter=params.get("status")??"", reviewFilter=params.get("review")??"";
   const recordableOnly=params.get("recordable")==="true";
+  const lostDaysOnly = params.get("lostDays") === "true";
+  const requestedType = params.get("type");
+  const reportType = requestedType && ["Incident", "Near Miss", "Hazard", "Tracked"].includes(requestedType) ? requestedType : undefined;
+  const scopedReports = Boolean(reportType || recordableOnly || lostDaysOnly || params.get("from") || params.get("to") || params.get("owner") || incidentFilter || reviewFilter);
   const period={from:Number(params.get("from")||0),to:Number(params.get("to")||Infinity)};
   const disabledTooltipContent = "You do not have permission to perform this action.";
 
@@ -430,7 +434,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     );
   }
 
-  const visibleIncidents = incidents.filter(incident => incidentMatchesFilters(incident,{owner:params.get("owner")??undefined,from:period.from,to:period.to,unresolved:incidentFilter==="open",awaitingReview:reviewFilter==="pending",recordable:recordableOnly}));
+  const visibleIncidents = incidents.filter(incident => incidentMatchesFilters(incident,{owner:params.get("owner")??undefined,from:period.from,to:period.to,unresolved:incidentFilter==="open",awaitingReview:reviewFilter==="pending",recordable:recordableOnly,type:reportType,lostDays:lostDaysOnly}));
   const listError = ((recordView === "assessments" || recordView === "controls") && assessmentsError)
     || (recordView === "risk-register" && riskRegisterError);
   if (listError) {
@@ -444,6 +448,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     <div className="space-y-8">
       {!recordView && (assessmentsError || riskRegisterError) && <div role="alert"><p>Some sections could not be refreshed. Your logging actions remain available.</p><Button onClick={() => void queryClient.refetchQueries({type:"active"})}>Retry unavailable sections</Button></div>}
       {recordView === "incidents" && <p className="text-sm text-muted-foreground">{params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}</p>}
+      {recordView === "incidents" && scopedReports && <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
+        <span>Filtered reports{recordableOnly ? " · Recordable" : lostDaysOnly ? " · Lost workdays" : reportType === "Tracked" ? " · Incidents and near misses" : reportType ? " · " + reportType : ""}</span>
+        <Link className="ui-text-link" href="/risk-management/incidents">Clear report filters</Link>
+      </p>}
       {recordView && <BackButton href="/risk-management" label="Back to risk management" />}
       <div className="space-y-2">
         <PageHeading className="font-headline">

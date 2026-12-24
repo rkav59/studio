@@ -1,5 +1,6 @@
 import { registerDestinations, navigationTasks } from "./workspace-navigation";
 import { z } from "zod";
+import { dashboardSectionKeys } from "./dashboard-overview";
 
 export const workspacePages = [
   ["/dashboard", "Dashboard"], ["/risk-management", "Risk management"],
@@ -23,7 +24,10 @@ export const metricOptions = [
   ["incidents", "Recordable incidents"], ["lostDays", "Lost workdays"],
   ["nearMisses", "Near-miss reports"], ["audits", "Audits completed"],
 ] as const;
-export const sectionOptions = [["trends", "Reporting trends"], ["events", "Upcoming events"], ["auditProgress", "Audit progress"], ["performance", "Performance table"]] as const;
+export const sectionOptions = {
+  trends: "Reporting trends", events: "Upcoming activities", auditProgress: "Audit progress",
+  performance: "Performance requiring attention", recent: "Recent activity",
+} as const;
 const unique = (items: string[]) => new Set(items).size === items.length;
 const time = z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/);
 const pagePath = z.preprocess(value => value === "/document-ai" ? "/library" : value, z.enum(paths));
@@ -34,6 +38,8 @@ export const preferenceSchema = z.object({
   favourites: z.array(favouritePath).max(6).refine(unique, "Choose each page once.").default([]),
   dashboardMetrics: z.array(z.enum(["incidents", "lostDays", "nearMisses", "audits"])).min(1, "Keep at least one dashboard card.").max(4).refine(unique).default(["incidents", "lostDays", "nearMisses", "audits"]),
   dashboardSections: z.array(z.enum(["trends", "events", "auditProgress", "performance"])).max(4).refine(unique).default(["trends", "events", "auditProgress", "performance"]),
+  dashboardSectionOrder: z.array(z.enum(dashboardSectionKeys)).max(dashboardSectionKeys.length).refine(unique).optional(),
+  hideDashboardActivity: z.boolean().default(false),
   guide: z.object({ enabled: z.boolean().default(false), firstSignInAt: z.string().max(64).default("") }).default({}),
   hub: z.object({ pinned: z.boolean().default(true), width: z.union([z.literal(280), z.literal(320), z.literal(360)]).default(320), actions: z.boolean().default(true), programmes: z.boolean().default(true), workspace: z.boolean().default(true), users: z.boolean().default(true) }).default({}),
   notifications: z.object({ enabled: z.boolean().default(true), popups: z.boolean().default(true), meetings: z.boolean().default(true), programmes: z.boolean().default(true), daysAhead: z.union([z.literal(1), z.literal(3), z.literal(7)]).default(7), quietHours: z.boolean().default(false), quietStart: time.default("20:00"), quietEnd: time.default("07:00") }).default({}).refine(n => !n.quietHours || n.quietStart !== n.quietEnd, "Quiet hours must have different start and end times."),

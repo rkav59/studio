@@ -28,6 +28,23 @@ const plan = await client.rpc("write_record", {
   payload: { userId: data.user.id, planName: "Acceptance test plan" },
 });
 assert.ifError(plan.error);
+const dashboardTask = "Verify warehouse barriers";
+const dashboardMeetingId = randomUUID();
+const yesterday = new Date(Date.now() - 86_400_000).toISOString();
+const meeting = await client.rpc("write_record", {
+  collection_name: "sheMeetings", record_id: dashboardMeetingId, write_mode: "create",
+  payload: { userId: data.user.id, title: "Dashboard verification meeting", meetingDate: yesterday,
+    actionItems: [{ id: randomUUID(), description: dashboardTask, assignedTo: data.user.id, dueDate: yesterday, status: "Open" }] },
+});
+assert.ifError(meeting.error);
+const reportTitle = "Warehouse visitor reported a near miss";
+const reportId = randomUUID();
+const report = await client.rpc("write_record", {
+  collection_name: "incidents", record_id: reportId, write_mode: "create",
+  payload: { userId: data.user.id, type: "Near Miss", description: reportTitle, location: "Warehouse",
+    region: "Central", reportedBy: "Workspace tester", timestamp: yesterday, status: "Open" },
+});
+assert.ifError(report.error);
 
 const { chromium } = createRequire(join(process.env.CRANE_BROWSER_DIR, "package.json"))("playwright");
 const server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "-p", "3100"], { stdio: "inherit" });
@@ -76,6 +93,15 @@ try {
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/dashboard");
+    const priority = page.getByRole("region", { name: "Requires attention" });
+    const assigned = priority.getByRole("link", { name: dashboardTask, exact: true });
+    await assigned.waitFor({ timeout: 5000 });
+    assert.match(await assigned.getAttribute("href"), new RegExp("/records/sheMeetings/" + dashboardMeetingId + "#record-actionItems-item-"));
+    const kpis = page.getByRole("region", { name: "Key safety indicators" });
+    await kpis.getByRole("link", { name: "Near misses", exact: true }).click();
+    await page.waitForURL(url => url.pathname === "/risk-management/incidents" && url.searchParams.get("type") === "Near Miss");
+    await page.getByRole("main").getByText(reportTitle, { exact: true }).waitFor();
+    await page.goto(base + "/dashboard");
     const frequent = page.getByRole("navigation", { name: "Frequent tasks" });
     await frequent.getByRole("link", { name: "Report an incident" }).click();
     await page.waitForURL("**/risk-management/incidents/new");
@@ -123,6 +149,10 @@ try {
     await page.setViewportSize({ width, height });
     for (const theme of ["light", "dark"]) {
       await page.evaluate(value => localStorage.setItem("theme", value), theme);
+      await page.goto(base + "/dashboard");
+      await page.getByRole("region", { name: "Requires attention" }).getByRole("link", { name: dashboardTask }).waitFor();
+      await page.getByRole("region", { name: "Key safety indicators" }).waitFor();
+      await checkPageWidth("dashboard", width, theme);
       for (const module of modules) {
         await page.goto(base + "/" + module);
         const nav = page.getByRole("navigation", { name: / sections$/ });

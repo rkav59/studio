@@ -1,12 +1,14 @@
 import type { Incident } from "./types";
 import { isRecordableIncident } from "./kpi-metrics";
 
-export function incidentMatchesFilters(incident:Incident, filters:{owner?:string; from:number; to:number; unresolved:boolean; awaitingReview:boolean; recordable:boolean}) {
+export function incidentMatchesFilters(incident:Incident, filters:{owner?:string; from:number; to:number; unresolved:boolean; awaitingReview:boolean; recordable:boolean; type?: string; lostDays?: boolean}) {
   const time=Date.parse(incident.timestamp);
   return (!filters.owner || incident.userId===filters.owner) && time>=filters.from && time<=filters.to
     && (!filters.unresolved || incident.status!=="Closed")
     && (!filters.awaitingReview || incident.classificationStatus!=="Reviewed")
-    && (!filters.recordable || isRecordableIncident(incident));
+    && (!filters.recordable || isRecordableIncident(incident))
+    && (!filters.type || (filters.type === "Tracked" ? incident.type !== "Hazard" : incident.type === filters.type))
+    && (!filters.lostDays || Number(incident.lostWorkDays) > 0);
 }
 
 export function classificationState(incident: Partial<Incident>): string {
