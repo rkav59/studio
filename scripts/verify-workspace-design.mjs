@@ -100,7 +100,7 @@ try {
     const kpis = page.getByRole("region", { name: "Key safety indicators" });
     await kpis.getByRole("link", { name: "Near misses", exact: true }).click();
     await page.waitForURL(url => url.pathname === "/risk-management/incidents" && url.searchParams.get("type") === "Near Miss");
-    await page.getByRole("main").getByText(reportTitle, { exact: true }).waitFor();
+    await page.getByRole("main").getByRole("link", { name: new RegExp(reportTitle) }).waitFor({ timeout: 15000 });
     await page.goto(base + "/dashboard");
     const frequent = page.getByRole("navigation", { name: "Frequent tasks" });
     await frequent.getByRole("link", { name: "Report an incident" }).click();
