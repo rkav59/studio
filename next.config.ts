@@ -3,7 +3,15 @@ import { withSentryConfig } from '@sentry/nextjs/config';
 import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return [
+      { source: '/login', destination: '/sign-in', permanent: true },
+      { source: '/signup', destination: '/sign-up', permanent: true },
+      { source: '/terms', destination: '/terms-of-service', permanent: true },
+      { source: '/privacy', destination: '/privacy-policy', permanent: true },
+      { source: '/refund', destination: '/refund-policy', permanent: true },
+    ];
+  },
   typescript: {
     ignoreBuildErrors: false,
   },

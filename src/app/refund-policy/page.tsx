@@ -3,6 +3,7 @@ import { Card, CardContent } from "@/components/ui/card";
 export const metadata = {
   title: "Refund Policy | SHEiQpro",
   description: "Refunds, subscription cancellations and billing disputes for SHEiQpro.",
+  alternates: { canonical: '/refund-policy' },
 };
 
 export default function RefundPolicyPage() {

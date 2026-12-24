@@ -3,7 +3,8 @@
     "deploymentEnabled": {
       "phase-1/design-system-standardisation": false,
       "phase-2/workspace-navigation": false,
-      "phase-3/dashboard-personalisation": false
+      "phase-3/dashboard-personalisation": false,
+      "fix/search-indexing-404": false
     }
   },
   "crons": [

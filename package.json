@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
+    "verify:search-indexing": "node scripts/verify-search-indexing.mjs",
     "test": "node --require ./tests/server-only.cjs --import tsx --test tests/*.test.ts"
   },
   "dependencies": {
