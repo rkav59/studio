@@ -21,6 +21,7 @@ import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
+import { recordHref } from "@/lib/resource-links";
 import { toIso } from "@/lib/supabase/serialization";
 
 import { useState, useEffect, useMemo } from 'react';
@@ -76,7 +77,7 @@ const getDefaultObservationEntry = (): AuditObservationEntry => ({
 });
 
 
-export default function SheqAuditPage({ recordView }: { recordView?: "program" | "completed" | "archived" }) {
+export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordView?: "program" | "completed" | "archived"; dashboardPeriod?: { from: number; to: number } }) {
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const queryClient = useQueryClient();
@@ -338,6 +339,11 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
     return date;
   }, []);
 
+  const dashboardAudits = dashboardPeriod ? audits.filter(audit => {
+    const date = new Date(audit.auditDate).getTime();
+    return date >= dashboardPeriod.from && date <= dashboardPeriod.to;
+  }) : [];
+
   const { activeCompletedAudits, archivedAudits } = useMemo(() => {
     const active: SheqAudit[] = [];
     const archived: SheqAudit[] = [];
@@ -537,7 +543,19 @@ export default function SheqAuditPage({ recordView }: { recordView?: "program" |
             />
       )}
           {!recordView && <AuditActionItems key={[user?.uid,userProfile?.organizationId].join(":")} audits={audits} canCreateCapa={Boolean(canExecute)} />}
-          {recordView === "program" && <div id="audit-program">
+          {recordView === "program" && dashboardPeriod && <section aria-label="Dashboard audit records" className="space-y-3">
+            <h2 className="text-lg font-medium">Dashboard audit records</h2>
+            <p className="text-sm text-muted-foreground">{format(new Date(dashboardPeriod.from), "PPP")} to {format(new Date(dashboardPeriod.to), "PPP")}</p>
+            <Link className="ui-text-link" href="/sheq-audit/program">Clear date filter</Link>
+            <ul className="space-y-2">
+              {dashboardAudits.map(audit => <li key={audit.id} className="flex flex-wrap items-center gap-2">
+                <RecordName href={recordHref("sheqAudits", audit.id)}>{audit.auditName}</RecordName>
+                <StatusBadge>{audit.status}</StatusBadge>
+              </li>)}
+            </ul>
+            {!dashboardAudits.length && <p className="text-muted-foreground">No audits were recorded in this period.</p>}
+          </section>}
+          {recordView === "program" && !dashboardPeriod && <div id="audit-program">
             <AuditScheduler
               scheduledAudits={audits.filter(a => a.status === 'Planned' || a.status === 'In Progress')}
               allChecklistTemplates={allChecklistTemplatesForScheduler} 

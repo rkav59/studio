@@ -7,6 +7,7 @@ import { useWorkspacePreferences } from "@/contexts/workspace-preferences-contex
 import { isIndividualPlan, useBillingStatus } from "@/lib/billing/use-billing-status";
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 import type { UserRole } from "@/lib/types";
+import { dashboardSectionOrder } from "@/lib/dashboard-overview";
 import { navigationAllowed } from "@/lib/workspace-navigation";
 import { defaultPreferences, metricOptions, preferenceSchema, sectionOptions, quickAccessPages, workspacePages, type WorkspacePreferences } from "@/lib/workspace-preferences";
 
@@ -45,15 +46,23 @@ export function PreferencesForm({ initial, section, role }: { role?: UserRole; i
       favourites: [...defaultPreferences.favourites],
       dashboardMetrics: [...defaultPreferences.dashboardMetrics],
       dashboardSections: [...defaultPreferences.dashboardSections],
+      dashboardSectionOrder: undefined,
+      hideDashboardActivity: false,
     });
     else if (section === "guide") patch({ guide: structuredClone(defaultPreferences.guide) });
     else if (section === "notifications") patch({ notifications: structuredClone(defaultPreferences.notifications) });
     else if (section === "accessibility") patch({ display: structuredClone(defaultPreferences.display) });
-    else patch(structuredClone(defaultPreferences));
+    else patch({ ...structuredClone(defaultPreferences), dashboardSectionOrder: undefined });
   };
   const moveMetric = (index: number, change: number) => {
     const metrics = [...draft.dashboardMetrics]; [metrics[index], metrics[index + change]] = [metrics[index + change], metrics[index]];
     patch({ dashboardMetrics: metrics });
+  };
+  const sections = dashboardSectionOrder(role, draft.dashboardSectionOrder);
+  const moveSection = (index: number, change: number) => {
+    const order = [...sections];
+    [order[index], order[index + change]] = [order[index + change], order[index]];
+    patch({ dashboardSectionOrder: order });
   };
   async function submit(event: React.FormEvent) {
     event.preventDefault(); setError(""); setMessage("");
@@ -78,7 +87,18 @@ export function PreferencesForm({ initial, section, role }: { role?: UserRole; i
             <IconButton aria-label={`Move ${metricOptions.find(([id]) => id === key)?.[1]} down`} disabled={index === draft.dashboardMetrics.length - 1} onClick={() => moveMetric(index, 1)}><ArrowDownwardRounded fontSize="small" /></IconButton>
           </Stack>)}</Stack>
           <Typography component="h3" fontWeight={700} fontSize={14} sx={{ mt: 3 }}>Dashboard sections</Typography>
-          <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" } }}>{sectionOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardSections.includes(key)} onChange={() => patch({ dashboardSections: toggle(draft.dashboardSections, key) })} />} />)}</Box>
+          <Typography variant="body2" color="text.secondary">Choose and reorder the sections below your priority work and key indicators.</Typography>
+          <Stack sx={{ mt: 1 }}>
+            {sections.map((key, index) => (
+              <Stack key={key} direction="row" alignItems="center" sx={{ minWidth: 0 }}>
+                <FormControlLabel sx={{ flex: 1, minWidth: 0, mr: 0 }} label={sectionOptions[key]}
+                  control={<Checkbox checked={key === "recent" ? !draft.hideDashboardActivity : draft.dashboardSections.includes(key)}
+                    onChange={() => patch(key === "recent" ? { hideDashboardActivity: !draft.hideDashboardActivity } : { dashboardSections: toggle(draft.dashboardSections, key) })} />} />
+                <IconButton type="button" aria-label={`Move ${sectionOptions[key]} up`} disabled={index === 0} onClick={() => moveSection(index, -1)} sx={{ width: 44, height: 44 }}><ArrowUpwardRounded fontSize="small" /></IconButton>
+                <IconButton type="button" aria-label={`Move ${sectionOptions[key]} down`} disabled={index === sections.length - 1} onClick={() => moveSection(index, 1)} sx={{ width: 44, height: 44 }}><ArrowDownwardRounded fontSize="small" /></IconButton>
+              </Stack>
+            ))}
+          </Stack>
         </Section>}
         {(!section || section === "guide") && <Section id="guide" title="Guide Mode" description="Show short, contextual steps as you work through SHEiQpro. After your first sign-in, turn Guide Mode on or off here.">
           <FormControlLabel label="Show Guide Mode" control={<Switch checked={draft.guide.enabled} onChange={(_, enabled) => patch({ guide: { ...draft.guide, enabled } })} />} />

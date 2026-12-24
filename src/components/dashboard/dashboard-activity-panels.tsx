@@ -1,5 +1,6 @@
 "use client";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { dashboardActionOrder } from "@/lib/dashboard-overview";
 import { recordHref } from "@/lib/resource-links";
 
 import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
@@ -115,15 +116,16 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
 export function ActionsPanel({ items, isPending, isError, warningCount, onRetry, now }: { items: HubActionItem[]; isPending: boolean; isError: boolean; warningCount: number; onRetry: () => void; now: number }) {
   const { params, update } = useDashboardLocation();
   const q = params.get("actionSearch") || "", urgency = params.get("urgency") || "all", kind = params.get("actionKind") || "all", due = params.get("due") || "all", source = params.get("actionSource") || "all";
-  const start = dateTime(localDay(now)), end = start + 7 * 86400000;
-  const rank = { critical: 0, high: 1, medium: 2, low: 3 };
-  const filtered = items.filter(item => {
+  const start = dateTime(localDay(now));
+  const end = new Date(start);
+  end.setDate(end.getDate() + 7);
+  const filtered = dashboardActionOrder(items).filter(item => {
     const date = dateTime(item.dueDate);
     return (!q || [item.title, item.context, item.source].join(" ").toLowerCase().includes(q.toLowerCase()))
       && (urgency === "all" || (urgency === "priority" ? ["critical", "high"].includes(item.urgency) : item.urgency === urgency))
       && (kind === "all" || item.kind === kind) && (source === "all" || item.source === source)
-      && (due === "all" || (due === "overdue" ? date < start : due === "week" ? date >= start && date < end : !Number.isFinite(date)));
-  }).sort((a, b) => rank[a.urgency] - rank[b.urgency] || (dateTime(a.dueDate) || Infinity) - (dateTime(b.dueDate) || Infinity) || a.id.localeCompare(b.id));
+      && (due === "all" || (due === "overdue" ? date < start : due === "week" ? date >= start && date < end.getTime() : !Number.isFinite(date)));
+  });
   const set = (key: string, value: string) => update({ [key]: value, actionPage: 1 });
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
     <PanelTitle title="Your actions & reviews" action={<Button size="small" onClick={() => update({ actionSearch: null, urgency: null, actionKind: null, due: null, actionSource: null, actionPage: 1 })}>View all actions</Button>} />
@@ -153,6 +155,8 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
   const view = params.get("eventView") === "calendar" ? "calendar" : "agenda";
   const selectedDay = params.get("eventDay") || "";
   const today = dateTime(localDay(now));
+  const weekEnd = new Date(today);
+  weekEnd.setDate(weekEnd.getDate() + 7);
   const monthParam = params.get("calendarMonth") || localDay(now).slice(0, 7);
   const month = /^\d{4}-(0[1-9]|1[0-2])$/.test(monthParam) ? monthParam : localDay(now).slice(0, 7);
   const monthStart = new Date(Number(month.slice(0, 4)), Number(month.slice(5)) - 1, 1);
@@ -161,7 +165,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
     const effectiveEnd = item.endDate && Number.isFinite(item.endDate) ? item.endDate : item.date;
     const open = !["Completed", "Cancelled", "Past"].includes(item.status);
     return (!q || item.title.toLowerCase().includes(q.toLowerCase())) && (type === "all" || item.type === type) && (status === "all" || item.status === status)
-      && (range === "all" || (range === "past" ? effectiveEnd < today : range === "week" ? effectiveEnd >= today && item.date < today + 7 * 86400000 && open : effectiveEnd >= today && open));
+      && (range === "all" || (range === "past" ? effectiveEnd < today : range === "week" ? effectiveEnd >= today && item.date < weekEnd.getTime() && open : effectiveEnd >= today && open));
   }).sort((a, b) => a.date - b.date || a.id.localeCompare(b.id));
   const monthItems = filtered.filter(item => item.date < nextMonth.getTime() && (item.endDate || item.date) >= monthStart.getTime());
   const agenda = view === "calendar" ? monthItems.filter(item => !selectedDay || (item.date < dateTime(selectedDay) + 86400000 && (item.endDate || item.date) >= dateTime(selectedDay))) : filtered;
