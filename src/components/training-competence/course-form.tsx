@@ -1,5 +1,6 @@
 "use client";
 
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { FormActions } from "@/components/ui/form-actions";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -77,6 +78,10 @@ export function CourseForm({ initialData, onSave, onCancel, isSubmitting }: Cour
                 <FormControl>
                   <Textarea placeholder="Briefly describe the course content or objectives." rows={3} {...field} />
                 </FormControl>
+                <MimoWorkflowAssistance workflow="training" disabled={isSubmitting}
+                            context={()=>form.getValues("name") ? "Training topic: " + form.getValues("name") + ". Keep the course overview under 1,000 characters." : undefined}
+                            destination={{ label: "course description", maxLength: 1000, read: ()=>form.getValues("description"),
+                              write: value=>form.setValue("description",value,{shouldDirty:true,shouldValidate:true}) }} />
                 <FormMessage />
               </FormItem>
             )}

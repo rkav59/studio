@@ -307,6 +307,127 @@ try {
   }
   console.log("Checked 320 px entry forms for risk assessments, pre-task assessments, permits, job cards and PPE issuance.");
 
+  const chatId = randomUUID();
+  const savedChatId = randomUUID();
+  const messageId = randomUUID();
+  const answerId = randomUUID();
+  const attachmentId = randomUUID();
+  const documentId = randomUUID();
+  const createdAt = new Date().toISOString();
+  const answer = "## Draft incident narrative\n\nA trolley stopped at the loading bay. The cause still needs verification.";
+  const baseChat = { id: chatId, title: "Incident review", pinned: false, archived: false, temporary: true,
+    active_leaf: null, generating: null, messages: [], updated_at: createdAt };
+  const source = { id: documentId, title: "Loading bay procedure", href: "/library?document=" + documentId, reference: "Library 1" };
+  const attachment = { id: attachmentId, chat_id: chatId, filename: "Warehouse notes that have a deliberately long name for mobile.txt",
+    kind: "upload", extension: "txt", source_bytes: 100, source_path: null, library_id: null, status: "ready", warning: null };
+  let chatReply = baseChat;
+  let requestCount = 0;
+  let feedbackCount = 0;
+  const mockMimo = async route => {
+    const endpoint = new URL(route.request().url()).pathname;
+    if (endpoint.endsWith("/conversations") && route.request().method() === "POST") {
+      assert.equal(route.request().postDataJSON().temporary, true);
+      return route.fulfill({ json: { chat: baseChat } });
+    }
+    if (endpoint.endsWith("/conversations")) {
+      return route.fulfill({ json: { chats: [{ ...baseChat, id: savedChatId, title: "Saved incident conversation", temporary: false }] } });
+    }
+    if (endpoint.endsWith("/conversations/" + savedChatId)) {
+      return route.fulfill({ json: { chat: { ...chatReply, id: savedChatId, title: "Saved incident conversation", temporary: false }, files: [attachment] } });
+    }
+    if (endpoint.endsWith("/feedback")) {
+      feedbackCount++;
+      assert.equal(route.request().postDataJSON().outcome, "edited");
+      return route.fulfill({ json: { ok: true } });
+    }
+    if (endpoint.endsWith("/respond")) {
+      requestCount++;
+      const { prompt } = route.request().postDataJSON();
+      assert.match(prompt, /Draft the incident narrative/);
+      const userMessage = { id: messageId, parentId: null, role: "user", text: prompt, attachments: [attachmentId], status: "complete", createdAt };
+      chatReply = { ...baseChat, active_leaf: answerId, messages: [
+        userMessage, { id: answerId, parentId: messageId, role: "assistant", text: answer, sources: [source], status: "complete", createdAt },
+      ] };
+      const frames = [
+        { type: "meta", user: userMessage, answerId, title: "Incident review" },
+        { type: "stage", text: "Searching workspace…" },
+        { type: "delta", text: answer },
+        { type: "sources", sources: [source], retrievalState: "complete" },
+        { type: "done", status: "complete" },
+      ].map(frame => "data: " + JSON.stringify(frame) + "\n\n");
+      return route.fulfill({ contentType: "text/event-stream", body: frames.join("") });
+    }
+    if (endpoint.endsWith("/conversations/" + chatId)) return route.fulfill({ json: { chat: chatReply, files: [attachment] } });
+    if (endpoint.endsWith("/attachments/" + attachmentId)) return route.fulfill({ json: { file: { ...attachment, markdown: "Fixture evidence text." } } });
+    return route.fulfill({ status: 404, json: { error: "Unexpected request during the Mimo UI check." } });
+  };
+  await page.route("**/api/mimo/chat/**", mockMimo);
+  try {
+    await page.goto(base + "/risk-management/incidents/new");
+    const descriptionField = page.getByPlaceholder("Provide a detailed description of what happened...");
+    const original = "Witness statement provided by the warehouse supervisor.";
+    await descriptionField.fill(original);
+    await page.getByRole("button", { name: "Draft an incident report", exact: true }).click();
+    const assistance = page.getByRole("dialog", { name: "Incident reporting · Ask Mimo" });
+    await assistance.waitFor();
+    for (const width of [320, 360, 390, 768, 1024, 1440, 320]) {
+      const height = width === 320 ? 420 : 900;
+      await page.setViewportSize({ width, height });
+      const viewportFit = await assistance.evaluate(async dialog => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return { bounds: dialog.getBoundingClientRect().toJSON(), width: innerWidth, height: innerHeight };
+      });
+      const { bounds, width: availableWidth, height: availableHeight } = viewportFit;
+      assert.ok(bounds.width > 0 && bounds.height > 0 && bounds.top >= -1 && bounds.left >= -1 &&
+        bounds.right <= availableWidth + 1 && bounds.bottom <= availableHeight + 1, `Mimo dialog at ${width}px: ${JSON.stringify(viewportFit)}`);
+      await checkPageWidth("incident Mimo dialog", width, "dark");
+    }
+    const composer = assistance.getByRole("textbox", { name: "Message Mimo" });
+    assert.match(await composer.inputValue(), new RegExp(original));
+    await assistance.getByRole("button", { name: "Send message" }).click();
+    await assistance.getByRole("heading", { name: "Draft incident narrative" }).waitFor();
+    assert.equal(requestCount, 1);
+    assert.equal(await descriptionField.inputValue(), original, "Generation must leave the incident draft untouched");
+    assert.equal(await assistance.getByRole("button", { name: "Feedback", exact: true }).count(), 0);
+    await assistance.getByText("1 workspace source", { exact: true }).click();
+    assert.equal(await assistance.getByRole("link", { name: /Loading bay procedure/ }).getAttribute("href"), source.href);
+    await assistance.getByRole("button", { name: "Preview " + attachment.filename }).click();
+    const preview = page.getByRole("dialog", { name: attachment.filename });
+    await preview.getByText("Fixture evidence text.").waitFor();
+    await preview.getByRole("button", { name: "Close", exact: true }).click();
+    await assistance.getByRole("button", { name: "Response actions" }).click();
+    await page.getByRole("menuitem", { name: "Regenerate response" }).waitFor();
+    await page.keyboard.press("Escape");
+    await assistance.getByRole("button", { name: "Review for form" }).click();
+    const review = assistance.getByRole("textbox", { name: "Review incident description" });
+    assert.ok((await review.inputValue()).includes(original));
+    const reviewed = original + " The trolley stopped at the loading bay.";
+    await review.fill(reviewed);
+    await assistance.getByRole("button", { name: "Apply to form" }).click();
+    await assistance.waitFor({ state: "hidden" });
+    assert.equal(await descriptionField.inputValue(), reviewed);
+    assert.equal(new URL(page.url()).pathname, "/risk-management/incidents/new");
+    await page.goto(base + "/mimo");
+    await page.getByRole("button", { name: "Conversations", exact: true }).click();
+    const conversations = page.getByRole("dialog", { name: "Conversations" });
+    await conversations.getByRole("button", { name: "Saved incident conversation", exact: true }).click();
+    await conversations.waitFor({ state: "hidden" });
+    await page.waitForURL(url => url.searchParams.get("chat") === savedChatId);
+    const response = page.getByRole("article", { name: "Mimo response" });
+    await response.getByRole("button", { name: "Feedback", exact: true }).click();
+    const feedback = page.getByRole("dialog", { name: "Rate suggestion" });
+    await feedback.getByLabel("Outcome").selectOption("edited");
+    await feedback.getByRole("button", { name: "Save feedback", exact: true }).click();
+    await response.getByRole("button", { name: "Update feedback", exact: true }).waitFor();
+    assert.equal(feedbackCount, 1);
+    await page.getByRole("button", { name: "Mimo", exact: true }).click();
+    await page.getByRole("menuitem", { name: "Manage memory", exact: true }).waitFor();
+    await page.keyboard.press("Escape");
+    console.log("Verified Mimo at six widths, temporary chat, attachment preview, citations, review and apply, saved conversations and one feedback control.");
+  } finally {
+    await page.unroute("**/api/mimo/chat/**", mockMimo);
+  }
+
   for (const [route, destination] of [["workspace", "/settings"], ["document-ai", "/library"]]) {
     await page.goto(base + "/" + route);
     await page.waitForURL(url => url.pathname === destination);

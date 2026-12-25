@@ -1,4 +1,5 @@
 "use client";
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { useOperationalSubmission } from "@/hooks/use-operational-form";
 import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
@@ -111,6 +112,7 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
 function Overview({ item, members, canEdit, manager, pending, onSave }: {
   item: Investigation; members: Member[]; canEdit: boolean; manager: boolean; pending: boolean; onSave: (change: Change) => void;
 }) {
+  const findings = useRef<HTMLTextAreaElement>(null);
   return (
     <div className="space-y-5">
       <div className="space-y-2 break-words rounded-lg bg-muted/50 p-4">
@@ -131,7 +133,11 @@ function Overview({ item, members, canEdit, manager, pending, onSave }: {
             <MemberChoice name="reviewer_id" label="Reviewer" value={item.reviewer_id} members={members.filter(member => member.id !== item.created_by && canReview(member.role))} />
             <TextField name="due_date" label="Target date" type="date" value={item.due_date} required={false} />
           </div>
-          <NotesField label="Findings" value={item.findings} />
+          <NotesField label="Findings" value={item.findings} inputRef={findings} />
+          <MimoWorkflowAssistance workflow="investigations" disabled={pending}
+            context={()=>"Investigation: " + item.title + "\nLinked incident description: " + (item.incident.description || "Unavailable")}
+            destination={{ label: "investigation findings", maxLength: 12000, read: ()=>findings.current?.value,
+              write: value=>{ if(findings.current) findings.current.value=value; } }} />
           <Button type="submit" className={touchButton} disabled={pending} loading={pending}>Save overview</Button>
         </form>
       ) : (

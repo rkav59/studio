@@ -1,3 +1,4 @@
+import type { Ref } from "react";
 import { NativeSelect } from "@/components/ui/native-select";
 import { NativeField } from "@/components/ui/native-field";
 import { Input } from "@/components/ui/input";
@@ -10,10 +11,10 @@ export function TextField({ name, label, value, maxLength = 240, required = true
   return <NativeField label={label}><Input id={name} name={name} className="h-11 text-base" type={type} defaultValue={value ?? ""} maxLength={maxLength} required={required} /></NativeField>;
 }
 
-export function NotesField({ name = "details", label, value, required = false, maxLength = 12000 }: {
-  name?: string; label: string; value?: string | null; required?: boolean; maxLength?: number;
+export function NotesField({ name = "details", label, value, required = false, maxLength = 12000, inputRef }: {
+  name?: string; label: string; value?: string | null; required?: boolean; maxLength?: number; inputRef?: Ref<HTMLTextAreaElement>;
 }) {
-  return <NativeField label={label}><Textarea id={name} name={name} className="text-base" rows={4} defaultValue={value ?? ""} maxLength={maxLength} required={required} /></NativeField>;
+  return <NativeField label={label}><Textarea ref={inputRef} id={name} name={name} className="text-base" rows={4} defaultValue={value ?? ""} maxLength={maxLength} required={required} /></NativeField>;
 }
 
 export function Choice({ name, label, value, options, required = true }: {

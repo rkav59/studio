@@ -6,6 +6,7 @@
       "phase-3/dashboard-personalisation": false,
       "phase-4/forms-and-workflows": false,
       "phase-5/mobile-and-field": false,
+      "phase-6/ask-mimo": false,
       "fix/search-indexing-404": false
     }
   },

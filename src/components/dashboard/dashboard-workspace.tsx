@@ -1,4 +1,5 @@
 "use client";
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { recordHref } from "@/lib/resource-links";
 
@@ -149,6 +150,9 @@ function ChartPanel({ incidents, months, now, href }: { incidents: Incident[]; m
   const hasAny = points.some(row => row.incidents || row.nearMisses || row.hazards);
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: c.border, py: 2 }}>
     <SurfaceHeading title="Reporting trends" action={<Link className="ui-text-link" href={href}>View reports in period</Link>} />
+    {hasAny && <MimoWorkflowAssistance workflow="dashboard" label="Explain this chart"
+      context={() => ["Visible reporting trend for My records. Counts are reports, with no exposure-hour denominator. The latest month may be incomplete.",
+        "Month | Incidents | Near misses | Hazards", ...points.map(row=>[row.key,row.incidents,row.nearMisses,row.hazards].join(" | "))].join("\n")} />}
     {hasAny ? <Box role="img" aria-label="Monthly trend chart of incidents, near misses and hazards" sx={{ width: "100%", height: { xs: 270, sm: 330 } }}>
       <ResponsiveContainer width="100%" height="100%">
         <AreaChart data={points} margin={{ top: 12, right: 8, bottom: 0, left: -22 }}>

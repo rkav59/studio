@@ -28,6 +28,7 @@ import { SidebarIconRail } from "@/components/layout/sidebar-icon-rail";
 import { sidebarShadow } from "@/components/layout/sidebar-shadow";
 
 import { Mimo } from "@/components/layout/mimo";
+import { mimoWorkflowForPath, mimoWorkflows } from "@/lib/mimo/workflow-context";
 
 import { useWorkspacePresence } from "@/hooks/use-workspace-presence";
 
@@ -206,6 +207,8 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     try { localStorage.setItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`, String(hidden)); } catch { /* Session state still works when storage is unavailable. */ }
   }
   const [hubOpen, setHubOpen] = useState(false);
+  const mimoWorkflow = mimoWorkflowForPath(pathname);
+  const mimoLabel = mimoWorkflow ? "Ask Mimo about " + mimoWorkflows[mimoWorkflow].label : "Open Mimo sidebar";
   const mimoToggle = useRef<HTMLButtonElement>(null);
   const closeMimo = () => { setHubOpen(false); mimoToggle.current?.focus(); };
   const theme = useTheme();
@@ -289,7 +292,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           {pin && <Tooltip title={preferences.favourites.includes(pin.href) ? "Unpin page" : "Pin page"}><span><IconButton aria-label={preferences.favourites.includes(pin.href) ? "Unpin page" : "Pin page"} color={preferences.favourites.includes(pin.href) ? "primary" : "default"} disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(pin.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(pin.href) ? preferences.favourites.filter(href => href !== pin.href) : [...preferences.favourites, pin.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(pin.href)}>{preferences.favourites.includes(pin.href) ? <PushPinRounded /> : <PushPinOutlined />}</IconButton></span></Tooltip>}
           <GlobalSearch key={scope} pages={nav} />
           <NotificationCentre />
-          <Tooltip title="Mimo"><IconButton ref={mimoToggle} aria-label={hubOpen ? "Collapse Mimo sidebar" : "Open Mimo sidebar"} aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-sidebar" : undefined} onClick={() => setHubOpen(previous => !previous)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
+          <Tooltip title={mimoLabel}><IconButton ref={mimoToggle} aria-label={hubOpen ? "Collapse Mimo sidebar" : mimoLabel} aria-expanded={hubOpen} aria-controls={hubOpen ? "mimo-sidebar" : undefined} onClick={() => setHubOpen(previous => !previous)} sx={{ color: "text.secondary" }}><AutoAwesomeOutlined /></IconButton></Tooltip>
           <Tooltip title="Profile"><IconButton aria-label="Open profile" component={Link} href="/user-profile">
             <Avatar sx={{ bgcolor: "info.light", color: "secondary.main", height: 36, width: 36, fontSize: 14, fontWeight: 800 }}>
               {(user?.displayName || user?.email || "U").charAt(0).toUpperCase()}
@@ -312,7 +315,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     <Drawer anchor="right" variant={wideScreen ? "persistent" : "temporary"} ModalProps={{ keepMounted: true }} open={hubOpen} onClose={closeMimo}
       PaperProps={{ id: "mimo-sidebar", component: "aside", "aria-label": "Mimo", onKeyDown: (event: KeyboardEvent) => { if(event.key === "Escape"){event.stopPropagation();closeMimo();} } }}
       sx={{ "& .MuiDrawer-paper": { width: 440, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => sidebarShadow(theme, "right"), borderLeft: 1, borderColor: "divider", overflow: "hidden", display: "flex", flexDirection: "column" } }}>
-      <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} onClose={closeMimo} />
+      <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} onClose={closeMimo} workflow={mimoWorkflow} />
     </Drawer>
   </Box>;
 }

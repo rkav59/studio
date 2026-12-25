@@ -1,5 +1,8 @@
 "use client";
 
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
+import { ChatMarkdown } from "@/components/mimo/markdown";
+import { Button } from "@/components/ui/button";
 import { FormActions } from "@/components/ui/form-actions";
 
 
@@ -47,6 +50,28 @@ interface PpeJobRoleMatrixFormProps {
 }
 
 const NO_ASSESSMENT_VALUE = "__NONE__"; // Placeholder value for 'None' option
+
+function ReviewPpe({ suggestion, items, current, onApply }: {
+  suggestion: string;
+  items: PpeItem[];
+  current: string[];
+  onApply: (value: string[]) => void;
+}) {
+  const [selected, setSelected] = useState(current);
+  return <div className="min-w-0 space-y-3">
+    <h3 className="font-medium">Review suggested PPE</h3>
+    <ChatMarkdown text={suggestion} />
+    <fieldset className="max-h-48 min-w-0 space-y-1 overflow-y-auto rounded-lg bg-muted/40 px-3 pb-2">
+      <legend className="py-2 text-sm font-medium">Choose items from your catalogue</legend>
+      {items.map(item => <label key={item.id} className="flex min-h-11 items-center gap-3 [overflow-wrap:anywhere]">
+        <Checkbox checked={selected.includes(item.id)} onCheckedChange={checked=>setSelected(previous=>
+          checked ? [...new Set([...previous,item.id])] : previous.filter(id=>id!==item.id))} />
+        <span>{item.name} <span className="text-sm text-muted-foreground">({item.type})</span></span>
+      </label>)}
+    </fieldset>
+    <Button type="button" disabled={!selected.length} onClick={()=>onApply(selected)}>Apply to PPE matrix</Button>
+  </div>;
+}
 
 export function PpeJobRoleMatrixForm({ ppeItems, riskAssessments, initialData, onSave, onCancel, isSubmitting }: PpeJobRoleMatrixFormProps) {
   const isEditing = !!initialData;
@@ -107,6 +132,14 @@ export function PpeJobRoleMatrixForm({ ppeItems, riskAssessments, initialData, o
                     <FormDescription>
                       Select all PPE items typically required for this job role.
                     </FormDescription>
+                    <MimoWorkflowAssistance workflow="ppe" disabled={isSubmitting || !ppeItems.length}
+                      context={()=>[
+                        form.getValues("jobRole") ? "Job role: " + form.getValues("jobRole") : "",
+                        "Items currently in the PPE catalogue: " + ppeItems.slice(0,50).map(item=>item.name).join(", "),
+                        "Identify a suitable catalogue item when supported. Clearly mark requirements the catalogue does not cover.",
+                      ].filter(Boolean).join("\n")}
+                      review={(suggestion, finish)=><ReviewPpe suggestion={suggestion} items={ppeItems} current={form.getValues("requiredPpeItemIds")}
+                        onApply={selected=>{form.setValue("requiredPpeItemIds",selected,{shouldDirty:true,shouldValidate:true});finish();}} />} />
                   </div>
                   <Card className="max-h-60">
                     <ScrollArea className="h-full">

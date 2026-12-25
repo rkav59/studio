@@ -1,5 +1,6 @@
 "use client";
 
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { RecordAction } from "@/components/ui/record-action";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -463,6 +464,9 @@ export function AuditExecutionForm({ audit, onSaveAudit, saving }: AuditExecutio
                     <FormControl>
                         <Textarea placeholder="Summarize the key findings of the audit..." rows={4} {...field} />
                     </FormControl>
+                    <MimoWorkflowAssistance workflow="audit" disabled={blocked}
+                            destination={{ label: "audit findings", maxLength: 5000, read: ()=>form.getValues("overallFindings"),
+                              write: value=>form.setValue("overallFindings",value,{shouldDirty:true,shouldValidate:true}) }} />
                     <AiFieldUpload name={"overallFindings"} label="Overall audit findings" maxCharacters={5000} context="Extract the audit findings recorded in this document. Do not invent findings." disabled={uploading} onBusyChange={onUploadBusyChange} />
                         <FormMessage />
                     </FormItem>
@@ -477,6 +481,10 @@ export function AuditExecutionForm({ audit, onSaveAudit, saving }: AuditExecutio
                     <FormControl>
                         <Textarea placeholder="List any recommendations for improvement..." rows={4} {...field} />
                     </FormControl>
+                    <MimoWorkflowAssistance workflow="audit" disabled={blocked} label="Draft corrective actions"
+                            context={()=>form.getValues("overallFindings") ? "Draft findings to review: " + form.getValues("overallFindings") : undefined}
+                            destination={{ label: "audit recommendations", maxLength: 5000, read: ()=>form.getValues("recommendations"),
+                              write: value=>form.setValue("recommendations",value,{shouldDirty:true,shouldValidate:true}) }} />
                     <AiFieldUpload name={"recommendations"} label="Audit recommendations" maxCharacters={5000} context="Extract audit recommendations recorded in this document." disabled={uploading} onBusyChange={onUploadBusyChange} />
                         <FormMessage />
                     </FormItem>
