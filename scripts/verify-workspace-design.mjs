@@ -373,8 +373,13 @@ try {
     for (const width of [320, 360, 390, 768, 1024, 1440, 320]) {
       const height = width === 320 ? 420 : 900;
       await page.setViewportSize({ width, height });
-      const box = await assistance.boundingBox();
-      assert.ok(box && box.width <= width && box.height <= height && box.x >= -1 && box.y >= -1, `Mimo dialog at ${width}px`);
+      const viewportFit = await assistance.evaluate(async dialog => {
+        await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        return { bounds: dialog.getBoundingClientRect().toJSON(), width: innerWidth, height: innerHeight };
+      });
+      const { bounds, width: availableWidth, height: availableHeight } = viewportFit;
+      assert.ok(bounds.width > 0 && bounds.height > 0 && bounds.top >= -1 && bounds.left >= -1 &&
+        bounds.right <= availableWidth + 1 && bounds.bottom <= availableHeight + 1, `Mimo dialog at ${width}px: ${JSON.stringify(viewportFit)}`);
       await checkPageWidth("incident Mimo dialog", width, "dark");
     }
     const composer = assistance.getByRole("textbox", { name: "Message Mimo" });

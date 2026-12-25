@@ -61,7 +61,8 @@ export function MimoWorkflowAssistance({ workflow, label, disabled, context, doc
           {label ?? task.action}
         </Button>
       </DialogTrigger>
-      <DialogContent mobileFullscreen onSubmit={event=>event.stopPropagation()} className="flex h-[min(730px,calc(100dvh-2rem))] max-w-3xl flex-col gap-2 overflow-hidden">
+      <DialogContent onSubmit={event=>event.stopPropagation()}
+        className="flex max-w-3xl flex-col gap-2 overflow-hidden max-sm:m-0 max-sm:h-auto max-sm:max-h-none max-sm:w-auto max-sm:max-w-none max-sm:rounded-none max-sm:border-0 sm:h-[min(730px,calc(100dvh-2rem))]">
         <DialogTitle className="pr-12">{task.label} · Ask Mimo</DialogTitle>
         <DialogDescription className="pr-12">
           {destination || review ? "Review and edit Mimo’s suggestions before adding them to your form." : "Review the response and its sources here."}
