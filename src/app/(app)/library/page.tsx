@@ -1,4 +1,5 @@
 'use client';
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
@@ -93,6 +94,8 @@ function LibraryWorkspace(){
    {result&&<div className="space-y-4">
     <div><h2 className="text-lg font-semibold break-words">{result.filename}</h2><p className="text-sm text-muted-foreground">{result.category} · added {new Date(result.created_at).toLocaleString()}</p></div>
     <div className="flex flex-wrap gap-2"><RecordAction action="download" label={`Download original: ${result.filename}`} onClick={()=>void download()} />{manager?<RecordAction action="delete" label={`Delete document ${result.filename}`} onClick={()=>showAction({id:result.id,title:result.filename,decision:'delete'})} />:<Button type="button" variant="outline" onClick={()=>showAction({id:result.id,title:result.filename,decision:'request'})}>Request deletion</Button>}</div>
+    {result.status==="ready" && <MimoWorkflowAssistance workflow="library" label="Summarise this document" document={result}
+      context={()=>"Document selected: " + result.filename + ". Use the attached document as the primary source."} />}
     <p className="text-sm text-muted-foreground">{result.status==='ready'?'Available to read in supported forms using “Use Library document”.':result.status==='failed'?'Original saved. Automated reading is currently unavailable.':'Original saved. Preparing for use in forms…'}</p>
     {result.status==='failed'&&(manager||result.owner_id===user?.uid)&&<Button type="button" variant="outline" disabled={busy} onClick={()=>void retryReading()}>Retry reading</Button>}
    </div>}

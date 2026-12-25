@@ -1,5 +1,6 @@
 "use client";
 
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
 import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { FormActions } from "@/components/ui/form-actions";
@@ -387,6 +388,10 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                       <FormItem className="mt-4">
                           <FormLabel>Overall Comments / Approval Notes (Optional)</FormLabel>
                           <FormControl><Textarea placeholder="Any final comments, approval notes, or context for the assessment." rows={3} {...field} /></FormControl>
+                          <MimoWorkflowAssistance workflow="risk" disabled={isSubmitting || workflow.draft.state === "recoverable"}
+                            context={()=>form.getValues("activityOrProcess") ? "Task: " + form.getValues("activityOrProcess") : undefined}
+                            destination={{ label: "assessment notes", maxLength: 5000, read: ()=>form.getValues("overallComments"),
+                              write: value=>form.setValue("overallComments",value,{shouldDirty:true,shouldValidate:true}) }} />
                            {isRootCausesAiPrefilled && (
                               <FormDescription className="text-xs text-blue-600 flex items-center gap-1">
                                   <Lightbulb className="h-3 w-3" /> AI root cause suggestions have been appended. Please review and integrate as appropriate.

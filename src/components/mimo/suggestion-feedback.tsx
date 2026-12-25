@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } 
 import { chatApi } from "@/lib/mimo/chat-client";
 import { feedbackLabels, feedbackOutcomes, feedbackReasons, type FeedbackTarget } from "@/lib/mimo/memory-types";
 
-export function SuggestionFeedback({ target }: { target: FeedbackTarget }) {
+export function SuggestionFeedback({ target, compact }: { target: FeedbackTarget; compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +29,7 @@ export function SuggestionFeedback({ target }: { target: FeedbackTarget }) {
   }
 
   return <Dialog open={open} onOpenChange={value => { if (!saving) setOpen(value); }}>
-    <DialogTrigger asChild><Button type="button" variant="outline" size="sm">{saved ? "Update feedback" : "Rate suggestion"}</Button></DialogTrigger>
+    <DialogTrigger asChild><Button type="button" variant={compact ? "ghost" : "outline"} size="sm" className={compact ? "min-h-11" : undefined}>{saved ? "Update feedback" : compact ? "Feedback" : "Rate suggestion"}</Button></DialogTrigger>
     {saved && <span className="sr-only" role="status">Suggestion feedback saved.</span>}
     <DialogContent className="z-[1601]">
       <DialogTitle>Rate suggestion</DialogTitle>

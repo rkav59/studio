@@ -1,5 +1,6 @@
 "use client";
 
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 import { ActionItemEditor, actionItemStatuses } from "@/components/ui/action-item-editor";
@@ -163,7 +164,12 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
                     <FormItem><FormLabel>Agenda</FormLabel><FormControl><Textarea placeholder="Key topics and agenda items..." rows={4} {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
                 <FormField control={form.control} name="minutes" render={({ field }) => (
-                    <FormItem><FormLabel>Minutes / Key Discussion Points</FormLabel><FormControl><Textarea placeholder="Summary of discussions, decisions made..." rows={6} {...field} /></FormControl><FormMessage /></FormItem>
+                    <FormItem><FormLabel>Minutes / Key Discussion Points</FormLabel><FormControl><Textarea placeholder="Summary of discussions, decisions made..." rows={6} {...field} /></FormControl><FormMessage />
+                        <MimoWorkflowAssistance workflow="meetings" disabled={isSubmitting}
+                            context={()=>[form.getValues("title"), form.getValues("minutes")].filter(Boolean).join("\n")}
+                            destination={{ label: "meeting minutes", maxLength: 5000, read: ()=>form.getValues("minutes"),
+                              write: value=>form.setValue("minutes",value,{shouldDirty:true,shouldValidate:true}) }} />
+                    </FormItem>
                 )}/>
 
                 <Separator className="my-6"/>

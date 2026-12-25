@@ -1,5 +1,6 @@
 "use client";
 
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { NativeSelect } from "@/components/ui/native-select";
 import { useAuth } from "@/contexts/auth-context";
 import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
@@ -138,7 +139,12 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting, reco
             </div>
 
              <FormField control={form.control} name="description" render={({ field }) => (
-                <FormItem><FormLabel required className="flex items-center gap-1"><Rows className="h-4 w-4"/>Description of Event</FormLabel><FormControl><Textarea aria-required="true" placeholder="Provide a detailed description of what happened..." rows={4} {...field} /></FormControl><FormMessage /></FormItem>
+                <FormItem><FormLabel required className="flex items-center gap-1"><Rows className="h-4 w-4"/>Description of Event</FormLabel><FormControl><Textarea aria-required="true" placeholder="Provide a detailed description of what happened..." rows={4} {...field} /></FormControl><FormMessage />
+                  <MimoWorkflowAssistance workflow="incidents" disabled={isSubmitting || workflow.draft.state === "recoverable"}
+                            context={()=>[form.getValues("type"), form.getValues("description")].filter(Boolean).join("\n")}
+                            destination={{ label: "incident description", maxLength: 2000, read: ()=>form.getValues("description"),
+                              write: value=>form.setValue("description",value,{shouldDirty:true,shouldValidate:true}) }} />
+                </FormItem>
             )}/>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

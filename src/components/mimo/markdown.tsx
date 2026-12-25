@@ -19,15 +19,15 @@ export function ChatMarkdown({text}:{text:string}){
   const line=lines[i],key=i;
   if(line.startsWith("\x60\x60\x60")){const lang=line.slice(3).trim(),code:string[]=[];i++;while(i<lines.length&&!lines[i].startsWith("\x60\x60\x60"))code.push(lines[i++]);if(i<lines.length)i++;blocks.push(<Code key={key} code={code.join("\n")} language={lang}/>);continue;}
   if(!line.trim()){i++;continue;}
-  const heading=line.match(/^(#{1,6})\s+(.+)/);if(heading){blocks.push(<div role="heading" aria-level={Math.min(heading[1].length+1,6)} key={key} className="mb-2 mt-5 text-base font-semibold">{inline(heading[2])}</div>);i++;continue;}
+  const heading=line.match(/^(#{1,6})\s+(.+)/);if(heading){blocks.push(<div role="heading" aria-level={Math.min(heading[1].length+1,6)} key={key} className="mb-2 mt-6 text-base font-semibold leading-snug">{inline(heading[2])}</div>);i++;continue;}
   if(i+1<lines.length&&line.includes("|")&&/^\s*\|?\s*:?-{3}/.test(lines[i+1])){
    const cells=(v:string)=>v.replace(/^\s*\||\|\s*$/g,"").split("|").map(c=>c.trim()),head=cells(line),rows:string[][]=[];i+=2;while(i<lines.length&&lines[i].includes("|"))rows.push(cells(lines[i++]));
-   blocks.push(<div key={key} role="region" aria-label="Response table" tabIndex={0} className="my-4 max-w-full overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>{head.map((c,n)=><th key={n} className="border-b px-3 py-2 font-semibold">{inline(c)}</th>)}</tr></thead><tbody>{rows.map((row,n)=><tr key={n}>{row.map((c,k)=><td key={k} className="border-b px-3 py-2 align-top">{inline(c)}</td>)}</tr>)}</tbody></table></div>);continue;
+   blocks.push(<div key={key} role="region" aria-label="Response table" tabIndex={0} className="my-4 max-w-full overflow-x-auto"><table className="w-full min-w-max text-left text-sm"><thead><tr>{head.map((c,n)=><th key={n} className="border-b px-3 py-2 font-semibold">{inline(c)}</th>)}</tr></thead><tbody>{rows.map((row,n)=><tr key={n}>{row.map((c,k)=><td key={k} className="border-b px-3 py-2 align-top">{inline(c)}</td>)}</tr>)}</tbody></table></div>);continue;
   }
   if(/^\s*([-*+] |\d+[.)] )/.test(line)){const ordered=/^\s*\d/.test(line),items:string[]=[];while(i<lines.length&&/^\s*([-*+] |\d+[.)] )/.test(lines[i]))items.push(lines[i++].replace(/^\s*([-*+] |\d+[.)] )/,""));const list=items.map((item,n)=><li key={n} className="pl-1">{inline(item)}</li>);blocks.push(ordered?<ol key={key} className="my-3 list-decimal space-y-2 pl-6">{list}</ol>:<ul key={key} className="my-3 list-disc space-y-2 pl-6">{list}</ul>);continue;}
   if(line.startsWith(">")){blocks.push(<blockquote key={key} className="my-3 border-l-2 pl-4 text-muted-foreground">{inline(line.replace(/^>\s?/,""))}</blockquote>);i++;continue;}
   const paragraph:string[]=[line];i++;while(i<lines.length&&lines[i].trim()&&!/^(#|\x60\x60\x60|>|[-*+] |\d+[.)] )/.test(lines[i])){if(i+1<lines.length&&/^\s*\|?\s*:?-{3}/.test(lines[i+1]))break;paragraph.push(lines[i++]);}
   blocks.push(<p key={key} className="my-3 whitespace-pre-wrap leading-7">{inline(paragraph.join("\n"))}</p>);
  }
- return <div className="min-w-0 [overflow-wrap:anywhere]">{blocks}</div>;
+ return <div className="min-w-0 max-w-[72ch] leading-relaxed [overflow-wrap:anywhere]">{blocks}</div>;
 }

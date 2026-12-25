@@ -78,7 +78,7 @@ export async function POST(request:Request){
      for(const message of [...path].reverse()){if(chosen.length&&message.text.length>budget)break;budget-=message.text.length;chosen.unshift(message);}
      const history=chosen.map(message=>({role:message.role,content:message.role==="assistant"?message.text:
       [{type:"input_text",text:message.text},...(message.attachments??[]).flatMap(id=>contentByFile.get(id)??[{type:"input_text",text:"An earlier attachment is outside the current context."}])]}));
-     send({type:"stage",text:"Thinking…"});
+     send({type:"stage",text:"Generating response…"});
      const response=await fetch("https://api.openai.com/v1/responses",{
       method:"POST",headers:{Authorization:"Bearer "+access.apiKey,"Content-Type":"application/json"},
       signal:AbortSignal.any([abort.signal,request.signal,AbortSignal.timeout(90000)]),

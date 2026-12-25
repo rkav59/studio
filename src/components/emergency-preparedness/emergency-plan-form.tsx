@@ -1,5 +1,6 @@
 "use client";
 
+import { MimoWorkflowAssistance } from "@/components/mimo/workflow-assistance";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -187,6 +188,10 @@ export function EmergencyPlanForm({ initialData, onSave, onCancel, isSubmitting 
                     <FormControl>
                       <Textarea placeholder="Step-by-step actions to take during the emergency." rows={5} {...field} />
                     </FormControl>
+                    <MimoWorkflowAssistance workflow="emergency" disabled={isSubmitting}
+                            context={()=>[form.getValues("planName"), form.getValues("scope"), form.getValues("emergencyProcedures")].filter(Boolean).join("\n")}
+                            destination={{ label: "emergency procedures", maxLength: 5000, read: ()=>form.getValues("emergencyProcedures"),
+                              write: value=>form.setValue("emergencyProcedures",value,{shouldDirty:true,shouldValidate:true}) }} />
                     <FormMessage />
                   </FormItem>
                 )}
