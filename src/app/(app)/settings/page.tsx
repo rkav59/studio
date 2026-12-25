@@ -1,4 +1,5 @@
 "use client";
+import { WorkspaceState } from "@/components/ui/workspace-state";
 import { BackButton } from "@/components/ui/back-button";
 
 import { useEffect } from "react";
@@ -41,7 +42,7 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
     {!sectionView && <Link href="/settings/ai-assistant" className="ui-text-link mt-2">AI assistant</Link>}
     {(!sectionView || sectionView === "accessibility") && <Box sx={{ my: 3 }}><AppearanceSettings /></Box>}
     {isLoading ? <Stack spacing={2}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={160} /></Stack> :
-      error ? <Alert severity="error" action={<Button onClick={reload}>Retry</Button>}>Your saved preferences could not be loaded. Retry before making changes.</Alert> :
+      error ? <WorkspaceState tone="error" title="Saved preferences unavailable" description="Reload your preferences before making changes." action={<Button onClick={reload}>Retry</Button>} /> :
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :
       sectionView ? <PreferencesForm role={userProfile?.role} initial={preferences} section={sectionView} /> :
       !preferences.setupCompleted ? <PreferencesForm role={userProfile?.role} initial={preferences} /> :

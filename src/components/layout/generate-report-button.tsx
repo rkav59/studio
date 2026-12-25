@@ -1,6 +1,7 @@
 "use client";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
+import { WorkspaceState } from "@/components/ui/workspace-state";
 import { useEffect, useState } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/supabase/client";
@@ -52,7 +53,7 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
   function download() {
     if (!report) return;
     const url=URL.createObjectURL(new Blob([reportText(report)],{type:"text/plain;charset=utf-8"}));
-    const link=document.createElement("a");link.href=url;link.download=sample ? "SAMPLE-example-report.txt" : "SHEiQpro-management-report.txt";link.click();URL.revokeObjectURL(url);
+    const link=document.createElement("a");link.href=url;link.download=report.sample ? "SAMPLE-example-report.txt" : "SHEiQpro-management-report.txt";link.click();URL.revokeObjectURL(url);
   }
   return <>{!hideTrigger && <Button onClick={() => {onOpen?.();setOpen(true);}}>Prepare management report</Button>}
     <Dialog open={open} onOpenChange={setOpen}><DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-3xl">
@@ -64,7 +65,7 @@ export function GenerateReportButton({ onOpen, hideTrigger }: { onOpen?: () => v
       <label>Report scope<NativeSelect value={scope} onChange={e => {setScope(e.target.value);setReport(null);}}><option value="personal">My records</option>{manager && <option value="workspace">Workspace incidents and my other records</option>}</NativeSelect></label>
       <label className="flex items-center gap-3"><input type="checkbox" checked={sample} onChange={e => {setSample(e.target.checked);setReport(null);}} />Preview sample report - example only</label>
       <Button loading={busy} onClick={() => void prepare()}>Preview source counts</Button>
-      {error && <p role="alert">{error}</p>}
-      {report && <><ManagementReportPreview report={report} /><div className="flex flex-wrap gap-2"><Button onClick={pdf}>Download PDF</Button><Button variant="outline" onClick={download}>Download text report</Button><Button variant="outline" onClick={() => { window.location.href="mailto:?subject="+encodeURIComponent(reportHeading(report))+"&body="+encodeURIComponent(reportText(report)); }}>Share report by email</Button></div></>}
+      {error && <WorkspaceState tone="error" title="Report preview unavailable" description={error} />}
+      {report && <><WorkspaceState tone="success" title="Report preview ready" description="Review the source records and choose an export format." /><ManagementReportPreview report={report} /><div className="flex flex-wrap gap-2"><Button onClick={pdf}>Download PDF</Button><Button variant="outline" onClick={download}>Download text report</Button><Button variant="outline" onClick={() => { window.location.href="mailto:?subject="+encodeURIComponent(reportHeading(report))+"&body="+encodeURIComponent(reportText(report)); }}>Share report by email</Button></div></>}
     </DialogContent></Dialog></>;
 }

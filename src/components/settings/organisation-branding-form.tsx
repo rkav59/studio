@@ -1,7 +1,9 @@
 "use client";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { Alert, Avatar, Box, Button, Stack, TextField, Typography } from "@mui/material";
+import { Box, Button, Stack, TextField, Typography } from "@mui/material";
+import { WorkspaceState } from "@/components/ui/workspace-state";
+import { OrganisationIdentity } from "@/components/layout/organisation-identity";
 import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { getSupabase } from "@/lib/supabase/client";
 import { brandingSchema, type OrganisationBranding } from "@/lib/workspace-preferences";
@@ -35,7 +37,7 @@ function Editor({ initial }: { initial: OrganisationBranding }) {
       if (error || !data) throw error ?? new Error();
       await cache.invalidateQueries({ queryKey: ["organisation-branding"] });
       setMessage("Organisation branding saved.");
-    } catch { setError("Branding could not be saved. Check your administrator access and try again."); }
+    } catch { setError("Check your administrator access and try saving again."); }
     finally { setBusy(false); }
   }
   return <Box component="form" onSubmit={submit}>
@@ -44,12 +46,13 @@ function Editor({ initial }: { initial: OrganisationBranding }) {
         <TextField label="Organisation name" fullWidth required value={name} inputProps={{ maxLength: 140 }} onChange={e => { setName(e.target.value); setMessage(""); }} />
         <TextField label="Organisation tagline" fullWidth multiline maxRows={3} value={tagline} inputProps={{ maxLength: 160 }} helperText={`${tagline.length}/160 characters`} onChange={e => { setTagline(e.target.value); setMessage(""); }} />
         <TextField type="file" label="Organisation logo" InputLabelProps={{ shrink: true }} inputProps={{ accept: "image/png,image/jpeg,image/webp", "aria-label": "Upload organisation logo" }} helperText="PNG, JPEG or WebP, up to 200 KB. The logo appears in your organisation hub." onChange={e => { const input = e.target as HTMLInputElement; void readLogo(input.files?.[0]); input.value = ""; }} />
-        <Stack direction="row" spacing={2} alignItems="center" sx={{ minWidth: 0, p: 2, border: 1, borderColor: "divider", borderRadius: 2 }}>
-          <Avatar variant="rounded" src={logo || undefined} alt="Organisation logo preview" sx={{ width: 56, height: 56, flexShrink: 0, "& img": { objectFit: "contain" } }}>{name.charAt(0)}</Avatar>
-          <Box sx={{ minWidth: 0, overflowWrap: "anywhere" }}><Typography fontWeight={750}>{name || "Organisation name"}</Typography><Typography variant="body2" color="text.secondary">{tagline || "Your organisation tagline"}</Typography></Box>
-        </Stack>
-        {logo && <Button variant="outlined" onClick={() => { setLogo(""); setMessage(""); }} sx={{ alignSelf: { sm: "flex-start" } }}>Remove logo</Button>}
-        <Box aria-live="polite">{error && <Alert severity="error">{error}</Alert>}{message && <Alert severity="success">{message}</Alert>}</Box>
+        <Box sx={{ p: 2, bgcolor: "action.hover", borderRadius: 2 }}>
+          <Typography component="h3" variant="subtitle2" sx={{ mb: 1 }}>Organisation hub preview</Typography>
+          <OrganisationIdentity name={name || "Organisation name"} tagline={tagline} logo={logo} />
+        </Box>
+        {logo && <Button variant="text" onClick={() => { setLogo(""); setMessage(""); }} sx={{ alignSelf: { sm: "flex-start" } }}>Remove logo</Button>}
+        {error && <WorkspaceState tone="error" title="Branding could not be updated" description={error} />}
+        {message && <WorkspaceState tone="success" title={message} description="The updated identity is visible in the organisation hub." />}
         <div className="form-actions"><Button type="submit" variant="contained" disabled={busy || reading}>{reading ? "Reading image..." : busy ? "Saving branding..." : "Save organisation branding"}</Button></div>
       </Stack>
     </fieldset>
@@ -60,7 +63,7 @@ export function OrganisationBrandingForm() {
   return <Box component="section" id="branding" sx={{ borderTop: '1px solid', borderColor: 'divider', py: 2, mt: 3, scrollMarginTop: 100 }}>
     <Typography component="h2" variant="h6">Organisation branding</Typography>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 3, mt: 0.5 }}>Administrator changes apply to everyone in this organisation.</Typography>
-    {query.isPending ? <Typography role="status">Loading branding...</Typography> : query.isError ? <Alert severity="error" action={<Button onClick={() => query.refetch()}>Retry</Button>}>Organisation branding could not be loaded.</Alert> : <Editor key={query.data.id} initial={query.data} />}
+    {query.isPending ? <Typography role="status">Loading branding...</Typography> : query.isError ? <WorkspaceState tone="error" title="Organisation branding unavailable" description="Try loading your organisation settings again." action={<Button onClick={() => void query.refetch()}>Retry</Button>} /> : <Editor key={query.data.id} initial={query.data} />}
   </Box>;
 }
 

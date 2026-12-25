@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
+import { WorkspaceState } from "@/components/ui/workspace-state";
+import { OrganisationIdentity } from "@/components/layout/organisation-identity";
 import { useOrganisationBranding } from "@/hooks/use-organisation-branding";
 import { Alert, Avatar, Box, Button, Divider, Skeleton, Stack, TextField, Typography } from "@mui/material";
 import { BusinessOutlined, GroupsOutlined, PersonOutline, StarBorderRounded } from "@mui/icons-material";
@@ -31,10 +33,8 @@ export function OrganisationPanel({ presence, onNavigate }: { presence: ReturnTy
   return <Stack spacing={2.5} sx={{ p: 2.5, minWidth: 0, ...wrap }}>
     <Box>
       <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 1.5 }}><BusinessOutlined color="primary" /><Typography component="h2" fontWeight={800} fontSize={17}>{showOrganisation ? "Organisation hub" : "My hub"}</Typography></Stack>
-      {showOrganisation && (organization.isPending ? <Skeleton height={48} /> : organization.isError ? <Alert severity="warning">Organisation details unavailable.</Alert> : <>
-        <Stack direction="row" spacing={1.5} alignItems="center">{organization.data?.logo_data_uri && <Avatar variant="rounded" src={organization.data.logo_data_uri} alt="Organisation logo" sx={{ flexShrink: 0, "& img": { objectFit: "contain" } }} />}<Typography fontWeight={750}>{organization.data?.name}</Typography></Stack>
-        {organization.data?.tagline && <Typography variant="body2" color="text.secondary" sx={{ mt: 1 }}>{organization.data.tagline}</Typography>}
-      </>)}
+      {showOrganisation && (organization.isPending ? <Skeleton height={48} /> : organization.isError ? <WorkspaceState tone="error" title="Organisation details unavailable" action={<Button onClick={() => void organization.refetch()}>Retry</Button>} /> :
+        organization.data && <OrganisationIdentity name={organization.data.name} tagline={organization.data.tagline} logo={organization.data.logo_data_uri} />)}
     </Box>
     {preferences.hub.workspace && <><Divider />
     <Box component="section" aria-label="My workspace">

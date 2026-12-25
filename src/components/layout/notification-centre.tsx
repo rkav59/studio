@@ -2,9 +2,9 @@
 import { listDeletionRequests } from "@/lib/documents/library";
 import { canDeleteLibraryItems } from "@/lib/documents/categories";
 import { noticeHref } from "@/lib/resource-links";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, useId } from "react";
 import Link from "next/link";
-import { Alert, Badge, Box, Button, Chip, Dialog, DialogActions, DialogContent, DialogTitle, Divider, IconButton, Snackbar, Stack, Typography } from "@mui/material";
+import { Alert, Badge, Box, Button, Dialog, DialogActions, DialogContent, DialogTitle, IconButton, Snackbar, Stack, Typography } from "@mui/material";
 import { CloseRounded, NotificationsActiveRounded, NotificationsNoneRounded } from "@mui/icons-material";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useWorkspaceAgenda } from "@/hooks/use-workspace-agenda";
@@ -13,8 +13,16 @@ import { isQuietTime } from "@/lib/workspace-preferences";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import { db } from "@/lib/supabase/client";
-import { noticeCategories, noticePriorities, recentNotices, sheNoticePath } from "@/lib/supabase/she-notices";
+import { noticeCategories, recentNotices, sheNoticePath } from "@/lib/supabase/she-notices";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { WorkspaceState } from "@/components/ui/workspace-state";
 import { mergeSeenNoticeIds, noticeSeenStorageKey, parseSeenNoticeIds, unreadNoticeCount } from "@/lib/notification-read-state";
+
+const priorityGroups = [
+  { priority: "urgent", label: "Urgent", tone: "critical" },
+  { priority: "important", label: "Important", tone: "warning" },
+  { priority: "routine", label: "Routine", tone: "info" },
+] as const;
 
 function storedSeenNoticeIds(key: string) {
   try { return parseSeenNoticeIds(window.localStorage.getItem(key)); } catch { return []; }
@@ -24,7 +32,9 @@ export function NotificationCentre() {
   const { userProfile: profile } = useAuth();
   const { preferences, error } = useWorkspacePreferences();
   const [open, setOpen] = useState(false), [now, setNow] = useState(() => new Date());
-  const [popup, setPopup] = useState<{ id: string; title: string; href: string; urgent: boolean } | null>(null);
+  const [popup, setPopup] = useState<{ id: string; title: string; href: string; urgent: boolean; noticeId?: string } | null>(null);
+  const [expandedNotice, setExpandedNotice] = useState<string | null>(null);
+  const messageId = useId();
   const shown = useRef<{ identity: string | null; ids: Set<string> }>({ identity: null, ids: new Set() });
   useEffect(() => { const timer = window.setInterval(() => setNow(new Date()), 60_000); return () => window.clearInterval(timer); }, []);
   const quiet = isQuietTime(preferences.notifications, now);
@@ -85,16 +95,18 @@ export function NotificationCentre() {
     if (shown.current.identity !== identity) {
       shown.current = { identity, ids: new Set() };
       setPopup(null);
+      setExpandedNotice(null);
     }
-    if (!identity || !preferences.notifications.popups || quiet || open || popup || !notices.data || seenState.key !== seenStorageKey) return;
-    const fresh = notices.data.find(notice => {
+    const loadedNotices = notices.data;
+    if (!identity || !preferences.notifications.popups || quiet || open || popup || !loadedNotices || seenState.key !== seenStorageKey) return;
+    const fresh = priorityGroups.flatMap(({ priority }) => loadedNotices.filter(notice => notice.priority === priority)).find(notice => {
       const id = "notice:" + notice.id;
       if (shown.current.ids.has(id)) return false;
       shown.current.ids.add(id);
       return !seenState.ids.includes(notice.id) && Date.now() - new Date(notice.published_at).getTime() < 5 * 60_000;
     });
     if (fresh) {
-      setPopup({ id: "notice:" + fresh.id, title: fresh.title, href: noticeHref(fresh.id), urgent: fresh.priority === "urgent" });
+      setPopup({ id: "notice:" + fresh.id, title: fresh.title, href: noticeHref(fresh.id), noticeId: fresh.id, urgent: fresh.priority === "urgent" });
       return;
     }
     if (!agenda.isSuccess || error) return;
@@ -112,14 +124,31 @@ export function NotificationCentre() {
     () => seenStorageKey && seenState.key === seenStorageKey ? unreadNoticeCount(notices.data, seenState.ids) : 0,
     [notices.data, seenState, seenStorageKey],
   );
-  const eventCount = error || quiet ? 0 : events.length;
+  const eventCount = error ? 0 : events.length;
   const notificationCount = unreadNotices + pendingLibraryRequests + pendingInductions;
   const hasUnread = notificationCount > 0;
 
+  function openNotice(id: string) {
+    markNoticesSeen([id]);
+    setExpandedNotice(id);
+  }
+  function closeCentre() {
+    setExpandedNotice(null);
+    setOpen(false);
+  }
+
   return <>
     <Snackbar open={!!popup} autoHideDuration={8000} onClose={(_, reason) => { if (reason !== "clickaway") setPopup(null); }} anchorOrigin={{ vertical: "top", horizontal: "right" }} sx={{ maxWidth: "calc(100vw - 32px)", mt: 7, zIndex: theme => theme.zIndex.snackbar }}>
-      <Alert severity={popup?.urgent ? "warning" : "info"} onClose={() => setPopup(null)} sx={{ width: "100%", boxShadow: 3 }} action={<Button component={Link} href={popup?.href ?? sheNoticePath} onClick={() => { setPopup(null); setOpen(false); }} size="small" color="inherit">View</Button>}>
-        <Typography fontWeight={700} variant="body2">New SHEiQpro notification</Typography>
+      <Alert severity={popup?.urgent ? "warning" : "info"} onClose={() => setPopup(null)} sx={{ width: "100%", boxShadow: "var(--app-menu-shadow)" }}
+        action={popup?.noticeId
+          ? <Button size="small" color="inherit" onClick={() => {
+            openNotice(popup.noticeId!);
+            setPopup(null);
+            setOpen(true);
+          }}>Read notice</Button>
+          : <Button component={Link} href={popup?.href ?? sheNoticePath} onClick={() => setPopup(null)} size="small" color="inherit">View event</Button>}
+      >
+        <Typography fontWeight={650} variant="body2">{popup?.urgent ? "Urgent SHE notice" : popup?.noticeId ? "New SHE notice" : "Upcoming event"}</Typography>
         <Typography variant="body2" sx={{ overflowWrap: "anywhere" }}>{popup?.title}</Typography>
       </Alert>
     </Snackbar>
@@ -127,96 +156,100 @@ export function NotificationCentre() {
       aria-label={hasUnread ? "Open notifications, " + notificationCount + " unread" : "Open notifications"}
       aria-haspopup="dialog"
       onClick={() => { setNow(new Date()); setOpen(true); }}
-      sx={hasUnread ? {
-        color: "#2563EB",
-        bgcolor: "#DBEAFE",
-        boxShadow: "0 0 0 3px rgba(37, 99, 235, 0.12)",
-        "&:hover": { bgcolor: "#BFDBFE" },
-      } : undefined}
+      sx={{ minWidth: 44, minHeight: 44, color: hasUnread ? "primary.main" : "text.secondary" }}
     >
-      <Badge badgeContent={notificationCount} color="error" max={99}>
+      <Badge badgeContent={notificationCount} color="primary" max={99}>
         {hasUnread ? <NotificationsActiveRounded /> : <NotificationsNoneRounded />}
       </Badge>
     </IconButton>
     <Dialog
       open={open}
-      onClose={() => setOpen(false)}
+      onClose={closeCentre}
       fullWidth
-      maxWidth="md"
+      maxWidth="sm"
       aria-labelledby="notification-centre-title"
-      PaperProps={{ sx: { height: "calc(100dvh - 2rem)", maxHeight: "52rem", display: "flex", flexDirection: "column", overflow: "hidden", bgcolor: "#FFFFFF", color: "#0F172A", border: "1px solid #E2E8F0", boxShadow: "0 20px 40px rgb(15 23 42 / 0.16)" } }}
+      PaperProps={{
+        sx: {
+          m: { xs: 1, sm: 3 },
+          width: { xs: "calc(100% - 16px)", sm: "100%" },
+          maxHeight: { xs: "calc(100dvh - 16px)", sm: "min(85dvh, 48rem)" },
+          bgcolor: "background.paper",
+          color: "text.primary",
+        },
+      }}
     >
-      <DialogTitle id="notification-centre-title" sx={{ flexShrink: 0, borderBottom: "1px solid #E2E8F0", bgcolor: "#FFFFFF", color: "#0F172A", px: { xs: 2, sm: 3 }, py: 2, pr: 7 }}>
-        <Typography component="div" variant="h6" fontWeight={700}>Notifications</Typography>
-        <Typography component="div" variant="body2" sx={{ color: "#475569" }}>Read recent SHE notices and event reminders here.</Typography>
-      </DialogTitle>
-      <IconButton aria-label="Close notifications" onClick={() => setOpen(false)} sx={{ position: "absolute", right: 8, top: 8, zIndex: 1 }}>
+      <DialogTitle id="notification-centre-title" sx={{ py: 1.5, pl: { xs: 2, sm: 3 }, pr: 8 }}>Notifications</DialogTitle>
+      <IconButton aria-label="Close notifications" onClick={closeCentre} sx={{ position: "absolute", right: 8, top: 4, minWidth: 44, minHeight: 44 }}>
         <CloseRounded />
       </IconButton>
-      <DialogContent dividers sx={{ minHeight: 0, flex: 1, overflowY: "auto", bgcolor: "#F8FAFC", color: "#0F172A", p: { xs: 1.5, sm: 3 } }}>
-        <Stack spacing={2}>
-          {pendingLibraryRequests>0&&<Box component="section" className="app-card" sx={{p:2,bgcolor:"background.paper",borderRadius:2}}><Typography component="h3" fontWeight={500}>Library deletion requests � {pendingLibraryRequests} pending</Typography><Typography variant="body2">A user has requested removal of a Library document.</Typography><Button component={Link} href="/library?view=requests" onClick={()=>setOpen(false)}>Review deletion requests</Button></Box>}
-          <Box component="section" aria-labelledby="she-notices-heading">
-            {pendingInductions>0&&<Box component="section" className="app-card" sx={{p:2,mb:2,bgcolor:"background.paper",borderRadius:2}}><Typography component="h3" fontWeight={500}>SHE Induction � {pendingInductions} awaiting confirmation</Typography><Typography variant="body2">Review bookings for your scheduled induction sessions.</Typography><Button component={Link} href="/training-competence/she-induction" onClick={()=>setOpen(false)}>Review induction bookings</Button></Box>}
-            <Typography id="she-notices-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>SHE notices � {unreadNotices} unread on this device</Typography><Button onClick={() => markNoticesSeen()} disabled={!unreadNotices}>Mark all as read</Button>
-            <Stack spacing={1.5}>
-              {notices.isLoading ? <Typography role="status" variant="body2">Loading SHE notices.</Typography>
-                : notices.isError ? <Alert severity="warning">Recent SHE notices could not be loaded.</Alert>
-                : notices.data?.length ? notices.data.map(notice => (
-                  <Box key={notice.id} component="article" aria-label={notice.title} sx={{
-                    p: { xs: 1.5, sm: 2 }, bgcolor: "#FFFFFF", border: "1px solid #E2E8F0",
-                    borderTop: "4px solid " + (notice.priority === "urgent" ? "#DC2626" : notice.priority === "important" ? "#D97706" : "#0284C7"),
-                    borderRadius: 2, overflowWrap: "anywhere", color: "#0F172A", boxShadow: "0 1px 2px 0 rgb(15 23 42 / 0.05)",
-                  }}>
-                    <Stack spacing={1.25}>
-                      <Stack direction={{ xs: "column", sm: "row" }} spacing={1} alignItems={{ sm: "center" }} justifyContent="space-between">
-                        <Typography component="h4" variant="h6" fontWeight={700} sx={{ lineHeight: 1.3 }}>{notice.title}</Typography>
-                        <Chip size="small" label={noticePriorities[notice.priority]} sx={notice.priority === "urgent" ? { color: "#DC2626", bgcolor: "#FEE2E2", border: "1px solid #FECACA", fontWeight: 600 } : notice.priority === "important" ? { color: "#D97706", bgcolor: "#FEF3C7", border: "1px solid #FDE68A", fontWeight: 600 } : { color: "#0284C7", bgcolor: "#E0F2FE", border: "1px solid #BAE6FD", fontWeight: 600 }} />
-                      </Stack>
-                      <Stack direction="row" spacing={1} flexWrap="wrap" alignItems="center">
-                        <Typography variant="body2" sx={{ color: "#475569" }}>{noticeCategories[notice.category]}</Typography>
-                        <Typography aria-hidden="true" variant="body2" sx={{ color: "#475569" }}>�</Typography>
-                        <Typography variant="body2" sx={{ color: "#475569" }}>{new Date(notice.published_at).toLocaleString()}</Typography>
-                      </Stack>
-                      <Button aria-expanded={seenState.ids.includes(notice.id)} onClick={() => markNoticesSeen([notice.id])}>{seenState.ids.includes(notice.id) ? "Read notice" : "Open notice"}</Button>
-                      {seenState.ids.includes(notice.id) && <><Divider />
-                      <Typography component="p" sx={{ color: "#0F172A", whiteSpace: "pre-wrap", overflowWrap: "anywhere", lineHeight: 1.65 }}>
-                        {notice.message}
-                      </Typography></>}
-                    </Stack>
-                  </Box>
-                )) : <Typography color="text.secondary" variant="body2">No published SHE notices.</Typography>}
+      <DialogContent dividers sx={{ minHeight: 0, p: { xs: 1.5, sm: 3 } }}>
+        <Stack spacing={3}>
+          {(pendingLibraryRequests > 0 || pendingInductions > 0) && <Box component="section" aria-labelledby="notifications-attention">
+            <Typography id="notifications-attention" component="h3" variant="subtitle1" fontWeight={650}>Requires attention</Typography>
+            <Stack spacing={0.5} sx={{ mt: 0.5 }}>
+              {pendingLibraryRequests > 0 && <Link className="ui-text-link self-start" href="/library?view=requests" onClick={closeCentre}>Review Library deletion requests ({pendingLibraryRequests})</Link>}
+              {pendingInductions > 0 && <Link className="ui-text-link self-start" href="/training-competence/she-induction" onClick={closeCentre}>Review induction bookings ({pendingInductions})</Link>}
             </Stack>
+          </Box>}
+          <Box component="section" aria-labelledby="she-notices-heading">
+            <Stack direction="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={0.5}>
+              <Typography id="she-notices-heading" component="h3" variant="subtitle1" fontWeight={650}>SHE notices ({unreadNotices} unread)</Typography>
+              <Button onClick={() => markNoticesSeen()} disabled={!unreadNotices} sx={{ minHeight: 44 }}>Mark all as read</Button>
+            </Stack>
+            {notices.isLoading ? <Typography role="status" variant="body2">Loading SHE notices.</Typography>
+              : notices.isError ? <WorkspaceState tone="error" title="Recent notices unavailable" action={<Button onClick={() => void notices.refetch()}>Retry</Button>} />
+              : notices.data?.length ? priorityGroups.map(({ priority, label, tone }) => {
+                const group = notices.data.filter(notice => notice.priority === priority);
+                if (!group.length) return null;
+                return <Box key={priority} sx={{ mt: 1 }}>
+                  <Typography component="h4" variant="body2" fontWeight={650} color="text.secondary">{label}</Typography>
+                  {group.map(notice => {
+                    const seen = seenState.key === seenStorageKey && seenState.ids.includes(notice.id);
+                    const expanded = expandedNotice === notice.id;
+                    const id = `${messageId}-${notice.id}`;
+                    return <Box key={notice.id} component="article" aria-label={notice.title} sx={{ mt: 0.5, borderBottom: 1, borderColor: "divider", overflowWrap: "anywhere" }}>
+                      <button
+                        type="button"
+                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-md py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                        aria-expanded={expanded}
+                        aria-controls={id}
+                        onClick={() => expanded ? setExpandedNotice(null) : openNotice(notice.id)}
+                      >
+                        <span className="min-w-0 text-sm font-semibold">{notice.title}</span>
+                        {!seen && <StatusBadge tone={tone}>Unread</StatusBadge>}
+                      </button>
+                      <Typography component="p" variant="caption" color="text.secondary" sx={{ pb: 0.75 }}>
+                        {noticeCategories[notice.category]} · <time dateTime={notice.published_at}>{new Date(notice.published_at).toLocaleString()}</time>
+                      </Typography>
+                      <Typography id={id} hidden={!expanded} component="p" variant="body2" sx={{ pb: 1.5, whiteSpace: "pre-wrap", lineHeight: 1.65 }}>{notice.message}</Typography>
+                    </Box>;
+                  })}
+                </Box>;
+              }) : <WorkspaceState title="No published SHE notices" description="Workspace notices will appear here when published." />}
           </Box>
 
           <Box component="section" aria-labelledby="event-reminders-heading">
-            <Typography id="event-reminders-heading" component="h3" fontWeight={700} sx={{ mb: 1.25 }}>Upcoming reminders � {eventCount}</Typography>
-            <Stack spacing={1.5}>
-              {error ? <Alert severity="warning">Your preferences could not be loaded. Check Settings before changing your reminders.</Alert>
-                : !preferences.notifications.enabled ? <Alert severity="info">In-app event reminders are turned off.</Alert>
-                : <>
-                  {quiet && <Alert severity="info">Quiet hours are active. The reminder badge is muted; you can still view your upcoming events here.</Alert>}
-                  {agenda.isLoading ? <Typography role="status">Loading reminders.</Typography>
-                    : agenda.isError ? <Alert severity="warning">Your upcoming events could not be loaded.</Alert>
-                    : events.length ? events.map(event => (
-                      <Box key={event.id} component="article" sx={{ p: { xs: 1.5, sm: 2 }, bgcolor: "#FFFFFF", border: "1px solid #BAE6FD", borderTop: "4px solid #0284C7", borderRadius: 2, overflowWrap: "anywhere", color: "#0F172A", boxShadow: "0 1px 2px 0 rgb(15 23 42 / 0.05)" }}>
-                        <Stack spacing={1}>
-                          <Typography component="h4" variant="h6" fontWeight={700}>{event.title}</Typography>
-                          <Typography color="text.secondary" variant="body2">{event.kind} � {new Date(event.date).toLocaleDateString()}</Typography>
-                          <Button component={Link} href={event.href} onClick={() => setOpen(false)} sx={{ alignSelf: "flex-start", color: "#2563EB", fontWeight: 600, "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>Open event</Button>
-                        </Stack>
-                      </Box>
-                    )) : <Typography color="text.secondary">No reminders in your selected time window.</Typography>}
-                </>}
-            </Stack>
+            <Typography id="event-reminders-heading" component="h3" variant="subtitle1" fontWeight={650} sx={{ mb: 1 }}>Upcoming reminders ({eventCount})</Typography>
+            {error ? <WorkspaceState tone="error" title="Reminder preferences unavailable" action={<Link className="ui-text-link" href="/settings/notifications" onClick={closeCentre}>Open notification settings</Link>} />
+              : !preferences.notifications.enabled ? <WorkspaceState title="In-app reminders are off" action={<Link className="ui-text-link" href="/settings/notifications" onClick={closeCentre}>Change reminder settings</Link>} />
+              : <>
+                {quiet && <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>Quiet hours are active. Reminder popups are paused.</Typography>}
+                {agenda.isLoading ? <Typography role="status" variant="body2">Loading reminders.</Typography>
+                  : agenda.isError ? <WorkspaceState tone="error" title="Upcoming reminders unavailable" action={<Button onClick={() => void agenda.refetch()}>Retry</Button>} />
+                  : events.length ? events.map(event => (
+                    <Box key={event.id} component="article" sx={{ py: 0.5, borderBottom: 1, borderColor: "divider", overflowWrap: "anywhere" }}>
+                      <Link className="ui-text-link" href={event.href} onClick={closeCentre}>{event.title}</Link>
+                      <Typography color="text.secondary" variant="body2" sx={{ pb: 0.5 }}>{event.kind} · {new Date(event.date).toLocaleDateString()}</Typography>
+                    </Box>
+                  )) : <WorkspaceState title="No upcoming reminders" description="No events fall within your selected reminder window." />}
+              </>}
           </Box>
         </Stack>
       </DialogContent>
-      <DialogActions sx={{ flexShrink: 0, justifyContent: "space-between", gap: 1, borderTop: "1px solid #E2E8F0", bgcolor: "#FFFFFF", p: { xs: 1.5, sm: 2 } }}>
-        <Button component={Link} href={sheNoticePath} onClick={() => setOpen(false)} variant="outlined" sx={{ color: "#2563EB", borderColor: "#2563EB", "&:hover": { color: "#1D4ED8", borderColor: "#1D4ED8", bgcolor: "#EFF6FF" } }}>All SHE notifications</Button>
-        <Button component={Link} href="/settings#notifications" onClick={() => setOpen(false)} variant="text" sx={{ color: "#2563EB", "&:hover": { color: "#1D4ED8", bgcolor: "#EFF6FF" } }}>Notification settings</Button>
+      <DialogActions sx={{ flexWrap: "wrap", justifyContent: "space-between", gap: 0.5, px: { xs: 1.5, sm: 3 }, py: 0.5 }}>
+        <Button component={Link} href={sheNoticePath} onClick={closeCentre} sx={{ minHeight: 44 }}>All SHE notices</Button>
+        <Button component={Link} href="/settings/notifications" onClick={closeCentre} sx={{ minHeight: 44 }}>Notification settings</Button>
       </DialogActions>
     </Dialog>
   </>;
 }
-
