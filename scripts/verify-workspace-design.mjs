@@ -118,7 +118,7 @@ try {
     await page.getByRole("navigation", { name: "PPE Management sections" }).getByRole("link", { name: /inventory|items/i }).first().click();
     await inventory.waitFor();
     const inventoryTable = page.getByRole("table", { name: "PPE inventory", exact: true });
-    const record = inventoryTable.getByRole("link", { name: itemName, exact: true });
+    const record = inventoryTable.getByRole("button", { name: itemName, exact: true });
     await record.waitFor();
     const layout = await inventoryTable.evaluate(table => {
       const wrapper = table.parentElement;
@@ -200,10 +200,17 @@ try {
           await page.getByRole("button", { name: "Add Action Item" }).click();
           await page.getByPlaceholder("Specific action required").fill("Verify barriers");
           await page.getByPlaceholder("Name or Team").fill("Shift lead");
-          const picker = page.getByRole("button", { name: "Due Date (Optional)", exact: true });
-          await picker.click();
-          await page.getByRole("grid").waitFor();
-          await page.keyboard.press("Escape");
+          if (width < 640) {
+            const date = page.getByLabel("Due Date (Optional)", { exact: true });
+            assert.equal(await date.getAttribute("type"), "date");
+            await date.fill("2026-12-25");
+            assert.equal(await date.inputValue(), "2026-12-25");
+          } else {
+            const picker = page.getByRole("button", { name: "Due Date (Optional)", exact: true });
+            await picker.click();
+            await page.getByRole("grid").waitFor();
+            await page.keyboard.press("Escape");
+          }
           await checkPageWidth(route, width, theme);
           await page.getByRole("button", { name: "Remove action item 1" }).click();
           assert.equal(await page.getByPlaceholder("Specific action required").count(), 0);
@@ -230,6 +237,35 @@ try {
       console.log(`Checked authenticated modules, register search and record dialog: ${width}px ${theme}`);
     }
   }
+  await page.setViewportSize({ width: 320, height: 420 });
+  await page.goto(base + "/risk-management/incidents/new");
+  const incidentDate = page.getByLabel("Date & Time of Occurrence");
+  await page.locator('input[type="datetime-local"]').waitFor();
+  await incidentDate.fill("2026-12-25T08:30");
+  await page.getByRole("combobox", { name: "Type of Event" }).click();
+  await page.getByRole("option", { name: "Near Miss", exact: true }).click();
+  const offlineDescription = "Offline test near miss " + randomUUID();
+  await page.getByLabel("Description of Event").fill(offlineDescription);
+  await page.getByLabel("Location", { exact: true }).fill("Warehouse");
+  await page.getByLabel("Region/Department").fill("Operations");
+  await page.getByLabel("Reported By").fill("Workspace tester");
+  await checkPageWidth("risk-management/incidents/new", 320, "dark");
+  await page.context().setOffline(true);
+  try {
+    await page.getByRole("button", { name: "Log Incident", exact: true }).click();
+    await page.getByRole("heading", { name: "Saved on this device", exact: true }).waitFor();
+    await checkPageWidth("risk-management/incidents/new", 320, "dark");
+  } finally {
+    await page.context().setOffline(false);
+  }
+  await page.getByRole("heading", { name: "Synced report", exact: true }).waitFor();
+  await page.goto(base + "/risk-management/incidents");
+  const syncedReport = page.getByRole("link", { name: new RegExp(offlineDescription.slice(0, 55)) });
+  await syncedReport.waitFor();
+  assert.equal(await syncedReport.count(), 1);
+  await checkPageWidth("risk-management/incidents", 320, "dark");
+  console.log("Verified mobile incident entry, offline receipt, reconnection and one synced register row.");
+
   for (const [route, destination] of [["workspace", "/settings"], ["document-ai", "/library"]]) {
     await page.goto(base + "/" + route);
     await page.waitForURL(url => url.pathname === destination);
