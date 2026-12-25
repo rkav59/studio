@@ -188,13 +188,13 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
           </label>
           {filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching assets</p> : assets.isSuccess && <div className="flex flex-wrap items-center gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setStatus(""); setDueOnly(false); setPage(0); }}>Clear filters</Button> : manager ? <Button onClick={event => openForm("new", event.currentTarget)}>Add asset</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>}
           {filtered.length > 0 && (
-  <Table aria-label="Asset register" scrollLabel="Asset register table scroll area" className="min-w-[620px]">
+  <Table stacked aria-label="Asset register" scrollLabel="Asset register table scroll area" className="min-w-[620px]">
     <TableHeader><TableRow><TableHead scope="col">Asset</TableHead><TableHead scope="col">Tag and category</TableHead><TableHead scope="col">Location</TableHead><TableHead scope="col">Status</TableHead></TableRow></TableHeader>
     <TableBody>{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(item => <TableRow key={item.id}>
-  <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={assetHref(item.id)}>{item.name}</RecordName></th>
-  <TableCell className="align-top [overflow-wrap:anywhere]"><p>{item.asset_tag}</p><p>{item.category}</p></TableCell>
-  <TableCell className="align-top [overflow-wrap:anywhere]">{item.location}</TableCell>
-  <TableCell className="align-top"><div className="flex flex-wrap gap-2"><StatusBadge>{assetStatuses[item.status]}</StatusBadge>{due(item) && <Badge variant="destructive">Service due</Badge>}</div></TableCell>
+  <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={assetHref(item.id)}>{item.name}</RecordName></th>
+  <TableCell mobileLabel="Tag and category" className="align-top [overflow-wrap:anywhere]"><p>{item.asset_tag}</p><p>{item.category}</p></TableCell>
+  <TableCell mobileLabel="Location" className="align-top [overflow-wrap:anywhere]">{item.location}</TableCell>
+  <TableCell mobileLabel="Status" className="align-top"><div className="flex flex-wrap gap-2"><StatusBadge>{assetStatuses[item.status]}</StatusBadge>{due(item) && <Badge variant="destructive">Service due</Badge>}</div></TableCell>
 </TableRow>)}</TableBody>
   </Table>
 )}

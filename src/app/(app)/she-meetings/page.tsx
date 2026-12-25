@@ -570,7 +570,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           {programs.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">No SHE programs defined yet.</p>
           ) : (
-            <Table aria-label="SHE programs" scrollLabel="SHE programs table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+            <Table stacked aria-label="SHE programs" scrollLabel="SHE programs table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Program</TableHead>
@@ -582,10 +582,10 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
               <TableBody>
                 {programs.map(program => (
                   <TableRow key={program.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingProgram(program)}>{program.programName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{program.objective.substring(0, 100)}{program.objective.length > 100 ? "…" : ""}</TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{program.status}</StatusBadge></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingProgram(program)}>{program.programName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{program.programType}</span></th>
+                      <TableCell mobileLabel="Objective" className="min-w-28 align-top [overflow-wrap:anywhere]">{program.objective.substring(0, 100)}{program.objective.length > 100 ? "…" : ""}</TableCell>
+                      <TableCell mobileLabel="Status" className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{program.status}</StatusBadge></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
                           <TooltipTrigger asChild>
                             <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
@@ -654,7 +654,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           {filteredMeetings.length === 0 ? (
             <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
           ) : (
-            <Table aria-label="SHE meetings" scrollLabel="SHE meetings table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+            <Table stacked aria-label="SHE meetings" scrollLabel="SHE meetings table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Meeting</TableHead>
@@ -666,10 +666,10 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
               <TableBody>
                 {filteredMeetings.map(meeting => (
                   <TableRow key={meeting.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingMeeting(meeting)}>{meeting.title}</RecordName><span className={`block text-sm ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(meeting.meetingDate), "PPP")}<p>{meeting.locationOrPlatform}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{meeting.actionItems.filter(item => item.status === "Open" || item.status === "In Progress").length} open of {meeting.actionItems.length}</p>{meeting.linkedProgramName && <p className="text-muted-foreground">{meeting.linkedProgramName}</p>}</TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingMeeting(meeting)}>{meeting.title}</RecordName><span className={`block text-sm ${getMeetingTypeColor(meeting.meetingType)}`}>{meeting.meetingType}</span></th>
+                      <TableCell mobileLabel="Date and location" className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(meeting.meetingDate), "PPP")}<p>{meeting.locationOrPlatform}</p></TableCell>
+                      <TableCell mobileLabel="Follow-up" className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{meeting.actionItems.filter(item => item.status === "Open" || item.status === "In Progress").length} open of {meeting.actionItems.length}</p>{meeting.linkedProgramName && <p className="text-muted-foreground">{meeting.linkedProgramName}</p>}</TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
                             <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>

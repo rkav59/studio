@@ -32,15 +32,16 @@ DialogOverlay.displayName = DialogPrimitive.Overlay.displayName
 
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & { mobileFullscreen?: boolean }
+>(({ className, children, mobileFullscreen, ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content
       ref={ref}
       className={cn(
         dialogContentClass,
-        className
+        className,
+        mobileFullscreen && "max-sm:m-0 max-sm:h-[100dvh] max-sm:max-h-none max-sm:w-full max-sm:max-w-none max-sm:content-start max-sm:rounded-none max-sm:border-0 max-sm:pb-[max(1rem,env(safe-area-inset-bottom))]"
       )}
       {...props}
     >

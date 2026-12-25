@@ -10,6 +10,17 @@ export type PendingIncident = {
   error?: string;
 };
 
+export const INCIDENT_SYNC_CONFLICT = "Record state conflict";
+
+export function incidentSyncMessage(error?: string) {
+  if (error === INCIDENT_SYNC_CONFLICT) {
+    return "Sync conflict. A different server record has this ID. Your local report is still saved. Contact your SHE officer with the report ID.";
+  }
+  return error
+    ? "Sync failed. Your report is still saved on this device. Check your connection and retry sync."
+    : "Awaiting sync";
+}
+
 export type SyncAdapter = {
   currentUserId: () => Promise<string | undefined>;
   create: (item: PendingIncident) => Promise<void>;
@@ -37,9 +48,11 @@ export async function syncIncidentItems(
       try {
         await adapter.create(item);
       } catch (cause) {
-        if ((cause as Error).message !== "Record state conflict") throw cause;
+        if ((cause as Error).message !== INCIDENT_SYNC_CONFLICT) throw cause;
         const existing = await adapter.read(item);
-        if (!existing || existing.type !== item.payload.type ||
+        if (!existing || existing.userId !== item.userId ||
+            existing.organizationId !== item.organizationId ||
+            existing.type !== item.payload.type || existing.location !== item.payload.location ||
             existing.timestamp !== item.payload.timestamp ||
             existing.description !== item.payload.description ||
             !spillResponsesMatch(existing.spillResponse, item.payload.spillResponse)) throw cause;

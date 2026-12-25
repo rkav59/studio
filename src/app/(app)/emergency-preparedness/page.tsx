@@ -253,7 +253,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
           </Tooltip>
         </header>
         <div>{plans.length === 0 ? <p className="text-muted-foreground text-center py-4">No plans created.</p> : (
-          <Table aria-label="Emergency plans" scrollLabel="Emergency plans table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+          <Table stacked aria-label="Emergency plans" scrollLabel="Emergency plans table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Plan</TableHead>
@@ -265,10 +265,10 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
               <TableBody>
                 {plans.map(plan => { const reviewDateStatus = getDateStatusInfo(plan.nextReviewDate); return (
             <TableRow key={plan.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPlan(plan)}>{plan.planName}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{plan.planType}</p><p>{plan.scope}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "—"}</span></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPlan(plan)}>{plan.planName}</RecordName></th>
+                      <TableCell mobileLabel="Type and scope" className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{plan.planType}</p><p>{plan.scope}</p></TableCell>
+                      <TableCell mobileLabel="Next review" className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "—"}</span></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + plan.planName} onClick={() => canManage && handleEditPlan(plan)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + plan.planName} disabled={!canManage || (deletePlanMutation.isPending && deletePlanMutation.variables === plan.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Plan?" onConfirm={() => handleDeletePlan(plan.id)}>Delete "{plan.planName}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -294,7 +294,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
           </Tooltip>
         </header>
         <div>{resources.length === 0 ? <p className="text-muted-foreground text-center py-4">No resources logged.</p> : (
-          <Table aria-label="Emergency resource inventory" scrollLabel="Emergency resource inventory table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+          <Table stacked aria-label="Emergency resource inventory" scrollLabel="Emergency resource inventory table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Resource</TableHead>
@@ -306,10 +306,10 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
               <TableBody>
                 {resources.map(resource => { const checkDateStatus = getDateStatusInfo(resource.nextCheckDate); return(
             <TableRow key={resource.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingResource(resource)}>{resource.name}</RecordName><span className="block text-sm font-normal text-muted-foreground">{resource.type}</span></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{resource.location}</p><p>{resource.quantity} available</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p><StatusBadge>{resource.status}</StatusBadge></p>{checkDateStatus && <p className={checkDateStatus.textClass}>{checkDateStatus.displayText}</p>}</TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingResource(resource)}>{resource.name}</RecordName><span className="block text-sm font-normal text-muted-foreground">{resource.type}</span></th>
+                      <TableCell mobileLabel="Location and quantity" className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{resource.location}</p><p>{resource.quantity} available</p></TableCell>
+                      <TableCell mobileLabel="Status and next check" className="min-w-28 align-top [overflow-wrap:anywhere]"><p><StatusBadge>{resource.status}</StatusBadge></p>{checkDateStatus && <p className={checkDateStatus.textClass}>{checkDateStatus.displayText}</p>}</TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + resource.name} onClick={() => canManage && handleEditResource(resource)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + resource.name} disabled={!canManage || (deleteResourceMutation.isPending && deleteResourceMutation.variables === resource.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Resource?" onConfirm={() => handleDeleteResource(resource.id)}>Delete "{resource.name}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
@@ -340,7 +340,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
             </Tooltip>
         </header>
         <div>{drills.length === 0 ? <p className="text-muted-foreground text-center py-4">No mock drills recorded.</p> : (
-          <Table aria-label="Emergency drill logbook" scrollLabel="Emergency drill logbook table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+          <Table stacked aria-label="Emergency drill logbook" scrollLabel="Emergency drill logbook table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Drill</TableHead>
@@ -352,10 +352,10 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
               <TableBody>
                 {drills.map(drill => { const scheduledDateStatus = drill.status === 'Planned' ? getDateStatusInfo(drill.scheduledDate, 0) : null; return (
             <TableRow key={drill.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingDrill(drill)}>{drill.drillName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{drill.drillType}</span></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{scheduledDateStatus?.status === 'Overdue' ? <span className={scheduledDateStatus.textClass}>{scheduledDateStatus.displayText}</span> : format(parseISO(drill.scheduledDate), "PPP")}</TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{drill.status}</StatusBadge></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingDrill(drill)}>{drill.drillName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{drill.drillType}</span></th>
+                      <TableCell mobileLabel="Scheduled date" className="min-w-28 align-top [overflow-wrap:anywhere]">{scheduledDateStatus?.status === 'Overdue' ? <span className={scheduledDateStatus.textClass}>{scheduledDateStatus.displayText}</span> : format(parseISO(drill.scheduledDate), "PPP")}</TableCell>
+                      <TableCell mobileLabel="Status" className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{drill.status}</StatusBadge></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + drill.drillName} onClick={() => canManage && handleEditDrill(drill)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + drill.drillName} disabled={!canManage || (deleteDrillMutation.isPending && deleteDrillMutation.variables === drill.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Drill?" onConfirm={() => handleDeleteDrill(drill.id)}>Delete "{drill.drillName}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>

@@ -501,7 +501,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             {!recordView ? <Link className="ui-text-link" href="/risk-management/incidents">View logged incidents</Link> : visibleIncidents.length === 0 ? (
                 <p className="text-muted-foreground py-4">{incidents.length ? "No reports match these filters." : "No incidents, near misses, or hazards logged yet."}</p>
             ) : (
-                <Table aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[680px]">
+                <Table stacked aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[680px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Incident or event</TableHead>
@@ -513,10 +513,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                   <TableBody>
                         {visibleIncidents.map(incident => (
                            <TableRow key={incident.id}>
-                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></RecordName></th>
-                              <TableCell className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
-                              <TableCell className="align-top"><p>{classificationState(incident)}</p><p><StatusBadge>{incident.status || 'Open'}</StatusBadge></p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
-                              <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                              <th scope="row" role="rowheader" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></RecordName></th>
+                              <TableCell mobileLabel="Date and location" className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
+                              <TableCell mobileLabel="Classification and status" className="align-top"><p>{classificationState(incident)}</p><p><StatusBadge>{incident.status || 'Open'}</StatusBadge></p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
+                              <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                         {canCreate && (
                                           <Button asChild variant="outline" className="min-h-11">
                                             <Link href={`/risk-management/investigations?incident=${encodeURIComponent(incident.id)}`}>{incident.spillResponse ? "Investigate spill" : "Investigate"}</Link>
@@ -610,7 +610,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             {filteredAssessments.length === 0 ? (
                 <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create assessment</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
-                <Table aria-label="Risk assessments" scrollLabel="Risk assessments table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Risk assessments" scrollLabel="Risk assessments table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Activity or process</TableHead>
@@ -623,9 +623,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                             const displayRiskLevel = assessment.residualRiskLevel || assessment.initialRiskLevel;
                             return (
                                 <TableRow key={assessment.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("manualRiskAssessments", assessment.id)}>{assessment.activityOrProcess}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p><p className="text-xs">Status: <StatusBadge>{assessment.status}</StatusBadge></p></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("manualRiskAssessments", assessment.id)}>{assessment.activityOrProcess}</RecordName></th>
+                      <TableCell mobileLabel="Assessment details and risk" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p><p className="text-xs">Status: <StatusBadge>{assessment.status}</StatusBadge></p></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordAction action="edit" label={"Edit " + assessment.activityOrProcess} onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)} /><AlertDialog>
                                                 <AlertDialogTrigger asChild>
                                                     <RecordAction action="delete" label={"Delete " + assessment.activityOrProcess} disabled={deleteAssessmentMutation.isPending && deleteAssessmentMutation.variables === assessment.id} />
@@ -665,7 +665,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             {riskRegisterEntries.length === 0 ? (
                 <div className="py-4 text-center">{canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create a risk assessment</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
-                <Table aria-label="Risk register" scrollLabel="Risk register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[760px]">
+                <Table stacked aria-label="Risk register" scrollLabel="Risk register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[760px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Risk</TableHead>
@@ -681,11 +681,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                             const reviewDateStatus = getReviewDateStatusInfo(entry.nextReviewDate);
                             return (
                                 <TableRow key={entry.id}>
-                              <th scope="row" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("riskRegisterEntries", entry.id)}>{entry.riskTitle}</RecordName></th>
-                              <TableCell className="align-top"><p>{entry.category || "N/A"}</p><p className="text-muted-foreground">{entry.riskOwner || "N/A"}</p></TableCell>
-                              <TableCell className="align-top"><span className={`rounded-full px-2 py-0.5 text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span><p><StatusBadge>{entry.status}</StatusBadge></p></TableCell>
-                              <TableCell className="align-top"><p className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "No review date"}</p>{entry.linkedSheqAuditName && <p className="text-muted-foreground">Audit: {entry.linkedSheqAuditName}</p>}</TableCell>
-                              <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                              <th scope="row" role="rowheader" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("riskRegisterEntries", entry.id)}>{entry.riskTitle}</RecordName></th>
+                              <TableCell mobileLabel="Category and owner" className="align-top"><p>{entry.category || "N/A"}</p><p className="text-muted-foreground">{entry.riskOwner || "N/A"}</p></TableCell>
+                              <TableCell mobileLabel="Risk level and status" className="align-top"><span className={`rounded-full px-2 py-0.5 text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span><p><StatusBadge>{entry.status}</StatusBadge></p></TableCell>
+                              <TableCell mobileLabel="Review and linked audit" className="align-top"><p className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "No review date"}</p>{entry.linkedSheqAuditName && <p className="text-muted-foreground">Audit: {entry.linkedSheqAuditName}</p>}</TableCell>
+                              <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                             <RecordAction action="edit" label={"Edit " + entry.riskTitle} onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)} />
                                             <AlertDialog>
                                                 <AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + entry.riskTitle}  /></AlertDialogTrigger>

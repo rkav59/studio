@@ -283,7 +283,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewSegForm} disabled={!canManage} className="bg-primary hover:bg-primary/90"><UserPlus className="mr-2 h-4 w-4" />Add SEG</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
         </header>
-        <div>{filteredSegs.length === 0 ? <p className="text-muted-foreground text-center py-4">{segSearchTerm ? "No matching SEGs found." : "No SEGs defined."}</p> : (<Table aria-label="Similar exposure groups" scrollLabel="Similar exposure groups table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+        <div>{filteredSegs.length === 0 ? <p className="text-muted-foreground text-center py-4">{segSearchTerm ? "No matching SEGs found." : "No SEGs defined."}</p> : (<Table stacked aria-label="Similar exposure groups" scrollLabel="Similar exposure groups table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Exposure group</TableHead>
@@ -293,9 +293,9 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
               </TableHeader>
               <TableBody>
                 {filteredSegs.map(seg => (<TableRow key={seg.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingSeg(seg)}>{seg.name}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{seg.description || "No description"}</TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingSeg(seg)}>{seg.name}</RecordName></th>
+                      <TableCell mobileLabel="Description" className="min-w-28 align-top [overflow-wrap:anywhere]">{seg.description || "No description"}</TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + seg.name} onClick={() => handleEditSeg(seg)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + seg.name} disabled={!canManage || (deleteSegMutation.isPending && deleteSegMutation.variables === seg.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete SEG?" onConfirm={() => handleDeleteSeg(seg.id)}>Delete "{seg.name}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>))}
@@ -314,7 +314,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewIhSampleForm} disabled={!canManage} className="bg-primary hover:bg-primary/90"><FilePlus className="mr-2 h-4 w-4" />Log IH Sample</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
         </header>
-        <div>{filteredIhSamples.length === 0 ? <p className="text-muted-foreground text-center py-4">{ihSampleSearchTerm ? "No matching samples found." : "No IH samples logged."}</p> : (<Table aria-label="Industrial hygiene samples" scrollLabel="Industrial hygiene samples table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+        <div>{filteredIhSamples.length === 0 ? <p className="text-muted-foreground text-center py-4">{ihSampleSearchTerm ? "No matching samples found." : "No IH samples logged."}</p> : (<Table stacked aria-label="Industrial hygiene samples" scrollLabel="Industrial hygiene samples table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Agent and sample date</TableHead>
@@ -324,9 +324,9 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
               </TableHeader>
               <TableBody>
                 {filteredIhSamples.map(sample => (<TableRow key={sample.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingIhSample(sample)}>{sample.agent}{sample.specificAgentName ? ` (${sample.specificAgentName})` : ''} - {format(parseISO(sample.sampleDate), "PPP")}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Level: {sample.exposureLevel} {sample.units} {sample.oel !== undefined && `(OEL: ${sample.oel} ${sample.oelUnits || sample.units})`} | SEG: {getSegName(sample.segId)}</p>{sample.oel !== undefined && sample.exposureLevel > sample.oel && <p className="text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>EXPOSURE EXCEEDS OEL!</p>}</TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingIhSample(sample)}>{sample.agent}{sample.specificAgentName ? ` (${sample.specificAgentName})` : ''} - {format(parseISO(sample.sampleDate), "PPP")}</RecordName></th>
+                      <TableCell mobileLabel="Exposure and limits" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Level: {sample.exposureLevel} {sample.units} {sample.oel !== undefined && `(OEL: ${sample.oel} ${sample.oelUnits || sample.units})`} | SEG: {getSegName(sample.segId)}</p>{sample.oel !== undefined && sample.exposureLevel > sample.oel && <p className="text-xs font-bold text-red-500 flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>EXPOSURE EXCEEDS OEL!</p>}</TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + (sample.specificAgentName || sample.agent)} onClick={() => handleEditIhSample(sample)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + (sample.specificAgentName || sample.agent)} disabled={!canManage || (deleteIhSampleMutation.isPending && deleteIhSampleMutation.variables === sample.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete IH Sample?" onConfirm={() => handleDeleteIhSample(sample.id)}>Confirm deletion of this record.</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>))}
@@ -345,7 +345,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewMedicalTestForm} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><FilePlus className="mr-2 h-4 w-4" />Log Medical Record</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
         </header>
-        <div>{filteredMedicalTests.length === 0 ? <p className="text-muted-foreground text-center py-4">{medicalTestSearchTerm ? "No matching records found." : "No medical records logged."}</p> : (<Table aria-label="Medical tests" scrollLabel="Medical tests table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+        <div>{filteredMedicalTests.length === 0 ? <p className="text-muted-foreground text-center py-4">{medicalTestSearchTerm ? "No matching records found." : "No medical records logged."}</p> : (<Table stacked aria-label="Medical tests" scrollLabel="Medical tests table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Employee and test</TableHead>
@@ -355,9 +355,9 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
               </TableHeader>
               <TableBody>
                 {filteredMedicalTests.map(test => { const { textClass, bgClass } = getCertStatusStyling(test.certificateStatus); return (<TableRow key={test.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingMedicalTest(test)}>{test.employeeName} - {test.testType}{test.specificTestName ? ` (${test.specificTestName})` : ''}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Date: {format(parseISO(test.testDate), "PPP")} | Fit: {test.isFitForWork === undefined ? 'N/A' : test.isFitForWork ? 'Yes' : 'No'}</p>{test.certificateExpiryDate && (<p className={`text-xs flex items-center gap-1 ${textClass}`}><ClockIcon className="h-3 w-3"/>Cert. Expiry: {format(parseISO(test.certificateExpiryDate), "PPP")} {test.certificateStatus && test.certificateStatus !== 'N/A' && <StatusBadge>{test.certificateStatus ?? 'N/A'}</StatusBadge>}</p>)}{test.followUpRequired && <p className="text-xs text-yellow-600 font-semibold flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>Follow-up Required</p>}</TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingMedicalTest(test)}>{test.employeeName} - {test.testType}{test.specificTestName ? ` (${test.specificTestName})` : ''}</RecordName></th>
+                      <TableCell mobileLabel="Fitness and certificate status" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Date: {format(parseISO(test.testDate), "PPP")} | Fit: {test.isFitForWork === undefined ? 'N/A' : test.isFitForWork ? 'Yes' : 'No'}</p>{test.certificateExpiryDate && (<p className={`text-xs flex items-center gap-1 ${textClass}`}><ClockIcon className="h-3 w-3"/>Cert. Expiry: {format(parseISO(test.certificateExpiryDate), "PPP")} {test.certificateStatus && test.certificateStatus !== 'N/A' && <StatusBadge>{test.certificateStatus ?? 'N/A'}</StatusBadge>}</p>)}{test.followUpRequired && <p className="text-xs text-yellow-600 font-semibold flex items-center gap-1"><AlertTriangle className="h-3 w-3"/>Follow-up Required</p>}</TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + test.employeeName} onClick={() => handleEditMedicalTest(test)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + test.employeeName} disabled={!canManage || (deleteMedicalTestMutation.isPending && deleteMedicalTestMutation.variables === test.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Medical Test Record?" onConfirm={() => handleDeleteMedicalTest(test.id)}>Confirm deletion of this record.</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>)})}
@@ -376,7 +376,7 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
                 <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><Button onClick={handleOpenNewWellnessProgramForm} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground"><Award className="mr-2 h-4 w-4" />Add Program</Button></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
             </div>
         </header>
-        <div>{filteredWellnessPrograms.length === 0 ? <p className="text-muted-foreground text-center py-4">{wellnessProgramSearchTerm ? "No matching programs found." : "No wellness programs defined."}</p> : (<Table aria-label="Wellness programs" scrollLabel="Wellness programs table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+        <div>{filteredWellnessPrograms.length === 0 ? <p className="text-muted-foreground text-center py-4">{wellnessProgramSearchTerm ? "No matching programs found." : "No wellness programs defined."}</p> : (<Table stacked aria-label="Wellness programs" scrollLabel="Wellness programs table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Program</TableHead>
@@ -387,10 +387,10 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
               </TableHeader>
               <TableBody>
                 {filteredWellnessPrograms.map(program => (<TableRow key={program.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingWellnessProgram(program)}>{program.programName}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(program.startDate), "PPP")}</TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{program.status}</TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingWellnessProgram(program)}>{program.programName}</RecordName></th>
+                      <TableCell mobileLabel="Start date" className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(program.startDate), "PPP")}</TableCell>
+                      <TableCell mobileLabel="Status" className="min-w-28 align-top [overflow-wrap:anywhere]">{program.status}</TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + program.programName} onClick={() => handleEditWellnessProgram(program)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + program.programName} disabled={!canManage || (deleteWellnessProgramMutation.isPending && deleteWellnessProgramMutation.variables === program.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Wellness Program?" onConfirm={() => handleDeleteWellnessProgram(program.id)}>Delete "{program.programName}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>))}

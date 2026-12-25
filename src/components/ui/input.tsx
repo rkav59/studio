@@ -8,6 +8,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
     return (
       <input
         type={type}
+        inputMode={type === "number" ? "decimal" : undefined}
         className={cn(
           fieldControlClass,
           "h-11 file:border-0 file:bg-transparent file:text-sm file:font-medium",

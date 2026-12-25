@@ -645,7 +645,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           )}
           {filteredTrainingRecords.length > 0 && (
             <div>
-              <Table aria-label="Training records" scrollLabel="Training records table scroll area" className="min-w-[760px]">
+              <Table stacked aria-label="Training records" scrollLabel="Training records table scroll area" className="min-w-[760px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Employee and course</TableHead>
@@ -660,11 +660,11 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                   const derivedStatus = getDerivedStatus(record);
                   return (
                     <TableRow key={record.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("trainingRecords", record.id)}>{record.employeeName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{getCourseName(record.courseId)}</span></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>Trained {record.trainingDate ? format(parseISO(record.trainingDate), "PPP") : "—"}</p><p>{record.expiryDate ? format(parseISO(record.expiryDate), "'Expires' PPP") : "No expiry"}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge icon={<StatusIcon status={derivedStatus} />}>{derivedStatus}</StatusBadge><p className="mt-1">{record.trainer || "—"}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{record.certificateUrl && <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer" className="inline-block min-h-11 py-2 text-primary underline">View certificate</a>}{record.notes && <details><summary className="min-h-11 cursor-pointer py-2 font-medium">Notes</summary><p className="whitespace-pre-wrap">{record.notes}</p></details>}{!record.certificateUrl && !record.notes && "—"}</TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("trainingRecords", record.id)}>{record.employeeName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{getCourseName(record.courseId)}</span></th>
+                      <TableCell mobileLabel="Training and expiry" className="min-w-28 align-top [overflow-wrap:anywhere]"><p>Trained {record.trainingDate ? format(parseISO(record.trainingDate), "PPP") : "—"}</p><p>{record.expiryDate ? format(parseISO(record.expiryDate), "'Expires' PPP") : "No expiry"}</p></TableCell>
+                      <TableCell mobileLabel="Status and trainer" className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge icon={<StatusIcon status={derivedStatus} />}>{derivedStatus}</StatusBadge><p className="mt-1">{record.trainer || "—"}</p></TableCell>
+                      <TableCell mobileLabel="Certificate and notes" className="min-w-28 align-top [overflow-wrap:anywhere]">{record.certificateUrl && <a href={record.certificateUrl} target="_blank" rel="noopener noreferrer" className="inline-block min-h-11 py-2 text-primary underline">View certificate</a>}{record.notes && <details><summary className="min-h-11 cursor-pointer py-2 font-medium">Notes</summary><p className="whitespace-pre-wrap">{record.notes}</p></details>}{!record.certificateUrl && !record.notes && "—"}</TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
                               <TooltipTrigger asChild>
                                 <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>

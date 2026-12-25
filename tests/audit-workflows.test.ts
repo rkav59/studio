@@ -48,7 +48,7 @@ test("opening one of three notices leaves two unread",()=>{
   assert.equal(unreadNoticeCount(notices,read),2);
 });
 test("two offline reports at one location retain separate identities and sync exactly once",async()=>{
-  const items:PendingIncident[]=["report-a","report-b"].map((id,index)=>({id,userId:"user",organizationId:"org",queuedAt:"2026-11-28T12:00:0"+index+"Z",payload:{type:"Near Miss",description:"Warehouse near miss "+index,location:"Warehouse",timestamp:"2026-11-28T12:00:0"+index+"Z",region:"Site",classificationStatus:"Awaiting classification"}}));
+  const items:PendingIncident[]=["report-a","report-b"].map((id,index)=>({id,userId:"user",organizationId:"org",queuedAt:"2026-11-28T12:00:0"+index+"Z",payload:{userId:"user",organizationId:"org",type:"Near Miss",description:"Warehouse near miss "+index,location:"Warehouse",timestamp:"2026-11-28T12:00:0"+index+"Z",region:"Site",classificationStatus:"Awaiting classification"}}));
   const saved=new Map(),queue=new Map(items.map(i=>[i.id,i]));
   const adapter={isOnline:()=>true,currentUserId:async()=>"user",create:async(item:PendingIncident)=>{if(saved.has(item.id))throw Error("Record state conflict");saved.set(item.id,item.payload);},read:async(item:PendingIncident)=>saved.get(item.id),remove:async(id:string)=>{queue.delete(id);},markError:async()=>{throw Error("Unexpected sync failure");}};
   await syncIncidentItems(items,"user","org",{...adapter,isOnline:()=>false});assert.equal(saved.size,0);assert.equal(queue.size,2);

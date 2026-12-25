@@ -598,7 +598,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
               <div>
                 {filteredActiveCompletedAudits.length === 0 ? (
                     <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="/sheq-audit/program">Schedule an audit</Link></Button>}</div>             ) : (
-                <Table aria-label="Completed audits" scrollLabel="Completed audits table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Completed audits" scrollLabel="Completed audits table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Audit</TableHead>
@@ -610,10 +610,10 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
               <TableBody>
                 {filteredActiveCompletedAudits.map(audit => (
                     <TableRow key={audit.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingAuditDetails(audit)}>{audit.auditName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(audit.auditDate), "PPP")}<p>{audit.auditor}</p></TableCell>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p><StatusBadge>{audit.status}</StatusBadge></p></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingAuditDetails(audit)}>{audit.auditName}</RecordName><span className="block text-sm font-normal text-muted-foreground">{audit.auditType}</span></th>
+                      <TableCell mobileLabel="Date and auditor" className="min-w-28 align-top [overflow-wrap:anywhere]">{format(parseISO(audit.auditDate), "PPP")}<p>{audit.auditor}</p></TableCell>
+                      <TableCell mobileLabel="Scope and status" className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{audit.scope}</p><p><StatusBadge>{audit.status}</StatusBadge></p></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordAction action="download" label={"Download " + audit.auditName} onClick={() => handleDownloadAuditReport(audit)} /><RecordMenu label={"More actions for " + audit.auditName} disabled={archiveAuditMutation.isPending && archiveAuditMutation.variables?.auditId === audit.id}>
                             <DropdownMenuItem onSelect={() => archiveAuditMutation.mutate({ auditId: audit.id, archiveStatus: true })}>Archive</DropdownMenuItem>
                           </RecordMenu>
@@ -690,7 +690,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
 
       {viewingAuditDetails && (
         <Dialog open={!!viewingAuditDetails} onOpenChange={() => setViewingAuditDetails(null)}>
-            <DialogContent className="sm:max-w-3xl max-h-[90vh] flex flex-col">
+            <DialogContent mobileFullscreen className="sm:max-w-3xl max-h-[90vh] flex flex-col">
                 <DialogHeader>
                     <DialogTitle className="flex items-center gap-2 text-primary">
                         <ListChecks className="h-6 w-6" /> Audit Details: {viewingAuditDetails.auditName}
@@ -802,7 +802,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
 
       {aiInsights && isAiInsightsModalOpen && (
         <Dialog open={isAiInsightsModalOpen} onOpenChange={setIsAiInsightsModalOpen}>
-          <DialogContent className="sm:max-w-2xl max-h-[80vh] flex flex-col">
+          <DialogContent mobileFullscreen className="sm:max-w-2xl max-h-[80vh] flex flex-col">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-accent-foreground">
                 <Sparkles className="h-6 w-6" /> AI-Powered Audit Insights

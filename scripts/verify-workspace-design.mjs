@@ -90,7 +90,7 @@ try {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(url => url.pathname === "/settings");
   console.log("Signed in and reached first-time workspace setup.");
-  for (const width of [390, 1440]) {
+  for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/dashboard");
     const priority = page.getByRole("region", { name: "Requires attention" });
@@ -117,6 +117,19 @@ try {
     await crumbs.getByRole("link", { name: "PPE Management", exact: true }).click();
     await page.getByRole("navigation", { name: "PPE Management sections" }).getByRole("link", { name: /inventory|items/i }).first().click();
     await inventory.waitFor();
+    const inventoryTable = page.getByRole("table", { name: "PPE inventory", exact: true });
+    const record = inventoryTable.getByRole("link", { name: itemName, exact: true });
+    await record.waitFor();
+    const layout = await inventoryTable.evaluate(table => {
+      const wrapper = table.parentElement;
+      return { display: getComputedStyle(table).display, overflows: wrapper.scrollWidth > wrapper.clientWidth };
+    });
+    await checkPageWidth("ppe-management/items", width, "default");
+    assert.equal(layout.display, width < 768 ? "block" : "table");
+    if (width < 768) {
+      assert.equal(layout.overflows, false);
+      assert.ok((await record.boundingBox()).height >= 44, "Register record name meets the touch height");
+    }
     assert.equal(await inventory.inputValue(), "Acceptance test", "Register search survives a module round trip");
     if (width < 600) {
       await page.setViewportSize({ width, height: 420 });
