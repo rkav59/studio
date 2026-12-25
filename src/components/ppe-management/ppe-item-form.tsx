@@ -106,10 +106,10 @@ export function PpeItemForm({ initialData, onSave, onCancel, isSubmitting }: Ppe
               )}/>
                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={form.control} name="currentStock" render={({ field }) => (
-                      <FormItem><FormLabel>Current Stock Quantity</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>Current Stock Quantity</FormLabel><FormControl><Input type="number" inputMode="numeric" {...field} /></FormControl><FormMessage /></FormItem>
                   )}/>
                   <FormField control={form.control} name="reorderLevel" render={({ field }) => (
-                      <FormItem><FormLabel>Reorder Level</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem><FormLabel>Reorder Level</FormLabel><FormControl><Input type="number" inputMode="numeric" {...field} /></FormControl><FormMessage /></FormItem>
                   )}/>
               </div>
               <FormField control={form.control} name="status" render={({ field }) => (
@@ -125,7 +125,7 @@ export function PpeItemForm({ initialData, onSave, onCancel, isSubmitting }: Ppe
               )}/>
               <FormField control={form.control} name="inspectionIntervalDays" render={({ field }) => (
                 <FormItem><FormLabel className="flex items-center gap-1"><RefreshCw className="h-4 w-4"/>Default Inspection Interval (Days)</FormLabel>
-                <FormControl><Input type="number" placeholder="e.g., 90 for quarterly" {...field} /></FormControl>
+                <FormControl><Input type="number" inputMode="numeric" placeholder="e.g., 90 for quarterly" {...field} /></FormControl>
                 <FormDescription>Used to auto-suggest next inspection date after a 'Pass'.</FormDescription>
                 <FormMessage /></FormItem>
               )}/>

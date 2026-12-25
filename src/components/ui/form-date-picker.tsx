@@ -35,7 +35,7 @@ export function FormDatePicker({ selected, onSelect, placeholder, withTime }: Fo
       <FormControl>
         <Input
           type={withTime ? "datetime-local" : "date"}
-          min="0001-01-01"
+          min={withTime ? "0001-01-01T00:00" : "0001-01-01"}
           max={withTime ? "9999-12-31T23:59" : "9999-12-31"}
           value={selected ? format(selected, withTime ? "yyyy-MM-dd'T'HH:mm" : "yyyy-MM-dd") : ""}
           onChange={event => {

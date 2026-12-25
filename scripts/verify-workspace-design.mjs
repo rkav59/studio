@@ -266,6 +266,22 @@ try {
   await checkPageWidth("risk-management/incidents", 320, "dark");
   console.log("Verified mobile incident entry, offline receipt, reconnection and one synced register row.");
 
+  for (const [route, action] of Object.entries({
+    "risk-management/assessments/new": "Save Assessment",
+    "risk-management/pre-task/new": "Save assessment online",
+    "permit-to-work/new": "Create PTW",
+    "job-cards/new": "Create Job Card",
+    "ppe-management/issuances/new": "Log Issuance",
+  })) {
+    await page.goto(base + "/" + route);
+    const submit = page.getByRole("button", { name: action, exact: true });
+    await submit.scrollIntoViewIfNeeded();
+    const target = await submit.boundingBox();
+    assert.ok(target && target.height >= 44 && target.x >= 0 && target.x + target.width <= 321, route);
+    await checkPageWidth(route, 320, "dark");
+  }
+  console.log("Checked 320 px entry forms for risk assessments, pre-task assessments, permits, job cards and PPE issuance.");
+
   for (const [route, destination] of [["workspace", "/settings"], ["document-ai", "/library"]]) {
     await page.goto(base + "/" + route);
     await page.waitForURL(url => url.pathname === destination);
