@@ -13,19 +13,38 @@ import { useAuth } from "@/contexts/auth-context";
 import Link from "next/link";
 import { onOutboxChanged, pendingIncidents, queueIncident, syncPendingIncidents } from "@/lib/offline/incident-outbox";
 import type { Incident } from "@/lib/types";
-import { ArrowLeft, Megaphone } from "lucide-react";
 
 export default function NewIncidentPage() {
   const router = useRouter();
   const { toast } = useToast();
   const { user, userProfile } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submission = useRef(false);
   const submissionId = useRef<string | null>(null);
   const [receipt,setReceipt]=useState<{id:string;location:string;description:string;time:string;pending:boolean}|null>(null);
-  useEffect(() => onOutboxChanged(() => { if(receipt && user && userProfile) void pendingIncidents(user.uid,userProfile.organizationId).then(items=>setReceipt(current=>current?{...current,pending:items.some(item=>item.id===current.id)}:null)); }),[receipt?.id,user?.uid,userProfile?.organizationId]);
+  const receiptId = receipt?.id;
+  const owner = user?.uid;
+  const organization = userProfile?.organizationId;
+  useEffect(() => {
+    if (!receiptId || !owner || !organization) return;
+    let active = true;
+    const refresh = () => {
+      void pendingIncidents(owner, organization).then(items => {
+        if (!active) return;
+        const pending = items.some(item => item.id === receiptId);
+        setReceipt(current => current?.id === receiptId ? { ...current, pending } : current);
+      }).catch(() => { /* Keep the last confirmed receipt state while storage is unavailable. */ });
+    };
+    const unsubscribe = onOutboxChanged(refresh);
+    refresh();
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [receiptId, owner, organization]);
 
   const handleSaveIncident = async (data: IncidentFormValues) => {
-    if (isSubmitting) return false;
+    if (submission.current) return false;
     if (!user?.uid || !userProfile?.organizationId) {
       toast({ title: "Sign in required", description: "Your organisation membership must be available before saving a report.", variant: "destructive" });
       return false;
@@ -34,6 +53,7 @@ export default function NewIncidentPage() {
       toast({ title: "Access denied", description: "Your role cannot create incident reports.", variant: "destructive" });
       return false;
     }
+    submission.current = true;
     setIsSubmitting(true);
     const id = submissionId.current ??= crypto.randomUUID();
     const payload: Omit<Incident, "id"> = {
@@ -80,6 +100,7 @@ export default function NewIncidentPage() {
       toast({ title: "Could not save report", description: (error as Error).message, variant: "destructive" });
       return false;
     } finally {
+      submission.current = false;
       setIsSubmitting(false);
     }
   };

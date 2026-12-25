@@ -2,7 +2,7 @@
 
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { useId } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
 import { FormControl } from "./form";
@@ -17,8 +17,37 @@ type FormDatePickerProps = {
   withTime?: boolean;
 };
 
+const mobileMedia = "(max-width: 639px)";
+function subscribeToMobile(onChange: () => void) {
+  const media = window.matchMedia(mobileMedia);
+  media.addEventListener("change", onChange);
+  return () => media.removeEventListener("change", onChange);
+}
+const getMobile = () => window.matchMedia(mobileMedia).matches;
+const getServerMobile = () => false;
+
 export function FormDatePicker({ selected, onSelect, placeholder, withTime }: FormDatePickerProps) {
   const timeId = useId();
+  const mobile = useSyncExternalStore(subscribeToMobile, getMobile, getServerMobile);
+
+  if (mobile) {
+    return (
+      <FormControl>
+        <Input
+          type={withTime ? "datetime-local" : "date"}
+          min={withTime ? "0001-01-01T00:00" : "0001-01-01"}
+          max={withTime ? "9999-12-31T23:59" : "9999-12-31"}
+          value={selected ? format(selected, withTime ? "yyyy-MM-dd'T'HH:mm" : "yyyy-MM-dd") : ""}
+          onChange={event => {
+            const { value, validity } = event.currentTarget;
+            if (validity.badInput || validity.rangeUnderflow || validity.rangeOverflow) return;
+            if (!value) onSelect(undefined);
+            else onSelect(new Date(withTime ? value : value + "T00:00"));
+          }}
+        />
+      </FormControl>
+    );
+  }
   return (
     <Popover>
       <PopoverTrigger asChild>

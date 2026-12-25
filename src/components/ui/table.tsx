@@ -4,11 +4,12 @@ import { cn } from "@/lib/utils"
 
 const Table = React.forwardRef<
   HTMLTableElement,
-  React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string; scrollClassName?: string }
->(({ className, scrollLabel = "Scrollable table", scrollClassName, ...props }, ref) => (
-  <div role="region" aria-label={scrollLabel} tabIndex={0} className={cn("ui-table-scroll relative w-full min-w-0 max-w-full overflow-x-auto rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring", scrollClassName)}>
+  React.HTMLAttributes<HTMLTableElement> & { scrollLabel?: string; scrollClassName?: string; stacked?: boolean }
+>(({ className, scrollLabel = "Scrollable table", scrollClassName, stacked, ...props }, ref) => (
+  <div role="region" aria-label={scrollLabel} tabIndex={0} className={cn("ui-table-scroll relative w-full min-w-0 max-w-full overflow-x-auto rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring", scrollClassName, stacked && "ui-stacked-register")}>
     <table
       ref={ref}
+      role="table"
       className={cn("w-full caption-bottom text-sm", className)}
       {...props}
     />
@@ -20,7 +21,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead ref={ref} className={cn("[&_tr]:border-b", className)} {...props} />
+  <thead role="rowgroup" ref={ref} className={cn("[&_tr]:border-b", className)} {...props} />
 ))
 TableHeader.displayName = "TableHeader"
 
@@ -29,6 +30,7 @@ const TableBody = React.forwardRef<
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
   <tbody
+    role="rowgroup"
     ref={ref}
     className={cn("[&_tr:last-child]:border-0", className)}
     {...props}
@@ -56,6 +58,7 @@ const TableRow = React.forwardRef<
   React.HTMLAttributes<HTMLTableRowElement>
 >(({ className, ...props }, ref) => (
   <tr
+    role="row"
     ref={ref}
     className={cn(
       "border-b transition-colors hover:bg-muted/50 data-[state=selected]:bg-muted",
@@ -71,6 +74,7 @@ const TableHead = React.forwardRef<
   React.ThHTMLAttributes<HTMLTableCellElement>
 >(({ className, ...props }, ref) => (
   <th
+    role="columnheader"
     ref={ref}
     className={cn(
       "h-12 whitespace-nowrap bg-muted/50 px-3 text-left align-middle text-xs font-semibold sm:px-4 text-muted-foreground [&:has([role=checkbox])]:pr-0",
@@ -83,13 +87,17 @@ TableHead.displayName = "TableHead"
 
 const TableCell = React.forwardRef<
   HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => (
+  React.TdHTMLAttributes<HTMLTableCellElement> & { mobileLabel?: string }
+>(({ className, mobileLabel, children, ...props }, ref) => (
   <td
+    role="cell"
     ref={ref}
     className={cn("p-3 align-middle sm:p-4 [&:has([role=checkbox])]:pr-0", className)}
     {...props}
-  />
+  >
+    {mobileLabel && <span aria-hidden="true" className="ui-register-label">{mobileLabel}</span>}
+    {children}
+  </td>
 ))
 TableCell.displayName = "TableCell"
 

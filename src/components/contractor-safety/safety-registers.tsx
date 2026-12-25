@@ -434,7 +434,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
             {filteredContractors.length === 0 ? (
                 <div className="py-4 text-center">{contractorSearchTerm || contractorJobStatusFilter ? <Button variant="outline" onClick={() => { setContractorSearchTerm(""); setContractorJobStatusFilter(""); }}>Clear filters</Button> : <Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor</Button>}</div>
             ) : (
-                <Table aria-label="Contractor register" scrollLabel="Contractor register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Contractor register" scrollLabel="Contractor register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Contractor</TableHead>
@@ -445,9 +445,9 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
               <TableBody>
                 {filteredContractors.map(contractor => (
                             <TableRow key={contractor.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingContractor(contractor)}>{contractor.companyName}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <StatusBadge>{jobStatusLabel(contractor.jobStatus)}</StatusBadge></p></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingContractor(contractor)}>{contractor.companyName}</RecordName></th>
+                      <TableCell mobileLabel="Registration details" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <StatusBadge>{jobStatusLabel(contractor.jobStatus)}</StatusBadge></p></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordMenu label={"More actions for " + contractor.companyName}><DropdownMenuItem asChild><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></DropdownMenuItem></RecordMenu><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + contractor.companyName} onClick={() => handleEditContractor(contractor.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -499,7 +499,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
               <div className="py-4 text-center">{jobCardSearchTerm ? <Button variant="outline" onClick={() => setJobCardSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewJobCardForm} disabled={!canManage}>Create job card</Button>}</div>
           )}
           {filteredJobCards.length > 0 && (
-              <Table aria-label="Job cards" scrollLabel="Job cards table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <Table stacked aria-label="Job cards" scrollLabel="Job cards table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Job card</TableHead>
@@ -510,9 +510,9 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
               <TableBody>
                 {filteredJobCards.map(jc => (
                           <TableRow key={jc.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingJobCard(jc)}>Job Card #: {jc.jobCardNumber}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingJobCard(jc)}>Job Card #: {jc.jobCardNumber}</RecordName></th>
+                      <TableCell mobileLabel="Work details" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + jc.jobCardNumber} onClick={() => handleEditJobCard(jc.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
@@ -569,7 +569,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                 <div className="py-4 text-center">{ptwSearchTerm ? <Button variant="outline" onClick={() => setPtwSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewPtwForm} disabled={!canManage}>Create permit to work</Button>}</div>
             )}
             {filteredPtws.length > 0 && (
-                <Table aria-label="Permit to work log" scrollLabel="Permit to work log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Permit to work log" scrollLabel="Permit to work log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Permit</TableHead>
@@ -582,9 +582,9 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                           const supervisionCount = ptwSupervisionRecords.filter(sr => sr.ptwId === ptw.id).length;
                           return (
                             <TableRow key={ptw.id}>
-                      <th scope="row" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPtw(ptw)}>PTW #: {ptw.ptwNumber}</RecordName></th>
-                      <TableCell className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p></TableCell>
-                      <TableCell className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
+                      <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName onOpen={() => setViewingPtw(ptw)}>PTW #: {ptw.ptwNumber}</RecordName></th>
+                      <TableCell mobileLabel="Work details and status" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p></TableCell>
+                      <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordMenu label={"More actions for permit " + ptw.ptwNumber}><DropdownMenuItem onSelect={() => handleManageSupervision(ptw.id)}>Supervision ({supervisionCount})</DropdownMenuItem></RecordMenu><Tooltip>
                                             <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + ptw.ptwNumber} onClick={() => handleEditPtw(ptw.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}

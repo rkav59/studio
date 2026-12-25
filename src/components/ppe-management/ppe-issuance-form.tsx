@@ -185,7 +185,7 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={form.control} name="quantityIssued" render={({ field }) => (
-                      <FormItem className="flex flex-col"><FormLabel>Quantity Issued</FormLabel><FormControl><Input type="number" {...field} /></FormControl><FormMessage /></FormItem>
+                      <FormItem className="flex flex-col"><FormLabel>Quantity Issued</FormLabel><FormControl><Input type="number" inputMode="numeric" {...field} /></FormControl><FormMessage /></FormItem>
                   )}/>
                   <FormField control={form.control} name="issuedDate" render={({ field }) => (
                     <FormItem className="flex flex-col"><FormLabel>Issued Date</FormLabel>

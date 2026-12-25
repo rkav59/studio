@@ -81,7 +81,10 @@ let inFlightSync: Promise<void> | null = null;
 export async function syncPendingIncidents(userId: string, organizationId: string) {
   // A background sync may have taken its outbox snapshot before a new report was
   // queued. Wait for it, then take a fresh snapshot for this caller.
-  if (inFlightSync) await inFlightSync;
+  while (inFlightSync) {
+    // A failed attempt must not prevent another caller from retrying.
+    await inFlightSync.catch(() => undefined);
+  }
   if (!navigator.onLine) return;
   const work = (async () => syncIncidentItems(await pendingIncidents(userId, organizationId), userId, organizationId, {
     isOnline: () => navigator.onLine,
@@ -96,7 +99,17 @@ export async function syncPendingIncidents(userId: string, organizationId: strin
       return existing.exists() ? existing.data() : null;
     },
     remove: itemId => removeIncident(itemId),
-    markError: (item, error) => queueIncident({ ...item, error }),
+    markError: async (item, error) => {
+      await transaction<void>("readwrite", (store, result) => {
+        const request = store.get(item.id);
+        request.onsuccess = () => {
+          // Another tab may have synced and removed this report.
+          if (request.result) store.put({ ...request.result, error });
+          result(undefined);
+        };
+      });
+      changed();
+    },
   }))();
   inFlightSync = work;
   try {

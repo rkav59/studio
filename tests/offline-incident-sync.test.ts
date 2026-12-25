@@ -52,6 +52,16 @@ test("a different existing record remains pending and is never replaced", async 
   await syncIncidentItems([item], "alice", "org-1", value);
   assert.deepEqual(events, ["error:Record state conflict"]);
 });
+test("a conflict cannot clear a report owned by another tenant or recorded at another location", async () => {
+  for (const mismatch of [{ userId: "bob" }, { organizationId: "org-2" }, { location: "Another site" }]) {
+    const { value, events } = adapter({
+      create: async () => { throw new Error("Record state conflict"); },
+      read: async () => ({ ...item.payload, ...mismatch }),
+    });
+    await syncIncidentItems([item], "alice", "org-1", value);
+    assert.deepEqual(events, ["error:Record state conflict"]);
+  }
+});
 test("account or organisation changes cannot deliver another user's outbox", async () => {
   const { value, events } = adapter();
   await syncIncidentItems([item], "bob", "org-1", value);

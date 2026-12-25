@@ -8,7 +8,7 @@ import { BackButton } from "@/components/ui/back-button";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useParams, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -50,11 +50,14 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
   onSave: (change: Change) => void; onCancel: () => void;
 }) {
   const { kind, entry } = edit;
+  const camera = useRef<HTMLInputElement>(null);
+  const [evidence, setEvidence] = useState<File | null>(null);
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const data = formValues(event.currentTarget);
-    if (kind === "evidence" && data.file instanceof File) {
-      onSave({ file: data.file, details: String(data.details ?? "") });
+    if (kind === "evidence") {
+      if (evidence && !pending) onSave({ file: evidence, details: String(data.details ?? "") });
       return;
     }
     if (typeof data.occurred_at === "string") data.occurred_at = new Date(data.occurred_at).toISOString();
@@ -66,9 +69,26 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
     <form className="space-y-4 rounded-lg border p-3 sm:p-4" onSubmit={submit}>
       <h3 className="font-semibold">{entry ? "Edit" : "Add"} {entryLabels[kind].toLowerCase()}</h3>
       {kind === "evidence" ? (
-        <NativeField label="File (up to 10 MB)">
-          <Input id="file" name="file" className="h-auto min-h-11 text-base" type="file" accept={evidenceTypes.join(",")} required />
-        </NativeField>
+        <div className="min-w-0 space-y-2">
+          <NativeField label="Choose evidence (up to 10 MB)">
+            <Input id="file" className="h-auto min-h-11 text-base" type="file" accept={evidenceTypes.join(",")}
+              disabled={pending} onChange={event => {
+                const file = event.currentTarget.files?.[0];
+                if (file) setEvidence(file);
+                event.currentTarget.value = "";
+              }} />
+          </NativeField>
+          <input ref={camera} type="file" accept="image/jpeg,image/png,image/webp" capture="environment" hidden
+            onChange={event => {
+              const file = event.currentTarget.files?.[0];
+              if (file) setEvidence(file);
+              event.currentTarget.value = "";
+            }} />
+          <Button type="button" variant="outline" disabled={pending} className={touchButton}
+            onClick={() => camera.current?.click()}>Take evidence photo</Button>
+          {evidence && <p role="status" className="[overflow-wrap:anywhere]">{evidence.name}</p>}
+          <p className="text-sm text-muted-foreground">Evidence uploads require a connection.</p>
+        </div>
       ) : kind === "fishbone" ? (
         <Choice name="title" label="Fishbone category" value={entry?.title} options={fishboneCategories.map(category => ({ value: category, label: category }))} />
       ) : <TextField name="title" label={name} value={entry?.title} />}
@@ -83,7 +103,7 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
       )}
       <NotesField label={kind === "witness" ? "Statement" : kind === "why" ? "Answer" : kind === "fishbone" ? "Contributing cause" : "Details"}
         value={entry?.details} required={["timeline", "witness", "why", "fishbone"].includes(kind)} />
-      <FormActions onCancel={onCancel} submitLabel={pending ? "Saving…" : "Save investigation notes"} loading={pending} cancelDisabled={pending} />
+      <FormActions onCancel={onCancel} submitLabel={pending ? "Saving…" : "Save investigation notes"} loading={pending} disabled={kind === "evidence" && !evidence} cancelDisabled={pending} />
     </form>
   );
 }
