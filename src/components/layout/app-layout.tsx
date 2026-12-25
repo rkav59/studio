@@ -114,8 +114,8 @@ function SideNav({ currentPath, recent, userProfile, userName, showGuideShortcut
   return <Box sx={{ display: "flex", flexDirection: "column", flex: 1, minHeight: 0, overflow: "hidden", bgcolor: "background.paper", px: 1.5, pt: 2, pb: 1.5 }}>
     <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, mb: 2, flexShrink: 0, "@media (max-height: 720px)": { mb: 1 } }}>
     <Box component={Link} href="/dashboard" onClick={close} sx={{ display: "flex", alignItems: "center", gap: 1.5, px: 1, flex: 1, minWidth: 0, textDecoration: "none", color: "text.primary" }}>
-      <SheiqproLogo className="h-9 w-9 text-primary" />
-      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 500, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ fontSize: 12, fontWeight: 400, color: "text.secondary", display: "block", overflowWrap: "normal", wordBreak: "normal", hyphens: "none" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
+      <SheiqproLogo alt="" className="h-9 w-9 shrink-0 object-contain" />
+      <Box sx={{ minWidth: 0 }}><Typography sx={{ fontWeight: 500, fontSize: 20, lineHeight: 1.1, letterSpacing: "-0.035em" }}>SHEiQpro</Typography><Typography variant="caption" sx={{ fontSize: 12, fontWeight: 400, color: "text.secondary", display: "block", overflowWrap: "anywhere", wordBreak: "normal", hyphens: "none" }}>{showOrganisation ? (branding.data?.name || "Safety intelligence") : "Personal workspace"}</Typography></Box>
     </Box>
       <Tooltip title="Collapse sidebar"><IconButton aria-label="Collapse sidebar" aria-expanded={true} onClick={onToggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" }, width: 44, height: 44, flexShrink: 0 }}><MenuRounded /></IconButton></Tooltip>
     </Box>
@@ -147,7 +147,7 @@ function SideNav({ currentPath, recent, userProfile, userName, showGuideShortcut
                   "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
                 <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
-                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: active ? 500 : 400, noWrap: false, sx: { overflowWrap: "normal", wordBreak: "normal", hyphens: "none", lineHeight: 1.35 } }} />
+                <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: active ? 500 : 400, noWrap: false, sx: { overflowWrap: "anywhere", wordBreak: "normal", hyphens: "none", lineHeight: 1.35 } }} />
               </ListItemButton>;
             })}
             {group.label === "ADMINISTRATION" && <Button onClick={() => { close(); window.dispatchEvent(new Event("sheiqpro:generate-report")); }}>Prepare management report</Button>}

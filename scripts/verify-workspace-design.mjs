@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, existsSync } from "node:fs";
+import { readdirSync, existsSync, readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -427,6 +427,63 @@ try {
   } finally {
     await page.unroute("**/api/mimo/chat/**", mockMimo);
   }
+
+  const routineNotice = { id: randomUUID(), title: "Routine workshop update", message: "Routine fixture content", category: "other", priority: "routine", published_at: yesterday };
+  const urgentNotice = { id: randomUUID(), title: "Urgent loading bay notice", message: "Urgent fixture content for in-place reading.", category: "safety", priority: "urgent", published_at: yesterday };
+  const mockNotices = route => route.fulfill({ json: [routineNotice, urgentNotice] });
+  await page.route("**/rest/v1/she_notices?*", mockNotices);
+  try {
+    for (const width of [320, 360, 390, 768, 1024, 1440]) {
+      await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+      await page.goto(base + "/user-management");
+      const userSearch = page.getByRole("searchbox", { name: "Search users by name or email" });
+      await userSearch.fill("No matching person");
+      await page.getByText("No users match your search", { exact: true }).waitFor();
+      await page.getByRole("button", { name: "Clear search" }).click();
+      assert.equal(await userSearch.inputValue(), "");
+      await checkPageWidth("user-management", width, "dark");
+
+      await page.getByRole("button", { name: /^Open notifications/ }).click();
+      const centre = page.getByRole("dialog", { name: "Notifications" });
+      const notices = centre.getByRole("region", { name: /^SHE notices/ });
+      const urgent = notices.getByRole("button", { name: new RegExp(urgentNotice.title) });
+      await urgent.waitFor();
+      assert.deepEqual(await notices.getByRole("heading", { level: 4 }).allTextContents(), ["Urgent", "Routine"]);
+      const markAll = notices.getByRole("button", { name: "Mark all as read" });
+      if (await markAll.isEnabled()) await markAll.click();
+      assert.equal(await urgent.getAttribute("aria-expanded"), "false");
+      assert.equal(await centre.getByText(urgentNotice.message, { exact: true }).isVisible(), false);
+      await urgent.click();
+      await centre.getByText(urgentNotice.message, { exact: true }).waitFor();
+      assert.equal(new URL(page.url()).pathname, "/user-management");
+      const bounds = await centre.boundingBox();
+      assert.ok(bounds.x >= 0 && bounds.x + bounds.width <= width + 1 && bounds.y >= 0 && bounds.y + bounds.height <= (width === 320 ? 421 : 901));
+      await centre.getByRole("button", { name: "Close notifications", exact: true }).click();
+    }
+  } finally {
+    await page.unroute("**/rest/v1/she_notices?*", mockNotices);
+  }
+
+  await page.goto(base + "/records/incidents/" + reportId);
+  const document = page.getByRole("article", { name: /incident.*document/i });
+  await document.getByText(reportTitle, { exact: true }).first().waitFor();
+  await page.emulateMedia({ media: "print" });
+  assert.equal(await document.isVisible(), true);
+  assert.equal(await page.getByRole("button", { name: /^Open notifications/ }).isVisible(), false);
+  await page.emulateMedia({ media: "screen" });
+
+  await page.evaluate(() => window.dispatchEvent(new Event("sheiqpro:generate-report")));
+  const reportDialog = page.getByRole("dialog", { name: "Management report", exact: true });
+  await reportDialog.getByLabel("From (UTC)", { exact: true }).fill(yesterday.slice(0, 10));
+  await reportDialog.getByRole("button", { name: "Preview source counts" }).click();
+  const preview = reportDialog.getByRole("article", { name: "Management report preview" });
+  await preview.getByText(reportTitle, { exact: true }).waitFor();
+  const [pdf] = await Promise.all([page.waitForEvent("download"), reportDialog.getByRole("button", { name: "Download PDF" }).click()]);
+  assert.equal(pdf.suggestedFilename(), "SHEiQpro-management-report.pdf");
+  const bytes = readFileSync(await pdf.path());
+  assert.equal(bytes.subarray(0, 5).toString(), "%PDF-");
+  assert.ok(bytes.includes(Buffer.from(reportTitle)), "The downloaded PDF contains the source record");
+  console.log("Verified administration and notification states at six widths, record printing and management PDF contents.");
 
   for (const [route, destination] of [["workspace", "/settings"], ["document-ai", "/library"]]) {
     await page.goto(base + "/" + route);

@@ -15,7 +15,12 @@ export function reportText(report: ManagementReport): string {
 
 /** Shared PDF layout: bounded lines, repeating headers and numbered pages. */
 export function managementReportPdf(report: ManagementReport): jsPDF {
-  const pdf = new jsPDF();
+  const pdf = new jsPDF({ format: "a4" });
+  pdf.setProperties({
+    title: reportHeading(report),
+    subject: reportPeriod(report),
+    creator: "SHEiQpro",
+  });
   const margin = 16, width = 178, bottom = 274;
   let y = 39;
   const plain = (value: string) => value.replace(/[—–]/g, "-").replace(/…/g, "...").replace(/·/g, "|");
@@ -35,9 +40,16 @@ export function managementReportPdf(report: ManagementReport): jsPDF {
   text(`Scope: ${report.scope}`, 9);
   text(`Generated: ${recordDate(report.generated, "timestamp")}`, 9);
   y += 4; text("Summary of source records", 12, true, 7);
-  for (const item of reportCounts(report)) text(`${item.label}: ${item.count}`);
+  for (const { label, count } of reportCounts(report)) {
+    pdf.setFont("helvetica", "normal");
+    pdf.setFontSize(10);
+    pdf.text(label, margin, y);
+    pdf.text(String(count), margin + 100, y, { align: "right" });
+    y += 5;
+  }
   text(`Total source records: ${report.rows.length}`, 10, true); y += 5;
-  text("Source register", 12, true, 7);
+  if (y + 34 > bottom) newPage();
+  text("Source records", 12, true, 7);
   if (!report.rows.length) text("No source records matched this reporting period.");
   report.rows.forEach((row, index) => {
     if (y + 28 > bottom) newPage();

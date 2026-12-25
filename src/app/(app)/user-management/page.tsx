@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
+import { WorkspaceState } from "@/components/ui/workspace-state";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
@@ -61,7 +62,7 @@ export default function UserManagementPage() {
     const canManageUsers = useMemo(() => (userProfile?.role === 'admin'), [userProfile]);
     const disabledTooltipContent = "You do not have permission to perform this action.";
 
-    const { data: organizationUsers = [], isLoading: isLoadingOrgUsers } = useQuery<UserProfile[]>({
+    const { data: organizationUsers = [], isLoading: isLoadingOrgUsers, isError: usersUnavailable, refetch: reloadUsers } = useQuery<UserProfile[]>({
         queryKey: ['organizationUsers', userProfile?.organizationId],
         queryFn: async () => {
             if (!userProfile?.organizationId) return [];
@@ -153,7 +154,7 @@ export default function UserManagementPage() {
     };
 
     if (BILLING_ENABLED && billing.isPending) return <div role="status" className="p-4">Checking workspace access…</div>;
-    if (BILLING_ENABLED && billing.isError) return <Alert variant="destructive"><AlertTitle>Workspace access could not be verified</AlertTitle><AlertDescription>Retry after your connection is restored.</AlertDescription></Alert>;
+    if (BILLING_ENABLED && billing.isError) return <WorkspaceState tone="error" title="Workspace access could not be verified" description="Reload your subscription status to check access." action={<Button variant="outline" onClick={() => void billing.refetch()}>Retry</Button>} />;
     if (!canAccessManagement) return <Alert><AlertTitle>User Management unavailable</AlertTitle><AlertDescription>User Management is available to administrators on organisation plans.</AlertDescription></Alert>;
 
     if (isLoading) {
@@ -170,14 +171,14 @@ export default function UserManagementPage() {
             <section className="min-w-0 space-y-4 border-t border-border pt-4">
                 <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                     <h2 className="text-lg font-semibold">Organization Users</h2>
-                     <div className="flex w-full md:w-auto items-center gap-2">
-                        <SearchField containerClassName="flex-grow" placeholder="Search users by name or email" aria-label="Search users by name or email" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+                     <div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:w-auto">
+                        <SearchField containerClassName="min-w-0 flex-1 basis-48" placeholder="Search users by name or email" aria-label="Search users by name or email" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
                         <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
                           <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageUsers && "cursor-not-allowed")}><DialogTrigger asChild><Button disabled={!canManageUsers}><UserPlus className="mr-2 h-4 w-4"/>Invite User</Button></DialogTrigger></div></TooltipTrigger>{!canManageUsers && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                              <DialogContent>
                                 <DialogHeader><DialogTitle>Invite New User</DialogTitle><DialogDescription>Enter the user's email and assign them a role. An invitation email will be sent.</DialogDescription></DialogHeader>
                                 <div className="space-y-4 py-4">
-                                    {invitationResult && <div className="space-y-2"><p>{invitationResult.emailSent?'Invitation emailed. You can also copy the link.':'Email was not sent. Share this link with the invited colleague.'}</p><Input aria-label="Invitation link" readOnly value={invitationResult.inviteUrl}/><Button type="button" variant="outline" onClick={()=>navigator.clipboard.writeText(invitationResult.inviteUrl).then(()=>toast({title:'Link copied'})).catch(()=>toast({title:'Select and copy the link above'}))}>Copy link</Button></div>}
+                                    {invitationResult && <div className="space-y-2"><WorkspaceState tone="success" title={invitationResult.emailSent ? "Invitation emailed" : "Invitation created"} description={invitationResult.emailSent ? "You can also copy the invitation link." : "Copy the invitation link and share it with the invited colleague."} /><Input aria-label="Invitation link" readOnly value={invitationResult.inviteUrl}/><Button type="button" variant="outline" onClick={()=>navigator.clipboard.writeText(invitationResult.inviteUrl).then(()=>toast({title:'Link copied'})).catch(()=>toast({title:'Select and copy the link above'}))}>Copy link</Button></div>}
                                     <div className="space-y-2"><Label htmlFor="email" className="flex items-center gap-1"><Mail className="h-4 w-4"/>Email</Label><Input id="email" type="email" placeholder="new.user@example.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} /></div>
                                     <div className="space-y-2"><Label htmlFor="role" className="flex items-center gap-1"><KeyRound className="h-4 w-4"/>Role</Label>
                                         <Select value={inviteRole} onValueChange={(value: UserRole) => setInviteRole(value)}>
@@ -191,18 +192,20 @@ export default function UserManagementPage() {
                         </Dialog>
                     </div>
                 </header>
-                <div>
-                    <div className="border rounded-md">
-                        <Table aria-label="Workspace users" scrollLabel="Workspace users table scroll area" className="min-w-[560px]">
+                {usersUnavailable ? <WorkspaceState tone="error" title="Workspace users unavailable" description="Try reloading the user register." action={<Button variant="outline" onClick={() => void reloadUsers()}>Retry</Button>} /> :
+                filteredUsers.length === 0 ? <WorkspaceState
+                    title={searchTerm.trim() ? "No users match your search" : "No users to display"}
+                    description={searchTerm.trim() ? "Search with a different name or email address." : undefined}
+                    action={searchTerm.trim() ? <Button variant="ghost" onClick={() => setSearchTerm("")}>Clear search</Button> : canManageUsers ? <Button variant="outline" onClick={() => setIsInviteDialogOpen(true)}>Invite user</Button> : undefined}
+                /> :
+                    <Table stacked aria-label="Workspace users" scrollLabel="Workspace users table scroll area">
                             <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Role</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
                             <TableBody>
-                                {isLoading ? ([...Array(2)].map((_, i) => (<TableRow key={i}><TableCell><Skeleton className="h-5 w-48"/></TableCell><TableCell><Skeleton className="h-5 w-24"/></TableCell><TableCell className="text-right"><Skeleton className="h-8 w-20 inline-block"/></TableCell></TableRow>))) 
-                                : filteredUsers.length > 0 ? (
-                                    filteredUsers.map((orgUser) => (
+                                {filteredUsers.map((orgUser) => (
                                         <TableRow key={orgUser.id}>
-                                            <TableCell><div className="font-medium">{orgUser.displayName || 'Unnamed User'}{orgUser.id === user?.uid && " (You)"}</div><div className="text-sm text-muted-foreground">{orgUser.email}</div></TableCell>
-                                            <TableCell><Badge variant="secondary" className="capitalize">{orgUser.role.replace('_', ' ')}</Badge></TableCell>
-                                            <TableCell className="text-right">
+                                            <TableCell className="[overflow-wrap:anywhere]"><div className="font-medium">{orgUser.displayName || 'Unnamed User'}{orgUser.id === user?.uid && " (You)"}</div><div className="text-sm text-muted-foreground">{orgUser.email}</div></TableCell>
+                                            <TableCell mobileLabel="Role"><Badge variant="secondary" className="capitalize">{orgUser.role.replace('_', ' ')}</Badge></TableCell>
+                                            <TableCell mobileLabel="Actions" className="text-right">
                                                 <DropdownMenu>
                                                     <Tooltip><TooltipTrigger asChild>
                                                         <div tabIndex={0} className={cn(!canManageUsers || orgUser.id === user?.uid, "cursor-not-allowed")}><RecordMenuButton label={`Manage user actions for ${orgUser.displayName || orgUser.email}`} disabled={!canManageUsers || orgUser.id === user?.uid} /></div>
@@ -218,12 +221,9 @@ export default function UserManagementPage() {
                                                 </DropdownMenu>
                                             </TableCell>
                                         </TableRow>
-                                    ))
-                                ) : (<TableRow><TableCell colSpan={3} className="h-24 text-center">No users found.</TableCell></TableRow>)}
+                                    ))}
                             </TableBody>
-                        </Table>
-                    </div>
-                </div>
+                        </Table>}
             </section>
 
             {editingUser && (

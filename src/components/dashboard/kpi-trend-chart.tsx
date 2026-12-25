@@ -2,9 +2,9 @@
 "use client";
 
 import * as React from "react";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent } from "@/components/ui/chart";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { ChartContainer, ChartTooltip, ChartTooltipContent, ChartLegend, ChartLegendContent, reportingSeries } from "@/components/ui/chart";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -33,16 +33,7 @@ const ACTUAL_DATA = [
   { month: "Jun '24", incidents: 5, nearMisses: 7 },
 ];
 
-const chartConfig = {
-  incidents: {
-    label: "Total Incidents",
-    color: "hsl(var(--chart-1))",
-  },
-  nearMisses: {
-    label: "Near Misses",
-    color: "hsl(var(--chart-2))",
-  },
-} satisfies ChartConfig;
+const chartConfig = { incidents: reportingSeries.incidents, nearMisses: reportingSeries.nearMisses };
 
 const trendableKpis: Array<{ key: keyof typeof chartConfig; label: string }> = [
   { key: 'incidents', label: 'Total Incidents' },
@@ -117,8 +108,7 @@ export function KpiTrendChart() {
       </CardHeader>
       <CardContent>
         <ChartContainer config={chartConfig} className="h-[180px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart
+            <LineChart accessibilityLayer
               data={chartData}
               margin={{
                 top: 5,
@@ -142,36 +132,38 @@ export function KpiTrendChart() {
                 fontSize={12}
                 allowDecimals={false}
               />
-              <ChartTooltip
+              <ChartTooltip isAnimationActive={false}
                 cursor={false}
                 content={<ChartTooltipContent indicator="line" />}
               />
-              <Legend content={<ChartLegendContent />} />
+              <ChartLegend content={<ChartLegendContent />} />
 
               {selectedKpis.incidents && (
                 <Line
+                  isAnimationActive={false}
                   dataKey="incidents"
                   type="monotone"
                   stroke="var(--color-incidents)"
                   strokeWidth={2.5}
                   dot={{ r: 4, fill: "var(--color-incidents)", strokeWidth:0 }}
                   activeDot={{ r: 6 }}
-                  name="Total Incidents"
+                  name={reportingSeries.incidents.label}
                 />
               )}
               {selectedKpis.nearMisses && (
                 <Line
+                  isAnimationActive={false}
                   dataKey="nearMisses"
+                  strokeDasharray={reportingSeries.nearMisses.dash}
                   type="monotone"
                   stroke="var(--color-nearMisses)"
                   strokeWidth={2.5}
                   dot={{ r: 4, fill: "var(--color-nearMisses)", strokeWidth:0 }}
                   activeDot={{ r: 6 }}
-                  name="Near Misses"
+                  name={reportingSeries.nearMisses.label}
                 />
               )}
             </LineChart>
-          </ResponsiveContainer>
         </ChartContainer>
       </CardContent>
     </Card>

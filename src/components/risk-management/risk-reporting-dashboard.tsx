@@ -4,12 +4,12 @@
 import { useMemo } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { ChartConfig, ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, reportingSeries } from "@/components/ui/chart";
 import { likelihoodLevels, severityLevels, getRiskLevel, riskMatrix } from '@/lib/risk-assessment-config';
 import type { RiskRegisterEntry, Incident, Severity, Likelihood, RiskLevel } from '@/lib/types';
 import { cn } from '@/lib/utils';
-import { LayoutDashboard, AlertTriangle, ShieldAlert, Info } from 'lucide-react';
+import { LayoutDashboard } from 'lucide-react';
 
 interface RiskReportingDashboardProps {
   riskRegisterEntries: RiskRegisterEntry[];
@@ -81,24 +81,6 @@ function RiskMatrixHeatmap({ data }: { data: RiskRegisterEntry[] }) {
 }
 
 
-const incidentTypeChartConfig = {
-  incidents: {
-    label: "Incidents",
-    color: "hsl(var(--destructive))",
-    icon: AlertTriangle,
-  },
-  nearMisses: {
-    label: "Near Misses",
-    color: "hsl(var(--chart-5))",
-    icon: ShieldAlert,
-  },
-  hazards: {
-    label: "Hazards",
-    color: "hsl(var(--chart-1))",
-    icon: Info,
-  },
-} satisfies ChartConfig;
-
 function IncidentsByTypeChart({ data }: { data: Incident[] }) {
   const chartData = useMemo(() => {
     const counts = {
@@ -121,27 +103,17 @@ function IncidentsByTypeChart({ data }: { data: Incident[] }) {
         <CardDescription>Total count of incidents, near misses, and hazards logged.</CardDescription>
       </CardHeader>
       <CardContent>
-        <ChartContainer config={incidentTypeChartConfig} className="h-[250px] w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} layout="vertical" margin={{ left: -10, right: 20 }}>
-              <CartesianGrid horizontal={false} />
-              <YAxis
-                dataKey={() => ""}
-                type="category"
-                tick={false}
-                axisLine={false}
-              />
-              <XAxis type="number" hide />
-              <Tooltip
-                cursor={{ fill: "hsl(var(--muted))" }}
-                content={<ChartTooltipContent indicator="line" hideLabel />}
-              />
-              <Legend />
-              <Bar dataKey="incidents" name="Incidents" fill="var(--color-incidents)" radius={4} />
-              <Bar dataKey="nearMisses" name="Near Misses" fill="var(--color-nearMisses)" radius={4} />
-              <Bar dataKey="hazards" name="Hazards" fill="var(--color-hazards)" radius={4} />
-            </BarChart>
-          </ResponsiveContainer>
+        <ChartContainer config={reportingSeries} className="h-[230px] w-full" aria-label="Counts by event type">
+          <BarChart accessibilityLayer data={chartData} layout="vertical" margin={{ left: 4, right: 8 }}>
+            <CartesianGrid horizontal={false} />
+            <YAxis type="category" hide />
+            <XAxis type="number" allowDecimals={false} axisLine={false} tickLine={false} />
+            <ChartTooltip isAnimationActive={false} cursor={{ fill: "hsl(var(--muted))" }} content={<ChartTooltipContent hideLabel />} />
+            <ChartLegend content={<ChartLegendContent />} />
+            {Object.entries(reportingSeries).map(([key, series]) => <Bar
+              key={key} dataKey={key} name={series.label} fill={series.color} radius={4} isAnimationActive={false}
+            />)}
+          </BarChart>
         </ChartContainer>
       </CardContent>
     </Card>

@@ -16,17 +16,17 @@ import { BackButton } from "@/components/ui/back-button";
 import { ActionsPanel, EventsWorkspace, ReportsPanel, dateTime, localDay, useDashboardLocation, type DashboardEvent } from "./dashboard-activity-panels";
 import {
   Alert, Avatar, Box, Button, Chip, CircularProgress,
-  Grid, IconButton, MenuItem, Select, Skeleton, useMediaQuery,
+  Grid, IconButton, MenuItem, Select, Skeleton,
   Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
   Tooltip, Typography, TextField, Tabs, Tab, Pagination,
 } from "@mui/material";
 import {
-  ArrowForwardRounded, HealthAndSafetyOutlined,
+  ArrowForwardRounded,
   RefreshRounded, InfoOutlined,
 } from "@mui/icons-material";
 import { useQuery } from "@tanstack/react-query";
 import {
-  Area, AreaChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip as ChartTooltip,
+  Line, LineChart, CartesianGrid,
   XAxis, YAxis,
 } from "recharts";
 import { useAuth } from "@/contexts/auth-context";
@@ -37,6 +37,8 @@ import { toIso } from "@/lib/supabase/serialization";
 import type { Incident, SheqAudit, SheMeeting, SheProgram, TrainingRecord, KpiThreshold, KpiWorkHoursRecord, KpiStaffComplementRecord } from "@/lib/types";
 import { calculateKpiMetric, isRecordableIncident, kpiMetricCatalog } from "@/lib/kpi-metrics";
 
+import { ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent, reportingSeries } from "@/components/ui/chart";
+import { WorkspaceState } from "@/components/ui/workspace-state";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { useWorkspaceActions } from "@/hooks/use-workspace-actions";
 import { actionDueLabel, type HubActionItem } from "@/lib/hub-actions";
@@ -125,8 +127,6 @@ function Metric({ label, value, detail, href, trend, featured = false }: {
   </Box>;
 }
 function ChartPanel({ incidents, months, now, href }: { incidents: Incident[]; months: number; now: number; href: string }) {
-  const { preferences } = useWorkspacePreferences();
-  const systemReducedMotion = useMediaQuery("(prefers-reduced-motion: reduce)");
   const points = useMemo(() => {
     const today = new Date(now);
     const map = new Map<string, { key: string; month: string; incidents: number; nearMisses: number; hazards: number }>();
@@ -153,27 +153,19 @@ function ChartPanel({ incidents, months, now, href }: { incidents: Incident[]; m
     {hasAny && <MimoWorkflowAssistance workflow="dashboard" label="Explain this chart"
       context={() => ["Visible reporting trend for My records. Counts are reports, with no exposure-hour denominator. The latest month may be incomplete.",
         "Month | Incidents | Near misses | Hazards", ...points.map(row=>[row.key,row.incidents,row.nearMisses,row.hazards].join(" | "))].join("\n")} />}
-    {hasAny ? <Box role="img" aria-label="Monthly trend chart of incidents, near misses and hazards" sx={{ width: "100%", height: { xs: 270, sm: 330 } }}>
-      <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={points} margin={{ top: 12, right: 8, bottom: 0, left: -22 }}>
-          <defs>
-            <linearGradient id="incidentArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={c.secondary} stopOpacity={0.22} /><stop offset="100%" stopColor={c.secondary} stopOpacity={0} /></linearGradient>
-            <linearGradient id="nearArea" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor={c.primary} stopOpacity={0.12} /><stop offset="100%" stopColor={c.primary} stopOpacity={0} /></linearGradient>
-          </defs>
-          <CartesianGrid vertical={false} stroke={c.border} strokeDasharray="4 4" />
-          <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
-          <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fill: c.muted, fontSize: 11 }} />
-          <ChartTooltip contentStyle={{ backgroundColor: c.paper, color: c.heading, border: "1px solid " + c.border, borderRadius: 12, boxShadow: "var(--app-menu-shadow)" }} labelStyle={{ color: c.heading }} />
-          <Legend wrapperStyle={{ fontSize: 12, paddingTop: 12 }} />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="incidents" name="Incidents" stroke={c.secondary} strokeWidth={2.6} fill="url(#incidentArea)" />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="nearMisses" name="Near misses" stroke={c.primary} strokeWidth={2.4} fill="url(#nearArea)" />
-          <Area isAnimationActive={!preferences.display.reducedMotion && !systemReducedMotion} type="monotone" dataKey="hazards" name="Hazards" stroke={c.warning} strokeWidth={2.2} fill="none" />
-        </AreaChart>
-      </ResponsiveContainer>
-    </Box> : <Stack alignItems="center" justifyContent="center" sx={{ height: 310, color: c.subtle }}>
-      <HealthAndSafetyOutlined sx={{ fontSize: 36, mb: 1 }} /><Typography fontWeight={650} color="text.primary">No reports for this period</Typography>
-      <Typography variant="body2">Incident trends will appear after reports are recorded.</Typography>
-    </Stack>}
+    {hasAny ? <ChartContainer config={reportingSeries} className="h-[270px] w-full sm:h-[330px]" aria-label="Monthly counts of incidents, near misses and hazards">
+      <LineChart accessibilityLayer data={points} margin={{ top: 12, right: 8, bottom: 0, left: -12 }}>
+        <CartesianGrid vertical={false} strokeDasharray="4 4" />
+        <XAxis dataKey="month" axisLine={false} tickLine={false} minTickGap={18} />
+        <YAxis width={40} allowDecimals={false} axisLine={false} tickLine={false} />
+        <ChartTooltip isAnimationActive={false} content={<ChartTooltipContent />} />
+        <ChartLegend content={<ChartLegendContent />} />
+        {Object.entries(reportingSeries).map(([key, series]) => <Line
+          key={key} dataKey={key} name={series.label} stroke={series.color} strokeDasharray={series.dash}
+          strokeWidth={2.5} type="monotone" dot={false} activeDot={{ r: 4 }} isAnimationActive={false}
+        />)}
+      </LineChart>
+    </ChartContainer> : <WorkspaceState title="No reports for this period" description="Incidents, near misses and hazards will appear here once recorded." className="mt-3" />}
   </Box>;
 }
 function ProgressPanel({ audits, href }: { audits: SheqAudit[]; href: string }) {
