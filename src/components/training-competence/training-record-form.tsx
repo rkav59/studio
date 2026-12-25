@@ -1,5 +1,7 @@
 "use client";
 
+import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
+import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -53,15 +55,17 @@ interface TrainingRecordFormProps {
   courses: TrainingCourse[];
   trainingJobRoleMatrix: TrainingJobRoleMatrixEntry[];
   initialData?: TrainingRecord | null;
-  onSave: (data: Omit<TrainingRecord, 'id' | 'status' | 'userId'>, currentStatus: TrainingRecordStatus) => void;
+  onSave: (data: Omit<TrainingRecord, 'id' | 'status' | 'userId'>, currentStatus: TrainingRecordStatus) => OperationalSaveResult;
   onCancel: () => void;
   isSubmitting?: boolean;
+  recoverDraft?: boolean;
 }
 
 const NO_ROLE_VALUE = "__NONE__";
 
-export function TrainingRecordForm({ courses, trainingJobRoleMatrix, initialData, onSave, onCancel, isSubmitting }: TrainingRecordFormProps) {
+export function TrainingRecordForm({ courses, trainingJobRoleMatrix, initialData, onSave, onCancel, isSubmitting, recoverDraft }: TrainingRecordFormProps) {
   const form = useForm<TrainingRecordFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(trainingRecordFormSchema),
     defaultValues: {
       employeeName: initialData?.employeeName || "",
@@ -100,6 +104,8 @@ export function TrainingRecordForm({ courses, trainingJobRoleMatrix, initialData
   }, [watchedJobRole, availableCoursesForRole, form]);
 
 
+  const workflow = useOperationalForm(form, recoverDraft ? "training-record" : undefined);
+
   const onSubmit = (data: TrainingRecordFormValues) => {
     const recordToSave = {
         employeeName: data.employeeName,
@@ -111,13 +117,14 @@ export function TrainingRecordForm({ courses, trainingJobRoleMatrix, initialData
         certificateUrl: data.certificateUrl,
         notes: data.notes,
     };
-    onSave(recordToSave, data.status as TrainingRecordStatus);
+    return onSave(recordToSave, data.status as TrainingRecordStatus);
   };
 
   return (
     // Removed DialogContent wrapper
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+      <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
         {/* Removed DialogHeader */}
         <ScrollArea className="flex-1">
           <div className="p-6 space-y-6">
@@ -275,7 +282,7 @@ export function TrainingRecordForm({ courses, trainingJobRoleMatrix, initialData
             />
           </div>
         </ScrollArea>
-        <FormActions onCancel={onCancel} submitLabel={initialData ? "Save training record" : "Create Record"} loading={isSubmitting} cancelDisabled={isSubmitting} />
+        <FormActions disabled={workflow.draft.state === "recoverable"} onCancel={() => workflow.guardCancel(onCancel)} submitLabel={initialData ? "Save training record" : "Create Record"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
     // Removed DialogContent closing tag

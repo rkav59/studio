@@ -1,5 +1,7 @@
 "use client";
 
+import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
+import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -59,14 +61,15 @@ interface PpeIssuanceFormProps {
   ppeItems: PpeItem[];
   ppeJobRoleMatrix: PpeJobRoleMatrixEntry[];
   initialData?: PpeIssuanceRecord | null;
-  onSave: (data: PpeIssuanceFormValues) => void;
+  onSave: (data: PpeIssuanceFormValues) => OperationalSaveResult;
   onCancel: () => void;
   isSubmitting?: boolean;
+  recoverDraft?: boolean;
 }
 
 const NO_ROLE_VALUE = "__NONE__";
 
-export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSave, onCancel, isSubmitting }: PpeIssuanceFormProps) {
+export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSave, onCancel, isSubmitting, recoverDraft }: PpeIssuanceFormProps) {
   const isEditing = !!initialData?.id;
 
   const availableItemsForRole = (role?: string) => {
@@ -85,6 +88,7 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
   };
   
   const form = useForm<PpeIssuanceFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(ppeIssuanceFormSchema),
     defaultValues: {
       ppeItemId: initialData?.ppeItemId || (availableItemsForRole(initialData?.jobRole).length > 0 ? availableItemsForRole(initialData?.jobRole)[0].id : ""),
@@ -114,12 +118,14 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
   }, [watchedJobRole, availablePpeItems, form]);
 
 
+  const workflow = useOperationalForm(form, recoverDraft ? "ppe-issuance" : undefined);
+
   const onSubmit = (data: PpeIssuanceFormValues) => {
     const dataToSave = {
         ...data,
         jobRole: data.jobRole === NO_ROLE_VALUE ? undefined : data.jobRole,
     };
-    onSave(dataToSave);
+    return onSave(dataToSave);
   };
 
   return (
@@ -134,7 +140,8 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
         </CardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
           <ScrollArea className="flex-1">
             <CardContent className="space-y-6 p-4 md:p-6">
               <FormField control={form.control} name="employeeName" render={({ field }) => (
@@ -216,7 +223,7 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
               </div>
             </CardContent>
           </ScrollArea>
-          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save PPE issuance" : "Log Issuance"} loading={isSubmitting} cancelDisabled={isSubmitting} />
+          <FormActions disabled={workflow.draft.state === "recoverable"} onCancel={() => workflow.guardCancel(onCancel)} submitLabel={isEditing ? "Save PPE issuance" : "Log Issuance"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

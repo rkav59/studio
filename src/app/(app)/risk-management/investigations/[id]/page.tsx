@@ -1,4 +1,5 @@
 "use client";
+import { useOperationalSubmission } from "@/hooks/use-operational-form";
 import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
 import { StatusBadge } from "@/components/ui/status-badge";
@@ -160,6 +161,7 @@ export default function InvestigationPage() {
   const { id } = useParams<{ id: string }>();
   const { userProfile: profile } = useAuth();
   const cache = useQueryClient();
+  const runSave = useOperationalSubmission();
   const [section, setSection] = useState<Section>("Overview");
   const [edit, setEdit] = useState<EditState | null>(null);
   const [completion, setCompletion] = useState<string | null>(null);
@@ -224,12 +226,18 @@ export default function InvestigationPage() {
   const canEdit = editor && item.status === "open";
   const isReviewer = item.reviewer_id === profile.id && canReview(profile.role);
   const kinds = sectionKinds[section];
+  const reviewStages = tabs.filter(tab => tab !== "Audit trail");
+  const stageIndex = reviewStages.indexOf(section as typeof reviewStages[number]);
+  const previousStage = stageIndex > 0 ? reviewStages[stageIndex - 1] : undefined;
+  const nextStage = stageIndex >= 0 ? reviewStages[stageIndex + 1] : undefined;
   const rows = entries.filter(entry => kinds?.includes(entry.kind));
   if (section === "Timeline") rows.sort((a, b) => Date.parse(a.occurred_at!) - Date.parse(b.occurred_at!));
   const whys = rows.filter(row => row.kind === "why").sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const pending = mutation.isPending;
   const openActions = entries.filter(entry => actionKind(entry.kind) && !entry.completed_at).length;
-  const save = (change: Change) => mutation.mutate(change);
+  const save = (change: Change) => { void runSave(async () => {
+    await mutation.mutateAsync(change).catch(() => {});
+  }); };
   const decisionHistory = audit.filter(row => ["Submitted for review", "Approved", "Returned for changes", "Withdrawn from review", "Investigation closed"].includes(row.event));
 
   function history(records: AuditEntry[]) {
@@ -315,7 +323,12 @@ export default function InvestigationPage() {
           disabled={pending} onClick={() => selectSection(tab)}>{tab}</Button>)}
       </nav>
       <Card>
-        <CardHeader><CardTitle className="text-xl"><h2>{section}</h2></CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-xl"><h2>{section}</h2></CardTitle>
+          {!edit && !completion && !confirmRemove && stageIndex >= 0 && <div className="flex flex-wrap items-center gap-2 pt-2">
+            {previousStage && <Button variant="outline" size="sm" disabled={pending} onClick={() => selectSection(previousStage)}>Previous: {previousStage}</Button>}
+            {nextStage && <Button variant="outline" size="sm" disabled={pending} onClick={() => selectSection(nextStage)}>Next: {nextStage}</Button>}
+          </div>}
+        </CardHeader>
         <CardContent className="space-y-4">
           <div aria-live="polite" className="space-y-1 empty:hidden">
             {mutation.isError && <p className="break-words text-sm text-destructive">{messageFor(mutation.error)}</p>}

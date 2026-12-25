@@ -4,7 +4,7 @@ import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { StatusBadge } from "@/components/ui/status-badge";
-import { useRef, useState, type FormEvent } from "react";
+import { useId, useRef, useState, type FormEvent } from "react";
 import { NativeField as Field } from "@/components/ui/native-field";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -28,6 +28,10 @@ type Save = (command: string, input: Record<string, unknown>) => Promise<void>;
 function OnboardingForm({ contractor, busy, save }: { contractor: Contractor; busy: boolean; save: Save }) {
   const [data, setData] = useState<ContractorOnboarding>(() => blankOnboarding(contractor.jobOnboarding));
   const [problems, setProblems] = useState<string[]>([]);
+  const checkId = useId();
+  const resolved = (check: ContractorOnboarding["checks"][number]) => check.result !== "Pending" && Boolean(check.reference.trim());
+  const nextCheck = data.checks.find(check => !resolved(check));
+  const complete = data.checks.filter(resolved).length;
   const change = (key: keyof ContractorOnboarding, value: string) => setData(previous => ({ ...previous, [key]: value }));
   function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -52,14 +56,19 @@ function OnboardingForm({ contractor, busy, save }: { contractor: Contractor; bu
         <Link className="ui-text-link" href={"/contractor-safety/contractors/edit/" + encodeURIComponent(contractor.id)}>Edit contractor and supporting documents</Link>
         <Link className="ui-text-link" href={"/training-competence/she-induction?book=contractor&company=" + encodeURIComponent(contractor.companyName) + "&contractor=" + encodeURIComponent(contractor.id)}>Book SHE induction</Link>
       </div>
-      <h3 className="font-semibold">Onboarding checks</h3>
+      <div className="flex flex-wrap items-center gap-3">
+        <h3 className="font-semibold">Onboarding checks</h3>
+        <p className="text-sm" role="status">{complete} of {data.checks.length} checks resolved.</p>
+        {nextCheck && <Button type="button" variant="outline" onClick={() => document.getElementById(checkId + "-" + nextCheck.id)?.focus()}>
+          Go to next unresolved check
+        </Button>}
+      </div>
       <p className="text-sm text-muted-foreground">Use document numbers, uploaded document names or other evidence references. N/A needs an explanation and is available only for optional checks.</p>
-      {data.checks.map((check, index) => <fieldset key={check.id} className="min-w-0 space-y-3 rounded-lg bg-muted p-4">
+      {data.checks.map((check, index) => <fieldset key={check.id} id={checkId + "-" + check.id} tabIndex={-1} className="min-w-0 scroll-mt-16 space-y-3 rounded-lg bg-muted p-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
         <legend className="max-w-full px-1 text-sm font-medium">{check.label}{check.mandatory ? " (mandatory)" : ""}</legend>
         <Field label={"Result: " + check.label}><NativeSelect value={check.result} onChange={e => setData(previous => ({ ...previous, checks: previous.checks.map((c, i) => i === index ? { ...c, result: e.target.value as typeof c.result, reference: "" } : c) }))}><option>Pending</option><option>Complete</option>{!check.mandatory && <option>Not applicable</option>}</NativeSelect></Field>
         <Field label={check.result === "Not applicable" ? "Reason not applicable: " + check.label : "Evidence reference / notes: " + check.label}><Textarea value={check.reference} required={check.result !== "Pending"} maxLength={2000} className="min-h-24 text-base" onChange={e => setData(previous => ({ ...previous, checks: previous.checks.map((c, i) => i === index ? { ...c, reference: e.target.value } : c) }))}/></Field>
       </fieldset>)}
-      <p className="text-sm" role="status">{data.checks.filter(c => c.result !== "Pending" && !!c.reference.trim()).length} of {data.checks.length} checks resolved.</p>
       <Field label="Additional onboarding notes"><Textarea value={data.notes} onChange={e => change("notes", e.target.value)} maxLength={4000} className="min-h-24 text-base"/></Field>
       <p className="text-sm text-muted-foreground">Job status records progress. Permits to work, job cards and site authorisation remain separate.</p>
       <div className="flex flex-wrap gap-3"><Button type="submit" value="save_onboarding" variant="outline" loading={busy} className="w-full sm:w-auto">Save onboarding draft</Button><Button type="submit" value="start_work" loading={busy} className="w-full sm:w-auto">Complete onboarding and mark Ongoing</Button></div>

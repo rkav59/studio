@@ -35,21 +35,25 @@ function GuideSource({ guide }: { guide: InductionGuide }) {
 function BookingForm({ sessions, busy, initialCompany, initialSession, contractorId, save }: { sessions: InductionSession[]; busy: boolean; initialCompany: string; initialSession: string; contractorId: string; save: (id: string, input: Record<string, unknown>) => Promise<void> }) {
   const id = useRef(crypto.randomUUID());
   const [audience, setAudience] = useState(initialCompany ? "Contractor" : "New employee");
+  const available = sessions.filter(s => s.status === "Open" && Date.parse(s.starts_at) > Date.now() && s.reserved_seats < s.capacity);
+  const defaultSession = available.some(session => session.id === initialSession)
+    ? initialSession : available.length === 1 ? available[0].id : "";
   return <form aria-label="SHE induction booking form" onSubmit={e => {
     e.preventDefault(); if (busy) return;
     const form = new FormData(e.currentTarget);
+    if (!available.some(session => session.id === value(form, "sessionId"))) return;
     void save(id.current, { audience, participants: value(form, "participants").split(/\r?\n/).map(n => n.trim()).filter(Boolean), company: value(form, "company"), contractorId: audience === "Contractor" ? contractorId : "", sessionId: value(form, "sessionId"), notes: value(form, "notes") }).catch(() => {});
   }}><fieldset disabled={busy} className="grid min-w-0 gap-5">
     <div className="grid min-w-0 gap-4 sm:grid-cols-2">
       <Field label="Induction audience"><NativeSelect value={audience} onChange={e => setAudience(e.target.value)}>{inductionAudiences.map(a => <option key={a}>{a}</option>)}</NativeSelect></Field>
       <Field label="Company / department"><Input name="company" required={audience === "Contractor"} maxLength={500} defaultValue={initialCompany} className="min-h-12 text-base"/></Field>
-      <div className="sm:col-span-2"><Field label="Choose a scheduled SHE induction session"><NativeSelect name="sessionId" required defaultValue={initialSession}><option value="">Select an available session</option>{sessions.filter(s => s.status === "Open" && Date.parse(s.starts_at) > Date.now() && s.reserved_seats < s.capacity).map(s => <option key={s.id} value={s.id}>{new Date(s.starts_at).toLocaleString()} - {s.location} - {s.officer_name} - {s.capacity - s.reserved_seats} seats available</option>)}</NativeSelect></Field></div>
+      <div className="sm:col-span-2"><Field label="Choose a scheduled SHE induction session"><NativeSelect name="sessionId" required defaultValue={defaultSession}><option value="">Select an available session</option>{available.map(s => <option key={s.id} value={s.id}>{new Date(s.starts_at).toLocaleString()} - {s.location} - {s.officer_name} - {s.capacity - s.reserved_seats} seats available</option>)}</NativeSelect></Field></div>
     </div>
-    {!sessions.some(s => s.status === "Open" && Date.parse(s.starts_at) > Date.now() && s.reserved_seats < s.capacity) && <p className="text-sm text-muted-foreground">No scheduled sessions with available seats are listed. Ask a SHE Officer to publish a session.</p>}
+    {!available.length && <p className="text-sm text-muted-foreground">No scheduled sessions with available seats are listed. Ask a SHE Officer to publish a session.</p>}
     <Field label="Participant names (one per line, up to 100)"><Textarea name="participants" required maxLength={16100} className="min-h-36 text-base"/></Field>
     <p className="text-sm text-muted-foreground">Use a distinct name or approved reference for each attendee. Include language or access arrangements in the note; do not enter private medical information.</p>
     <Field label="Booking notes / required arrangements"><Textarea name="notes" maxLength={4000} className="min-h-24 text-base"/></Field>
-    <div className="form-actions"><Button type="submit" loading={busy} className="w-full sm:w-auto sm:justify-self-start">Request SHE induction</Button></div>
+    <div className="form-actions"><Button type="submit" disabled={!available.length} loading={busy} className="w-full sm:w-auto sm:justify-self-start">Request SHE induction</Button></div>
     <p className="text-sm">A requested or acknowledged booking is not a confirmed appointment. The SHE Officer must confirm the session.</p>
   </fieldset></form>;
 }

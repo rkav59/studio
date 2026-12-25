@@ -105,6 +105,20 @@ try {
     const frequent = page.getByRole("navigation", { name: "Frequent tasks" });
     await frequent.getByRole("link", { name: "Report an incident" }).click();
     await page.waitForURL("**/risk-management/incidents/new");
+    const description = page.getByRole("textbox", { name: "Description of Event" });
+    const draftText = "Verify recovery of an unfinished warehouse report.";
+    await description.fill(draftText);
+    await page.getByRole("status").filter({ hasText: "Draft saved on this device" }).waitFor({ timeout: 10000 });
+    await page.reload();
+    await page.getByRole("button", { name: "Restore draft", exact: true }).click({ timeout: 10000 });
+    assert.equal(await description.inputValue(), draftText);
+    assert.equal(await page.getByRole("textbox", { name: "Reported By" }).inputValue(), "Workspace tester");
+    await page.reload();
+    await page.getByRole("button", { name: "Discard draft", exact: true }).click({ timeout: 10000 });
+    await page.reload();
+    await description.waitFor();
+    assert.equal(await description.inputValue(), "");
+    assert.equal(await page.getByRole("button", { name: "Restore draft", exact: true }).count(), 0);
     const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
     await crumbs.getByRole("link", { name: "Dashboard" }).click();
     if (width < 600) await page.getByRole("button", { name: "Search workspace", exact: true }).click();
@@ -166,6 +180,9 @@ try {
       await page.getByRole("region", { name: "Requires attention" }).getByRole("link", { name: dashboardTask }).waitFor();
       await page.getByRole("region", { name: "Key safety indicators" }).waitFor();
       await checkPageWidth("dashboard", width, theme);
+      await page.goto(base + "/risk-management/incidents/new");
+      await page.getByRole("textbox", { name: "Description of Event" }).waitFor();
+      await checkPageWidth("risk-management/incidents/new", width, theme);
       for (const module of modules) {
         await page.goto(base + "/" + module);
         const nav = page.getByRole("navigation", { name: / sections$/ });
@@ -249,6 +266,11 @@ try {
   await page.getByLabel("Location", { exact: true }).fill("Warehouse");
   await page.getByLabel("Region/Department").fill("Operations");
   await page.getByLabel("Reported By").fill("Workspace tester");
+  await page.getByText("Draft saved on this device. It expires after 24 hours.", { exact: true }).waitFor();
+  await page.reload();
+  await page.getByRole("button", { name: "Restore draft", exact: true }).click();
+  assert.equal(await incidentDate.inputValue(), "2026-12-25T08:30");
+  assert.equal(await page.getByLabel("Description of Event").inputValue(), offlineDescription);
   await checkPageWidth("risk-management/incidents/new", 320, "dark");
   await page.context().setOffline(true);
   try {
@@ -263,8 +285,12 @@ try {
   const syncedReport = page.getByRole("link", { name: new RegExp(offlineDescription.slice(0, 55)) });
   await syncedReport.waitFor();
   assert.equal(await syncedReport.count(), 1);
+  await page.goto(base + "/risk-management/incidents/new");
+  await page.getByRole("textbox", { name: "Description of Event" }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Restore draft", exact: true }).count(), 0);
+  await page.goto(base + "/risk-management/incidents");
   await checkPageWidth("risk-management/incidents", 320, "dark");
-  console.log("Verified mobile incident entry, offline receipt, reconnection and one synced register row.");
+  console.log("Verified mobile draft recovery, offline receipt, reconnection and one synced register row.");
 
   for (const [route, action] of Object.entries({
     "risk-management/assessments/new": "Save Assessment",

@@ -69,7 +69,7 @@ function NewJobCard() {
   });
 
   const handleSaveJobCard = (data: Omit<JobCard, 'id' | 'userId'>) => {
-    addJobCardMutation.mutate(data);
+    return addJobCardMutation.mutateAsync(data).then(() => true, () => false);
   };
 
   const handleCancel = () => {
@@ -95,6 +95,7 @@ function NewJobCard() {
       <JobCardForm 
         contractors={contractors}
         initialAssetId={assetId}
+        recoverDraft
         onSave={handleSaveJobCard} 
         onCancel={handleCancel}
         isSubmitting={addJobCardMutation.isPending}

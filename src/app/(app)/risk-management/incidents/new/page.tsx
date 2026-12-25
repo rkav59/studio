@@ -20,6 +20,7 @@ export default function NewIncidentPage() {
   const { user, userProfile } = useAuth();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const submission = useRef(false);
+  const submissionId = useRef<string | null>(null);
   const [receipt,setReceipt]=useState<{id:string;location:string;description:string;time:string;pending:boolean}|null>(null);
   const receiptId = receipt?.id;
   const owner = user?.uid;
@@ -43,18 +44,18 @@ export default function NewIncidentPage() {
   }, [receiptId, owner, organization]);
 
   const handleSaveIncident = async (data: IncidentFormValues) => {
-    if (submission.current) return;
+    if (submission.current) return false;
     if (!user?.uid || !userProfile?.organizationId) {
       toast({ title: "Sign in required", description: "Your organisation membership must be available before saving a report.", variant: "destructive" });
-      return;
+      return false;
     }
     if (!["admin", "she_officer", "she_rep"].includes(userProfile.role)) {
       toast({ title: "Access denied", description: "Your role cannot create incident reports.", variant: "destructive" });
-      return;
+      return false;
     }
     submission.current = true;
     setIsSubmitting(true);
-    const id = crypto.randomUUID();
+    const id = submissionId.current ??= crypto.randomUUID();
     const payload: Omit<Incident, "id"> = {
       userId: user.uid,
       organizationId: userProfile.organizationId,
@@ -83,21 +84,21 @@ export default function NewIncidentPage() {
         queuedAt: new Date().toISOString(),
       });
       let stillPending = true;
-      if (navigator.onLine) {
-        try {
-          await syncPendingIncidents(user.uid, userProfile.organizationId);
-          stillPending = (await pendingIncidents(user.uid, userProfile.organizationId)).some(item => item.id === id);
-        } catch {
-          // The queue write succeeded. A failed sync or status check leaves the report pending.
-        }
+      try {
+        if (navigator.onLine) await syncPendingIncidents(user.uid, userProfile.organizationId);
+        stillPending = (await pendingIncidents(user.uid, userProfile.organizationId)).some(item => item.id === id);
+      } catch {
+        // The outbox write succeeded. Treat an interrupted sync check as pending.
       }
       toast(stillPending
         ? { title: "Saved on this device", description: "This report has not reached the server. It will retry when you reconnect; keep this browser's data until it syncs." }
         : { title: "Report logged", description: "The report has synced successfully." });
       if(stillPending) setReceipt({id,location:data.location,description:data.description,time:new Date().toISOString(),pending:true});
       else router.push("/records/incidents/" + encodeURIComponent(id));
+      return true;
     } catch (error) {
       toast({ title: "Could not save report", description: (error as Error).message, variant: "destructive" });
+      return false;
     } finally {
       submission.current = false;
       setIsSubmitting(false);
@@ -114,7 +115,7 @@ export default function NewIncidentPage() {
           Log New Incident / Event
         </PageHeading>
       </div>
-      {receipt ? <section className="app-card space-y-4 rounded-xl bg-card p-5 [overflow-wrap:anywhere]"><h2 className="text-xl font-semibold">{receipt.pending?"Saved on this device":"Synced report"}</h2><p>Report ID: {receipt.id}</p><p>{receipt.location} · {new Date(receipt.time).toLocaleString()}</p><p>{receipt.description}</p><p role="status">{receipt.pending?"Awaiting server sync. Keep this browser’s data until upload is confirmed.":"Saved on the server."}</p><div className="flex flex-wrap gap-2">{!receipt.pending && <Button asChild><Link href={"/records/incidents/"+receipt.id}>View report</Link></Button>}<Button variant="outline" onClick={()=>setReceipt(null)}>Log another report</Button></div></section> : <IncidentForm onSave={handleSaveIncident} onCancel={handleCancel} isSubmitting={isSubmitting} />}
+      {receipt ? <section className="app-card space-y-4 rounded-xl bg-card p-5 [overflow-wrap:anywhere]"><h2 className="text-xl font-semibold">{receipt.pending?"Saved on this device":"Synced report"}</h2><p>Report ID: {receipt.id}</p><p>{receipt.location} · {new Date(receipt.time).toLocaleString()}</p><p>{receipt.description}</p><p role="status">{receipt.pending?"Awaiting server sync. Keep this browser’s data until upload is confirmed.":"Saved on the server."}</p><div className="flex flex-wrap gap-2">{!receipt.pending && <Button asChild><Link href={"/records/incidents/"+receipt.id}>View report</Link></Button>}<Button variant="outline" onClick={()=>{submissionId.current=null;setReceipt(null);}}>Log another report</Button></div></section> : <IncidentForm recoverDraft onSave={handleSaveIncident} onCancel={handleCancel} isSubmitting={isSubmitting} />}
     </div>
   );
 }
