@@ -263,7 +263,7 @@ try {
   await page.getByRole("option", { name: "Near Miss", exact: true }).click();
   const offlineDescription = "Offline test near miss " + randomUUID();
   await page.getByLabel("Description of Event").fill(offlineDescription);
-  await page.getByLabel("Location", { exact: true }).fill("Warehouse");
+  await page.getByLabel(/^Location\s*\*?$/).fill("Warehouse");
   await page.getByLabel("Region/Department").fill("Operations");
   await page.getByLabel("Reported By").fill("Workspace tester");
   await page.getByText("Draft saved on this device. It expires after 24 hours.", { exact: true }).waitFor();
@@ -285,11 +285,10 @@ try {
   const syncedReport = page.getByRole("link", { name: new RegExp(offlineDescription.slice(0, 55)) });
   await syncedReport.waitFor();
   assert.equal(await syncedReport.count(), 1);
-  await page.goto(base + "/risk-management/incidents/new");
-  await page.getByRole("textbox", { name: "Description of Event" }).waitFor();
-  assert.equal(await page.getByRole("button", { name: "Restore draft", exact: true }).count(), 0);
-  await page.goto(base + "/risk-management/incidents");
   await checkPageWidth("risk-management/incidents", 320, "dark");
+  await page.goto(base + "/risk-management/incidents/new");
+  await page.getByText("Drafts are saved on this device and expire after 24 hours. Submit the form to save the official record.", { exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Restore draft", exact: true }).count(), 0);
   console.log("Verified mobile draft recovery, offline receipt, reconnection and one synced register row.");
 
   for (const [route, action] of Object.entries({
