@@ -158,7 +158,7 @@ export function NotificationCentre() {
       onClick={() => { setNow(new Date()); setOpen(true); }}
       sx={{ minWidth: 44, minHeight: 44, color: hasUnread ? "primary.main" : "text.secondary" }}
     >
-      <Badge badgeContent={notificationCount} color="primary" max={99}>
+      <Badge aria-hidden="true" badgeContent={notificationCount} color="primary" max={99}>
         {hasUnread ? <NotificationsActiveRounded /> : <NotificationsNoneRounded />}
       </Badge>
     </IconButton>

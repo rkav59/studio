@@ -205,7 +205,7 @@ function PerformanceTable({ rows, source }: { rows: PerformanceRow[]; source: (r
         </Grid>
       </Box>)}
     </Stack>
-    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ display: { xs: "none", sm: "block" }, maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "3px solid rgba(37, 99, 235, 0.45)", outlineOffset: 2, borderRadius: 1 } }}>
+    <TableContainer role="region" tabIndex={0} aria-label="Scrollable SHEQ KPI performance table" sx={{ display: { xs: "none", sm: "block" }, maxWidth: "100%", overflowX: "auto", "&:focus-visible": { outline: "2px solid hsl(var(--ring))", outlineOffset: 2, borderRadius: 1 } }}>
       <Table size="small" sx={{ minWidth: 520 }} aria-label="SHEQ KPI performance table">
         <TableHead><TableRow sx={{ bgcolor: c.background }}>{["Indicator", "Current value", "Target", "Status"].map(h => <TableCell key={h} sx={{ fontSize: 14, letterSpacing: 0, fontWeight: 600, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
         <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>

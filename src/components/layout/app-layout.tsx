@@ -119,7 +119,7 @@ function SideNav({ currentPath, recent, userProfile, userName, showGuideShortcut
     </Box>
       <Tooltip title="Collapse sidebar"><IconButton aria-label="Collapse sidebar" aria-expanded={true} onClick={onToggleSidebar} sx={{ display: { xs: "none", md: "inline-flex" }, width: 44, height: 44, flexShrink: 0 }}><MenuRounded /></IconButton></Tooltip>
     </Box>
-    <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid #2563EB", outlineOffset: -2, borderRadius: 2 } }}>
+    <Box component="div" role="group" aria-label="Application pages" tabIndex={0} sx={{ flex: 1, minHeight: 0, overflowY: "auto", overscrollBehavior: "contain", scrollbarWidth: "none", msOverflowStyle: "none", "&::-webkit-scrollbar": { display: "none" }, "&:focus-visible": { outline: "2px solid hsl(var(--ring))", outlineOffset: -2, borderRadius: 2 } }}>
       {navGroups.map(group => {
         const items = group.items.filter(i => navigationAllowed(i.href, userProfile?.role) && (!i.adminOnly || (showOrganisation && userProfile?.role === "admin")));
         if (!items.length && group.label !== "QUICK ACCESS") return null;
@@ -131,7 +131,7 @@ function SideNav({ currentPath, recent, userProfile, userName, showGuideShortcut
           {isFavourite
             ? <Typography sx={{ px: 1.5, mb: 0.5, color: "text.secondary", fontSize: "var(--type-label-size)", fontWeight: 500, letterSpacing: 0 }}>{groupLabel}</Typography>
             : <ListItemButton onClick={() => setOpenGroups(previous => ({ ...previous, [group.label]: !previous[group.label] }))}
-                aria-expanded={expanded} aria-controls={listId} aria-label={`${groupLabel} navigation`}
+                aria-expanded={expanded} aria-controls={expanded ? listId : undefined} aria-label={`${groupLabel} navigation`}
                 sx={{ borderRadius: 2, minHeight: 44, px: 1.5, color: "text.secondary" }}>
                 <ListItemText primary={groupLabel} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: 500, letterSpacing: 0 }} />
                 {expanded ? <ExpandLessRounded fontSize="small" /> : <ExpandMoreRounded fontSize="small" />}
@@ -142,15 +142,15 @@ function SideNav({ currentPath, recent, userProfile, userName, showGuideShortcut
             {items.map(item => {
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
               const Icon = item.icon;
-              return <ListItemButton key={item.href} component={Link} href={item.href} onClick={close} selected={active} aria-current={active ? (currentPath === item.href ? "page" : "location") : undefined}
+              return <li key={item.href}><ListItemButton component={Link} href={item.href} onClick={close} selected={active} aria-current={active ? (currentPath === item.href ? "page" : "location") : undefined}
                 sx={{ borderRadius: 2.5, px: 1.25, py: 0.35, minHeight: 44, color: theme => active ? theme.palette.primary.main : theme.palette.text.secondary, "@media (max-height: 720px)": { minHeight: 44, py: 0.1 },
                   "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
                 <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
                 <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: active ? 500 : 400, noWrap: false, sx: { overflowWrap: "anywhere", wordBreak: "normal", hyphens: "none", lineHeight: 1.35 } }} />
-              </ListItemButton>;
+              </ListItemButton></li>;
             })}
-            {group.label === "ADMINISTRATION" && <Button onClick={() => { close(); window.dispatchEvent(new Event("sheiqpro:generate-report")); }}>Prepare management report</Button>}
+            {group.label === "ADMINISTRATION" && <li><Button onClick={() => { close(); window.dispatchEvent(new Event("sheiqpro:generate-report")); }}>Prepare management report</Button></li>}
           </List>
           </Collapse>
         </Box>;

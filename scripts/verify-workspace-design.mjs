@@ -105,7 +105,7 @@ try {
     await page.keyboard.press("Enter");
     assert.ok(await main.evaluate(element => element === document.activeElement), "Skip link moves focus to main");
 
-    const form = main.locator("form").filter({ has: description });
+    const form = main.locator("form").filter({ has: page.getByRole("textbox", { name: "Description of Event" }) });
     await form.getByRole("button", { name: "Log Incident" }).focus();
     await page.keyboard.press("Enter");
     const eventType = form.getByRole("combobox", { name: "Type of Event" });
@@ -130,6 +130,12 @@ try {
       await drawer.waitFor({ state: "hidden" });
       assert.ok(await navigation.evaluate(element => element === document.activeElement), "Closing navigation restores focus");
     }
+    const navigationLists = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("list");
+    for (const list of await navigationLists.all()) {
+      assert.ok(await list.evaluate(element => [...element.children].every(child => child.tagName === "LI")));
+    }
+    const noticeTrigger = page.getByRole("button", { name: /^Open notifications/ });
+    assert.equal(await noticeTrigger.locator(".MuiBadge-root").getAttribute("aria-hidden"), "true");
     await page.goto(base + "/records/incidents/" + reportId);
     await page.getByText(reportTitle, { exact: true }).first().waitFor();
     assert.equal(await page.getByRole("main").count(), 1, "Record pages share the workspace main landmark");

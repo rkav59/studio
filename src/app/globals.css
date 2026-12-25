@@ -157,7 +157,7 @@ html[data-workspace-motion="reduced"] *::after {
     --destructive-foreground: 222 47% 11%;
     --border: 215 20% 27%;
     --input: 215 20% 27%;
-    --ring: 221.2 83.2% 65%;
+    --ring: 221.2 88% 74%;
     --success: 142 70% 55%;
     --success-foreground: 145 60% 8%;
     --success-background: 145 60% 18%;
@@ -177,7 +177,7 @@ html[data-workspace-motion="reduced"] *::after {
     --sidebar-accent: 215 28% 17%;
     --sidebar-accent-foreground: 214 95% 80%;
     --sidebar-border: 215 20% 27%;
-    --sidebar-ring: 221.2 83.2% 65%;
+    --sidebar-ring: 221.2 88% 74%;
     --chart-1: 221.2 83.2% 65%;
     --chart-2: 199 89% 58%;
     --chart-3: 142 70% 55%;
