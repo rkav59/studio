@@ -1,6 +1,8 @@
 "use client";
 
 import { NativeSelect } from "@/components/ui/native-select";
+import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
+import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -71,9 +73,10 @@ interface JobCardFormProps {
   contractors: Contractor[];
   initialData?: JobCard | null;
   initialAssetId?: string;
-  onSave: (data: Omit<JobCard, 'id' | 'userId'>) => void;
+  onSave: (data: Omit<JobCard, 'id' | 'userId'>) => OperationalSaveResult;
   onCancel: () => void;
   isSubmitting?: boolean;
+  recoverDraft?: boolean;
 }
 
 const defaultSafetyChecks: Omit<JobCardCheck, 'id' | 'isChecked'>[] = [
@@ -84,7 +87,7 @@ const defaultSafetyChecks: Omit<JobCardCheck, 'id' | 'isChecked'>[] = [
   { text: "Required permits (if any) are in place." },
 ];
 
-export function JobCardForm({ contractors, initialData, initialAssetId, onSave, onCancel, isSubmitting }: JobCardFormProps) {
+export function JobCardForm({ contractors, initialData, initialAssetId, onSave, onCancel, isSubmitting, recoverDraft }: JobCardFormProps) {
   const isEditing = !!initialData?.id;
   const { userProfile: profile } = useAuth();
   const assets = useQuery({
@@ -94,6 +97,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
   });
 
   const form = useForm<JobCardFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(jobCardFormSchema),
     defaultValues: {
       jobCardNumber: initialData?.jobCardNumber || `JC-${Date.now().toString().slice(-6)}`,
@@ -118,6 +122,8 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
   });
 
 
+  const workflow = useOperationalForm(form, recoverDraft ? "job-card:" + (initialAssetId ?? "general") : undefined);
+
   const onSubmit = (data: JobCardFormValues) => {
     const dataToSave = {
         ...data,
@@ -125,7 +131,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
         assetId: data.assetId || null,
         maintenanceType: data.assetId ? data.maintenanceType || null : null,
     };
-    onSave(dataToSave);
+    return onSave(dataToSave);
   };
 
   const selectedAsset = form.watch("assetId");
@@ -135,7 +141,8 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
   return (
     <Card className="flex-1 flex flex-col min-h-0 shadow-card">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
           <ScrollArea className="flex-1">
             <CardContent className="space-y-6 p-4 md:p-6">
             
@@ -256,7 +263,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
             
             </CardContent>
           </ScrollArea>
-          <FormActions onCancel={onCancel} submitLabel={isEditing ? "Save job card" : "Create Job Card"} loading={isSubmitting} cancelDisabled={isSubmitting} />
+          <FormActions disabled={workflow.draft.state === "recoverable"} onCancel={() => workflow.guardCancel(onCancel)} submitLabel={isEditing ? "Save job card" : "Create Job Card"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

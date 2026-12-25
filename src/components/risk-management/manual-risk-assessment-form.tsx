@@ -1,5 +1,7 @@
 "use client";
 
+import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
+import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
@@ -88,9 +90,10 @@ export type ManualRiskAssessmentFormValues = z.infer<typeof manualRiskAssessment
 interface ManualRiskAssessmentFormProps {
   initialData?: ManualRiskAssessment | null;
   manualHazards: ManualHazard[];
-  onSave: (data: ManualRiskAssessmentFormValues) => void;
+  onSave: (data: ManualRiskAssessmentFormValues) => OperationalSaveResult;
   onCancel: () => void;
   isSubmitting?: boolean;
+  recoverDraft?: boolean;
 }
 
 const newControlDefault = (): RiskAssessmentControl => ({
@@ -101,13 +104,14 @@ const newControlDefault = (): RiskAssessmentControl => ({
     status: "Open",
 });
 
-export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, onCancel, isSubmitting }: ManualRiskAssessmentFormProps) {
+export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, onCancel, isSubmitting, recoverDraft }: ManualRiskAssessmentFormProps) {
   const isEditing = !!initialData;
   const [isHazardsAiPrefilled, setIsHazardsAiPrefilled] = useState(false);
   const [isControlsAiPrefilled, setIsControlsAiPrefilled] = useState(false);
   const [isRootCausesAiPrefilled, setIsRootCausesAiPrefilled] = useState(false);
 
   const form = useForm<ManualRiskAssessmentFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(manualRiskAssessmentFormSchema),
     defaultValues: {
       activityOrProcess: initialData?.activityOrProcess || "",
@@ -169,15 +173,18 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
     }
   }, [watchedResidualLikelihood, watchedResidualSeverity, form]);
 
+  const workflow = useOperationalForm(form, recoverDraft ? "risk-assessment" : undefined);
+
   const onSubmit = (data: ManualRiskAssessmentFormValues) => {
-    onSave(data);
+    return onSave(data);
   };
   
   const getRiskLevelColor = (level?: RiskLevel) => level ? riskMatrix[level]?.color : 'bg-gray-200 text-gray-700';
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+      <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
         {!isEditing && <MimoDraftImport kind="risk" onUse={draft => {
           const result = mimoRiskAssessment(draft);
           const descriptions = Object.entries(result.recommendedControls).flatMap(([level, controls]) =>
@@ -392,7 +399,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
               </Card>
             </div>
         </ScrollArea>
-        <FormActions onCancel={onCancel} submitLabel={initialData?.id ? "Save risk assessment" : "Save Assessment"} loading={isSubmitting} cancelDisabled={isSubmitting} />
+        <FormActions disabled={workflow.draft.state === "recoverable"} onCancel={() => workflow.guardCancel(onCancel)} submitLabel={initialData?.id ? "Save risk assessment" : "Save Assessment"} loading={isSubmitting} cancelDisabled={isSubmitting} />
       </form>
     </Form>
   );

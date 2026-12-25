@@ -1,5 +1,7 @@
 "use client";
 
+import { useOperationalForm, type OperationalSaveResult } from "@/hooks/use-operational-form";
+import { FormDraftNotice } from "@/components/ui/form-draft-notice";
 import { FormActions } from "@/components/ui/form-actions";
 import { FormDatePicker } from "@/components/ui/form-date-picker";
 
@@ -60,13 +62,15 @@ type PtwFormValues = z.infer<typeof ptwFormSchema>;
 interface PermitToWorkFormProps {
   contractors: Contractor[];
   initialData?: PermitToWork | null;
-  onSave: (data: Omit<PermitToWork, 'id' | 'userId'>) => void; // Matching what edit/new pages will pass
+  onSave: (data: Omit<PermitToWork, 'id' | 'userId'>) => OperationalSaveResult; // Matching what edit/new pages will pass
   onCancel: () => void;
   isSubmitting?: boolean;
+  recoverDraft?: boolean;
 }
 
-export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, isSubmitting }: PermitToWorkFormProps) {
+export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, isSubmitting, recoverDraft }: PermitToWorkFormProps) {
   const form = useForm<PtwFormValues>({
+    mode: "onTouched",
     resolver: zodResolver(ptwFormSchema),
     defaultValues: {
       ptwNumber: initialData?.ptwNumber || `PTW-${Date.now().toString().slice(-6)}`,
@@ -86,6 +90,8 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
     },
   });
 
+  const workflow = useOperationalForm(form, recoverDraft ? "permit-to-work" : undefined);
+
   const onSubmit = (data: PtwFormValues) => {
     const ptwToSave = {
       ...data,
@@ -94,7 +100,7 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
       authorizationDate: data.authorizationDate ? data.authorizationDate.toISOString() : undefined,
       closureDate: data.closureDate ? data.closureDate.toISOString() : undefined,
     };
-    onSave(ptwToSave);
+    return onSave(ptwToSave);
   };
   
 
@@ -107,7 +113,8 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
         </UiCardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
           <ScrollArea className="flex-1">
             <CardContent className="space-y-6 p-4 md:p-6">
             {/* PTW Info */}
@@ -200,7 +207,7 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
             </div>
             </CardContent>
           </ScrollArea>
-          <FormActions onCancel={onCancel} submitLabel={initialData ? "Save permit to work" : "Create PTW"} loading={isSubmitting} cancelDisabled={isSubmitting} />
+          <FormActions disabled={workflow.draft.state === "recoverable"} onCancel={() => workflow.guardCancel(onCancel)} submitLabel={initialData ? "Save permit to work" : "Create PTW"} loading={isSubmitting} cancelDisabled={isSubmitting} />
         </form>
       </Form>
     </Card>

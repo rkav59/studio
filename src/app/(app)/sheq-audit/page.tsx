@@ -290,7 +290,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
   };
 
   const handleSaveAuditExecution = (executedAudit: SheqAudit) => {
-    updateAuditMutation.mutate(executedAudit);
+    return updateAuditMutation.mutateAsync(executedAudit).catch(() => undefined);
   };
   
   const handleBackToScheduler = () => {
@@ -683,6 +683,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
               key={currentAudit.id} 
               audit={currentAudit}
               onSaveAudit={handleSaveAuditExecution}
+              saving={updateAuditMutation.isPending}
             />
           </div>
         </section>
