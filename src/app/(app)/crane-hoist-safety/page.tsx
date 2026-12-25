@@ -134,7 +134,7 @@ export default function CraneHoistSafety() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6 [overflow-wrap:anywhere]">
+  return <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 [overflow-wrap:anywhere]">
     <PageHeading>Crane and Hoist Safety</PageHeading>
     <p className="text-muted-foreground">Pre-use inspections, competent review and defect follow-up. A completed inspection does not replace a lift plan, examination certificate or site authorisation.</p>
     {notice && <p role="status" className="rounded-lg bg-muted p-4">{notice}</p>}
@@ -242,6 +242,6 @@ export default function CraneHoistSafety() {
         {legacy.map(row => <details key={String(row.id)} className="min-w-0 rounded-lg bg-muted p-4"><summary className="min-h-11 cursor-pointer">{String(row.activityDescription)} - Legacy inspection</summary><p className="my-4 text-sm">This record uses the previous checklist. Original evidence is retained; record a new inspection to use the current review workflow.</p><RecordDocument category="manualHazards" id={String(row.id)} data={row}/></details>)}
       </section>
     </>}
-  </main>;
+  </div>;
 }
 

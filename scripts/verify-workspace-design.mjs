@@ -90,6 +90,61 @@ try {
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL(url => url.pathname === "/settings");
   console.log("Signed in and reached first-time workspace setup.");
+  for (const [width, theme] of [[320, "dark"], [768, "light"], [1440, "dark"]]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.evaluate(value => localStorage.setItem("theme", value), theme);
+    await page.goto(base + "/risk-management/incidents/new");
+    const main = page.getByRole("main");
+    const description = main.getByRole("textbox", { name: "Description of Event" });
+    await description.waitFor();
+    assert.equal(await main.count(), 1);
+
+    await page.keyboard.press("Tab");
+    const skip = page.getByRole("link", { name: "Skip to main content" });
+    assert.ok(await skip.evaluate(element => element === document.activeElement), "Skip link is first in the tab order");
+    await page.keyboard.press("Enter");
+    assert.ok(await main.evaluate(element => element === document.activeElement), "Skip link moves focus to main");
+
+    const form = main.locator("form").filter({ has: page.getByRole("textbox", { name: "Description of Event" }) });
+    await form.getByRole("button", { name: "Log Incident" }).focus();
+    await page.keyboard.press("Enter");
+    const eventType = form.getByRole("combobox", { name: "Type of Event" });
+    const error = form.getByRole("alert").filter({ hasText: "Incident type is required." });
+    await error.waitFor();
+    await page.waitForFunction(() => document.activeElement?.getAttribute("role") === "combobox");
+    assert.equal(await eventType.getAttribute("aria-invalid"), "true");
+    assert.ok((await eventType.getAttribute("aria-describedby")).split(" ").includes(await error.getAttribute("id")));
+    assert.ok(await eventType.evaluate(element => {
+      const header = document.querySelector(".workspace-shell header");
+      return element.getBoundingClientRect().bottom > header.getBoundingClientRect().bottom;
+    }), "The sticky toolbar must not fully obscure the first invalid input");
+    await checkPageWidth("risk-management/incidents/new", width, theme);
+
+    if (width < 900) {
+      const navigation = page.getByRole("button", { name: "Open navigation" });
+      await navigation.focus();
+      await page.keyboard.press("Enter");
+      const drawer = page.getByRole("dialog", { name: "Workspace navigation" });
+      await drawer.getByRole("navigation", { name: "Primary navigation" }).waitFor();
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Close navigation");
+      await page.keyboard.press("Escape");
+      await drawer.waitFor({ state: "hidden" });
+      assert.ok(await navigation.evaluate(element => element === document.activeElement), "Closing navigation restores focus");
+    }
+    const navigationLists = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("list");
+    for (const list of await navigationLists.all()) {
+      assert.ok(await list.evaluate(element => [...element.children].every(child => child.tagName === "LI")));
+    }
+    const noticeTrigger = page.getByRole("button", { name: /^Open notifications/ });
+    assert.equal(await noticeTrigger.locator(".MuiBadge-root").getAttribute("aria-hidden"), "true");
+    await page.goto(base + "/records/incidents/" + reportId);
+    await page.getByText(reportTitle, { exact: true }).first().waitFor();
+    assert.equal(await page.getByRole("main").count(), 1, "Record pages share the workspace main landmark");
+    assert.equal(await page.locator(".workspace-view-transition").evaluate(element => getComputedStyle(element).animationName), "none");
+    await checkPageWidth("records/incidents", width, theme);
+  }
+  console.log("Verified keyboard bypass, validation focus and error description, navigation focus return, a single main landmark and reduced motion.");
+
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/dashboard");

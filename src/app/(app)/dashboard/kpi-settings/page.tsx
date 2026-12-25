@@ -304,7 +304,7 @@ export default function KpiSettingsPage() {
   };
 
   return (
-    <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
+    <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <PageHeading className="">KPI settings</PageHeading>
         <BackButton onClick={() => router.push("/dashboard")} label="Back to Dashboard" />
@@ -498,7 +498,7 @@ export default function KpiSettingsPage() {
           </section>
         </>
       )}
-    </main>
+    </div>
   );
 }
 

@@ -131,7 +131,7 @@ function createAppTheme(mode: "light" | "dark") {
         "&.Mui-selected": { backgroundColor: mode === "dark" ? "#1E3A5F" : "#EFF6FF", color: mode === "dark" ? "#DBEAFE" : "#1E3A8A", fontWeight: 650 },
         "&.Mui-selected::after": { content: '"✓"', marginLeft: "auto", paddingLeft: 12, color: colors.primary, fontWeight: 700 },
         "&.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": { backgroundColor: mode === "dark" ? "#1E40AF" : "#DBEAFE" },
-        "&.Mui-focusVisible": { outline: "2px solid rgba(37, 99, 235, 0.5)", outlineOffset: -2 },
+        "&.Mui-focusVisible": { outline: "2px solid hsl(var(--ring))", outlineOffset: -2 },
       } } },
       MuiAutocomplete: { styleOverrides: {
         paper: { borderRadius: 12, border: 0, boxShadow: "var(--app-menu-shadow)" },

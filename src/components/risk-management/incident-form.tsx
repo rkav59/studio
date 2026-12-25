@@ -129,12 +129,12 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting, reco
                 <FormField control={form.control} name="type" render={({ field }) => (
                     <FormItem><FormLabel required className="flex items-center gap-1"><Type className="h-4 w-4"/>Type of Event</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl><SelectTrigger aria-required="true"><SelectValue placeholder="Select event type" /></SelectTrigger></FormControl>
+                        <FormControl><SelectTrigger ref={field.ref} onBlur={field.onBlur} aria-required="true"><SelectValue placeholder="Select event type" /></SelectTrigger></FormControl>
                         <SelectContent>{incidentTypes.map(t => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
                     </Select><FormMessage /></FormItem>
                 )}/>
                  <FormField control={form.control} name="timestamp" render={({ field }) => (
-                    <FormItem className="flex flex-col"><FormLabel required>Date & Time of Occurrence</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select date & time" /><FormMessage /></FormItem>
+                    <FormItem className="flex flex-col"><FormLabel required>Date & Time of Occurrence</FormLabel><FormDatePicker withTime required controlRef={field.ref} selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select date & time" /><FormMessage /></FormItem>
                 )}/>
             </div>
 
