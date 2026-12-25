@@ -197,6 +197,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const closeNavigationRef = useRef<HTMLButtonElement>(null);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   useEffect(() => {
     try { setSidebarCollapsed(localStorage.getItem(`sheiq-sidebar-hidden:${user?.uid ?? "guest"}`) === "true"); } catch { setSidebarCollapsed(false); }
@@ -286,9 +287,14 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     <Box sx={{ width: { md: sidebarCollapsed ? railWidth : width }, flexShrink: { md: 0 } }}>
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
         PaperProps={{ role: "dialog", "aria-label": "Workspace navigation", "aria-modal": true }}
+        SlideProps={{ onEntered: () => {
+          const close = closeNavigationRef.current;
+          const dialog = close?.closest('[role="dialog"]');
+          if (close && dialog && (document.activeElement === dialog || !dialog.contains(document.activeElement))) close.focus();
+        } }}
         sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: theme => sidebarShadow(theme, "left") } }}>
         <Box sx={{ display: "flex", justifyContent: "flex-end", pr: 1, pt: 1 }}>
-          <IconButton aria-label="Close navigation" onClick={() => setMobileOpen(false)}><CloseRounded /></IconButton>
+          <IconButton ref={closeNavigationRef} aria-label="Close navigation" onClick={() => setMobileOpen(false)}><CloseRounded /></IconButton>
         </Box>
         <Box component="nav" aria-label="Primary navigation" sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           {contents(() => setMobileOpen(false))}

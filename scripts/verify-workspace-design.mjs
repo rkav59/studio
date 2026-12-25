@@ -126,6 +126,7 @@ try {
       await page.keyboard.press("Enter");
       const drawer = page.getByRole("dialog", { name: "Workspace navigation" });
       await drawer.getByRole("navigation", { name: "Primary navigation" }).waitFor();
+      await page.waitForFunction(() => document.activeElement?.getAttribute("aria-label") === "Close navigation");
       await page.keyboard.press("Escape");
       await drawer.waitFor({ state: "hidden" });
       assert.ok(await navigation.evaluate(element => element === document.activeElement), "Closing navigation restores focus");

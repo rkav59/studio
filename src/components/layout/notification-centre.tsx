@@ -127,6 +127,7 @@ export function NotificationCentre() {
   const eventCount = error ? 0 : events.length;
   const notificationCount = unreadNotices + pendingLibraryRequests + pendingInductions;
   const hasUnread = notificationCount > 0;
+  const badgeCount = hasUnread ? (notificationCount > 99 ? "99+" : notificationCount) : null;
 
   function openNotice(id: string) {
     markNoticesSeen([id]);
@@ -153,12 +154,12 @@ export function NotificationCentre() {
       </Alert>
     </Snackbar>
     <IconButton
-      aria-label={hasUnread ? "Open notifications, " + notificationCount + " unread" : "Open notifications"}
+      aria-label={hasUnread ? "Open notifications, " + badgeCount + " unread" : "Open notifications"}
       aria-haspopup="dialog"
       onClick={() => { setNow(new Date()); setOpen(true); }}
       sx={{ minWidth: 44, minHeight: 44, color: hasUnread ? "primary.main" : "text.secondary" }}
     >
-      <Badge aria-hidden="true" badgeContent={notificationCount} color="primary" max={99}>
+      <Badge aria-hidden="true" badgeContent={badgeCount} color="primary">
         {hasUnread ? <NotificationsActiveRounded /> : <NotificationsNoneRounded />}
       </Badge>
     </IconButton>

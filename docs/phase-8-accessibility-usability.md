@@ -14,6 +14,10 @@ Use the Phase 7 production commit `083aa6643198a524b797b5021218858e587caffe` as 
 
 Cover the dashboard, incident form and register, search, record detail, CAPA, contractors, induction, reports and administration. Include setup, billing and restricted views. Record each failure with its WCAG criterion, route, reproduction, impact, fix and retest result. Browser automation supplies regression evidence. Complete the assistive-technology and manual zoom passes before public release.
 
+## Phase 7 audit baseline
+
+A Chromium and axe scan of the incident form after an invalid submission covered 320, 768 and 1440 CSS pixels. It measured dark-mode validation text at 3.37:1 on the form card and flagged the notification button's badge text and invalid list children in the expanded desktop navigation. Keyboard testing found that the workspace lacked a skip link and that invalid submissions focused the description ahead of the missing event type. The Library page exposed two main landmarks. These are engineering baselines. Independent usability baselines require participant sessions.
+
 ## Independent usability sessions
 
 Recruit 8–12 participants across employee, supervisor, SHE officer, administrator and management roles and a range of computer literacy. Assign only tasks their account can perform. Use fresh equivalent records for repeat sessions. Give each participant the goal and starting page without naming the controls. Start the timer after reading the prompt and stop at the stated result. Mark a task unsuccessful if the participant abandons it, reaches the wrong result, needs assistance or cannot complete it within a consistent predeclared session limit. Log successful tasks above the time target as successful with the time target missed.
