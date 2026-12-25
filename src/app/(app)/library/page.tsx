@@ -68,7 +68,7 @@ function LibraryWorkspace(){
  }
  async function download(){if(!result)return;try{setError('');await downloadOriginal(result);}catch(cause){setError(cause instanceof Error?cause.message:'Download unavailable.');}}
  const needsReason=action?.decision==='request'||action?.decision==='reject';
- return <main className="mx-auto w-full max-w-6xl space-y-6">
+ return <div className="mx-auto w-full max-w-6xl space-y-6">
   <PageHeading>Library</PageHeading>
   <nav aria-label="Library sections">
         <SectionLinks links={[
@@ -116,6 +116,6 @@ function LibraryWorkspace(){
    {actionError&&<p role="alert" className="text-sm text-destructive break-words">{actionError}</p>}
    <DialogFooter className="flex-wrap gap-2"><Button type="button" variant="outline" disabled={actionBusy} onClick={()=>setAction(null)}>Cancel</Button><Button type="button" disabled={actionBusy||(needsReason&&note.trim().length<5)} loading={actionBusy} onClick={()=>void handleAction()}>{action?.decision==='request'?'Submit request':action?.decision==='reject'?'Reject request':'Delete document'}</Button></DialogFooter>
   </DialogContent></Dialog>
- </main>;
+ </div>;
 }
 export default function LibraryPage(){const {user,userProfile}=useAuth();return <Suspense fallback={<p role="status">Loading Library…</p>}><LibraryWorkspace key={[user?.uid,userProfile?.organizationId,userProfile?.role].join(':')}/></Suspense>;}

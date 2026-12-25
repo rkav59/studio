@@ -142,7 +142,7 @@ export function SheInductionWorkspace() {
   }
   const matching = records.data?.bookings.filter(b => (!status || b.status === status) && [b.id, b.requester_name, b.audience, b.company, b.location, ...b.participant_names].join(" ").toLowerCase().includes(search.toLowerCase())) ?? [];
   const busy = mutation.isPending;
-  return <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6 [overflow-wrap:anywhere]">
+  return <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 [overflow-wrap:anywhere]">
     <BackButton href="/training-competence" label="Back to Training & Competence"/>
     <PageHeading>SHE Induction</PageHeading>
     <p className="text-muted-foreground">Choose a session scheduled by the SHE Officer for employees, visitors or contractors. The SHE Officer acknowledges and confirms bookings, then records actual attendance.</p>
@@ -175,6 +175,6 @@ export function SheInductionWorkspace() {
         </CardContent></Card>
       </>}
     </>}
-  </main>;
+  </div>;
 }
 

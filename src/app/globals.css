@@ -102,7 +102,7 @@ html[data-workspace-motion="reduced"] *::after {
     --muted-foreground: 215 25% 27.8%;
     --accent: 214 95% 97%;
     --accent-foreground: 224 76% 38%;
-    --destructive: 0 72.2% 50.6%;
+    --destructive: 0 74% 42%;
     --destructive-foreground: 0 0% 100%;
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
@@ -153,8 +153,8 @@ html[data-workspace-motion="reduced"] *::after {
     --muted-foreground: 215 20% 75%;
     --accent: 215 28% 17%;
     --accent-foreground: 214 95% 80%;
-    --destructive: 0 72.2% 55%;
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 0 91% 71%;
+    --destructive-foreground: 222 47% 11%;
     --border: 215 20% 27%;
     --input: 215 20% 27%;
     --ring: 221.2 83.2% 65%;
@@ -724,4 +724,35 @@ html.dark { color-scheme: dark; }
   .ui-stacked-register [role="cell"] > .truncate {
     white-space: normal;
   }
+}
+
+/* Leave room for focus and fragment targets beneath the sticky workspace toolbar. */
+html {
+  scroll-padding-top: calc(var(--workspace-header-height, 0px) + 0.5rem);
+}
+
+.workspace-skip-link {
+  position: fixed;
+  inset: 0.75rem auto auto 0.75rem;
+  z-index: 1250;
+  max-width: calc(100vw - 1.5rem);
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}
+
+.workspace-skip-link:not(:focus) {
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+}
+
+#main-content:focus-visible {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: -2px;
 }

@@ -127,7 +127,7 @@ export function ContractorOnboardingWorkspace({ contractorId }: { contractorId?:
   } });
   const save: Save = async (command, input) => { if (lock.current) return; lock.current = true; setNotice(""); try { await mutation.mutateAsync({ command, input }); } finally { lock.current = false; } };
   const matches = records.data?.filter(c => (!statusFilter || (statusFilter === "unrecorded" ? !c.jobStatus : c.jobStatus === statusFilter)) && [c.companyName, c.contactPerson, c.tradeOrService, c.jobOnboarding?.scopeOfWork, jobStatusLabel(c.jobStatus)].join(" ").toLowerCase().includes(search.toLowerCase())) ?? [];
-  return <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6 [overflow-wrap:anywhere]">
+  return <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 [overflow-wrap:anywhere]">
     <BackButton href={contractorId ? "/contractor-safety/onboarding" : "/contractor-safety"} label={contractorId ? "Back to Contractor Onboarding" : "Back to Contractor Safety"}/>
     <PageHeading>Contractor Onboarding{contractor ? ": " + contractor.companyName : ""}</PageHeading>
     <p className="text-muted-foreground">Prepare contractors for work and track Onboarding, Ongoing, Pending handover and Complete separately from vetting, induction and individual job cards.</p>
@@ -150,5 +150,5 @@ export function ContractorOnboardingWorkspace({ contractorId }: { contractorId?:
       {!manager && <p className="text-sm text-muted-foreground">Only Admin and SHE Officer may prepare onboarding or update job stages.</p>}
       <RecordDocument category="contractors" id={contractor.id} data={{ title: contractor.companyName + " - onboarding and job history", status: jobStatusLabel(contractor.jobStatus), onboarding: contractor.jobOnboarding ?? "No onboarding details recorded", jobHistory: contractor.jobStatusHistory ?? [] }}/>
     </>)}
-  </main>;
+  </div>;
 }

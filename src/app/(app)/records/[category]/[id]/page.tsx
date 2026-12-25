@@ -66,7 +66,7 @@ export default function RecordDetail() {
   const editHref = recordEditHref(category, id);
   const mayEdit = !!record.data && !record.data.local && record.data.data.userId === user?.uid && !!userProfile && ["admin", "she_officer", "she_rep"].includes(userProfile.role);
   const back = recordTypes[category]?.register ?? "/workspace";
-  return <main className="mx-auto max-w-4xl space-y-5 [overflow-wrap:anywhere]">
+  return <div className="mx-auto max-w-4xl space-y-5 [overflow-wrap:anywhere]">
     <div className="flex flex-wrap gap-2"><BackButton href={back} label="Back to register" />{["incidents","manualHazards"].includes(category) && <Button asChild variant="outline"><Link href={category==="incidents"?"/risk-management/incidents/new":"/risk-management/hazards/new"}>Log another report</Link></Button>}</div>
     <PageHeading>{categories[category] ?? "Record"}</PageHeading>
     {mayEdit && editHref && <Button asChild><Link href={editHref}>Edit this record</Link></Button>}
@@ -86,5 +86,5 @@ export default function RecordDetail() {
       </form>}
       {notice && <p role="status">{notice}</p>}
     </>}
-  </main>;
+  </div>;
 }

@@ -20,12 +20,12 @@ export default function NoticeDetail() {
       return data as NoticeSummary;
     },
   });
-  return <main className="mx-auto max-w-4xl space-y-5">
+  return <div className="mx-auto max-w-4xl space-y-5">
     <BackButton href="/she-notifications" label="Back to SHE notifications" />
     {notice.isPending ? <p role="status">Loading notice…</p> : notice.isError ? <div role="alert"><p>{notice.error.message}</p><Button onClick={() => void notice.refetch()}>Retry</Button></div> : <article className="app-card space-y-5 rounded-xl bg-card p-6">
       <PageHeading>{notice.data.title}</PageHeading>
       <p className="text-sm text-muted-foreground">{noticeCategories[notice.data.category]} · {noticePriorities[notice.data.priority]} · {new Date(notice.data.published_at).toLocaleString()}</p>
       <p className="whitespace-pre-wrap [overflow-wrap:anywhere]">{notice.data.message}</p>
     </article>}
-  </main>;
+  </div>;
 }

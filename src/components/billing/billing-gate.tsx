@@ -10,11 +10,11 @@ export function BillingGate({ children }: { children: React.ReactNode }) {
   const state = resolveBillingGateState(data, isPending, isError);
 
   if (state === "loading") return <div className="flex min-h-[60svh] items-center justify-center p-5"><PageLoadingSkeleton label="Loading workspace" /></div>;
-  if (state === "unavailable") return <main className="mx-auto flex min-h-[60svh] max-w-xl flex-col items-start justify-center gap-4 p-5">
+  if (state === "unavailable") return <div className="mx-auto flex min-h-[60svh] max-w-xl flex-col items-start justify-center gap-4 p-5">
     <h1 className="text-2xl font-semibold">Workspace temporarily unavailable</h1>
     <p className="text-muted-foreground">We could not verify workspace access. Your saved records remain unchanged.</p>
     <Button onClick={() => void refetch()}>Retry</Button>
-  </main>;
+  </div>;
   if (state === "active") return <>{children}</>;
   if (state === "read-only") return <>
     <section role="status" className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-slate-900">
@@ -24,9 +24,9 @@ export function BillingGate({ children }: { children: React.ReactNode }) {
     </section>
     {children}
   </>;
-  return <main className="mx-auto flex min-h-[60svh] max-w-xl flex-col items-start justify-center gap-4 p-5">
+  return <div className="mx-auto flex min-h-[60svh] max-w-xl flex-col items-start justify-center gap-4 p-5">
     <h1 className="text-2xl font-semibold">Subscription required</h1>
     <p className="text-muted-foreground">Choose a SHEiQpro plan to continue to this workspace.</p>
     <Button asChild><Link href="/billing">View subscription options</Link></Button>
-  </main>;
+  </div>;
 }

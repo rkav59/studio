@@ -55,7 +55,7 @@ export default function LaboratorySafety() {
     await updateDoc(doc(db,register,id),{labEvidence:evidence.trim()});
   },onSuccess:refresh});
   function submit(event:FormEvent<HTMLFormElement>) { event.preventDefault(); save.mutate(event.currentTarget); }
-  return <main className="mx-auto w-full max-w-6xl space-y-6">
+  return <div className="mx-auto w-full max-w-6xl space-y-6">
     <PageHeading className="">Laboratory Safety</PageHeading>
     {canWrite && <Button onClick={() => { save.reset(); setEntryOpen(true); }}>Record finding</Button>}
     {canWrite && entryOpen && <form onChange={() => { if (save.isSuccess) save.reset(); }} onSubmit={submit} className="grid min-w-0 gap-4 border-t border-border pt-4">
@@ -80,7 +80,7 @@ export default function LaboratorySafety() {
       </section>
     {canReportIncident && <Link className="text-primary" href="/risk-management/incidents/new">Report a laboratory incident</Link>}
     <p className="text-sm text-muted-foreground">Inspection topics adapted from OSHA Laboratory Safety Guidance (2011). Record the requirements applicable to your site.</p>
-  </main>;
+  </div>;
 }
 
 

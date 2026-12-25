@@ -2,7 +2,7 @@
 
 import { format } from "date-fns";
 import { CalendarIcon } from "lucide-react";
-import { useId, useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore, type RefCallback } from "react";
 import { Button } from "./button";
 import { Calendar } from "./calendar";
 import { FormControl } from "./form";
@@ -15,6 +15,8 @@ type FormDatePickerProps = {
   onSelect: (date: Date | undefined) => void;
   placeholder: string;
   withTime?: boolean;
+  required?: boolean;
+  controlRef?: RefCallback<HTMLInputElement | HTMLButtonElement>;
 };
 
 const mobileMedia = "(max-width: 639px)";
@@ -26,7 +28,7 @@ function subscribeToMobile(onChange: () => void) {
 const getMobile = () => window.matchMedia(mobileMedia).matches;
 const getServerMobile = () => false;
 
-export function FormDatePicker({ selected, onSelect, placeholder, withTime }: FormDatePickerProps) {
+export function FormDatePicker({ selected, onSelect, placeholder, withTime, required, controlRef }: FormDatePickerProps) {
   const timeId = useId();
   const mobile = useSyncExternalStore(subscribeToMobile, getMobile, getServerMobile);
 
@@ -34,6 +36,8 @@ export function FormDatePicker({ selected, onSelect, placeholder, withTime }: Fo
     return (
       <FormControl>
         <Input
+          ref={controlRef}
+          aria-required={required}
           type={withTime ? "datetime-local" : "date"}
           min={withTime ? "0001-01-01T00:00" : "0001-01-01"}
           max={withTime ? "9999-12-31T23:59" : "9999-12-31"}
@@ -52,7 +56,7 @@ export function FormDatePicker({ selected, onSelect, placeholder, withTime }: Fo
     <Popover>
       <PopoverTrigger asChild>
         <FormControl>
-          <Button type="button" variant="outline" className={cn("w-full justify-between text-left font-normal", !selected && "text-muted-foreground")}>
+          <Button ref={controlRef} type="button" variant="outline" className={cn("w-full justify-between text-left font-normal", !selected && "text-muted-foreground")}>
             {selected ? format(selected, withTime ? "PPP HH:mm" : "PPP") : placeholder}
             <CalendarIcon aria-hidden="true" className="ml-2 size-4 shrink-0" />
           </Button>

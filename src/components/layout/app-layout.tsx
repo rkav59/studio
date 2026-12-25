@@ -213,6 +213,21 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
   const closeMimo = () => { setHubOpen(false); mimoToggle.current?.focus(); };
   const theme = useTheme();
   const wideScreen = useMediaQuery(theme.breakpoints.up("lg"));
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const observer = new ResizeObserver(() => {
+      root.style.setProperty("--workspace-header-height", `${header.offsetHeight}px`);
+    });
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--workspace-header-height");
+    };
+  }, []);
+
 
   const billing = useBillingStatus();
   const showOrganisation = organisationFeaturesVisible({ billingEnabled: BILLING_ENABLED, isPending: billing.isPending, isError: billing.isError, plan: billing.data?.plan });
@@ -266,22 +281,29 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     close={close} signOut={logout} signingOut={signingOut} />;
 
   return <Box className="workspace-shell" sx={{ display: "flex", minHeight: "100svh", bgcolor: "background.default", color: "text.primary" }}>
+    <a href="#main-content" className="workspace-skip-link">Skip to main content</a>
     <GenerateReportButton hideTrigger />
-    <Box component="nav" aria-label="Primary navigation" sx={{ width: { md: sidebarCollapsed ? railWidth : width }, flexShrink: { md: 0 } }}>
+    <Box sx={{ width: { md: sidebarCollapsed ? railWidth : width }, flexShrink: { md: 0 } }}>
       <Drawer variant="temporary" open={mobileOpen} onClose={() => setMobileOpen(false)} ModalProps={{ keepMounted: true }}
+        PaperProps={{ role: "dialog", "aria-label": "Workspace navigation", "aria-modal": true }}
         sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: theme => sidebarShadow(theme, "left") } }}>
         <Box sx={{ display: "flex", justifyContent: "flex-end", pr: 1, pt: 1 }}>
           <IconButton aria-label="Close navigation" onClick={() => setMobileOpen(false)}><CloseRounded /></IconButton>
-        </Box>{contents(() => setMobileOpen(false))}
+        </Box>
+        <Box component="nav" aria-label="Primary navigation" sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+          {contents(() => setMobileOpen(false))}
+        </Box>
       </Drawer>
       <Drawer variant="permanent" open sx={{ display: { xs: "none", md: "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: sidebarCollapsed ? railWidth : width, border: 0, boxShadow: theme => sidebarShadow(theme, "left") } }}>
-        {contents(() => {}, sidebarCollapsed)}
+        <Box component="nav" aria-label="Primary navigation" sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
+          {contents(() => {}, sidebarCollapsed)}
+        </Box>
       </Drawer>
     </Box>
     <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", mr: { lg: hubOpen ? "440px" : 0 } }}>
-      <AppBar position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
+      <AppBar ref={headerRef} position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
-          <IconButton edge="start" aria-label="Open navigation" onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
+          <IconButton edge="start" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
             <Breadcrumbs aria-label="Breadcrumb" separator="/" sx={{ "& ol": { flexWrap: "wrap" }, "& li": { minWidth: 0 }, fontSize: 13 }}>
               {trail.map((entry, index) => index === trail.length - 1
@@ -300,7 +322,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           </IconButton></Tooltip>
         </Toolbar>
       </AppBar>
-      <Box component="main" id="main-content" sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 3, lg: 4 }, pt: { xs: 3, md: 4 }, pb: 6 }}>
+      <Box component="main" id="main-content" tabIndex={-1} sx={{ flex: 1, minWidth: 0, px: { xs: 2, sm: 3, lg: 4 }, pt: { xs: 3, md: 4 }, pb: 6 }}>
         <Box className="workspace-content" sx={{ width: "100%", maxWidth: 1700, mx: "auto", minWidth: 0 }}>
           <OfflineIncidentStatus />
           <GuideMode />
