@@ -8,6 +8,7 @@ import { useDeferredValue, useEffect, useRef, useState, type FormEvent } from "r
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
 import Link from "next/link";
+import { noticeHref } from "@/lib/resource-links";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SearchField } from "@/components/ui/search-field";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { UserProfile } from "@/lib/types";
 import {
   archiveNotice, canManageNotices, canPublishNotices, listNotices, noticeCategories, noticeError,
-  noticeHref, noticePriorities, publishNotice, type NoticeInput,
+  noticePriorities, publishNotice, type NoticeInput,
 } from "@/lib/supabase/she-notices";
 
 const touchButton = "min-h-11 w-full whitespace-normal sm:w-auto";
