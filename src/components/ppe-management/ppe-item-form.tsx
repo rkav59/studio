@@ -76,9 +76,9 @@ export function PpeItemForm({ initialData, onSave, onCancel, isSubmitting }: Ppe
   };
 
   return (
-    <Card className="flex-1 flex flex-col min-h-0 shadow-card">
+    <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle role="heading" aria-level={2} className="flex items-center gap-2">
             <Package className="h-6 w-6 text-primary" />
             {isEditing ? "Edit PPE Item" : "Add New PPE Item"}
         </CardTitle>
@@ -87,9 +87,9 @@ export function PpeItemForm({ initialData, onSave, onCancel, isSubmitting }: Ppe
         </UiCardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ScrollArea className="flex-1">
-            <CardContent className="space-y-6 p-4 md:p-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
               <FormField control={form.control} name="name" render={({ field }) => (
                 <FormItem><FormLabel>PPE Name</FormLabel><FormControl><Input placeholder="e.g., Safety Helmet Class A" {...field} /></FormControl><FormMessage /></FormItem>
               )}/>

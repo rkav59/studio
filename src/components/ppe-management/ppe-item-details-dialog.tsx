@@ -31,7 +31,7 @@ export function PpeItemDetailsDialog({ item, onClose }: PpeItemDetailsDialogProp
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-primary">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Package className="h-6 w-6" /> {item.name}
           </DialogTitle>
           <DialogDescription>

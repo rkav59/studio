@@ -5,6 +5,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { SectionLinks } from "@/components/ui/module-sections";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import { NativeField as Field } from "@/components/ui/native-field";
@@ -142,7 +143,14 @@ export default function CraneHoistSafety() {
     {userProfile?.role === "visitor" && <p>Your role cannot access crane inspection records.</p>}
     {records.isError && <div role="alert" className="space-y-3"><p>Inspections could not be loaded: {records.error.message}</p><Button variant="outline" onClick={() => void records.refetch()}>Retry loading inspections</Button></div>}
     {records.isSuccess && userProfile?.role !== "visitor" && <>
-      {manager && <details className="min-w-0 border-y border-border py-4">
+      <nav aria-label="Crane and hoist sections" className="border-y border-border py-2">
+        <SectionLinks links={[
+          { label: "Pre-use inspection", href: "#pre-use-heading" },
+          { label: "Inspection history", href: "#history-heading" },
+          { label: "Inspector and reviewer permissions", href: "#inspection-permissions", hidden: !manager },
+        ]} />
+      </nav>
+      {manager && <details id="inspection-permissions" className="min-w-0 scroll-mt-24 border-b border-border py-4">
         <summary className="min-h-11 cursor-pointer font-semibold">Inspector and reviewer permissions</summary>
         <p className="my-4 text-sm text-muted-foreground">Assign equipment-specific access after checking competency. Admin and SHE Officer can record and review, but must supply a competency reference. Core checklist requirements cannot be switched off.</p>
         <form onSubmit={e => { e.preventDefault(); if (!busy) assignment.mutate(e.currentTarget); }}>
@@ -159,13 +167,14 @@ export default function CraneHoistSafety() {
         <ul className="mt-4 space-y-3 text-sm">{records.data.permissions.map(p => <li key={p.user_id}>{records.data.people.find(person => person.id === p.user_id)?.name ?? "Inactive member"}: inspection {p.can_inspect ? "allowed" : "not allowed"}; review {p.can_review ? "allowed" : "not allowed"}; {p.equipment_classes.join(", ")}. Reference: {p.competency_reference}</li>)}</ul>
       </details>}
       <section className="min-w-0 space-y-5 border-t border-border pt-4" aria-labelledby="pre-use-heading">
-        <h2 id="pre-use-heading" className="type-title">Pre-use inspection</h2>
+        <h2 id="pre-use-heading" className="type-title scroll-mt-24">Pre-use inspection</h2>
         <Field label="Equipment class"><NativeSelect disabled={busy} value={equipmentClass} onChange={e => {
           if (dirty.current && !window.confirm("Changing equipment class clears this unsaved inspection. Continue?")) return;
           setClass(e.target.value as EquipmentClass); setAnswers({}); setUnit("kg"); setFormKey(k => k + 1); inspectionId.current = null; dirty.current = false; save.reset(); setNotice("");
         }}>{equipmentClasses.map(c => <option key={c}>{c}</option>)}</NativeSelect></Field>
         {!canInspect ? <p>You need inspection permission for this equipment class. Ask an Admin or SHE Officer to assign it.</p> : <form key={formKey} onSubmit={submit} onChange={() => { dirty.current = true; if (save.isSuccess) save.reset(); }}>
           <fieldset disabled={busy} className="grid min-w-0 gap-5">
+            <legend className="mb-3 text-base font-semibold">Equipment and load details</legend>
             <div className="grid min-w-0 gap-4 sm:grid-cols-2">
               <Field label="Equipment ID"><Input name="equipmentId" required maxLength={500} className={fieldClass}/></Field>
               <Field label="Work area"><Input name="location" required maxLength={500} className={fieldClass}/></Field>
@@ -187,13 +196,14 @@ export default function CraneHoistSafety() {
               <Field label="Applicable load chart and capacity reference"><Input name="loadChartReference" required maxLength={500} className={fieldClass}/></Field>
             </div>}
             <Field label="Applicable site procedure / lift plan reference"><Input name="procedureReference" required maxLength={500} className={fieldClass}/></Field>
+            <h3 className="type-title border-t border-border pt-4">Component checks</h3>
             <p className="text-sm text-muted-foreground">Assess each component separately. N/A needs a reason for that item; a mandatory item marked N/A remains incomplete and cannot be accepted.</p>
             <div className="space-y-4">{checks.map(c => <fieldset key={c.id} className="min-w-0 rounded-lg bg-muted p-4">
               <legend className="max-w-full px-1 text-sm font-medium">{c.label}{c.mandatory ? " (mandatory)" : ""}</legend>
               <div className="flex flex-wrap gap-x-6 gap-y-2">{(["Pass", "Defect", "Not applicable"] as const).map(option => <label key={option} className="flex min-h-11 items-center gap-3 text-sm"><input type="radio" name={"check-" + c.id} value={option} required checked={answers[c.id] === option} onChange={() => setAnswers(a => ({ ...a, [c.id]: option }))}/>{option}</label>)}</div>
               {answers[c.id] && answers[c.id] !== "Pass" && <Field key={answers[c.id]} label={answers[c.id] === "Defect" ? "Describe this defect and immediate control" : "Explain why this item is not applicable"}><Textarea name={"detail-" + c.id} required maxLength={2000} className="min-h-24 text-base"/></Field>}
             </fieldset>)}</div>
-            <p role="status" className="text-sm">{checks.filter(c => !answers[c.id]).length} unassessed; {Object.values(answers).filter(v => v === "Defect").length} defects; {Object.values(answers).filter(v => v === "Not applicable").length} not applicable.</p>
+            <p role="status" className="rounded-xl bg-muted px-4 py-3 text-sm font-medium tabular-nums">{checks.filter(c => !answers[c.id]).length} unassessed; {Object.values(answers).filter(v => v === "Defect").length} defects; {Object.values(answers).filter(v => v === "Not applicable").length} not applicable.</p>
             <Field label="Isolation, stop-work or load-control action (required for defects or over-capacity load)"><Textarea name="isolationDetails" maxLength={4000} required={Object.values(answers).includes("Defect")} className="min-h-24 text-base"/></Field>
             <Field label="Additional remarks"><Textarea name="remarks" maxLength={4000} className="min-h-24 text-base"/></Field>
             <p className="text-sm font-medium">Unsafe and over-capacity findings can be saved as prohibited inspections. Do not operate equipment on the strength of saving this form.</p>
@@ -206,24 +216,24 @@ export default function CraneHoistSafety() {
         </form>}
       </section>
       <section className="min-w-0 space-y-5 border-t border-border pt-4" aria-labelledby="history-heading">
-        <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="history-heading" className="type-title">Inspection history</h2><Button variant="outline" onClick={exportHistory} disabled={count === 0} className="w-full sm:w-auto">Export matching records</Button></div>
+        <div className="flex flex-wrap items-center justify-between gap-4"><h2 id="history-heading" className="type-title scroll-mt-24">Inspection history</h2><Button variant="outline" onClick={exportHistory} disabled={count === 0} className="w-full sm:w-auto">Export matching records</Button></div>
         <div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Field label="Search inspections"><Input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search equipment, inspector or findings" className={fieldClass}/></Field>
           <Field label="Inspection status"><NativeSelect value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option>{["Prohibited", "Incomplete", "Awaiting review", "Reviewed", "Rejected", "Resolved by reinspection", "Legacy"].map(s => <option key={s}>{s}</option>)}</NativeSelect></Field>
           <Field label="Inspected from (local date)"><Input type="date" value={from} onChange={e => setFrom(e.target.value)} className={fieldClass}/></Field>
           <Field label="Inspected through (local date)"><Input type="date" value={to} onChange={e => setTo(e.target.value)} className={fieldClass}/></Field>
         </div>
-        <p role="status" className="text-sm text-muted-foreground">{count} matching inspections. Download includes findings, reasons, references and review history.</p>
+        <p role="status" className="text-sm text-muted-foreground tabular-nums">{count} matching inspections. Download includes findings, reasons, references and review history.</p>
         {review.isError && <p role="alert">{review.error.message} Refresh the records before retrying if another reviewer changed this inspection.</p>}
         {count === 0 && <p className="py-6 text-muted-foreground">{records.data.rows.length || records.data.legacy.length ? "No inspections match these filters." : "No crane or hoist inspections have been recorded yet."}</p>}
         {filtered.map(row => {
           const unresolved = records.data.rows.filter(r => sameAsset(row, r) && ["Prohibited", "Incomplete", "Rejected"].includes(r.status));
           const reinspections = records.data.rows.filter(r => sameAsset(row, r) && r.id !== row.id && r.status === "Reviewed" && Date.parse(r.created_at) >= Date.parse(row.created_at) && Date.parse(r.data.inspectedAt) >= Date.parse(row.data.inspectedAt));
           const blocked = ["Prohibited", "Incomplete", "Rejected"].includes(row.status);
-          return <details key={row.id} id={row.id} className="min-w-0 rounded-lg bg-muted p-4 sm:p-5">
-            <summary className="min-h-11 cursor-pointer space-y-1"><span className="font-semibold">{row.data.equipmentId} - {row.data.equipmentClass}</span><span className="block text-sm"><StatusBadge>{row.status}</StatusBadge> � {new Date(row.data.inspectedAt).toLocaleString()} � {row.data.inspectorName}</span></summary>
+          return <details key={row.id} id={row.id} className="min-w-0 border-b border-border py-4">
+            <summary className="min-h-11 cursor-pointer space-y-1 rounded-lg px-2 py-2 hover:bg-muted focus-visible:outline focus-visible:outline-ring"><span className="font-semibold">{row.data.equipmentId} - {row.data.equipmentClass}</span><span className="block text-sm"><StatusBadge>{row.status}</StatusBadge> � {new Date(row.data.inspectedAt).toLocaleString()} � {row.data.inspectorName}</span></summary>
             <div className="mt-5 min-w-0 space-y-5">
-              {unresolved.length > 0 && <p className="rounded-lg bg-background p-4 font-medium">Equipment hold: {unresolved.length} unresolved prohibited, incomplete or rejected inspection(s). Competent review of another inspection does not clear these holds.</p>}
+              {unresolved.length > 0 && <p className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 font-semibold text-destructive">Equipment hold: {unresolved.length} unresolved prohibited, incomplete or rejected inspection(s). Competent review of another inspection does not clear these holds.</p>}
               <RecordDocument category="manualHazards" id={row.id} data={{ ...row.data, title: "Crane / hoist inspection - " + row.data.equipmentId, status: row.status, recordedAt: row.created_at, version: row.version }}/>
               {canReview(row) && (row.status === "Awaiting review" || blocked) && <form onSubmit={e => { e.preventDefault(); if (!busy) review.mutate({ row, form: e.currentTarget, decision: (e.nativeEvent as SubmitEvent).submitter instanceof HTMLButtonElement ? ((e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement).value : "" }); }}>
                 <fieldset disabled={busy} className="grid min-w-0 gap-4">

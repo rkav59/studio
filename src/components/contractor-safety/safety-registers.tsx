@@ -26,7 +26,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 
-import { PlusCircle, ClipboardList, FileText, ShieldAlert, Users, Settings, ClipboardCheck, GraduationCap } from "lucide-react"; // Added ClipboardCheck, GraduationCap
+import { PlusCircle, ClipboardList, Settings, GraduationCap } from "lucide-react";
 import type { Contractor, PermitToWork, ContractorVettingStatus, PtwStatus, ContractorDocument, PtwSupervisionRecord, JobCard, JobCardStatus } from "@/lib/types"; // Added JobCard types
 import { ContractorDetailsDialog } from "@/components/contractor-safety/contractor-details-dialog";
 import { PtwDetailsDialog } from "@/components/contractor-safety/ptw-details-dialog";
@@ -35,7 +35,6 @@ import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid } from 'date-fns';
 
 import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
-import { Alert, AlertTitle } from '@/components/ui/alert';
 import { useAuth } from '@/contexts/auth-context';
 import { db, storage } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy } from '@/lib/supabase/records';
@@ -338,7 +337,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
     );
   }
   if ((!!recordView && contractorsError) || (recordView === "ptws" && (ptwsError || supervisionError)) || (recordView === "job-cards" && jobCardsError) || (recordView === "contractors" && (ptwsError || jobCardsError))) {
-    return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
+    return <div role="alert" className="py-6 text-destructive">Register records could not be loaded. Refresh the page to try again.</div>;
   }
 
 
@@ -349,24 +348,17 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
       {recordView === "contractors" && <LinkedRecordTarget category="contractors" onOpen={(record, mode) => { if (mode === "review" && canManage && record.userId === user?.uid) handleEditContractor(record.id); else setViewingContractor(record as unknown as Contractor); }} />}
       {recordView && <BackButton href={recordView === "contractors" ? "/contractor-safety" : "/dashboard"} label={recordView === "contractors" ? "Back to Contractor Safety" : "Back to dashboard"} />}
       <div className="space-y-2">
-        <PageHeading className="font-headline flex items-center gap-2">
+        <PageHeading>
           {recordView ? ({"contractors": "Contractor Register", "job-cards": "Job Cards", "ptws": "Permit to Work"} as const)[recordView] : "Contractor Safety"}
         </PageHeading>
-         <Alert variant="info" className="!mt-4">
-            <ShieldAlert className="h-4 w-4" />
-            <AlertTitle>Data Storage & Security</AlertTitle>
-            <div className="text-xs text-muted-foreground">
-                Manage contractor details, permits to work, and supporting documents.
-                Uploaded documents are accessible only to their authorised owner.
-            </div>
-        </Alert>
+        {!recordView && <p className="text-sm text-muted-foreground">Manage contractor records and work authorisations. Uploaded documents are accessible only to their authorised owner.</p>}
       </div>
 
       {!recordView && (
-        <ModuleSections title="Contractor Safety sections" links={[
-          { label: "SHE Induction", href: "/training-competence/she-induction" },
-          { label: "Contractor Register", href: "/contractor-safety/contractors" },
-          { label: "Contractor Onboarding", href: "/contractor-safety/onboarding" },
+        <ModuleSections inline title="Contractor Safety sections" links={[
+          { label: "SHE Induction", href: "/training-competence/she-induction", description: "Book a scheduled induction." },
+          { label: "Contractor Register", href: "/contractor-safety/contractors", description: "Find contractor details and vetting records." },
+          { label: "Contractor Onboarding", href: "/contractor-safety/onboarding", description: "Track work readiness and handover." },
           { label: "Job Cards", href: "/job-cards" },
           { label: "Permit to Work", href: "/permit-to-work" },
         ]} />
@@ -374,6 +366,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 
       {(recordView === "ptws" || recordView === "job-cards") && (
         <ModuleSections
+          inline
           title={recordView === "ptws" ? "Permit to Work sections" : "Job Cards sections"}
           description="Manage internal work or associate records with a contractor."
           links={[
@@ -385,7 +378,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
       {/* Online Safety Induction Section */}
       {!recordView && <section id="online-induction" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header>
-            <h2 className="text-lg font-semibold flex items-center gap-2"><GraduationCap className="h-6 w-6 text-primary"/>Online Safety Induction</h2>
+            <h2 className="type-title flex items-center gap-2"><GraduationCap className="h-6 w-6 text-primary"/>Online Safety Induction</h2>
             <p className="text-sm text-muted-foreground">Book a scheduled SHE induction under Training &amp; Competence. Previous contractor induction quizzes and records remain available.</p>
         </header>
         <div className="flex flex-wrap gap-2">
@@ -395,7 +388,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
             <Link className="ui-text-link" href="/contractor-safety/induction">Previous contractor induction records</Link>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
+                    <div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}>
                         <Button variant="outline" onClick={() => canManage && router.push('/contractor-safety/induction-settings')} disabled={!canManage}>
                             <Settings className="mr-2 h-4 w-4" /> Legacy induction setup
                         </Button>
@@ -412,7 +405,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 <section id="contractor-register" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex min-w-0 flex-col items-stretch gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div>
-                <h2 className="text-lg font-semibold flex items-center gap-2"><Users className="h-6 w-6 text-primary"/>Contractor Register</h2>
+                <p role="status" className="text-sm text-muted-foreground tabular-nums">{filteredContractors.length} {filteredContractors.length === 1 ? "contractor" : "contractors"}</p>
 
             </div>
             <div className="flex min-w-0 w-full flex-col flex-wrap gap-3 sm:w-auto sm:flex-row">
@@ -420,8 +413,8 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                 <label className="grid min-w-0 gap-1 text-xs">Job status filter<NativeSelect aria-label="Filter contractor job status" className="sm:w-52" value={contractorJobStatusFilter} onChange={e => setContractorJobStatusFilter(e.target.value)}><option value="">All job statuses</option>{contractorJobStatuses.map(status => <option key={status}>{status}</option>)}<option value="unrecorded">Status not recorded</option></NativeSelect></label>
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                            <Button onClick={handleOpenNewContractorForm} disabled={!canManage} className="bg-primary hover:bg-primary/90 text-primary-foreground">
+                        <div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}>
+                            <Button onClick={handleOpenNewContractorForm} disabled={!canManage} className="w-full sm:w-auto">
                                 <PlusCircle className="mr-2 h-4 w-4" /> Add New Contractor
                             </Button>
                         </div>
@@ -434,7 +427,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
             {filteredContractors.length === 0 ? (
                 <div className="py-4 text-center">{contractorSearchTerm || contractorJobStatusFilter ? <Button variant="outline" onClick={() => { setContractorSearchTerm(""); setContractorJobStatusFilter(""); }}>Clear filters</Button> : <Button onClick={handleOpenNewContractorForm} disabled={!canManage}>Add contractor</Button>}</div>
             ) : (
-                <Table stacked aria-label="Contractor register" scrollLabel="Contractor register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Contractor register" scrollLabel="Contractor register table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Contractor</TableHead>
@@ -449,11 +442,11 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                       <TableCell mobileLabel="Registration details" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">Trade: {contractor.tradeOrService}</p><p className="text-xs text-muted-foreground">Contact: {contractor.contactPerson}</p><p className="mt-2 text-sm">Job status: <StatusBadge>{jobStatusLabel(contractor.jobStatus)}</StatusBadge></p></TableCell>
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordMenu label={"More actions for " + contractor.companyName}><DropdownMenuItem asChild><Link href={onboardingHref(contractor.id)}>{canManage ? "Manage onboarding / job" : "View onboarding / job"}</Link></DropdownMenuItem></RecordMenu><Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + contractor.companyName} onClick={() => handleEditContractor(contractor.id)} disabled={!canManage} /></div></TooltipTrigger>
+                                            <TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + contractor.companyName} onClick={() => handleEditContractor(contractor.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
                                         <Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + contractor.companyName} disabled={!canManage || deleteContractorMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
+                                            <TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + contractor.companyName} disabled={!canManage || deleteContractorMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip>
                                             <DeleteConfirmation title="Delete Contractor?" onConfirm={() => handleDeleteContractor(contractor.id)}>Are you sure you want to delete {contractor.companyName}? This will also delete associated documents from storage. This action cannot be undone.</DeleteConfirmation>
@@ -477,15 +470,15 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 <section id="job-cards" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 className="text-lg font-semibold flex items-center gap-2"><ClipboardCheck className="h-6 w-6 text-indigo-500"/>Job Cards</h2>
+                <p role="status" className="text-sm text-muted-foreground tabular-nums">{filteredJobCards.length} {filteredJobCards.length === 1 ? "job card" : "job cards"}</p>
 
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <div className="flex w-full min-w-0 flex-col flex-wrap gap-2 sm:w-auto sm:flex-row">
                 <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search job cards" aria-label="Search job cards" className="w-full sm:w-[250px]" value={jobCardSearchTerm} onChange={(e) => setJobCardSearchTerm(e.target.value)} />
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                           <Button onClick={handleOpenNewJobCardForm} className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={!canManage}>
+                        <div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}>
+                           <Button onClick={handleOpenNewJobCardForm} className="w-full sm:w-auto" disabled={!canManage}>
                                 <PlusCircle className="mr-2 h-4 w-4" /> Create New Job Card
                            </Button>
                         </div>
@@ -499,7 +492,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
               <div className="py-4 text-center">{jobCardSearchTerm ? <Button variant="outline" onClick={() => setJobCardSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewJobCardForm} disabled={!canManage}>Create job card</Button>}</div>
           )}
           {filteredJobCards.length > 0 && (
-              <Table stacked aria-label="Job cards" scrollLabel="Job cards table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+              <Table stacked aria-label="Job cards" scrollLabel="Job cards table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Job card</TableHead>
@@ -514,11 +507,11 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                       <TableCell mobileLabel="Work details" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(jc.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Job: {jc.jobDescription}</p></TableCell>
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + jc.jobCardNumber} onClick={() => handleEditJobCard(jc.id)} disabled={!canManage} /></div></TooltipTrigger>
+                                            <TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + jc.jobCardNumber} onClick={() => handleEditJobCard(jc.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
                                         <Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + jc.jobCardNumber} disabled={!canManage || deleteJobCardMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
+                                            <TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + jc.jobCardNumber} disabled={!canManage || deleteJobCardMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip>
                                           <DeleteConfirmation title="Delete Job Card?" onConfirm={() => handleDeleteJobCard(jc.id)}>Are you sure you want to delete Job Card #{jc.jobCardNumber}? This action cannot be undone.</DeleteConfirmation>
@@ -547,15 +540,15 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
 <section id="ptw-log" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 className="text-lg font-semibold flex items-center gap-2"><FileText className="h-6 w-6 text-accent-foreground"/>Permit to Work (PTW) Log</h2>
+                <p role="status" className="text-sm text-muted-foreground tabular-nums">{filteredPtws.length} {filteredPtws.length === 1 ? "permit" : "permits"}</p>
 
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+            <div className="flex w-full min-w-0 flex-col flex-wrap gap-2 sm:w-auto sm:flex-row">
                 <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search permits to work" aria-label="Search permits to work" className="w-full sm:w-[250px]" value={ptwSearchTerm} onChange={(e) => setPtwSearchTerm(e.target.value)} />
                  <Tooltip>
                     <TooltipTrigger asChild>
-                        <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                           <Button onClick={handleOpenNewPtwForm} className="bg-primary hover:bg-primary/90 text-primary-foreground" disabled={!canManage}>
+                        <div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}>
+                           <Button onClick={handleOpenNewPtwForm} className="w-full sm:w-auto" disabled={!canManage}>
                                 <PlusCircle className="mr-2 h-4 w-4" /> Create New PTW
                            </Button>
                         </div>
@@ -569,7 +562,7 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                 <div className="py-4 text-center">{ptwSearchTerm ? <Button variant="outline" onClick={() => setPtwSearchTerm("")}>Clear search</Button> : <Button onClick={handleOpenNewPtwForm} disabled={!canManage}>Create permit to work</Button>}</div>
             )}
             {filteredPtws.length > 0 && (
-                <Table stacked aria-label="Permit to work log" scrollLabel="Permit to work log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Permit to work log" scrollLabel="Permit to work log table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Permit</TableHead>
@@ -586,11 +579,11 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
                       <TableCell mobileLabel="Work details and status" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-sm text-muted-foreground">For: {getContractorName(ptw.contractorId)}</p><p className="text-xs text-muted-foreground truncate max-w-md">Work: {ptw.workDescription}</p></TableCell>
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordMenu label={"More actions for permit " + ptw.ptwNumber}><DropdownMenuItem onSelect={() => handleManageSupervision(ptw.id)}>Supervision ({supervisionCount})</DropdownMenuItem></RecordMenu><Tooltip>
-                                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + ptw.ptwNumber} onClick={() => handleEditPtw(ptw.id)} disabled={!canManage} /></div></TooltipTrigger>
+                                            <TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + ptw.ptwNumber} onClick={() => handleEditPtw(ptw.id)} disabled={!canManage} /></div></TooltipTrigger>
                                             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                         </Tooltip><AlertDialog>
                                             <Tooltip>
-                                                <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + ptw.ptwNumber} disabled={!canManage || deletePtwMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
+                                                <TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + ptw.ptwNumber} disabled={!canManage || deletePtwMutation.isPending} /></AlertDialogTrigger></div></TooltipTrigger>
                                                 {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                                             </Tooltip>
                                             <DeleteConfirmation title="Delete PTW?" onConfirm={() => handleDeletePtw(ptw.id)}>Are you sure you want to delete PTW #{ptw.ptwNumber}? This action cannot be undone.</DeleteConfirmation>

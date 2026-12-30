@@ -33,7 +33,7 @@ export function PpeJobRoleMatrixDetailsDialog({ entry, ppeItems, onClose }: PpeJ
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-indigo-600">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Users className="h-6 w-6" /> PPE Requirements for: {entry.jobRole}
           </DialogTitle>
           <DialogDescription>

@@ -90,14 +90,14 @@ export function EmergencyPlanForm({ initialData, onSave, onCancel, isSubmitting 
   };
 
   return (
-    <Card className="flex-1 flex flex-col min-h-0 shadow-card">
+    <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
         <CardHeader>
              <UiCardDescription>
                 {initialData ? "Update the details of this emergency plan." : "Fill in the details to create a new emergency plan."}
             </UiCardDescription>
         </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
             <ScrollArea className="flex-1 p-6 space-y-5">
               <FormField
                 control={form.control}

@@ -69,7 +69,7 @@ export function InductionQuestionForm({ initialData, onSave, onCancel, isSubmitt
   const isEditing = !!initialData;
 
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6" aria-label="Induction question">
         <div className="flex min-w-0 flex-wrap items-center gap-3">
              <BackButton onClick={onCancel} label="Back to Settings" />
              <h1 className="text-2xl font-semibold tracking-tight">{isEditing ? 'Edit Induction Question' : 'Add New Induction Question'}</h1>

@@ -146,9 +146,9 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
   };
 
   return (
-     <Card className="flex-1 flex flex-col min-h-0 shadow-card">
+     <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle role="heading" aria-level={2} className="flex items-center gap-2">
             <ShieldCheck className="h-6 w-6 text-blue-600" />
             {isEditing ? "Edit PPE Inspection Record" : "Log New PPE Inspection"}
         </CardTitle>
@@ -157,9 +157,9 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
         </CardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ScrollArea className="flex-1">
-            <CardContent className="space-y-6 p-4 md:p-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
               <FormField control={form.control} name="ppeItemId" render={({ field }) => (
                 <FormItem><FormLabel className="flex items-center gap-1"><Package className="h-4 w-4"/>PPE Item Inspected</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value} disabled={ppeItems.length === 0}>
@@ -181,7 +181,7 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
               </div>
               
               <Separator className="my-4" />
-              <h3 className="text-md font-medium text-muted-foreground flex items-center gap-2"><ListChecks className="h-5 w-5"/>Inspection Checklist</h3>
+              <h3 className="type-title flex items-center gap-2"><ListChecks className="h-5 w-5"/>Inspection Checklist</h3>
                 
               <div className="space-y-4">
                 {checklistFields.map((item, index) => (
@@ -235,7 +235,7 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
 
 
               <Separator className="my-4" />
-              <h3 className="text-md font-medium text-muted-foreground">Overall Outcome & Notes</h3>
+              <h3 className="type-title">Overall Outcome & Notes</h3>
               <FormField control={form.control} name="overallStatus" render={({ field }) => (
                 <FormItem><FormLabel className="flex items-center gap-1"><AlertCircle className="h-4 w-4"/>Overall Inspection Status</FormLabel>
                   <Select onValueChange={field.onChange} value={field.value}>
@@ -250,7 +250,7 @@ export function PpeInspectionForm({ ppeItems, initialData, onSave, onCancel, isS
               )}/>
               
               <Separator className="my-4" />
-              <h3 className="text-md font-medium text-muted-foreground">Follow-up (Optional)</h3>
+              <h3 className="type-title">Follow-up (Optional)</h3>
 
                <FormField control={form.control} name="followUpAction" render={({ field }) => (
                 <FormItem><FormLabel>Follow-up Action Required</FormLabel><FormControl><Input placeholder="e.g., Send for repair, Order replacement, Monitor use" {...field} /></FormControl><FormMessage /></FormItem>

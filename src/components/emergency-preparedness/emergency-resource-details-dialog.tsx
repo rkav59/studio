@@ -41,7 +41,7 @@ export function EmergencyResourceDetailsDialog({ resource, onClose }: EmergencyR
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent-foreground">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Box className="h-6 w-6" /> Resource: {resource.name}
           </DialogTitle>
           <DialogDescription>

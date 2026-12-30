@@ -172,7 +172,7 @@ export function InductionForm({ contractors }: InductionFormProps) {
     return (
         <Card>
             <CardHeader>
-                <CardTitle>{inductionContent.title}</CardTitle>
+                <CardTitle role="heading" aria-level={2}>{inductionContent.title}</CardTitle>
                 <CardDescription>{inductionContent.description}</CardDescription>
             </CardHeader>
             <CardContent>
@@ -216,7 +216,7 @@ export function InductionForm({ contractors }: InductionFormProps) {
                             </div>
 
                             <Card>
-                                <CardHeader><CardTitle>Induction Quiz</CardTitle></CardHeader>
+                                <CardHeader><CardTitle role="heading" aria-level={2}>Induction Quiz</CardTitle></CardHeader>
                                 <CardContent className="space-y-6">
                                     {questions.map((q, index) => (
                                         <FormField

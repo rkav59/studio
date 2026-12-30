@@ -45,7 +45,7 @@ export function JobCardDetailsDialog({ jobCard, contractorName, onClose }: JobCa
         <ScrollArea className="max-h-[70vh] pr-4 my-4">
             <div className="space-y-6">
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Job Details</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Job Details</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                         <p><strong>Job Card #:</strong> {jobCard.jobCardNumber}</p>
                         <p><strong>Contractor:</strong> {contractorName}</p>
@@ -65,7 +65,7 @@ export function JobCardDetailsDialog({ jobCard, contractorName, onClose }: JobCa
                 <Separator/>
                 
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Safety Requirements</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Safety Requirements</h3>
                     <div className="text-sm space-y-3">
                         <div>
                             <p className="flex items-center gap-1 font-medium"><HardHat className="h-4 w-4"/><strong>Required PPE:</strong></p>
@@ -88,7 +88,7 @@ export function JobCardDetailsDialog({ jobCard, contractorName, onClose }: JobCa
                 {(jobCard.supervisorSignOffName || jobCard.clientSignOffName || jobCard.notes) && <Separator/>}
 
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Sign-Off & Notes</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Sign-Off & Notes</h3>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                         {jobCard.supervisorSignOffName && <p><User className="inline h-4 w-4 mr-1 text-muted-foreground"/><strong>Contractor Supervisor:</strong> {jobCard.supervisorSignOffName}</p>}
                         {jobCard.clientSignOffName && <p><User className="inline h-4 w-4 mr-1 text-muted-foreground"/><strong>Client Sign-off:</strong> {jobCard.clientSignOffName}</p>}

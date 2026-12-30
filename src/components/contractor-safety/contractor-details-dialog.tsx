@@ -60,7 +60,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-primary">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Building className="h-6 w-6" /> {contractor.companyName}
           </DialogTitle>
           <DialogDescription>
@@ -78,7 +78,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
                 </section>
                 {/* Contact Info */}
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Contact Information</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Contact Information</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                         <p className="flex items-center gap-2"><User className="h-4 w-4 text-muted-foreground"/><strong>Person:</strong> {contractor.contactPerson}</p>
                         <p className="flex items-center gap-2"><Wrench className="h-4 w-4 text-muted-foreground"/><strong>Trade:</strong> {contractor.tradeOrService}</p>
@@ -91,7 +91,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
 
                 {/* Vetting & Induction */}
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Vetting & Safety Induction</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Vetting & Safety Induction</h3>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm items-start">
                         <div className="flex items-center gap-2">
                             {getVettingStatusIcon(contractor.vettingStatus)}
@@ -116,7 +116,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
 
                 {/* Documents */}
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Associated Documents</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Associated Documents</h3>
                     {contractor.documents && contractor.documents.length > 0 ? (
                         <ul className="space-y-3">
                             {contractor.documents.map(doc => (
@@ -153,7 +153,7 @@ export function ContractorDetailsDialog({ contractor, onClose }: ContractorDetai
                 {/* Performance Notes */}
                 {contractor.performanceNotes && (
                     <section>
-                         <h3 className="text-lg font-semibold mb-2 border-b pb-1">Performance Notes</h3>
+                         <h3 className="type-title mb-3 border-b border-border pb-2">Performance Notes</h3>
                          <p className="text-sm text-muted-foreground whitespace-pre-wrap">{contractor.performanceNotes}</p>
                     </section>
                 )}

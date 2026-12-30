@@ -28,7 +28,7 @@ export function PpeIssuanceDetailsDialog({ issuance, ppeItemName, onClose }: Ppe
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent-foreground">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Package className="h-6 w-6" /> PPE Issuance Details
           </DialogTitle>
           <DialogDescription>

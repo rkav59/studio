@@ -221,12 +221,12 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
     <div className="space-y-8">
       {recordView && <BackButton href="/emergency-preparedness" label="Back to Emergency Preparedness" />}
       <div className="space-y-2">
-        <PageHeading className="font-headline flex items-center gap-2">
+        <PageHeading>
           {recordView ? ({"plans": "Emergency Plans", "resources": "Resource Inventory", "drills": "Mock Drill Logbook"} as const)[recordView] : "Emergency Preparedness"}
         </PageHeading>
       </div>
 
-      {!recordView && <ModuleSections title="Emergency Preparedness sections" links={[
+      {!recordView && <ModuleSections inline title="Emergency Preparedness sections" links={[
           { title: "Emergency Plans", description: "Response procedures and plan review dates.", href: "/emergency-preparedness/plans", count: plans.length, loading: isLoadingPlans, error: plansError, retry: reloadPlans },
           { title: "Resource Inventory", description: "Emergency equipment, stock and inspection dates.", href: "/emergency-preparedness/resources", count: resources.length, loading: isLoadingResources, error: resourcesError, retry: reloadResources },
           { title: "Mock Drill Logbook", description: "Scheduled drills, completed exercises and follow-up actions.", href: "/emergency-preparedness/drills", count: drills.length, loading: isLoadingDrills, error: drillsError, retry: reloadDrills },
@@ -234,26 +234,26 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
           href: section.href, label: section.title, description: section.description,
           summary: section.loading ? <p role="status">Loading summary.</p> : section.error ? (
             <div><p role="alert">Summary unavailable.</p><Button variant="outline" onClick={() => void section.retry()}>Retry summary</Button></div>
-          ) : <p className="text-muted-foreground"><strong>{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>,
+          ) : <p className="text-sm text-muted-foreground tabular-nums"><strong>{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>,
         }))} />}
 
-      {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription>There are <strong className="text-accent-foreground">{pendingDrillActions}</strong> pending action items from mock drills.</UiAlertDescription></Alert>)}
+      {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription><strong className="tabular-nums">{pendingDrillActions}</strong> pending action items from mock drills. <Link className="ui-text-link" href="/emergency-preparedness/drills">Open drill logbook</Link></UiAlertDescription></Alert>)}
 
       {recordView === "plans" && (
 <section id="emergency-plans" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg font-semibold">Emergency Plans</h2>
+          <p role="status" className="text-sm text-muted-foreground tabular-nums">{plans.length} {plans.length === 1 ? "plan" : "plans"}</p>
           <Tooltip>
             <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                    <Button onClick={() => canManage && handleOpenNewPlanForm()} disabled={!canManage} className="bg-primary hover:bg-primary/90"><PlusCircle className="mr-2 h-4 w-4" /> Create Plan</Button>
+                <div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}>
+                    <Button onClick={() => canManage && handleOpenNewPlanForm()} disabled={!canManage} className="w-full sm:w-auto"><PlusCircle className="mr-2 h-4 w-4" /> Create Plan</Button>
                 </div>
             </TooltipTrigger>
             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
           </Tooltip>
         </header>
         <div>{plans.length === 0 ? <p className="text-muted-foreground text-center py-4">No plans created.</p> : (
-          <Table stacked aria-label="Emergency plans" scrollLabel="Emergency plans table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+          <Table stacked aria-label="Emergency plans" scrollLabel="Emergency plans table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Plan</TableHead>
@@ -269,7 +269,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
                       <TableCell mobileLabel="Type and scope" className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{plan.planType}</p><p>{plan.scope}</p></TableCell>
                       <TableCell mobileLabel="Next review" className="min-w-28 align-top [overflow-wrap:anywhere]"><span className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "—"}</span></TableCell>
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + plan.planName} onClick={() => canManage && handleEditPlan(plan)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + plan.planName} disabled={!canManage || (deletePlanMutation.isPending && deletePlanMutation.variables === plan.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Plan?" onConfirm={() => handleDeletePlan(plan.id)}>Delete "{plan.planName}"?</DeleteConfirmation></AlertDialog>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + plan.planName} onClick={() => canManage && handleEditPlan(plan)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + plan.planName} disabled={!canManage || (deletePlanMutation.isPending && deletePlanMutation.variables === plan.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Plan?" onConfirm={() => handleDeletePlan(plan.id)}>Delete "{plan.planName}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
           );})}
@@ -278,23 +278,23 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         )}</div>
       </section>
       )}
-      {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={`Edit emergency plan`} onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
+      {viewingPlan && <Dialog open={!!viewingPlan} onOpenChange={() => setViewingPlan(null)}><DialogContent className="sm:max-w-2xl"><DialogHeader><DialogTitle className="flex items-center gap-2 text-primary"><FileText className="h-6 w-6"/>{viewingPlan.planName}</DialogTitle><DialogDescription>Details of the plan.</DialogDescription></DialogHeader><PlanDetailView plan={viewingPlan} /><DialogFooter className="pt-4 border-t"><DialogClose asChild><Button variant="outline">Close</Button></DialogClose><Tooltip><TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={`Edit emergency plan`} onClick={() => { if(canManage) {handleEditPlan(viewingPlan); setViewingPlan(null);} }} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip></DialogFooter></DialogContent></Dialog>}
 
       {recordView === "resources" && (
 <section id="resource-inventory" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-lg font-semibold">Resource Inventory</h2>
+          <p role="status" className="text-sm text-muted-foreground tabular-nums">{resources.length} {resources.length === 1 ? "resource" : "resources"}</p>
           <Tooltip>
             <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
-                    <Button onClick={() => canManage && handleOpenNewResourceForm()} disabled={!canManage} className="bg-primary hover:bg-primary/90"><PlusCircle className="mr-2 h-4 w-4" /> Add Resource</Button>
+                <div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}>
+                    <Button onClick={() => canManage && handleOpenNewResourceForm()} disabled={!canManage} className="w-full sm:w-auto"><PlusCircle className="mr-2 h-4 w-4" /> Add Resource</Button>
                 </div>
             </TooltipTrigger>
             {!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
           </Tooltip>
         </header>
         <div>{resources.length === 0 ? <p className="text-muted-foreground text-center py-4">No resources logged.</p> : (
-          <Table stacked aria-label="Emergency resource inventory" scrollLabel="Emergency resource inventory table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+          <Table stacked aria-label="Emergency resource inventory" scrollLabel="Emergency resource inventory table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Resource</TableHead>
@@ -310,7 +310,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
                       <TableCell mobileLabel="Location and quantity" className="min-w-28 align-top [overflow-wrap:anywhere]"><p>{resource.location}</p><p>{resource.quantity} available</p></TableCell>
                       <TableCell mobileLabel="Status and next check" className="min-w-28 align-top [overflow-wrap:anywhere]"><p><StatusBadge>{resource.status}</StatusBadge></p>{checkDateStatus && <p className={checkDateStatus.textClass}>{checkDateStatus.displayText}</p>}</TableCell>
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + resource.name} onClick={() => canManage && handleEditResource(resource)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + resource.name} disabled={!canManage || (deleteResourceMutation.isPending && deleteResourceMutation.variables === resource.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Resource?" onConfirm={() => handleDeleteResource(resource.id)}>Delete "{resource.name}"?</DeleteConfirmation></AlertDialog>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + resource.name} onClick={() => canManage && handleEditResource(resource)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + resource.name} disabled={!canManage || (deleteResourceMutation.isPending && deleteResourceMutation.variables === resource.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Resource?" onConfirm={() => handleDeleteResource(resource.id)}>Delete "{resource.name}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
           );})}
@@ -325,12 +325,12 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
 <section id="drill-logbook" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <h2 className="text-lg font-semibold">Mock Drill Logbook</h2>
+                <p role="status" className="text-sm text-muted-foreground tabular-nums">{drills.length} {drills.length === 1 ? "drill" : "drills"}</p>
 
             </div>
             <Tooltip>
                 <TooltipTrigger asChild>
-                    <div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}>
+                    <div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}>
                          <Button onClick={() => canManage && handleOpenNewDrillForm()} disabled={!canManage || plans.length === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                             <PlusCircle className="mr-2 h-4 w-4" /> Log/Schedule Drill
                         </Button>
@@ -340,7 +340,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
             </Tooltip>
         </header>
         <div>{drills.length === 0 ? <p className="text-muted-foreground text-center py-4">No mock drills recorded.</p> : (
-          <Table stacked aria-label="Emergency drill logbook" scrollLabel="Emergency drill logbook table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+          <Table stacked aria-label="Emergency drill logbook" scrollLabel="Emergency drill logbook table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Drill</TableHead>
@@ -356,7 +356,7 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
                       <TableCell mobileLabel="Scheduled date" className="min-w-28 align-top [overflow-wrap:anywhere]">{scheduledDateStatus?.status === 'Overdue' ? <span className={scheduledDateStatus.textClass}>{scheduledDateStatus.displayText}</span> : format(parseISO(drill.scheduledDate), "PPP")}</TableCell>
                       <TableCell mobileLabel="Status" className="min-w-28 align-top [overflow-wrap:anywhere]"><StatusBadge>{drill.status}</StatusBadge></TableCell>
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
-                        <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + drill.drillName} onClick={() => canManage && handleEditDrill(drill)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + drill.drillName} disabled={!canManage || (deleteDrillMutation.isPending && deleteDrillMutation.variables === drill.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Drill?" onConfirm={() => handleDeleteDrill(drill.id)}>Delete "{drill.drillName}"?</DeleteConfirmation></AlertDialog>
+                        <Tooltip><TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><RecordAction action="edit" label={"Edit " + drill.drillName} onClick={() => canManage && handleEditDrill(drill)} disabled={!canManage} /></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><AlertDialog><Tooltip><TooltipTrigger asChild><div tabIndex={canManage ? undefined : 0} className={cn(!canManage && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={"Delete " + drill.drillName} disabled={!canManage || (deleteDrillMutation.isPending && deleteDrillMutation.variables === drill.id)} /></AlertDialogTrigger></div></TooltipTrigger>{!canManage && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip><DeleteConfirmation title="Delete Drill?" onConfirm={() => handleDeleteDrill(drill.id)}>Delete "{drill.drillName}"?</DeleteConfirmation></AlertDialog>
                       </div></TableCell>
                     </TableRow>
           );})}

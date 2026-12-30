@@ -256,6 +256,23 @@ try {
   await page.waitForURL(url => !url.searchParams.has("metricSearch") && url.searchParams.get("months") === "12");
 
 
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/laboratory-safety");
+    const findingStatus = page.getByRole("group", { name: "Finding status" });
+    await findingStatus.getByRole("button", { name: "All findings", pressed: true }).waitFor();
+    await findingStatus.getByRole("button", { name: "Verified", exact: true }).click();
+    await findingStatus.getByRole("button", { name: "Verified", pressed: true }).waitFor();
+    await checkPageWidth("laboratory-safety", width, "field-operations");
+
+    await page.goto(base + "/crane-hoist-safety");
+    const craneNavigation = page.getByRole("navigation", { name: "Crane and hoist sections" });
+    await craneNavigation.getByRole("link", { name: "Inspection history" }).click();
+    await page.waitForURL(url => url.hash === "#history-heading");
+    await page.getByRole("heading", { name: "Inspection history", exact: true }).waitFor();
+    await checkPageWidth("crane-hoist-safety", width, "field-operations");
+  }
+
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;

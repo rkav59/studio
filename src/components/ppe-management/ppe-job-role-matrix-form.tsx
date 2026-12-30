@@ -59,7 +59,7 @@ function ReviewPpe({ suggestion, items, current, onApply }: {
 }) {
   const [selected, setSelected] = useState(current);
   return <div className="min-w-0 space-y-3">
-    <h3 className="font-medium">Review suggested PPE</h3>
+    <h3 className="type-title">Review suggested PPE</h3>
     <ChatMarkdown text={suggestion} />
     <fieldset className="max-h-48 min-w-0 space-y-1 overflow-y-auto rounded-lg bg-muted/40 px-3 pb-2">
       <legend className="py-2 text-sm font-medium">Choose items from your catalogue</legend>
@@ -116,7 +116,7 @@ export function PpeJobRoleMatrixForm({ ppeItems, riskAssessments, initialData, o
         </CardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="min-w-0 space-y-6" aria-label="PPE job role requirements">
           <CardContent className="space-y-6">
             <FormField control={form.control} name="jobRole" render={({ field }) => (
               <FormItem><FormLabel>Job Role</FormLabel><FormControl><Input placeholder="e.g., Electrician, Welder, Site Operative" {...field} /></FormControl><FormMessage /></FormItem>

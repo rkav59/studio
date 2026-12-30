@@ -56,7 +56,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-blue-500">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Activity className="h-6 w-6" /> Mock Drill: {drill.drillName}
           </DialogTitle>
           <DialogDescription>
@@ -67,7 +67,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
         <ScrollArea className="max-h-[70vh] pr-4 my-4">
             <div className="space-y-4 text-sm">
                 <section>
-                    <h3 className="text-md font-semibold mb-1">Drill Information</h3>
+                    <h3 className="type-title mb-2">Drill Information</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
                         <p><strong>Type:</strong> {drill.drillType}</p>
                         <p><strong>Status:</strong> <StatusBadge>{drill.status}</StatusBadge></p>
@@ -84,7 +84,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                 <Separator />
                 
                 <section>
-                    <h3 className="text-md font-semibold mb-1">Scenario & Participants</h3>
+                    <h3 className="type-title mb-2">Scenario & Participants</h3>
                     <div>
                         <strong className="text-muted-foreground">Scenario:</strong>
                         <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs mt-0.5">{drill.scenario}</p>
@@ -116,7 +116,7 @@ export function MockDrillDetailsDialog({ drill, planName, onClose }: MockDrillDe
                     <>
                         <Separator />
                         <section>
-                            <h3 className="text-md font-semibold mb-1 flex items-center gap-1"><ClipboardCheck className="h-5 w-5"/>Action Items</h3>
+                            <h3 className="type-title mb-2 flex items-center gap-1"><ClipboardCheck className="h-5 w-5"/>Action Items</h3>
                             <ul className="space-y-2">
                                 {drill.actionItems.map(item => {
                                     const dueDateStatus = item.status !== 'Completed' ? getActionItemDateStatusInfo(item.dueDate) : null;

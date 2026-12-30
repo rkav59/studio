@@ -76,7 +76,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent-foreground">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <FileText className="h-6 w-6" /> Permit to Work: {ptw.ptwNumber}
           </DialogTitle>
           <DialogDescription>
@@ -88,7 +88,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
             <div className="space-y-6">
                 {/* Core PTW Info */}
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Permit Details</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Permit Details</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                         <p><strong>PTW Number:</strong> {ptw.ptwNumber}</p>
                         <p><strong>Contractor:</strong> {contractorName}</p>
@@ -105,7 +105,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
 
                 {/* Validity */}
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Validity Period</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Validity Period</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                         <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-muted-foreground"/><strong>Start:</strong> {format(parseISO(ptw.startDate), "PPPp")}</p>
                         <p className="flex items-center gap-2"><Clock className="h-4 w-4 text-muted-foreground"/><strong>End:</strong> {format(parseISO(ptw.endDate), "PPPp")}</p>
@@ -116,7 +116,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
                 
                 {/* Scope and Precautions */}
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">Scope of Work & Precautions</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">Scope of Work & Precautions</h3>
                     <div className="text-sm space-y-2">
                         <div>
                             <p><strong>Detailed Scope of Work:</strong></p>
@@ -135,7 +135,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
                 {/* Authorization & Closure */}
                 {(ptw.authorizedBy || ptw.closedBy) && (
                     <section>
-                        <h3 className="text-lg font-semibold mb-2 border-b pb-1">Authorization & Closure</h3>
+                        <h3 className="type-title mb-3 border-b border-border pb-2">Authorization & Closure</h3>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
                             {ptw.authorizedBy && <p><strong>Authorized By:</strong> {ptw.authorizedBy}</p>}
                             {ptw.authorizationDate && isValid(parseISO(ptw.authorizationDate)) && <p><strong>Authorization Date:</strong> {format(parseISO(ptw.authorizationDate), "PPPp")}</p>}
@@ -148,7 +148,7 @@ export function PtwDetailsDialog({ ptw, contractorName, onClose, supervisionReco
                 <Separator />
                 {/* Supervision Records Summary */}
                 <section>
-                    <h3 className="text-lg font-semibold mb-2 border-b pb-1">On-Site Supervision</h3>
+                    <h3 className="type-title mb-3 border-b border-border pb-2">On-Site Supervision</h3>
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <p className="text-sm text-muted-foreground">
                             {supervisionRecordsCount > 0 ? `${supervisionRecordsCount} supervision record(s) found.` : "No supervision records yet for this PTW."}

@@ -34,7 +34,7 @@ export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }:
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-blue-600">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <ShieldCheck className="h-6 w-6" /> PPE Inspection Details
           </DialogTitle>
           <DialogDescription>
@@ -55,7 +55,7 @@ export function PpeInspectionDetailsDialog({ inspection, ppeItemName, onClose }:
                 {inspection.checklistItems && inspection.checklistItems.length > 0 && (
                     <>
                         <Separator className="my-3"/>
-                        <h4 className="font-medium text-muted-foreground mb-1">Checklist Details:</h4>
+                        <h3 className="mb-2 font-semibold">Checklist details</h3>
                         <ul className="space-y-1.5 text-xs border rounded-md p-3 bg-muted/30">
                             {inspection.checklistItems.map(item => (
                                 <li key={item.id} className="py-1 border-b border-dashed border-muted last:border-b-0">

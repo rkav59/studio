@@ -229,21 +229,21 @@ ${result.recommendationReasoning}
 
 
   return (
-    <Card className="flex-1 flex flex-col min-h-0 shadow-card">
+    <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
       <CardHeader>
         <UiCardDescription>
           {initialData ? "Update the contractor's details below." : "Enter details for the new contractor."}
         </UiCardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
           {initialData?.id && <MimoDraftImport kind="contractor" targetId={initialData.id} onUse={draft => {
             const notes = [form.getValues("vettingNotes"), mimoDraftText(draft)].filter(Boolean).join("\n\n");
             if (notes.length > 5000) return "The draft will not fit alongside the existing vetting notes. Download it or shorten the current notes before trying again.";
             form.setValue("vettingNotes", notes, { shouldDirty: true });
           }} />}
           <ScrollArea className="flex-1">
-            <CardContent className="space-y-6 p-4 md:p-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
             <div className="space-y-4">
               <FormField control={form.control} name="companyName" render={({ field }) => (
                 <FormItem><FormLabel>Company Name</FormLabel><FormControl><Input placeholder="Contractor Company Ltd." {...field} /></FormControl><FormMessage /><AiFieldUpload name="companyName" label="contractor company name" maxCharacters={200} disabled={isAiVettingLoading || uploading} onBusyChange={onUploadBusyChange} />
@@ -271,7 +271,7 @@ ${result.recommendationReasoning}
             <Separator className="my-6" />
 
             <div className="space-y-4">
-                <h3 className="text-lg font-medium">Vetting & Induction</h3>
+                <h3 className="type-title">Vetting & Induction</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="vettingStatus" render={({ field }) => (
                         <FormItem><FormLabel>Vetting Status</FormLabel>
@@ -328,7 +328,7 @@ ${result.recommendationReasoning}
             <Separator className="my-6" />
 
             <div className="space-y-4">
-                <h3 className="text-lg font-medium">Document Management</h3>
+                <h3 className="type-title">Document Management</h3>
                 {documentFields.map((docItem, index) => (
                     <Card key={docItem.id} className="p-3 bg-muted/50 space-y-3">
                         <div className="flex justify-between items-center">
@@ -386,7 +386,7 @@ ${result.recommendationReasoning}
             <Separator className="my-6" />
 
              <div className="space-y-4">
-                <h3 className="text-lg font-medium">Performance Notes (Optional)</h3>
+                <h3 className="type-title">Performance Notes (Optional)</h3>
                  <FormField control={form.control} name="performanceNotes" render={({ field }) => (
                     <FormItem><FormLabel className="sr-only">Performance Notes</FormLabel><FormControl><Textarea placeholder="Observations on safety performance, quality of work, etc." rows={3} {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
