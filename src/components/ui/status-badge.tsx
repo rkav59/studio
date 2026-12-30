@@ -3,10 +3,10 @@ import { cn } from "@/lib/utils";
 
 const tones = {
   neutral: "bg-muted text-muted-foreground",
-  info: "bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-blue-200",
-  success: "bg-green-100 text-green-900 dark:bg-green-950 dark:text-green-200",
-  warning: "bg-amber-100 text-amber-900 dark:bg-amber-950 dark:text-amber-200",
-  critical: "bg-red-100 text-red-900 dark:bg-red-950 dark:text-red-200",
+  info: "bg-primary/[0.12] text-[var(--status-info-ink)]",
+  success: "bg-[color-mix(in_srgb,var(--status-success-tint)_12%,transparent)] text-[var(--status-success-ink)]",
+  warning: "bg-[color-mix(in_srgb,var(--status-warning-tint)_12%,transparent)] text-[var(--status-warning-ink)]",
+  critical: "bg-[color-mix(in_srgb,var(--status-critical-tint)_12%,transparent)] text-[var(--status-critical-ink)]",
 };
 
 const statusTones: ReadonlyMap<string, keyof typeof tones> = new Map([

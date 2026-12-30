@@ -1,11 +1,8 @@
 import type {Metadata} from 'next';
-import { Geist } from 'next/font/google';
 import './globals.css';
 import { AppRouterCacheProvider } from '@mui/material-nextjs/v15-appRouter';
 import { Providers } from '@/components/layout/providers'; // Import the new Providers component
 import { SITE_URL } from '@/lib/site';
-
-const geist = Geist({ subsets: ['latin'], variable: '--font-geist', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -26,7 +23,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={geist.variable} suppressHydrationWarning>
+    <html lang="en" suppressHydrationWarning>
       <body className="font-body antialiased">
         {/* Tailwind v3 emits an unlayered reset; a named MUI layer loses to it. */}
         <AppRouterCacheProvider options={{ enableCssLayer: false }}>

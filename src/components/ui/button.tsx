@@ -4,16 +4,16 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "ui-button relative inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal rounded-[10px] text-center text-sm font-semibold leading-5 ring-offset-background transition-[background-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "ui-button relative inline-flex min-w-0 max-w-full shrink-0 items-center justify-center gap-2 whitespace-normal rounded-[var(--radius-control)] text-center text-sm font-semibold leading-5 ring-offset-background transition-[background-color,color,box-shadow,transform] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-[hsl(var(--action-hover))] active:bg-[hsl(var(--action-active))]",
-        destructive: "bg-red-700 text-white hover:bg-red-800 active:bg-red-900",
-        outline: "border border-slate-400 bg-card text-foreground hover:bg-blue-50 hover:text-blue-900 active:bg-blue-100 dark:hover:bg-slate-700 dark:hover:text-white",
-        secondary: "bg-blue-100 text-blue-900 hover:bg-blue-200 active:bg-blue-300 dark:bg-blue-900 dark:text-white dark:hover:bg-blue-800",
-        ghost: "text-foreground hover:bg-blue-100 hover:text-blue-900 active:bg-blue-200 dark:hover:bg-slate-700 dark:hover:text-white",
-        link: "text-primary underline underline-offset-4 hover:decoration-2",
+        destructive: "bg-destructive text-destructive-foreground hover:bg-destructive/90 active:bg-destructive/80",
+        outline: "border border-input bg-card text-foreground hover:bg-muted active:bg-muted",
+        secondary: "bg-muted text-foreground hover:bg-accent hover:text-accent-foreground active:bg-accent",
+        ghost: "text-foreground hover:bg-muted active:bg-muted",
+        link: "text-[var(--status-info-ink)] underline underline-offset-4 hover:decoration-2",
       },
       size: {
         default: "min-h-12 px-6 py-3",

@@ -9,7 +9,7 @@ const Card = React.forwardRef<
   <div
     ref={ref}
     className={cn(
-      "ui-card min-w-0 rounded-xl bg-card text-card-foreground",
+      "ui-card min-w-0 rounded-[var(--radius)] bg-card text-card-foreground",
       className
     )}
     {...props}
@@ -23,7 +23,7 @@ const CardHeader = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("ui-card-header flex min-w-0 flex-col space-y-1.5 p-4 sm:p-6", className)}
+    className={cn("ui-card-header flex min-w-0 flex-col space-y-1.5 p-5 sm:p-6", className)}
     {...props}
   />
 ))
@@ -60,7 +60,7 @@ const CardContent = React.forwardRef<
   HTMLDivElement,
   React.HTMLAttributes<HTMLDivElement>
 >(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("min-w-0 p-4 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
+  <div ref={ref} className={cn("min-w-0 p-5 pt-0 sm:p-6 sm:pt-0", className)} {...props} />
 ))
 CardContent.displayName = "CardContent"
 
@@ -70,7 +70,7 @@ const CardFooter = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("ui-card-footer flex flex-wrap items-center gap-3 p-4 pt-0 sm:p-6 sm:pt-0", className)}
+    className={cn("ui-card-footer flex flex-wrap items-center gap-3 p-5 pt-0 sm:p-6 sm:pt-0", className)}
     {...props}
   />
 ))
