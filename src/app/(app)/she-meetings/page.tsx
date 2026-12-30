@@ -23,7 +23,7 @@ import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, CalendarRange, Users, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Mail } from "lucide-react"; // Added Search & Mail
+import { PlusCircle, CalendarRange, ListChecks, Activity, ClockIcon, AlertTriangle, CheckCircle, Download, RefreshCw, Mail } from "lucide-react"; // Added Search & Mail
 import type { SheProgram, SheMeeting, MeetingActionItem, MeetingActionItemStatus } from "@/lib/types";
 import { useToast } from '@/hooks/use-toast';
 import { format, parseISO, isValid, isBefore, differenceInDays } from 'date-fns';
@@ -399,7 +399,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
     );
   }
   if (anyError) {
-    return <div className="text-red-500 text-center py-10">An unexpected error occurred. Please try again later.</div>;
+    return <div role="alert" className="py-6 text-destructive">Meeting or program data could not be loaded. Refresh the page to try again.</div>;
   }
 
   return (
@@ -407,13 +407,14 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
     <div className="space-y-8">
       {recordView && <BackButton href="/she-meetings" label="Back to SHE Meetings & Programs" />}
       <div className="space-y-2">
-        <PageHeading className="font-headline flex items-center gap-2">
+        <PageHeading>
           {recordView ? ({"programs": "SHE Programs", "meetings": "SHE Meetings"} as const)[recordView] : "SHE Meetings & Programs"}
         </PageHeading>
       </div>
 
        {!recordView && (
         <ModuleSections
+          inline
           title="SHE Meetings &amp; Programs sections"
           links={[
             { label: "Reminders", href: "#reminders-section" },
@@ -429,7 +430,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       {!recordView && <div id="reminders-section" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
           <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <CardTitle className="flex items-center gap-2">Upcoming Meetings (Next {UPCOMING_MEETING_DAYS_THRESHOLD} Days)</CardTitle>
+            <CardTitle role="heading" aria-level={2}>Upcoming Meetings (Next {UPCOMING_MEETING_DAYS_THRESHOLD} Days)</CardTitle>
             <Button variant="ghost" size="icon" onClick={handleRefreshUpcomingMeetings} disabled={isRefreshingUpcomingMeetings} loading={isRefreshingUpcomingMeetings} aria-label="Refresh upcoming meetings" title="Refresh upcoming meetings">
                 <RefreshCw className="h-4 w-4" />
             </Button>
@@ -458,7 +459,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         <Card>
           <CardHeader className="flex flex-col items-start gap-2 sm:flex-row sm:justify-between">
             <div>
-              <CardTitle className="flex items-center gap-2">Pending & Overdue Action Items</CardTitle>
+              <CardTitle role="heading" aria-level={2}>Pending &amp; Overdue Action Items</CardTitle>
 
             </div>
             <TooltipProvider>
@@ -514,7 +515,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
       {/* Timeline Section */}
       {!recordView && <section id="timeline-section" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header>
-            <h2 className="text-lg font-semibold">Program & Meeting Timeline</h2>
+            <h2 className="type-title">Program &amp; Meeting Timeline</h2>
 
         </header>
         <div>
@@ -553,11 +554,11 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
 <section id="she-programs" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold flex items-center gap-2">SHE Programs</h2>
+            <p role="status" className="text-sm text-muted-foreground tabular-nums">{programs.length} {programs.length === 1 ? "program" : "programs"}</p>
           </div>
           <Tooltip>
             <TooltipTrigger asChild>
-              <div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}>
+              <div tabIndex={canCreate ? undefined : 0} className={cn(!canCreate && "cursor-not-allowed")}>
                 <Button onClick={() => canCreate && handleOpenNewProgramForm()} disabled={!canCreate} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                   <PlusCircle className="mr-2 h-4 w-4" /> Add New Program
                 </Button>
@@ -570,7 +571,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           {programs.length === 0 ? (
             <p className="text-muted-foreground text-center py-4">No SHE programs defined yet.</p>
           ) : (
-            <Table stacked aria-label="SHE programs" scrollLabel="SHE programs table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+            <Table stacked aria-label="SHE programs" scrollLabel="SHE programs table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Program</TableHead>
@@ -622,10 +623,6 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
 <section id="she-meetings" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col gap-4">
           <div>
-            <h2 className="text-lg font-semibold flex items-center gap-2">
-                <Users className="h-6 w-6 text-accent-foreground"/>
-                SHE Meetings
-            </h2>
             <p className="text-sm text-muted-foreground mt-1">
               Schedule upcoming meetings, including agenda and attendees. After meetings, update them to log minutes, track outcomes, and manage action items.
             </p>
@@ -639,7 +636,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
              </Button>
             <Tooltip>
               <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn("flex-1 min-w-0", !canCreate && "cursor-not-allowed")}>
+                <div tabIndex={canCreate ? undefined : 0} className={cn("flex-1 min-w-0", !canCreate && "cursor-not-allowed")}>
                     <Button onClick={() => canCreate && handleOpenNewMeetingForm()} disabled={!canCreate} className="bg-primary hover:bg-primary/90 text-primary-foreground w-full whitespace-normal h-auto min-h-11">
                         <PlusCircle className="mr-2 h-4 w-4" /> Schedule New Meeting
                     </Button>
@@ -654,7 +651,9 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
           {filteredMeetings.length === 0 ? (
             <div className="py-4 text-center">{meetingSearchTerm ? <Button variant="outline" onClick={() => setMeetingSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={handleOpenNewMeetingForm}>Schedule a meeting</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
           ) : (
-            <Table stacked aria-label="SHE meetings" scrollLabel="SHE meetings table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+            <>
+            <p role="status" className="mb-2 text-sm text-muted-foreground tabular-nums">{filteredMeetings.length} {filteredMeetings.length === 1 ? "meeting" : "meetings"}</p>
+            <Table stacked aria-label="SHE meetings" scrollLabel="SHE meetings table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Meeting</TableHead>
@@ -695,6 +694,7 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
                 ))}
               </TableBody>
             </Table>
+            </>
           )}
         </div>
       </section>

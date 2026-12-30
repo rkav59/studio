@@ -130,7 +130,7 @@ export function ChecklistDocumentPreview({ template, onClose, onCopy, returnFocu
           }
         }}
       >
-        <DialogHeader className="shrink-0 border-b px-4 pb-3 pt-4 pr-10 sm:px-6 sm:pr-12">
+        <DialogHeader className="shrink-0 border-b border-border px-4 pb-3 pt-4 pr-12 sm:px-6 sm:pr-14">
           <DialogTitle>Checklist preview</DialogTitle>
           <DialogDescription>Open a printable copy to print or save the checklist as a PDF.</DialogDescription>
         </DialogHeader>
@@ -188,7 +188,7 @@ export function ChecklistDocumentPreview({ template, onClose, onCopy, returnFocu
             </section>
           </article>
         </div>
-        <DialogFooter className="shrink-0 flex-col gap-2 border-t p-3 sm:flex-row sm:p-4">
+        <DialogFooter className="shrink-0 flex-col gap-2 border-t border-border p-4 sm:flex-row sm:flex-wrap">
           <Button type="button" variant="outline" className="min-h-11 whitespace-normal" onClick={openPrintCopy}>
             <Printer className="mr-2 h-4 w-4" /> Open printable copy
           </Button>

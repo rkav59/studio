@@ -113,7 +113,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting, reco
 
 
   return (
-    <Card className="flex-1 flex flex-col min-h-0 shadow-card">
+    <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
       <CardHeader>
         <UiCardDescription>
           {initialData ? "Update the details of this incident/event." : "Fill in the details for the new incident, near miss, or hazard observation."}
@@ -123,8 +123,9 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting, reco
         <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
         {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
           <ScrollArea className="flex-1">
-            <CardContent className="space-y-6 p-4 md:p-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
             
+            <h2 className="type-title">Event details</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="type" render={({ field }) => (
                     <FormItem><FormLabel required className="flex items-center gap-1"><Type className="h-4 w-4"/>Type of Event</FormLabel>
@@ -169,7 +170,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting, reco
             {isEnvironmentalSpill && (
               <section aria-labelledby="spill-response-heading" className="min-w-0 space-y-4 rounded-lg border p-3 sm:p-4">
                 <div className="space-y-1">
-                  <h3 id="spill-response-heading" className="text-lg font-semibold">Environmental spill response</h3>
+                  <h2 id="spill-response-heading" className="type-title">Environmental spill response</h2>
                   <p className="text-sm text-muted-foreground">Follow your site spill response plan. Record what is known now and update the incident as the response progresses.</p>
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
@@ -215,7 +216,7 @@ export function IncidentForm({ initialData, onSave, onCancel, isSubmitting, reco
               </section>
             )}
             {initialData && <><Separator className="my-6" />
-            <h3 className="text-lg font-medium text-muted-foreground">Status & Follow-up</h3>
+            <h2 className="type-title">Status &amp; follow-up</h2>
              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <FormField control={form.control} name="status" render={({ field }) => (
                     <FormItem><FormLabel className="flex items-center gap-1"><Activity className="h-4 w-4"/>Current Status</FormLabel>

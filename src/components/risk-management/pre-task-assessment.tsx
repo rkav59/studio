@@ -48,7 +48,7 @@ export function PreTaskRegister() {
    <p className="max-w-3xl text-muted-foreground">Assess the task, verify controls, authorize work and record the team’s attendance. Records are saved online in your workspace.</p></div>
    {canPrepare(userProfile?.role)&&<Button asChild className="w-full sm:w-auto"><Link href={route+"/new"}>Create pre-task assessment</Link></Button>}
   </div>
-  <Card><CardHeader><CardTitle>Pre-task register</CardTitle><CardDescription>Search task descriptions, people, hazards, permit numbers, job cards or PTA references.</CardDescription></CardHeader>
+  <Card><CardHeader><h2 className="type-title">Pre-task register</h2><CardDescription>Search task descriptions, people, hazards, permit numbers, job cards or PTA references.</CardDescription></CardHeader>
    <CardContent className="space-y-5"><div className="grid min-w-0 gap-4 sm:grid-cols-2 lg:grid-cols-4">
     <div className="min-w-0 space-y-2"><Label htmlFor="pre-task-search">Search assessments</Label><SearchField id="pre-task-search" placeholder="Search task, person, permit or PTA reference" value={search} onChange={e=>{setSearch(e.target.value);setPage(0);}} /></div>
     <div className="space-y-2"><Label htmlFor="pre-task-status">Status</Label><NativeSelect id="pre-task-status" value={status} onChange={e=>{setStatus(e.target.value);setPage(0);}}><option value="">All statuses</option>{Object.entries(preTaskStatusLabels).map(([key,label])=><option key={key} value={key}>{label}</option>)}</NativeSelect></div>
@@ -58,8 +58,8 @@ export function PreTaskRegister() {
    {query.isPending?<PageLoadingSkeleton/>:query.isError?<div role="alert" className="space-y-3"><p>{errorMessage(query.error)}</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry register</Button></div>:
    !query.data?.length?<p role="status">{search||status||from||to?"No assessments match these filters.":"No pre-task assessments have been created yet."}</p>:
    <ul className="divide-y divide-border">{query.data.slice(0,50).map(record=><li key={record.id} className="flex min-w-0 flex-wrap items-center justify-between gap-4 py-5">
-    <div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]"><p className="text-sm font-semibold text-primary">PTA-{record.number} · <StatusBadge>{preTaskStatusLabels[record.status]}</StatusBadge></p><h2 className="font-semibold"><RecordName href={route + "/" + record.id}>{record.task_description || `PTA-${record.number}`}</RecordName></h2>
-     <p className="text-sm text-muted-foreground">{showTime(record.task_at)} · Responsible: {record.responsible_name}</p></div>
+    <div className="min-w-0 flex-1 space-y-1 [overflow-wrap:anywhere]"><p className="text-sm font-semibold text-primary"><span className="tabular-nums">PTA-{record.number}</span> · <StatusBadge>{preTaskStatusLabels[record.status]}</StatusBadge></p><h2 className="font-semibold"><RecordName href={route + "/" + record.id}>{record.task_description || `PTA-${record.number}`}</RecordName></h2>
+     <p className="text-sm text-muted-foreground tabular-nums">{showTime(record.task_at)} · Responsible: {record.responsible_name}</p></div>
    </li>)}</ul>}
    {(page>0||(query.data?.length??0)>50)&&<div className="flex flex-wrap items-center gap-3"><Button variant="outline" disabled={page===0||query.isFetching} onClick={()=>setPage(p=>p-1)}>Previous page</Button><span>Page {page+1}</span><Button variant="outline" disabled={(query.data?.length??0)<=50||query.isFetching} onClick={()=>setPage(p=>p+1)}>Next page</Button></div>}
    </CardContent></Card>
@@ -81,8 +81,8 @@ export function PreTaskDetail({id}:{id:string}) {
  if(!uuid.test(id)||query.isSuccess&&!record)return <section className="space-y-5"><BackButton href={route} label="Back to pre-task assessments"/><PageHeading>Assessment unavailable</PageHeading><p>The record does not exist or is outside your permitted workspace.</p></section>;
  return <section className="pre-task-view space-y-6"><BackButton href={route} label="Back to pre-task assessments"/>
   {query.isPending?<PageLoadingSkeleton/>:query.isError?<div role="alert"><p>{errorMessage(query.error)}</p><Button variant="outline" onClick={()=>void query.refetch()}>Retry assessment</Button></div>:record&&<>
-  <div className="flex flex-wrap items-start justify-between gap-4"><PageHeading>PTA-{record.number}</PageHeading><Button type="button" variant="outline" onClick={()=>window.print()}>Print assessment</Button></div>
-  <Card className="print-hide"><CardHeader><CardTitle>Review and authorization</CardTitle><CardDescription>{preTaskStatusLabels[record.status]}. Verification and authorization are recorded against signed-in accounts.</CardDescription></CardHeader>
+  <div className="flex flex-wrap items-start justify-between gap-4"><PageHeading className="tabular-nums">PTA-{record.number}</PageHeading><Button type="button" variant="outline" onClick={()=>window.print()}>Print assessment</Button></div>
+  <Card className="print-hide"><CardHeader><h2 className="type-title">Review and authorization</h2><CardDescription>{preTaskStatusLabels[record.status]}. Verification and authorization are recorded against signed-in accounts.</CardDescription></CardHeader>
    <CardContent className="space-y-4"><dl className="grid gap-4 sm:grid-cols-2"><div><dt className="text-sm text-muted-foreground">Supervisor</dt><dd>{record.supervisor_name}</dd></div><div><dt className="text-sm text-muted-foreground">Supervisor verified</dt><dd>{record.supervisor_verified_at?record.supervisor_verified_name+" · "+showTime(record.supervisor_verified_at):"Pending"}</dd></div>
    <div><dt className="text-sm text-muted-foreground">SHE / admin authorization</dt><dd>{record.authorized_at?record.authorized_name+" · "+showTime(record.authorized_at):"Pending"}</dd></div></dl>
    <div className="flex flex-wrap gap-3">
@@ -99,7 +99,7 @@ export function PreTaskDetail({id}:{id:string}) {
    </div>}
    {mutation.isError&&<p role="alert" className="text-destructive">{errorMessage(mutation.error)} Refresh the assessment if another person changed it.</p>}
    </CardContent></Card>
-  <Card className="print-hide"><CardHeader><CardTitle>Team sign-in and sign-out</CardTitle><CardDescription>Attendance is recorded by the preparer, supervisor, SHE officer or admin. Times use the server clock; the recorder is retained. Work attendance requires current authorization.</CardDescription></CardHeader>
+  <Card className="print-hide"><CardHeader><h2 className="type-title">Team sign-in and sign-out</h2><CardDescription>Attendance is recorded by the preparer, supervisor, SHE officer or admin. Times use the server clock; the recorder is retained. Work attendance requires current authorization.</CardDescription></CardHeader>
    <CardContent><ul className="divide-y divide-border">{record.team.map(member=><li key={member.id} className="min-w-0 space-y-3 py-4">
     <h3 className="font-semibold [overflow-wrap:anywhere]">{member.name}</h3><div className="grid gap-3 text-sm sm:grid-cols-2"><p>Sign in: {showTime(member.signInAt)}{member.signInRecordedBy&&<span className="block text-muted-foreground">Recorded by {member.signInRecordedBy}</span>}</p><p>Sign out: {showTime(member.signOutAt)}{member.signOutRecordedBy&&<span className="block text-muted-foreground">Recorded by {member.signOutRecordedBy}</span>}</p></div>
     {manager&&["authorized","in_progress"].includes(record.status)&&<div className="flex flex-wrap gap-3">

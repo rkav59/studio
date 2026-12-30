@@ -35,7 +35,7 @@ import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { requiredEvidenceFor } from '@/lib/checklist-evidence';
 import { Separator } from '@/components/ui/separator';
 import { format, isValid, parseISO, isBefore } from 'date-fns';
-import { ChevronLeft, ListChecks, CheckSquare, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Archive, ArchiveRestore } from "lucide-react";
+import { ChevronLeft, ListChecks, BrainCircuit, Sparkles, Filter, BookCheck, SearchCheck, FileCheck2, Archive, ArchiveRestore } from "lucide-react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogClose, DialogFooter } from "@/components/ui/dialog";
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useToast } from '@/hooks/use-toast';
@@ -509,7 +509,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
   }
 
   if (auditsError || ((!recordView || recordView === "program") && userTemplatesError)) {
-    return <div className="text-red-500 text-center py-10">Error loading data. Please try again later.</div>;
+    return <div role="alert" className="py-6 text-destructive">Audit data could not be loaded. Refresh the page to try again.</div>;
   }
 
   return (
@@ -520,19 +520,20 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
         <>
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <PageHeading className="font-headline flex items-center gap-2">
+              <PageHeading>
                   {recordView ? ({"program": "Audit Program", "completed": "Completed Audits", "archived": "Archived Audits"} as const)[recordView] : "SHEQ Audits"}
               </PageHeading>
-              <Button onClick={handleGenerateAiInsights} disabled={uploading || isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="border-primary/30 text-primary hover:bg-accent/10">
+              <Button onClick={handleGenerateAiInsights} disabled={uploading || isAiInsightsLoading || audits.length === 0} loading={isAiInsightsLoading} done={Boolean(aiInsights)} variant="outline" className="w-full sm:w-auto">
                   <Sparkles className="mr-2 h-4 w-4" />
                   AI Audit Insights
               </Button>
             </div>
           </div>
 
-<details className="app-card rounded-xl bg-card p-4"><summary className="cursor-pointer py-2 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<Textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
+<details className="min-w-0 border-b border-border pb-3"><summary className="min-h-11 cursor-pointer py-3 font-medium">Supporting documents for AI audit insights</summary><div className="space-y-3 pt-3"><AiDocumentUpload label="audit findings, evidence and corrective action context" maxCharacters={2000} disabled={isAiInsightsLoading || uploading} onBusyChange={onUploadBusyChange} onImport={setAiDocumentContext}/>{aiDocumentContext && <label className="block text-sm font-medium">Supporting audit context<Textarea className="mt-2 min-h-24 w-full rounded-md border bg-background p-3 text-base" maxLength={2000} value={aiDocumentContext} onChange={e=>setAiDocumentContext(e.target.value)}/></label>}</div></details>
            {!recordView && (
             <ModuleSections
+              inline
               title="SHEQ Audit sections"
               links={[
                 { label: "CAPA register", href: "/sheq-audit/capa" },
@@ -544,8 +545,8 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
       )}
           {!recordView && <AuditActionItems key={[user?.uid,userProfile?.organizationId].join(":")} audits={audits} canCreateCapa={Boolean(canExecute)} />}
           {recordView === "program" && dashboardPeriod && <section aria-label="Dashboard audit records" className="space-y-3">
-            <h2 className="text-lg font-medium">Dashboard audit records</h2>
-            <p className="text-sm text-muted-foreground">{format(new Date(dashboardPeriod.from), "PPP")} to {format(new Date(dashboardPeriod.to), "PPP")}</p>
+            <h2 className="type-title">Dashboard audit records</h2>
+            <p className="text-sm text-muted-foreground tabular-nums">{format(new Date(dashboardPeriod.from), "PPP")} to {format(new Date(dashboardPeriod.to), "PPP")}</p>
             <Link className="ui-text-link" href="/sheq-audit/program">Clear date filter</Link>
             <ul className="space-y-2">
               {dashboardAudits.map(audit => <li key={audit.id} className="flex flex-wrap items-center gap-2">
@@ -572,7 +573,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
               <header>
                 <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <h2 className="text-lg font-semibold flex items-center gap-2"><CheckSquare className="h-6 w-6 text-primary"/>Completed/Closed Audits</h2>
+                        <p role="status" className="text-sm text-muted-foreground tabular-nums">{filteredActiveCompletedAudits.length} completed or closed</p>
                         <p className="text-sm text-muted-foreground">Review recent past audit records. Older audits are automatically archived.</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
@@ -598,7 +599,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
               <div>
                 {filteredActiveCompletedAudits.length === 0 ? (
                     <div className="py-4 text-center">{activeSearchTerm || completedAuditFilterType !== "All" ? <Button variant="outline" onClick={() => { setActiveSearchTerm(""); setCompletedAuditFilterType("All"); }}>Clear filters</Button> : <Button asChild><Link href="/sheq-audit/program">Schedule an audit</Link></Button>}</div>             ) : (
-                <Table stacked aria-label="Completed audits" scrollLabel="Completed audits table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Completed audits" scrollLabel="Completed audits table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Audit</TableHead>
@@ -671,7 +672,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
         <section className="min-w-0 space-y-4 border-t border-border pt-4">
            <header>
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <h2 className="text-lg font-semibold">Conduct Audit: {currentAudit.auditName}</h2>
+                <h2 className="type-title">Conduct Audit: {currentAudit.auditName}</h2>
                 <BackButton onClick={handleBackToScheduler} label="Back to Scheduler" />
             </div>
             <p className="text-sm text-muted-foreground">
@@ -704,7 +705,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
                 
                 <ScrollArea className="flex-grow my-4 pr-4 space-y-6">
                     <section>
-                        <h3 className="text-lg font-semibold mb-2 border-b pb-1 text-primary">Checklist Items</h3>
+                        <h3 className="type-title mb-3 border-b border-border pb-2">Checklist Items</h3>
                         {viewingAuditDetails.checklist.length > 0 ? (
                             <ul className="space-y-3">
                                 {viewingAuditDetails.checklist.map((item, index) => (
@@ -780,7 +781,7 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
                     <Separator className="my-4"/>
 
                     <section>
-                         <h3 className="text-lg font-semibold mb-2 border-b pb-1 text-primary">Overall Summary</h3>
+                         <h3 className="type-title mb-3 border-b border-border pb-2">Overall Summary</h3>
                          <div>
                             <h4 className="font-medium text-sm">Overall Findings:</h4>
                             <p className="text-sm text-muted-foreground whitespace-pre-wrap">{viewingAuditDetails.overallFindings || "N/A"}</p>

@@ -30,9 +30,9 @@ import {
 
 
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription as UiCardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardDescription as UiCardDescription } from "@/components/ui/card";
 
-import { User, Tag, AlertTriangle, BarChart, BookOpen, ShieldAlert, Users, FileSignature, Link as LinkIconSheq, ShieldCheck } from "lucide-react";
+import { User, Tag, BookOpen, ShieldAlert, Users, Link as LinkIconSheq } from "lucide-react";
 import type { RiskRegisterEntry, Likelihood, Severity, RiskLevel, RiskRegisterStatus, SheqAudit } from "@/lib/types";
 import { format, parseISO, isValid } from 'date-fns';
 import { likelihoodLevels, severityLevels, getRiskLevel, riskMatrix, riskRegisterStatuses, riskCategories, riskSources } from "@/lib/risk-assessment-config";
@@ -164,10 +164,10 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
         <ScrollArea className="flex-1">
-            <CardContent className="p-6 space-y-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
                 {/* Risk Identification */}
-                <Card className="p-4 bg-muted">
-                    <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><AlertTriangle className="h-5 w-5 text-primary"/>Risk Identification</CardTitle></CardHeader>
+                <section className="min-w-0 space-y-3 border-t border-border pt-4">
+                    <header className="space-y-1"><h2 className="type-title">Risk Identification</h2></header>
                     <div className="space-y-4">
                         <FormField control={form.control} name="riskTitle" render={({ field }) => (
                             <FormItem><FormLabel>Risk Title</FormLabel><FormControl><Input placeholder="e.g., Failure of Main Water Pump leading to Flood" {...field} /></FormControl><FormMessage /></FormItem>
@@ -199,11 +199,11 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                             )}/>
                         </div>
                     </div>
-                </Card>
+                </section>
 
                 {/* Initial Risk Assessment */}
-                 <Card className="p-4 bg-muted">
-                    <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><BarChart className="h-5 w-5 text-primary"/>Initial Risk Level</CardTitle></CardHeader>
+                 <section className="min-w-0 space-y-3 border-t border-border pt-4">
+                    <header className="space-y-1"><h2 className="type-title">Initial Risk Level</h2></header>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                         <FormField control={form.control} name="initialLikelihood" render={({ field }) => (
                             <FormItem><FormLabel>Initial Likelihood</FormLabel>
@@ -221,11 +221,11 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                             <Input value={form.watch("initialRiskLevel") || "N/A"} readOnly className={`font-semibold text-center ${getRiskLevelColor(form.watch("initialRiskLevel"))}`} />
                         </FormItem>
                     </div>
-                </Card>
+                </section>
                 
                 {/* Risk Treatment */}
-                 <Card className="p-4 bg-muted">
-                    <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><FileSignature className="h-5 w-5 text-primary"/>Risk Treatment</CardTitle></CardHeader>
+                 <section className="min-w-0 space-y-3 border-t border-border pt-4">
+                    <header className="space-y-1"><h2 className="type-title">Risk Treatment</h2></header>
                      <div className="space-y-4">
                         <FormField control={form.control} name="treatmentPlan" render={({ field }) => (
                             <FormItem><FormLabel>Treatment Plan / Control Measures</FormLabel><FormControl><Textarea placeholder="Describe actions to mitigate or treat the risk..." rows={4} {...field} /></FormControl><FormMessage /></FormItem>
@@ -246,11 +246,11 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                             </Select><FormMessage /></FormItem>
                         )}/>
                     </div>
-                </Card>
+                </section>
 
                 {/* Residual Risk Assessment */}
-                <Card className="p-4 bg-muted">
-                    <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><BarChart className="h-5 w-5 text-primary"/>Residual Risk Level (Optional)</CardTitle><UiCardDescription>Assess after treatment plan is implemented.</UiCardDescription></CardHeader>
+                <section className="min-w-0 space-y-3 border-t border-border pt-4">
+                    <header className="space-y-1"><h2 className="type-title">Residual Risk Level (Optional)</h2><UiCardDescription>Assess after treatment plan is implemented.</UiCardDescription></header>
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
                         <FormField control={form.control} name="residualLikelihood" render={({ field }) => (
                             <FormItem><FormLabel>Residual Likelihood</FormLabel>
@@ -270,11 +270,11 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                             <Input value={form.watch("residualRiskLevel") || "N/A"} readOnly className={`font-semibold text-center ${getRiskLevelColor(form.watch("residualRiskLevel"))}`} />
                         </FormItem>
                     </div>
-                </Card>
+                </section>
 
                 {/* Review & Monitoring */}
-                <Card className="p-4 bg-muted">
-                     <CardHeader className="p-0 pb-3 mb-3 border-b"><CardTitle className="text-lg flex items-center gap-2"><ShieldCheck className="h-5 w-5 text-primary"/>Review, Monitoring & Links</CardTitle></CardHeader>
+                <section className="min-w-0 space-y-3 border-t border-border pt-4">
+                     <header className="space-y-1"><h2 className="type-title">Review, Monitoring & Links</h2></header>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <FormField control={form.control} name="lastReviewedDate" render={({ field }) => (
                             <FormItem className="flex flex-col"><FormLabel>Last Reviewed Date (Optional)</FormLabel>
@@ -310,7 +310,7 @@ export function RiskRegisterEntryForm({ initialData, sheqAudits, onSave, onCance
                      <FormField control={form.control} name="notes" render={({ field }) => (
                         <FormItem className="mt-4"><FormLabel>General Notes (Optional)</FormLabel><FormControl><Textarea placeholder="Any other relevant information or updates for this risk..." rows={3} {...field} /></FormControl><FormMessage /></FormItem>
                     )}/>
-                </Card>
+                </section>
             </CardContent>
         </ScrollArea>
         <FormActions onCancel={onCancel} submitLabel={initialData?.id ? "Save risk register entry" : "Add Risk to Register"} loading={isSubmitting} cancelDisabled={isSubmitting} />

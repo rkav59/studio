@@ -92,9 +92,9 @@ export function SheProgramForm({ initialData, onSave, onCancel, isSubmitting }: 
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+      <form aria-label="SHE program details" onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <ScrollArea className="flex-1">
-            <CardContent className="p-6 space-y-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
                 <FormField control={form.control} name="programName" render={({ field }) => (
                     <FormItem><FormLabel>Program Name</FormLabel><FormControl><Input placeholder="e.g., Q4 Manual Handling Awareness Drive" {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>

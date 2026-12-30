@@ -44,7 +44,7 @@ function RiskMatrixHeatmap({ data }: { data: RiskRegisterEntry[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Risk Matrix (Heatmap)</CardTitle>
+        <CardTitle role="heading" aria-level={2}>Risk Matrix (Heatmap)</CardTitle>
         <CardDescription>Distribution of risks based on their residual (or initial) likelihood and severity.</CardDescription>
       </CardHeader>
       <CardContent>
@@ -99,7 +99,7 @@ function IncidentsByTypeChart({ data }: { data: Incident[] }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Event Breakdown by Type</CardTitle>
+        <CardTitle role="heading" aria-level={2}>Event Breakdown by Type</CardTitle>
         <CardDescription>Total count of incidents, near misses, and hazards logged.</CardDescription>
       </CardHeader>
       <CardContent>

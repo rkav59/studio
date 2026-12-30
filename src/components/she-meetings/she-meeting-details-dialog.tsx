@@ -65,19 +65,19 @@ export function SheMeetingDetailsDialog({ meeting, onClose }: SheMeetingDetailsD
                 )}
                 
                 <section>
-                    <h3 className="text-md font-semibold mb-1 text-muted-foreground">Attendees:</h3>
+                    <h3 className="mb-1 font-semibold text-foreground">Attendees:</h3>
                     <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs">{meeting.attendees || "Not specified."}</p>
                 </section>
 
                 {meeting.agenda && (<> <Separator />
                 <section>
-                    <h3 className="text-md font-semibold mb-1 text-muted-foreground">Agenda / Topics:</h3>
+                    <h3 className="mb-1 font-semibold text-foreground">Agenda / Topics:</h3>
                     <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs">{meeting.agenda}</p>
                 </section> </>)}
 
                 {meeting.minutes && (<> <Separator />
                 <section>
-                    <h3 className="text-md font-semibold mb-1 text-muted-foreground">Minutes / Key Discussion Points:</h3>
+                    <h3 className="mb-1 font-semibold text-foreground">Minutes / Key Discussion Points:</h3>
                     <p className="whitespace-pre-wrap text-foreground bg-muted p-2 rounded-md text-xs">{meeting.minutes}</p>
                 </section> </>)}
 

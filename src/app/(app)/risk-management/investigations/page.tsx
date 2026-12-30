@@ -105,7 +105,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
 
       {showCreate && canStart(profile.role) && (
         <section aria-labelledby="start-investigation" className="space-y-4 border-y border-border py-4">
-          <h2 id="start-investigation" className="text-lg font-semibold">Start an investigation</h2>
+          <h2 id="start-investigation" className="type-title">Start an investigation</h2>
             <form className="space-y-4" onSubmit={handleCreate}>
               {incidents.isPending && <p role="status">Loading your incidents…</p>}
               {incidents.isError && <p role="alert">{messageFor(incidents.error)}</p>}
@@ -159,7 +159,7 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
                   setPreviewId(null);
                 }}>Close summary</Button>
               </div>
-              <h2 key={preview.id} id="investigation-summary-title" ref={focusInvestigationSummary} tabIndex={-1} className="break-words text-lg font-semibold">{preview.title}</h2>
+              <h2 key={preview.id} id="investigation-summary-title" ref={focusInvestigationSummary} tabIndex={-1} className="type-title break-words">{preview.title}</h2>
               <p className="break-words">{preview.incident.type} · {preview.incident.location}</p>
               <p className="text-sm text-muted-foreground">{preview.due_date ? `Due ${displayDate(preview.due_date)}` : "No due date"}</p>
               <StatusBadge>{statuses[preview.status]}</StatusBadge>

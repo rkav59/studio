@@ -225,6 +225,23 @@ try {
     await page.waitForURL("**/records/ppeItems/" + itemId);
   }
   console.log("Signed-in checks passed for tasks, breadcrumbs, page and record search, pins, recent pages and register return.");
+
+  // These views link to the same register and should retain the dashboard scope.
+  await page.goto(base + "/risk-management/incidents?type=Near+Miss&recordable=true");
+  const incidentViews = page.getByRole("navigation", { name: "Incident report views" });
+  await incidentViews.getByRole("link", { name: "Unresolved reports" }).click();
+  await page.waitForURL(url => url.pathname === "/risk-management/incidents" &&
+    url.searchParams.get("type") === "Near Miss" && url.searchParams.get("recordable") === "true" &&
+    url.searchParams.get("status") === "open");
+  await incidentViews.locator('[aria-current="page"]').getByText("Unresolved reports").waitFor();
+
+  await page.goto(base + "/checklist-templates");
+  const templateTypes = page.getByRole("group", { name: "Template type" });
+  await templateTypes.getByRole("button", { name: "System templates" }).click();
+  await templateTypes.getByRole("button", { name: "System templates", pressed: true }).waitFor();
+  await page.getByRole("searchbox", { name: "Search checklist templates" }).fill("no-match-design-137");
+  await page.getByText("No template names match your search.", { exact: true }).waitFor();
+
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;

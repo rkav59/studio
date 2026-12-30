@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeading } from "@/components/ui/page-heading";
 import { FormActions } from "@/components/ui/form-actions";
 import { RecordAction } from "@/components/ui/record-action";
 
@@ -18,11 +19,10 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { PlusCircle, MessageSquare, User, FileText, BookCheck, SearchCheck } from "lucide-react";
 import type { ChecklistTemplate } from "@/lib/types";
 import { requiredEvidenceFor } from "@/lib/checklist-evidence";
-import { ScrollArea } from "../ui/scroll-area";
 
 const checklistItemTemplateSchema = z.object({
   id: z.string(),
@@ -94,7 +94,7 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
         <Card className="shadow-card">
           <CardHeader>
-            <CardTitle>{isEditing ? "Edit Checklist Template" : "Create New Checklist Template"}</CardTitle>
+            <PageHeading>{isEditing ? "Edit Checklist Template" : "Create New Checklist Template"}</PageHeading>
             <CardDescription>
               Add each question and specify the evidence the auditor should check.
             </CardDescription>
@@ -115,18 +115,18 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
             />
 
             <div className="space-y-3">
-              <h2 className="text-sm font-medium">Checklist Questions</h2>
-              <ScrollArea className="h-[min(400px,55dvh)] rounded-md border pr-3">
-                <div className="space-y-3 p-3">
+              <h2 className="type-title">Checklist Questions</h2>
+              <div className="min-w-0 space-y-4">
                 {fields.map((item, index) => (
-                  <Card key={item.id} className="p-3 bg-muted shadow-card space-y-3">
+                  <fieldset key={item.id} className="min-w-0 space-y-3 rounded-xl bg-muted p-4">
+                    <legend className="px-2 font-medium">Question {index + 1}</legend>
                     <div className="flex items-start gap-2">
                       <FormField
                         control={form.control}
                         name={`items.${index}.text`}
                         render={({ field }) => (
                           <FormItem className="min-w-0 flex-1">
-                            <FormLabel className="text-sm font-medium">Item {index + 1} Text / Question</FormLabel>
+                            <FormLabel className="text-sm font-medium">Question text</FormLabel>
                             <FormControl>
                               <Textarea
                                 placeholder={`Enter question or check for item ${index + 1}`}
@@ -265,10 +265,10 @@ export function TemplateForm({ initialData, onSave, onCancel, isEditing, isSubmi
                           </FormItem>
                         )}
                       />
-                  </Card>
+                  </fieldset>
                 ))}
                 </div>
-              </ScrollArea>
+
               <Button
                 type="button"
                 variant="outline"

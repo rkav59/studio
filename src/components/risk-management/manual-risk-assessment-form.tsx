@@ -203,7 +203,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
           }))], { shouldDirty: true });
         }} />}
         <ScrollArea className="flex-1">
-            <div className="p-6 space-y-6">
+            <div className="min-w-0 space-y-6 p-4 sm:p-6">
               
               <Card>
                   <CardHeader><CardTitle className="flex items-center gap-2"><Activity className="h-5 w-5 text-primary"/>Assessment Details</CardTitle></CardHeader>
@@ -317,7 +317,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                 <CardHeader><CardTitle className="flex items-center gap-2"><ListChecks className="h-5 w-5 text-primary"/>Additional Control Measures Required</CardTitle></CardHeader>
                 <CardContent className="space-y-4">
                     {controlFields.map((item, index) => (
-                        <Card key={item.id} className="p-3 bg-muted/20 shadow-card space-y-3">
+                        <section key={item.id} className="min-w-0 space-y-3 rounded-xl bg-muted p-4">
                             <div className="flex justify-between items-center"><FormLabel className="text-sm font-medium">Control #{index + 1}</FormLabel><RecordAction action="delete" label={`Remove risk control ${index + 1}`} onClick={() => removeControl(index)} /></div>
                             <FormField control={form.control} name={`additionalControls.${index}.description`} render={({ field }) => (
                                 <FormItem><FormLabel className="text-xs">Control Description</FormLabel><FormControl><Textarea placeholder="Specific action to implement" rows={2} {...field} /></FormControl><FormMessage /></FormItem>
@@ -337,7 +337,7 @@ export function ManualRiskAssessmentForm({ initialData, manualHazards, onSave, o
                                     </Select><FormMessage /></FormItem>
                                 )}/>
                             </div>
-                        </Card>
+                        </section>
                     ))}
                     <Button type="button" variant="outline" size="sm" onClick={() => appendControl({...newControlDefault(), status: "Open"})}><PlusCircle className="mr-2 h-4 w-4"/>Add Control</Button>
                     <FormField name="additionalControls" control={form.control} render={() => <FormMessage />} />

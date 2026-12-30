@@ -2,6 +2,8 @@
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { RecordAction } from "@/components/ui/record-action";
 import { RecordName } from "@/components/ui/record-name";
+import { SearchField } from "@/components/ui/search-field";
+import { cn } from "@/lib/utils";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -10,8 +12,7 @@ import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 
 import { useState, useRef, useMemo } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { PlusCircle, Copy, Library, Lock, Download } from "lucide-react";
+import { PlusCircle, Copy, Download } from "lucide-react";
 import type { ChecklistTemplate, ChecklistItemTemplate } from "@/lib/types";
 import { TemplateForm } from "@/components/checklist-templates/template-form";
 import { ChecklistDocumentPreview } from "@/components/checklist-templates/checklist-document-preview";
@@ -19,11 +20,17 @@ import { defaultChecklistTemplates } from '@/lib/checklist-templates';
 import { useToast } from '@/hooks/use-toast';
 import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, addDoc, doc, updateDoc, deleteDoc } from '@/lib/supabase/records';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+
+const templateViews = [
+  { value: "all", label: "All templates" },
+  { value: "system", label: "System templates" },
+  { value: "custom", label: "Custom templates" },
+] as const;
+type TemplateView = (typeof templateViews)[number]["value"];
 
 const USER_TEMPLATES_COLLECTION = 'userChecklistTemplates';
 
@@ -36,6 +43,8 @@ export default function ChecklistTemplatesPage() {
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [templateToCopy, setTemplateToCopy] = useState<ChecklistTemplate | null>(null);
   const [viewingTemplate, setViewingTemplate] = useState<ChecklistTemplate | null>(null);
+  const [search, setSearch] = useState("");
+  const [view, setView] = useState<TemplateView>("all");
   const previewTrigger = useRef<HTMLButtonElement | null>(null);
 
   const { data: userTemplates = [], isLoading: isLoadingTemplates, error: templatesError } = useQuery<ChecklistTemplate[]>({
@@ -109,6 +118,12 @@ export default function ChecklistTemplatesPage() {
     return [...systemTemplates, ...customTemplates];
   }, [userTemplates]);
 
+  const searchQuery = search.trim().toLowerCase();
+  const visibleTemplates = allTemplates.filter(template => {
+    const matchesView = view === "all" || (view === "system" ? template.isSystemDefault : !template.isSystemDefault);
+    return matchesView && template.name.toLowerCase().includes(searchQuery);
+  });
+
   const handleCreateNew = () => {
     setEditingTemplate(null);
     setTemplateToCopy(null);
@@ -178,14 +193,6 @@ export default function ChecklistTemplatesPage() {
     );
   }
 
-  if (templatesError) {
-    return (
-      <div className="text-red-500 text-center py-8">
-        Error loading templates. Please try again later.
-      </div>
-    );
-  }
-
   if (isFormOpen) {
     return (
       <TemplateForm
@@ -200,53 +207,58 @@ export default function ChecklistTemplatesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-        <div>
-          <PageHeading className="flex items-center gap-2 font-headline">
-            <Library className="h-8 w-8 shrink-0" aria-hidden="true" /> Checklist Template Library
-          </PageHeading>
-        </div>
-        <Button onClick={handleCreateNew} className="min-h-11 w-full sm:w-auto">
-          <PlusCircle className="mr-2 h-4 w-4" /> Create New Template
+      <header className="flex min-w-0 flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+        <PageHeading>Checklist Template Library</PageHeading>
+        <Button onClick={handleCreateNew} className="w-full sm:w-auto">
+          <PlusCircle aria-hidden="true" /> Create New Template
         </Button>
-      </div>
-      
-      <Separator />
+      </header>
 
-      <Card className="shadow-card">
-        <CardHeader>
-          <CardTitle>Excel checklists</CardTitle>
-          <CardDescription>
-            Six worksheets covering OH&amp;S, environmental, construction, mining IMS,
-            office safety and custom inspections, with response dropdowns, action
-            tracking and automatic summaries.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button asChild variant="outline" className="w-full sm:w-auto">
-            <a
-              href="/downloads/SHEiQpro_Professional_Checklists.xlsx"
-              download="SHEiQpro_Professional_Checklists.xlsx"
-            >
-              <Download className="h-4 w-4" aria-hidden="true" />
-              Download Excel checklists
-            </a>
-          </Button>
-        </CardContent>
-      </Card>
-
-      {allTemplates.length === 0 && !defaultChecklistTemplates.length ? (
-        <p className="text-muted-foreground text-center py-8">No checklist templates available. Click "Create New Template" to start.</p>
-      ) : (
+      <section aria-labelledby="template-library-heading" className="min-w-0 space-y-4">
+        <h2 id="template-library-heading" className="sr-only">Checklist templates</h2>
+        <div className="flex min-w-0 flex-col gap-3 border-y border-border py-3 lg:flex-row lg:items-center lg:justify-between">
+          <div role="group" aria-label="Template type" className="flex flex-wrap gap-1 rounded-xl bg-muted p-1">
+            {templateViews.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={view === value}
+                className={cn(
+                  "min-h-11 rounded-lg px-3 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring",
+                  view === value ? "bg-card text-foreground" : "text-muted-foreground hover:text-foreground",
+                )}
+                onClick={() => setView(value)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <SearchField
+            aria-label="Search checklist templates"
+            placeholder="Search template names"
+            value={search}
+            onChange={event => setSearch(event.target.value)}
+            containerClassName="w-full min-w-0 lg:w-72"
+          />
+        </div>
+        {templatesError && (
+          <div role="alert" className="flex flex-wrap items-center gap-3 text-sm text-destructive">
+            <p>Custom templates could not be refreshed.</p>
+            <Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [USER_TEMPLATES_COLLECTION, user?.uid] })}>Retry</Button>
+          </div>
+        )}
+        <p role="status" className="text-sm text-muted-foreground tabular-nums">{visibleTemplates.length} {visibleTemplates.length === 1 ? "template" : "templates"}</p>
+        {visibleTemplates.length === 0 ? (
+          <p className="py-4 text-muted-foreground">{searchQuery ? "No template names match your search." : view === "custom" ? "No custom templates to show." : "No templates to show."}</p>
+        ) : (
         <ul className="divide-y divide-border border-y border-border">
-          {allTemplates.map(template => (
+          {visibleTemplates.map(template => (
             <li key={template.id} className="min-w-0 space-y-3 py-4">
               <header>
-                <h2 className="text-lg font-semibold flex flex-wrap items-center justify-between gap-3">
+                <h3 className="flex flex-wrap items-center justify-between gap-3 font-semibold">
                   <RecordName onOpen={event => handleViewTemplate(template, event.currentTarget)}>{template.name}</RecordName>
-                  {template.isSystemDefault && <Lock className="h-4 w-4 text-muted-foreground shrink-0" aria-label="System Default Template (Read-Only)" />}
-                </h2>
-                <p className="text-sm text-muted-foreground">{template.items.length} {template.items.length === 1 ? "question" : "questions"}</p>
+                  </h3>
+                <p className="text-sm text-muted-foreground tabular-nums">{template.isSystemDefault ? "System · Read-only" : "Custom"} · {template.items.length} {template.items.length === 1 ? "question" : "questions"}</p>
               </header>
               <details><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">Question preview</summary>
                  <div className="text-sm text-muted-foreground">
@@ -278,7 +290,16 @@ export default function ChecklistTemplatesPage() {
             </li>
           ))}
         </ul>
-      )}
+        )}
+      </section>
+
+      <section aria-labelledby="excel-checklists-heading" className="space-y-2 border-t border-border pt-4">
+        <h2 id="excel-checklists-heading" className="type-title">Excel checklists</h2>
+        <p className="text-sm text-muted-foreground">Six worksheets covering OH&amp;S, environmental, construction, mining IMS, office safety, and custom inspections.</p>
+        <a className="ui-text-link gap-2" href="/downloads/SHEiQpro_Professional_Checklists.xlsx" download="SHEiQpro_Professional_Checklists.xlsx">
+          <Download className="size-4" aria-hidden="true" /> Download Excel checklists
+        </a>
+      </section>
 
       {viewingTemplate && (
         <ChecklistDocumentPreview

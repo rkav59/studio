@@ -95,7 +95,7 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
   }
 
   return (
-    <Card className="shadow-card">
+    <Card className="min-w-0">
       <CardHeader>
         {/* Title moved to parent page */}
         <CardDescription>
@@ -184,7 +184,7 @@ export function RiskAssessmentSuggestionForm({ onSuggestionsGenerated }: RiskAss
 
         {suggestions && (
           <div className="mt-6 space-y-4">
-            <h3 className="text-md font-semibold">AI-Powered Suggestions:</h3>
+            <h3 className="type-title">AI-Powered Suggestions:</h3>
             
             <Card>
               <CardHeader><CardTitle className="text-base">Potential Risks Identified</CardTitle></CardHeader>
