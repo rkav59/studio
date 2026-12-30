@@ -177,7 +177,8 @@ export function Mimo({ name, onClose, fullPage = false, embedded = false, initia
     {scrolled&&<div className="pointer-events-none absolute bottom-4 left-0 right-0 flex justify-center"><button type="button" aria-label="Jump to latest message" onClick={()=>{follow.current=true;viewport.current?.scrollTo({top:viewport.current.scrollHeight});setScrolled(false);}} className="pointer-events-auto flex h-11 w-11 items-center justify-center rounded-full bg-background shadow-card focus-visible:ring-2"><ArrowDown className="h-4 w-4"/></button></div>}
    </div>
   </div>
-  <div className="max-h-[65dvh] shrink-0 overflow-y-auto px-2 pb-2 pt-2 sm:px-5"><div className="mx-auto max-w-3xl">
+  {/* Reserve room for the scrollable response when the chat is inside a short sheet. */}
+  <div className={(embedded ? "max-h-[min(65dvh,50%)] " : "max-h-[65dvh] ") + "shrink-0 overflow-y-auto px-2 pb-2 pt-2 sm:px-5"}><div className="mx-auto max-w-3xl">
    {notice&&<div role="status" className="mb-2 flex items-center gap-2 rounded-xl bg-muted px-3 text-xs"><p className="flex-1 py-2">{notice}</p><Icon label="Dismiss notice" onClick={()=>setNotice("")}><X/></Icon></div>}
    {error&&<div role="alert" className="mb-2 flex items-start gap-1 rounded-xl bg-destructive/10 px-3 text-sm text-destructive"><p className="min-w-0 flex-1 py-3 [overflow-wrap:anywhere]">{error}</p><Icon label="Dismiss error" onClick={()=>setError("")}><X/></Icon></div>}
    {task && path.length>0 && !draft.trim() && !running && <Button type="button" variant="ghost" className="mb-1 min-h-11 max-w-full whitespace-normal text-left" onClick={()=>{setDraft(task.prompt);textarea.current?.focus();}}>{task.action}</Button>}
