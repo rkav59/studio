@@ -204,9 +204,9 @@ export default function UserManagementPage() {
                 </p>}
                 {usersUnavailable ? <WorkspaceState tone="error" title="Workspace users unavailable" description="Try reloading the user register." action={<Button variant="outline" onClick={() => void reloadUsers()}>Retry</Button>} /> :
                 filteredUsers.length === 0 ? <WorkspaceState
-                    title={filtering ? "No users match these filters" : "No users to display"}
+                    title={roleFilter ? "No users match these filters" : searchTerm.trim() ? "No users match your search" : "No users to display"}
                     description={filtering ? "Try a different name, email address, or role." : undefined}
-                    action={filtering ? <Button variant="ghost" onClick={() => { setSearchTerm(""); setRoleFilter(""); }}>Clear filters</Button> : canManageUsers ? <Button variant="outline" onClick={() => setIsInviteDialogOpen(true)}>Invite user</Button> : undefined}
+                    action={filtering ? <Button variant="ghost" onClick={() => { setSearchTerm(""); setRoleFilter(""); }}>{roleFilter ? "Clear filters" : "Clear search"}</Button> : canManageUsers ? <Button variant="outline" onClick={() => setIsInviteDialogOpen(true)}>Invite user</Button> : undefined}
                 /> :
                     <Table stacked aria-label="Workspace users" scrollLabel="Workspace users table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]">
                             <TableHeader><TableRow><TableHead scope="col">User</TableHead><TableHead scope="col">Role</TableHead><TableHead scope="col" className="text-right">Actions</TableHead></TableRow></TableHeader>
