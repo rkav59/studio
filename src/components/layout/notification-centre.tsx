@@ -194,7 +194,7 @@ export function NotificationCentre() {
           </Box>}
           <Box component="section" aria-labelledby="she-notices-heading">
             <Stack direction="row" flexWrap="wrap" alignItems="center" justifyContent="space-between" gap={0.5}>
-              <Typography id="she-notices-heading" component="h3" variant="subtitle1" fontWeight={650}>SHE notices ({unreadNotices} unread)</Typography>
+              <Typography id="she-notices-heading" component="h3" variant="subtitle1" fontWeight={600} className="tabular-nums">SHE notices ({unreadNotices} unread)</Typography>
               <Button onClick={() => markNoticesSeen()} disabled={!unreadNotices} sx={{ minHeight: 44 }}>Mark all as read</Button>
             </Stack>
             {notices.isLoading ? <Typography role="status" variant="body2">Loading SHE notices.</Typography>
@@ -211,7 +211,7 @@ export function NotificationCentre() {
                     return <Box key={notice.id} component="article" aria-label={notice.title} sx={{ mt: 0.5, borderBottom: 1, borderColor: "divider", overflowWrap: "anywhere" }}>
                       <button
                         type="button"
-                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-md py-2 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
+                        className="flex min-h-11 w-full flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-2 text-left hover:bg-muted aria-expanded:bg-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
                         aria-expanded={expanded}
                         aria-controls={id}
                         onClick={() => expanded ? setExpandedNotice(null) : openNotice(notice.id)}
@@ -220,9 +220,9 @@ export function NotificationCentre() {
                         {!seen && <StatusBadge tone={tone}>Unread</StatusBadge>}
                       </button>
                       <Typography component="p" variant="caption" color="text.secondary" sx={{ pb: 0.75 }}>
-                        {noticeCategories[notice.category]} · <time dateTime={notice.published_at}>{new Date(notice.published_at).toLocaleString()}</time>
+                        {noticeCategories[notice.category]} · <time className="tabular-nums" dateTime={notice.published_at}>{new Date(notice.published_at).toLocaleString()}</time>
                       </Typography>
-                      <Typography id={id} hidden={!expanded} component="p" variant="body2" sx={{ pb: 1.5, whiteSpace: "pre-wrap", lineHeight: 1.65 }}>{notice.message}</Typography>
+                      <Typography id={id} hidden={!expanded} component="p" variant="body2" sx={{ my: 1, px: 1.5, py: 1, borderInlineStart: "2px solid", borderColor: "divider", whiteSpace: "pre-wrap", lineHeight: 1.65 }}>{notice.message}</Typography>
                     </Box>;
                   })}
                 </Box>;
@@ -230,7 +230,7 @@ export function NotificationCentre() {
           </Box>
 
           <Box component="section" aria-labelledby="event-reminders-heading">
-            <Typography id="event-reminders-heading" component="h3" variant="subtitle1" fontWeight={650} sx={{ mb: 1 }}>Upcoming reminders ({eventCount})</Typography>
+            <Typography id="event-reminders-heading" component="h3" variant="subtitle1" fontWeight={600} className="tabular-nums" sx={{ mb: 1 }}>Upcoming reminders ({eventCount})</Typography>
             {error ? <WorkspaceState tone="error" title="Reminder preferences unavailable" action={<Link className="ui-text-link" href="/settings/notifications" onClick={closeCentre}>Open notification settings</Link>} />
               : !preferences.notifications.enabled ? <WorkspaceState title="In-app reminders are off" action={<Link className="ui-text-link" href="/settings/notifications" onClick={closeCentre}>Change reminder settings</Link>} />
               : <>

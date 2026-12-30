@@ -242,6 +242,20 @@ try {
   await page.getByRole("searchbox", { name: "Search checklist templates" }).fill("no-match-design-137");
   await page.getByText("No template names match your search.", { exact: true }).waitFor();
 
+  await page.goto(base + "/dashboard?months=12");
+  const dashboardTabs = page.getByRole("tablist", { name: "Dashboard sections" });
+  await dashboardTabs.getByRole("tab", { name: "Overview", selected: true }).waitFor();
+  await page.getByRole("tabpanel", { name: "Overview" }).getByRole("region", { name: "Key safety indicators" }).waitFor();
+  await dashboardTabs.getByRole("tab", { name: "Events & deadlines" }).click();
+  await page.waitForURL(url => url.searchParams.get("tab") === "events" && url.searchParams.get("months") === "12");
+  await page.getByRole("tabpanel", { name: "Events & deadlines" }).getByRole("group", { name: "Event filters" }).waitFor();
+
+  await page.goto(base + "/dashboard/performance?months=12&metricSearch=no-match-overview-137");
+  await page.getByText("No indicators match these filters.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Clear performance filters" }).click();
+  await page.waitForURL(url => !url.searchParams.has("metricSearch") && url.searchParams.get("months") === "12");
+
+
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;

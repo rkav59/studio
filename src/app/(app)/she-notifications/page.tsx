@@ -7,7 +7,9 @@ import { PageHeading } from "@/components/ui/page-heading";
 import { useDeferredValue, useEffect, useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/auth-context";
-import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SearchField } from "@/components/ui/search-field";
 import { Button } from "@/components/ui/button";
 
 import { Input } from "@/components/ui/input";
@@ -16,7 +18,7 @@ import { Textarea } from "@/components/ui/textarea";
 import type { UserProfile } from "@/lib/types";
 import {
   archiveNotice, canManageNotices, canPublishNotices, listNotices, noticeCategories, noticeError,
-  noticePriorities, publishNotice, type NoticeInput,
+  noticeHref, noticePriorities, publishNotice, type NoticeInput,
 } from "@/lib/supabase/she-notices";
 
 const touchButton = "min-h-11 w-full whitespace-normal sm:w-auto";
@@ -93,18 +95,18 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
     <div className="min-w-0 space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <PageHeading className="">SHE notifications</PageHeading>
+          <PageHeading>SHE notifications</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">Share safety, health and environmental updates within your organisation.</p>
         </div>
-        {canPublish && <Button ref={composeButton} className={touchButton} aria-expanded={composing} disabled={composing} onClick={() => {
+        {canPublish && <Button ref={composeButton} className={touchButton} aria-expanded={composing} aria-controls={composing ? "notice-composer-panel" : undefined} disabled={composing} onClick={() => {
           setStatus("");
           publish.reset();
           setComposing(true);
         }}>Post a SHE notice</Button>}
       </header>
       {status && <p role="status" className="text-sm">{status}</p>}
-      {composing && <section className="min-w-0 space-y-4 border-t border-border pt-4">
-        <header><h2 ref={formHeading} tabIndex={-1} id="notice-composer" className="text-lg font-semibold">New SHE notice</h2></header>
+      {composing && <section id="notice-composer-panel" aria-labelledby="notice-composer" className="min-w-0 space-y-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
+        <header><h2 ref={formHeading} tabIndex={-1} id="notice-composer" className="type-title">New SHE notice</h2></header>
         <div>
           <form onSubmit={handlePublish} aria-labelledby="notice-composer" className="space-y-4">
             <p className="text-sm text-muted-foreground">Everyone in your organisation can read this notice. For incident updates, share operational information and omit personal or medical details.</p>
@@ -130,22 +132,22 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
               <Textarea id="notice-message" name="message" className="text-base" rows={6} maxLength={8000} required />
             </div>
             {publish.isError && <p role="alert" className="text-sm text-destructive">{noticeError(publish.error, "Could not publish this notice.")}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" className={touchButton} disabled={publish.isPending} loading={publish.isPending} done={publish.isSuccess}>{publish.isPending ? "Publishing…" : "Publish notice"}</Button>
+            <div className="form-actions">
               <Button type="button" variant="outline" className={touchButton} disabled={publish.isPending} onClick={() => {
                 setComposing(false);
                 requestAnimationFrame(() => composeButton.current?.focus());
               }}>Cancel</Button>
+              <Button type="submit" className={touchButton} disabled={publish.isPending} loading={publish.isPending} done={publish.isSuccess}>{publish.isPending ? "Publishing…" : "Publish notice"}</Button>
             </div>
           </form>
         </div>
       </section>}
       <section aria-labelledby="notices-heading" className="space-y-4">
-        <h2 ref={boardHeading} tabIndex={-1} id="notices-heading" className="text-lg font-semibold">Organisation notices</h2>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <h2 ref={boardHeading} tabIndex={-1} id="notices-heading" className="type-title">Organisation notices</h2>
+        <div role="group" aria-label="Notice filters" className="grid gap-3 border-y border-border py-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <Label htmlFor="notice-search">Search by title</Label>
-            <Input placeholder="Search notices by title or message" id="notice-search" className="h-11 text-base" value={search} maxLength={160} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+            <Label htmlFor="notice-search">Search notices</Label>
+            <SearchField placeholder="Search notices by title or message" id="notice-search" className="h-11 text-base" value={search} maxLength={160} onChange={event => { setSearch(event.target.value); setPage(0); }} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="notice-category-filter">Filter by category</Label>
@@ -159,28 +161,32 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
         {feed.isError && <div role="alert" className="space-y-2"><p>Could not load SHE notices.</p><Button variant="outline" onClick={() => void feed.refetch()}>Retry</Button></div>}
         {archive.isError && <p role="alert" className="text-sm text-destructive">{noticeError(archive.error, "Could not archive this notice.")}</p>}
         {feed.data && <>
-          {feed.data.count === 0 && <p className="text-sm text-muted-foreground">No notices match these filters.</p>}
+          <p role="status" className="text-sm text-muted-foreground tabular-nums">
+            {feed.data.count === 0 ? (category || deferredSearch ? "No notices match these filters." : "No SHE notices have been published.") :
+              `${feed.data.count} ${feed.data.count === 1 ? "notice" : "notices"}`}
+          </p>
+          {(category || search) && <Button variant="link" onClick={() => { setSearch(""); setCategory(""); setPage(0); }}>Clear notice filters</Button>}
           <ul className="divide-y divide-border border-y border-border">{feed.data.rows.map(notice => (
             <li key={notice.id} className="min-w-0 space-y-3 py-4 [overflow-wrap:anywhere]"><article className="space-y-2">
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">{noticeCategories[notice.category]}</Badge>
-                  {notice.priority !== "routine" && <Badge variant={notice.priority === "urgent" ? "destructive" : "outline"}>{noticePriorities[notice.priority]}</Badge>}
+                  <StatusBadge tone="neutral">{noticeCategories[notice.category]}</StatusBadge>
+                  {notice.priority !== "routine" && <StatusBadge tone={notice.priority === "urgent" ? "critical" : "warning"}>{noticePriorities[notice.priority]}</StatusBadge>}
                 </div>
-                <h3 className="text-base font-semibold">{notice.title}</h3>
+                <h3 className="type-title"><Link className="ui-text-link" href={noticeHref(notice.id)}>{notice.title}</Link></h3>
                 <p className="text-sm text-muted-foreground">
-                  {notice.author?.display_name?.trim() || "SHE team"} · <time dateTime={notice.published_at}>{new Date(notice.published_at).toLocaleString()}</time>
+                  {notice.author?.display_name?.trim() || "SHE team"} · <time className="tabular-nums" dateTime={notice.published_at}>{new Date(notice.published_at).toLocaleString()}</time>
                 </p>
                 <p className="whitespace-pre-wrap">{notice.message}</p>
               </article>{(canManage || (canPublish && notice.author_id === profile.id)) && (
                 confirmArchive === notice.id
-                  ? <div className="space-y-2">
+                  ? <div className="space-y-2 rounded-xl bg-muted p-4">
                     <p className="text-sm">Archive this notice and remove it from the organisation feed?</p>
                     <div className="flex flex-wrap gap-2">
                       <Button variant="destructive" className={touchButton} disabled={archive.isPending} onClick={() => archive.mutate(notice.id)}>Confirm archive</Button>
                       <Button variant="outline" className={touchButton} disabled={archive.isPending} onClick={() => setConfirmArchive(null)}>Cancel archive</Button>
                     </div>
                   </div>
-                  : <Button variant="outline" className={touchButton} disabled={archive.isPending} onClick={() => {
+                  : <Button variant="ghost" className={touchButton} disabled={archive.isPending} onClick={() => {
                     setStatus("");
                     archive.reset();
                     setConfirmArchive(notice.id);
@@ -188,6 +194,7 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
               )}</li>
           ))}</ul>
           {(page > 0 || feed.data.count > 15) && <div className="flex flex-wrap gap-2">
+            <span className="self-center text-sm text-muted-foreground tabular-nums">Page {page + 1}</span>
             <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => setPage(page - 1)}>Previous</Button>
             <Button variant="outline" className="min-h-11" disabled={(page + 1) * 15 >= feed.data.count} onClick={() => setPage(page + 1)}>Next</Button>
           </div>}
