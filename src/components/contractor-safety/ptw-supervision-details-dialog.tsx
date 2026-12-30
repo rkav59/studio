@@ -42,7 +42,7 @@ export function PtwSupervisionDetailsDialog({ record, onClose }: PtwSupervisionD
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-blue-500">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Search className="h-6 w-6" /> Supervision Record Details
           </DialogTitle>
           <DialogDescription>
@@ -59,7 +59,7 @@ export function PtwSupervisionDetailsDialog({ record, onClose }: PtwSupervisionD
                 </div>
                 
                 <Separator className="my-3"/>
-                <h4 className="font-medium text-muted-foreground mb-1">Checklist Details:</h4>
+                <h3 className="mb-2 font-semibold">Checklist details</h3>
                 <ul className="space-y-1.5 text-xs border rounded-md p-3 bg-muted/30">
                     {record.checklistItems.map(item => (
                         <li key={item.id} className="py-1 border-b border-dashed border-muted last:border-b-0">

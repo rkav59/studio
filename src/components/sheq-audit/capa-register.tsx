@@ -53,8 +53,20 @@ export function CapaRegister() {
   <BackButton href="/sheq-audit" label="Back to SHE Audits"/>
   <header className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between"><div className="min-w-0 flex-1"><h1>SHE audit CAPA</h1><p className="mt-2 max-w-3xl text-sm leading-6 text-muted-foreground">Corrective and preventive actions from audit findings, through verified closure. Counts reflect records you can access.</p></div><div className="flex w-full flex-wrap gap-3 sm:w-auto lg:shrink-0"><Button className="flex-1 sm:flex-none" variant="outline" disabled={!filtered.length} onClick={()=>saveText("SHEiQpro-CAPA-register.csv",capaCsv(filtered,id=>memberName(members.data||[],id)),"text/csv;charset=utf-8")}>Export register</Button>{canCreate&&<Button className="flex-1 sm:flex-none" onClick={()=>setCreating(!creating)}>{creating?"Hide creation form":"Create CAPA"}</Button>}</div></header>
   {rows.error&&<div role="alert" className="space-y-2 text-destructive"><p>{messageFor(rows.error)}</p><Button variant="outline" onClick={()=>rows.refetch()}>Retry</Button></div>}
-  <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">{[["Open CAPAs",open.length],["Overdue",data.filter(c=>isCapaOverdue(c)).length],["Awaiting verification",data.filter(c=>c.status==="verification").length],["Verified closed",data.filter(c=>c.status==="closed").length]].map(([label,value])=><Card key={label}><CardContent className="p-5 sm:p-6"><p className="text-sm leading-5 text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-semibold leading-none">{value}</p></CardContent></Card>)}</div>
-  {creating&&canCreate&&<Card><CardHeader><CardTitle>Create from an audit finding</CardTitle></CardHeader><CardContent><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!create.isPending&&validFinding)void runCreate(async()=>{await create.mutateAsync().catch(()=>{});});}}>
+  <dl aria-label="CAPA summary" className="grid grid-cols-2 gap-x-4 gap-y-3 border-y border-border py-4 lg:grid-cols-4">
+    {[
+      ["Open CAPAs", open.length],
+      ["Overdue", data.filter(c => isCapaOverdue(c)).length],
+      ["Awaiting verification", data.filter(c => c.status === "verification").length],
+      ["Verified closed", data.filter(c => c.status === "closed").length],
+    ].map(([label, value]) => (
+      <div key={label} className="min-w-0">
+        <dt className="text-sm text-muted-foreground">{label}</dt>
+        <dd className="type-title mt-1 tabular-nums">{value}</dd>
+      </div>
+    ))}
+  </dl>
+  {creating&&canCreate&&<Card><CardHeader><CardTitle role="heading" aria-level={2}>Create from an audit finding</CardTitle></CardHeader><CardContent><form className="space-y-4" onSubmit={e=>{e.preventDefault();if(!create.isPending&&validFinding)void runCreate(async()=>{await create.mutateAsync().catch(()=>{});});}}>
    <div className="grid gap-4 sm:grid-cols-2"><label className="space-y-2"><span>Audit</span><NativeSelect required disabled={create.isPending||sources.isLoading} value={selectedAuditId} onChange={e=>{setAudit(e.target.value);setFinding("");}}><option value="">Choose an audit</option>{sources.data?.map(a=><option key={a.id} value={a.id}>{a.auditName}</option>)}</NativeSelect></label>
    <label className="space-y-2"><span>Non-conformance</span><NativeSelect required disabled={create.isPending||!selected} value={selectedFindingId} onChange={e=>setFinding(e.target.value)}><option value="">Choose a finding</option>{findings.map((n,i)=><option key={n.id} value={n.id}>NC {i+1} · {n.severity} · {n.description}</option>)}</NativeSelect></label></div>
    <p className="text-sm text-muted-foreground">One CAPA per finding. Selecting an existing finding opens its CAPA. Original finding details are retained as a source snapshot.</p>
@@ -63,15 +75,15 @@ export function CapaRegister() {
    {create.error&&<p role="alert" className="text-destructive">{messageFor(create.error)}</p>}
    <div className="form-actions"><Button type="submit" loading={create.isPending} disabled={create.isPending||!validFinding||!!sources.error}>Create or open CAPA</Button></div>
   </form></CardContent></Card>}
-  <Card><CardHeader className="pb-4 sm:pb-4"><CardTitle>CAPA register</CardTitle></CardHeader><CardContent className="space-y-4">
+  <Card><CardHeader className="pb-4 sm:pb-4"><CardTitle role="heading" aria-level={2}>CAPA register</CardTitle></CardHeader><CardContent className="space-y-4">
    <div className="space-y-3">
    <div className="grid gap-3 sm:grid-cols-3"><SearchField aria-label="Search CAPAs" placeholder="Search CAPA, audit or action" value={search} maxLength={200} onChange={e=>{setSearch(e.target.value);reset();}} />
    <NativeSelect aria-label="Filter CAPAs by status" value={status} onChange={e=>{setStatus(e.target.value);reset();}}><option value="">All statuses</option>{Object.entries(capaStatuses).map(([v,l])=><option key={v} value={v}>{l}</option>)}</NativeSelect>
    <NativeSelect aria-label="Filter CAPAs by severity" value={severity} onChange={e=>{setSeverity(e.target.value);reset();}}><option value="">All severities</option>{["Minor","Major","Critical"].map(s=><option key={s}>{s}</option>)}</NativeSelect></div>
-   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><div className="flex flex-wrap gap-x-6 gap-y-1"><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={e=>{setMine(e.target.checked);reset();}}/>My responsibilities</label><label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={overdue} onChange={e=>{setOverdue(e.target.checked);reset();}}/>Overdue only</label></div>
-   <p role="status" className="shrink-0 text-sm text-muted-foreground">{filtered.length} matching CAPAs</p></div></div>
+   <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-4"><div className="flex flex-wrap gap-x-6 gap-y-1"><label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-muted"><input type="checkbox" checked={mine} onChange={e=>{setMine(e.target.checked);reset();}}/>My responsibilities</label><label className="flex min-h-11 cursor-pointer items-center gap-2 rounded-lg px-2 text-sm hover:bg-muted"><input type="checkbox" checked={overdue} onChange={e=>{setOverdue(e.target.checked);reset();}}/>Overdue only</label></div>
+   <p role="status" className="shrink-0 text-sm text-muted-foreground tabular-nums">{filtered.length} matching CAPAs</p></div></div>
    {!rows.error&&!filtered.length&&<p className="rounded-lg bg-muted/40 px-4 py-5 text-sm leading-6 text-muted-foreground">{data.length?"No CAPAs match these filters.":"No CAPAs have been created yet."}</p>}
-   {visible.length>0&&<ul className="space-y-4">{visible.map(c=><li key={c.id} className="app-card min-w-0 space-y-3 rounded-xl bg-card p-4">
+   {visible.length>0&&<ul className="divide-y divide-border border-y border-border">{visible.map(c=><li key={c.id} className="min-w-0 space-y-3 py-4">
     <div className="flex flex-wrap justify-between gap-3"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.source.auditName}</p><h2 className="mt-1 font-semibold break-words"><RecordName href={capaHref(c.id)}>{c.title || `CAPA-${c.number}`}</RecordName></h2></div><p className="flex flex-wrap gap-2"><StatusBadge>{capaStatuses[c.status]}</StatusBadge>{isCapaOverdue(c) && <StatusBadge>Overdue</StatusBadge>}</p></div>
     <dl className="grid gap-3 text-sm sm:grid-cols-3"><div><dt className="text-muted-foreground">Lead</dt><dd>{memberName(members.data||[],c.lead_id)}</dd></div><div><dt className="text-muted-foreground">Severity</dt><dd>{c.severity}</dd></div><div><dt className="text-muted-foreground">Action progress</dt><dd>{c.audit_capa_actions.filter(a=>a.completed_at).length} of {c.audit_capa_actions.length} complete</dd></div></dl>
    </li>)}</ul>}

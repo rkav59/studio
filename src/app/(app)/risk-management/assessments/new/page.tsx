@@ -143,9 +143,9 @@ export default function NewManualRiskAssessmentPage() {
 
   return (
     <div className="space-y-6">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-col items-start gap-3">
             <BackButton onClick={handleCancel} label="Back to Risk Management" />
-            <PageHeading className="">
+            <PageHeading>
                  Conduct New Manual Risk Assessment
             </PageHeading>
         </div>

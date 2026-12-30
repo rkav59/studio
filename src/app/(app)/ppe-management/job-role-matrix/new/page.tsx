@@ -98,9 +98,9 @@ export default function NewJobRoleMatrixPage() {
   if (ppeItems.length === 0 && !isLoadingPpeItems) {
       return (
           <div className="space-y-6">
-               <div className="flex min-w-0 flex-wrap items-center gap-3">
+               <div className="flex min-w-0 flex-col items-start gap-3">
                   <BackButton onClick={handleCancel} label="Back to PPE Management" />
-                  <PageHeading className="flex items-center gap-2">Define New Job Role PPE</PageHeading>
+                  <PageHeading>Define New Job Role PPE</PageHeading>
               </div>
               <Card>
                   <CardHeader><CardTitle>Cannot Define Job Role</CardTitle><CardDescription>There are no PPE items in the inventory. Please add PPE items before defining job role requirements.</CardDescription></CardHeader>

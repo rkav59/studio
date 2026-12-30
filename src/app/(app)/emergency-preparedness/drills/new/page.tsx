@@ -83,9 +83,9 @@ export default function NewMockDrillPage() {
   if (plans.length === 0 && !isLoadingPlans) {
     return (
         <div className="space-y-6">
-             <div className="flex min-w-0 flex-wrap items-center gap-3">
+             <div className="flex min-w-0 flex-col items-start gap-3">
                 <BackButton onClick={handleCancel} label="Back to Emergency Preparedness" />
-                <PageHeading className="flex items-center gap-2">
+                <PageHeading>
                     Schedule/Log New Mock Drill
                 </PageHeading>
             </div>

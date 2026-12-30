@@ -105,9 +105,9 @@ export default function InductionSettingsPage() {
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="flex min-w-0 flex-wrap items-center gap-3">
+                <div className="flex min-w-0 flex-col items-start gap-3">
                     <BackButton onClick={() => router.push('/contractor-safety')} label="Back to Contractor Safety" />
-                    <PageHeading className="flex items-center gap-2">
+                    <PageHeading>
                         Contractor Induction Setup
                     </PageHeading>
                 </div>

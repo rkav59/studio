@@ -129,9 +129,9 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
   };
 
   return (
-     <Card className="flex-1 flex flex-col min-h-0 shadow-card">
+     <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
+        <CardTitle role="heading" aria-level={2} className="flex items-center gap-2">
             <PackagePlus className="h-6 w-6 text-accent-foreground" />
             {isEditing ? "Edit PPE Issuance Record" : "Log New PPE Issuance"}
         </CardTitle>
@@ -140,10 +140,10 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
         </CardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
         {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
           <ScrollArea className="flex-1">
-            <CardContent className="space-y-6 p-4 md:p-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
               <FormField control={form.control} name="employeeName" render={({ field }) => (
                 <FormItem><FormLabel>Employee Name</FormLabel><FormControl><Input placeholder="Employee's full name" {...field} /></FormControl><FormMessage /></FormItem>
               )}/>
@@ -201,7 +201,7 @@ export function PpeIssuanceForm({ ppeItems, ppeJobRoleMatrix, initialData, onSav
 
               <Separator className="my-4" />
               <div>
-                <h3 className="text-md font-medium text-muted-foreground mb-2">Return Details (Optional)</h3>
+                <h3 className="type-title mb-2">Return Details (Optional)</h3>
                 <div className="space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="expectedReturnDate" render={({ field }) => (

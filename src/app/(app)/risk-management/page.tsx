@@ -8,7 +8,7 @@ import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
-import { ModuleSections } from "@/components/ui/module-sections";
+import { ModuleSections, SectionLinks } from "@/components/ui/module-sections";
 
 
 
@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { AlertTriangle, ListChecks, Activity, PlusCircle, FileSignature, Target, ShieldQuestion, ShieldCheck, ClockIcon, UserCircleIcon, BookOpen, LayoutDashboard, Brain, Download, Landmark, RefreshCw } from "lucide-react";
+import { AlertTriangle, ListChecks, Activity, PlusCircle, FileSignature, Target, ShieldCheck, ClockIcon, UserCircleIcon, BookOpen, LayoutDashboard, Download, RefreshCw } from "lucide-react";
 import { useAuth } from '@/contexts/auth-context';
 import { db } from '@/lib/supabase/client';
 import { collection, query, where, getDocs, doc, deleteDoc, Timestamp, orderBy, updateDoc } from '@/lib/supabase/records';
@@ -33,7 +33,7 @@ import type { ManualHazard, ManualRiskAssessment, RiskLevel, RiskAssessmentContr
 import { format, parseISO, isBefore, differenceInDays, isValid } from 'date-fns';
 import { AlertDialog, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 
-import { riskMatrix, controlActionStatuses, riskAssessmentStatuses } from "@/lib/risk-assessment-config";
+import { controlActionStatuses, riskAssessmentStatuses } from "@/lib/risk-assessment-config";
 import { IncidentDetailsDialog } from "@/components/risk-management/incident-details-dialog";
 import { useToast } from "@/hooks/use-toast";
 import Link from "next/link";
@@ -49,8 +49,20 @@ const MANUAL_HAZARDS_COLLECTION = 'manualHazards';
 const MANUAL_RISK_ASSESSMENTS_COLLECTION = 'manualRiskAssessments';
 const RISK_REGISTER_ENTRIES_COLLECTION = 'riskRegisterEntries';
 const INCIDENTS_COLLECTION = 'incidents';
+const INCIDENT_REGISTER_PATH = "/risk-management/incidents";
+const incidentReportViews = [
+  { label: "All reports", status: "", review: "" },
+  { label: "Unresolved reports", status: "open", review: "" },
+  { label: "Awaiting review", status: "", review: "pending" },
+] as const;
 const CONTROL_REMINDER_LEAD_DAYS = 7;
 const RISK_REVIEW_REMINDER_LEAD_DAYS = 30;
+const riskTones = {
+  Low: "success",
+  Medium: "warning",
+  High: "critical",
+  Extreme: "critical",
+} as const satisfies Record<RiskLevel, string>;
 
 
 interface ActiveControlAction extends RiskAssessmentControl {
@@ -82,7 +94,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
   const lostDaysOnly = params.get("lostDays") === "true";
   const requestedType = params.get("type");
   const reportType = requestedType && ["Incident", "Near Miss", "Hazard", "Tracked"].includes(requestedType) ? requestedType : undefined;
-  const scopedReports = Boolean(reportType || recordableOnly || lostDaysOnly || params.get("from") || params.get("to") || params.get("owner") || incidentFilter || reviewFilter);
+  const hasReportScope = Boolean(reportType || recordableOnly || lostDaysOnly || params.get("from") || params.get("to") || params.get("owner"));
+  const reportScope = new URLSearchParams(params.toString());
+  reportScope.delete("status");
+  reportScope.delete("review");
   const period={from:Number(params.get("from")||0),to:Number(params.get("to")||Infinity)};
   const disabledTooltipContent = "You do not have permission to perform this action.";
 
@@ -242,7 +257,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     },
   });
 
-  const getRiskLevelColor = (level: RiskLevel | undefined) => level ? riskMatrix[level]?.color : 'bg-gray-200 text-gray-700';
+
 
   const filteredAssessments = useMemo(() => {
     if (!assessmentSearchTerm) return manualRiskAssessments;
@@ -301,11 +316,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     let isOverdue = false;
     if (isBefore(date, today)) {
         isOverdue = true;
-        return { textClass: 'text-red-600 font-semibold', icon: <AlertTriangle className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Overdue)`, isOverdue };
+        return { textClass: 'text-[var(--status-critical-ink)] font-semibold', icon: <AlertTriangle className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Overdue)`, isOverdue };
     }
     const daysDiff = differenceInDays(date, today);
     if (daysDiff <= CONTROL_REMINDER_LEAD_DAYS) {
-        return { textClass: 'text-yellow-600 font-semibold', icon: <ClockIcon className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Upcoming)`, isOverdue };
+        return { textClass: 'text-[var(--status-warning-ink)] font-semibold', icon: <ClockIcon className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Upcoming)`, isOverdue };
     }
     return { textClass: 'text-muted-foreground', icon: <ClockIcon className="h-3 w-3 mr-1" />, displayText: formattedDate, isOverdue };
   };
@@ -318,11 +333,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     let isOverdue = false;
     if (isBefore(date, today)) {
         isOverdue = true;
-        return { textClass: 'text-red-600 font-semibold', icon: <AlertTriangle className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Overdue)`, isOverdue };
+        return { textClass: 'text-[var(--status-critical-ink)] font-semibold', icon: <AlertTriangle className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Overdue)`, isOverdue };
     }
     const daysDiff = differenceInDays(date, today);
     if (daysDiff <= RISK_REVIEW_REMINDER_LEAD_DAYS) {
-        return { textClass: 'text-yellow-600 font-semibold', icon: <ClockIcon className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Upcoming)`, isOverdue };
+        return { textClass: 'text-[var(--status-warning-ink)] font-semibold', icon: <ClockIcon className="h-3 w-3 mr-1" />, displayText: `${formattedDate} (Upcoming)`, isOverdue };
     }
     return { textClass: 'text-muted-foreground', icon: <ClockIcon className="h-3 w-3 mr-1" />, displayText: formattedDate, isOverdue };
   };
@@ -330,11 +345,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
 
   const getControlStatusColor = (status?: Required<RiskAssessmentControl>['status']) => {
     switch (status) {
-        case 'Open': return 'text-blue-600';
-        case 'In Progress': return 'text-yellow-600';
-        case 'Completed': return 'text-green-600';
-        case 'Overdue': return 'text-red-600 font-bold';
-        case 'Cancelled': return 'text-gray-500 line-through';
+        case 'Open': return 'text-[var(--status-info-ink)]';
+        case 'In Progress': return 'text-[var(--status-warning-ink)]';
+        case 'Completed': return 'text-[var(--status-success-ink)]';
+        case 'Overdue': return 'text-[var(--status-critical-ink)] font-semibold';
+        case 'Cancelled': return 'text-muted-foreground';
         default: return 'text-muted-foreground';
     }
   };
@@ -447,26 +462,26 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     <TooltipProvider>
     <div className="space-y-8">
       {!recordView && (assessmentsError || riskRegisterError) && <div role="alert"><p>Some sections could not be refreshed. Your logging actions remain available.</p><Button onClick={() => void queryClient.refetchQueries({type:"active"})}>Retry unavailable sections</Button></div>}
-      {recordView === "incidents" && <p className="text-sm text-muted-foreground">{params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}</p>}
-      {recordView === "incidents" && scopedReports && <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-        <span>Filtered reports{recordableOnly ? " · Recordable" : lostDaysOnly ? " · Lost workdays" : reportType === "Tracked" ? " · Incidents and near misses" : reportType ? " · " + reportType : ""}</span>
-        <Link className="ui-text-link" href="/risk-management/incidents">Clear report filters</Link>
-      </p>}
       {recordView && <BackButton href="/risk-management" label="Back to risk management" />}
-      <div className="space-y-2">
-        <PageHeading className="font-headline">
-          {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
+      {recordView !== "incidents" && (
+        <PageHeading>
+          {recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
         </PageHeading>
-      </div>
+      )}
 
       {!recordView && (
         <ModuleSections
+          inline
           title="Risk Management sections"
           links={[
-            { label: "Pre-task Risk Assessment", href: "/risk-management/pre-task" },
+            { label: "Incident register", href: "/risk-management/incidents" },
+            { label: "Hazard register", href: "/risk-management/hazards" },
+            { label: "Incident investigations", href: "/risk-management/investigations", hidden: userProfile?.role === "visitor" },
+            { label: "Pre-task Risk Assessment", href: "/risk-management/pre-task", hidden: userProfile?.role === "visitor" },
             { label: "Risk Assessments", href: "/risk-management/assessments" },
             { label: "Risk Register", href: "/risk-management/risk-register" },
             { label: "Control Monitoring", href: "/risk-management/controls" },
+            { label: "Legal register", href: "/risk-management/legal-register" },
             { label: "AI Tools", href: "#ai-tools" },
           ]}
         />
@@ -474,34 +489,68 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
 
     {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
     <section id="incident-log" className="space-y-4">
-        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 className="text-lg font-semibold flex items-center gap-2">Incident Log</h2>
-
-            </div>
-             <Tooltip>
-              <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}>
-                  <Button onClick={() => canCreate && router.push('/risk-management/incidents/new')} disabled={!canCreate} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                      <PlusCircle className="mr-2 h-4 w-4" /> Log New Incident/Event
-                  </Button>
-                </div>
-              </TooltipTrigger>
-              {!canCreate && (
-                <TooltipContent>
-                  <p>{disabledTooltipContent}</p>
-                </TooltipContent>
-              )}
-            </Tooltip>
+        <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-2">
+            {recordView === "incidents" ? (
+              <>
+                <PageHeading>Logged incidents</PageHeading>
+                <p className="text-sm text-muted-foreground">
+                  {params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}
+                </p>
+              </>
+            ) : <h2 className="type-title">Incident Log</h2>}
+          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div tabIndex={canCreate ? undefined : 0} className={cn(!canCreate && "cursor-not-allowed")}>
+                <Button onClick={() => canCreate && router.push(`${INCIDENT_REGISTER_PATH}/new`)} disabled={!canCreate} className="w-full">
+                  <PlusCircle aria-hidden="true" /> Log New Incident/Event
+                </Button>
+              </div>
+            </TooltipTrigger>
+            {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
+          </Tooltip>
         </header>
-        <div>
-            {recordView && isLoadingIncidents && <p role="status">Loading incidents.</p>}
-            {incidentsError && <div role="alert"><p>Incident records could not be refreshed. Loaded rows remain below.</p><Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] })}>Retry incidents</Button></div>}
-            {recordView && <div className="flex flex-wrap gap-2 mb-3"><Button asChild variant="outline"><Link href="/risk-management/incidents">All reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?status=open">Unresolved reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?review=pending">Awaiting review</Link></Button></div>}
-            {!recordView ? <Link className="ui-text-link" href="/risk-management/incidents">View logged incidents</Link> : visibleIncidents.length === 0 ? (
-                <p className="text-muted-foreground py-4">{incidents.length ? "No reports match these filters." : "No incidents, near misses, or hazards logged yet."}</p>
+
+        {recordView === "incidents" && (
+          <div className="space-y-2 border-y border-border py-2">
+            <nav aria-label="Incident report views" className="flex flex-wrap gap-1">
+              {incidentReportViews.map(({ label, status, review }) => {
+                const filter = new URLSearchParams(reportScope);
+                if (status) filter.set("status", status);
+                if (review) filter.set("review", review);
+                const queryString = filter.toString();
+                return (
+                  <Link
+                    key={label}
+                    href={queryString ? `${INCIDENT_REGISTER_PATH}?${queryString}` : INCIDENT_REGISTER_PATH}
+                    aria-current={incidentFilter === status && reviewFilter === review ? "page" : undefined}
+                    className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+            {hasReportScope && (
+              <div className="flex flex-wrap items-center gap-x-4 px-4 text-sm text-muted-foreground">
+                <p>Filtered reports{recordableOnly ? " · Recordable" : lostDaysOnly ? " · Lost workdays" : reportType === "Tracked" ? " · Incidents and near misses" : reportType ? " · " + reportType : ""}</p>
+                <Link className="ui-text-link" href={INCIDENT_REGISTER_PATH}>Clear report filters</Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="space-y-2">
+            {incidentsError && <div role="alert" className="space-y-2"><p>{incidents.length ? "Incident records could not be refreshed. Loaded rows remain below." : "Incident records could not be loaded."}</p><Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] })}>Retry incidents</Button></div>}
+            {!recordView ? <Link className="ui-text-link" href={INCIDENT_REGISTER_PATH}>View logged incidents</Link> : isLoadingIncidents ? (
+                <p role="status" className="text-muted-foreground">Loading incidents.</p>
+            ) : visibleIncidents.length === 0 ? (
+                !incidentsError && <p role="status" className="py-4 text-muted-foreground">{incidents.length ? "No reports match these filters." : "No incidents, near misses, or hazards logged yet."}</p>
             ) : (
-                <Table stacked aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[680px]">
+              <>
+                <p role="status" className="text-[length:var(--type-metadata-size)] font-medium text-muted-foreground tabular-nums">{visibleIncidents.length} {visibleIncidents.length === 1 ? "report" : "reports"}</p>
+                <Table stacked aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[680px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Incident or event</TableHead>
@@ -514,7 +563,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                         {visibleIncidents.map(incident => (
                            <TableRow key={incident.id}>
                               <th scope="row" role="rowheader" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></RecordName></th>
-                              <TableCell mobileLabel="Date and location" className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
+                              <TableCell mobileLabel="Date and location" className="align-top"><time dateTime={incident.timestamp} className="tabular-nums">{format(parseISO(incident.timestamp), "PPPp")}</time><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
                               <TableCell mobileLabel="Classification and status" className="align-top"><p>{classificationState(incident)}</p><p><StatusBadge>{incident.status || 'Open'}</StatusBadge></p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
                               <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                         {canCreate && (
@@ -532,7 +581,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                     </div></TableCell>
                             </TableRow>
                         ))}
-                    </TableBody></Table>
+                  </TableBody>
+                </Table>
+              </>
             )}
         </div>
     </section>
@@ -543,21 +594,23 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     <section id="manual-hazard-log" className="min-w-0 space-y-4 border-t border-border pt-4">
       <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-              <h2 className="text-lg font-semibold flex items-center gap-2">Hazard Log</h2>
+              {!recordView && <h2 className="type-title">Hazard Log</h2>}
               <p className="text-sm text-muted-foreground">A register of manually identified hazards. These can be linked to risk assessments.</p>
           </div>
-          <div className="flex w-full md:w-auto items-center gap-2">
-              {recordView && <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search hazards" aria-label="Search hazards" className="w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} />}
+          <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+              {recordView && <SearchField containerClassName="relative w-full min-w-0 sm:w-auto" placeholder="Search hazards" aria-label="Search hazards" className="w-full sm:w-[200px]" value={hazardSearchTerm} onChange={(e) => setHazardSearchTerm(e.target.value)} />}
               <Tooltip>
-                  <TooltipTrigger asChild><div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className=""><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
+                  <TooltipTrigger asChild><div tabIndex={canCreate ? undefined : 0} className={cn(!canCreate && "cursor-not-allowed")}><Button onClick={() => canCreate && router.push('/risk-management/hazards/new')} disabled={!canCreate} className=""><PlusCircle className="mr-2 h-4 w-4"/>Log New Hazard</Button></div></TooltipTrigger>
                   {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
               </Tooltip>
           </div>
       </header>
       <div>
-          {recordView && isLoadingHazards && <p role="status">Loading hazards.</p>}
           {hazardsError && <div role="alert"><p>Hazards could not be refreshed.</p><Button onClick={() => void queryClient.refetchQueries({queryKey:[MANUAL_HAZARDS_COLLECTION, user?.uid]})}>Retry hazards</Button></div>}
-          {!recordView ? <Link className="ui-text-link" href="/risk-management/hazards">View logged hazards</Link> : filteredHazards.length === 0 ? (
+          {!recordView ? <Link className="ui-text-link" href="/risk-management/hazards">View logged hazards</Link> : isLoadingHazards ? (
+              <p role="status" className="text-muted-foreground">Loading hazards.</p>
+          ) : filteredHazards.length === 0 ? (
+              !hazardsError &&
               <div className="py-4 text-center">{hazardSearchTerm ? <Button variant="outline" onClick={() => setHazardSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/hazards/new")}>Log a hazard</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
           ) : (
               <ScrollArea className="max-h-[400px] pr-3">
@@ -567,7 +620,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                   <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                                       <h4 className="font-semibold"><RecordName href={recordHref("manualHazards", hazard.id)}>{hazard.hazardDescription}</RecordName></h4>
                                       <p className="text-xs text-muted-foreground">Activity: {hazard.activityDescription}</p>
-                                      <p className="text-xs text-muted-foreground">Identified by: {hazard.identifiedBy} on {format(parseISO(hazard.dateIdentified), "PPP")}</p>
+                                      <p className="text-xs text-muted-foreground">Identified by {hazard.identifiedBy} on <time dateTime={hazard.dateIdentified} className="tabular-nums">{format(parseISO(hazard.dateIdentified), "PPP")}</time></p>
                                   </div>
                                   <div className="flex w-full flex-wrap gap-2 sm:ml-2 sm:w-auto sm:shrink-0 sm:justify-end">
                                       <RecordAction action="edit" label={`Edit hazard: ${hazard.hazardDescription}`} onClick={() => router.push(`/risk-management/hazards/edit/${hazard.id}`)} />
@@ -588,15 +641,11 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
        {recordView === "assessments" && (
 <section id="manual-risk-assessments" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 className="text-lg font-semibold flex items-center gap-2">Risk Assessments</h2>
-
-            </div>
-             <div className="flex w-full md:w-auto items-center gap-2">
-                <SearchField containerClassName="relative flex-grow sm:flex-grow-0" placeholder="Search risk assessments" aria-label="Search risk assessments" className="w-full sm:w-[250px]" value={assessmentSearchTerm} onChange={(e) => setAssessmentSearchTerm(e.target.value)} />
+             <div className="flex w-full min-w-0 flex-wrap items-center gap-2 sm:w-auto">
+                <SearchField containerClassName="relative w-full min-w-0 sm:w-auto" placeholder="Search risk assessments" aria-label="Search risk assessments" className="w-full sm:w-[250px]" value={assessmentSearchTerm} onChange={(e) => setAssessmentSearchTerm(e.target.value)} />
                 <Tooltip>
                     <TooltipTrigger asChild>
-                      <div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}>
+                      <div tabIndex={canCreate ? undefined : 0} className={cn(!canCreate && "cursor-not-allowed")}>
                         <Button onClick={() => canCreate && router.push('/risk-management/assessments/new')} disabled={!canCreate} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                             <PlusCircle className="mr-2 h-4 w-4" /> Conduct New Assessment
                         </Button>
@@ -610,7 +659,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             {filteredAssessments.length === 0 ? (
                 <div className="py-4 text-center">{assessmentSearchTerm ? <Button variant="outline" onClick={() => setAssessmentSearchTerm("")}>Clear search</Button> : canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create assessment</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
-                <Table stacked aria-label="Risk assessments" scrollLabel="Risk assessments table scroll area" scrollClassName="max-h-[400px]" className="min-w-[620px]">
+                <Table stacked aria-label="Risk assessments" scrollLabel="Risk assessments table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Activity or process</TableHead>
@@ -624,7 +673,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                             return (
                                 <TableRow key={assessment.id}>
                       <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("manualRiskAssessments", assessment.id)}>{assessment.activityOrProcess}</RecordName></th>
-                      <TableCell mobileLabel="Assessment details and risk" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <span className={`px-1.5 py-0.5 rounded-full text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span></p><p className="text-xs">Status: <StatusBadge>{assessment.status}</StatusBadge></p></TableCell>
+                      <TableCell mobileLabel="Assessment details and risk" className="min-w-28 align-top [overflow-wrap:anywhere]"><p className="text-xs text-muted-foreground">Assessed by: {assessment.assessedBy} on {format(parseISO(assessment.assessmentDate), "PPP")}</p><p className="text-xs">Risk Level: <StatusBadge tone={displayRiskLevel ? riskTones[displayRiskLevel] : "neutral"}>{displayRiskLevel}</StatusBadge></p><p className="text-xs">Status: <StatusBadge>{assessment.status}</StatusBadge></p></TableCell>
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <RecordAction action="edit" label={"Edit " + assessment.activityOrProcess} onClick={() => router.push(`/risk-management/assessments/edit/${assessment.id}`)} /><AlertDialog>
                                                 <AlertDialogTrigger asChild>
@@ -648,7 +697,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
 <section id="risk-register" className="space-y-4">
         <header className="flex flex-col gap-4">
             <div>
-                <h2 className="text-lg font-semibold flex items-center gap-2">Risk Register (Centralized Risk Recording &amp; Reporting)</h2>
+                <p className="text-sm text-muted-foreground">Track risk ownership, treatment, and review dates.</p>
                 <p className="text-sm text-muted-foreground">A central log of significant risks, automatically populated from completed Risk Assessments. This provides a live overview of the risk landscape (ISO 31000: Recording &amp; Reporting).</p>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 self-end">
@@ -665,7 +714,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
             {riskRegisterEntries.length === 0 ? (
                 <div className="py-4 text-center">{canCreate ? <Button onClick={() => router.push("/risk-management/assessments/new")}>Create a risk assessment</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>
             ) : (
-                <Table stacked aria-label="Risk register" scrollLabel="Risk register table scroll area" scrollClassName="max-h-[400px]" className="min-w-[760px]">
+                <Table stacked aria-label="Risk register" scrollLabel="Risk register table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[760px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Risk</TableHead>
@@ -683,8 +732,8 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                 <TableRow key={entry.id}>
                               <th scope="row" role="rowheader" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("riskRegisterEntries", entry.id)}>{entry.riskTitle}</RecordName></th>
                               <TableCell mobileLabel="Category and owner" className="align-top"><p>{entry.category || "N/A"}</p><p className="text-muted-foreground">{entry.riskOwner || "N/A"}</p></TableCell>
-                              <TableCell mobileLabel="Risk level and status" className="align-top"><span className={`rounded-full px-2 py-0.5 text-xs ${getRiskLevelColor(displayRiskLevel)}`}>{displayRiskLevel}</span><p><StatusBadge>{entry.status}</StatusBadge></p></TableCell>
-                              <TableCell mobileLabel="Review and linked audit" className="align-top"><p className={reviewDateStatus?.textClass}>{reviewDateStatus?.displayText ?? "No review date"}</p>{entry.linkedSheqAuditName && <p className="text-muted-foreground">Audit: {entry.linkedSheqAuditName}</p>}</TableCell>
+                              <TableCell mobileLabel="Risk level and status" className="align-top"><StatusBadge tone={displayRiskLevel ? riskTones[displayRiskLevel] : "neutral"}>{displayRiskLevel}</StatusBadge><p><StatusBadge>{entry.status}</StatusBadge></p></TableCell>
+                              <TableCell mobileLabel="Review and linked audit" className="align-top"><p className={cn("tabular-nums", reviewDateStatus?.textClass)}>{reviewDateStatus?.displayText ?? "No review date"}</p>{entry.linkedSheqAuditName && <p className="text-muted-foreground">Audit: {entry.linkedSheqAuditName}</p>}</TableCell>
                               <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                             <RecordAction action="edit" label={"Edit " + entry.riskTitle} onClick={() => router.push(`/risk-management/risk-register/edit/${entry.id}`)} />
                                             <AlertDialog>
@@ -705,12 +754,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       {recordView === "controls" && (
 <section id="control-monitoring" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header>
-          <h2 className="text-lg font-semibold flex items-center gap-2">
-            Risk Treatment &amp; Control Monitoring
-          </h2>
-          <p className="text-sm text-muted-foreground">
-            Track the progress and effectiveness of control actions identified in risk assessments (ISO 31000: Risk Treatment, Monitoring &amp; Review). Ensure treatments are implemented and risks are managed.
-          </p>
+          <p className="text-sm text-muted-foreground">Track pending control actions and review their source risk assessments.</p>
         </header>
         <div>
           {activeControlActions.length === 0 ? (
@@ -781,40 +825,12 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
       {/* AI Assisted Tools & Legal Register */}
         {!recordView && (
 <section id="ai-tools" className="min-w-0 space-y-4 border-t border-border pt-4">
-            <header>
-                <h2 className="text-lg font-semibold flex items-center gap-2">Intelligent Risk Tools</h2>
-                <p className="text-sm text-muted-foreground">Utilize AI for deeper insights and access relevant legal information (ISO 31000: Risk Analysis &amp; Evaluation Support, Establishing Context).</p>
-            </header>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Button onClick={() => router.push('/risk-management/ai-hazard-identification')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
-                    <AlertTriangle className="h-5 w-5 mr-3 text-orange-500"/>
-                    <div>
-                        <span className="font-semibold">AI Hazard Identification</span>
-                        <p className="text-xs text-muted-foreground">Describe activity for hazard suggestions.</p>
-                    </div>
-                </Button>
-                <Button onClick={() => router.push('/risk-management/ai-risk-assessment-suggestion')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
-                    <ShieldQuestion className="h-5 w-5 mr-3 text-blue-500"/>
-                     <div>
-                        <span className="font-semibold">AI Risk Assessment Assist</span>
-                        <p className="text-xs text-muted-foreground">Get suggestions for controls &amp; methods.</p>
-                    </div>
-                </Button>
-                 <Button onClick={() => router.push('/risk-management/ai-root-cause-suggestion')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
-                    <Brain className="h-5 w-5 mr-3 text-purple-500"/>
-                     <div>
-                        <span className="font-semibold">AI Root Cause Suggestions</span>
-                        <p className="text-xs text-muted-foreground">Explore potential root causes.</p>
-                    </div>
-                </Button>
-                 <Button onClick={() => router.push('/risk-management/legal-register')} variant="outline" className="h-auto min-h-11 justify-start whitespace-normal py-3 text-left">
-                    <Landmark className="h-5 w-5 mr-3 text-green-600"/>
-                     <div>
-                        <span className="font-semibold">SHEQ Legal Register</span>
-                        <p className="text-xs text-muted-foreground">View AI-generated legal items for your country.</p>
-                    </div>
-                </Button>
-            </div>
+            <h2 className="type-title">Intelligent Risk Tools</h2>
+            <SectionLinks links={[
+              { label: "AI Hazard Identification", href: "/risk-management/ai-hazard-identification", description: "Describe the task to get hazard suggestions." },
+              { label: "AI Risk Assessment Assist", href: "/risk-management/ai-risk-assessment-suggestion", description: "Get suggestions for controls and assessment methods." },
+              { label: "AI Root Cause Suggestions", href: "/risk-management/ai-root-cause-suggestion", description: "Explore possible causes to investigate." },
+            ]} />
         </section>
       )}
 

@@ -2,6 +2,7 @@
 import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
+import { SectionLinks } from "@/components/ui/module-sections";
 import { PageHeading } from "@/components/ui/page-heading";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -305,10 +306,10 @@ export default function KpiSettingsPage() {
 
   return (
     <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <PageHeading className="">KPI settings</PageHeading>
+      <header className="flex min-w-0 flex-col items-start gap-3">
         <BackButton onClick={() => router.push("/dashboard")} label="Back to Dashboard" />
-      </div>
+        <PageHeading>KPI settings</PageHeading>
+      </header>
 
       {isLoading ? <div role="status" className="space-y-3"><span className="sr-only">Loading KPI settings</span><Skeleton className="h-12 w-full" /><Skeleton className="h-40 w-full" /></div> : !user ? (
         <p role="status" className="text-muted-foreground">Sign in to view KPI settings.</p>
@@ -319,17 +320,15 @@ export default function KpiSettingsPage() {
         </div>
       ) : (
         <>
-          <nav aria-label="KPI settings sections" className="flex flex-wrap gap-2">
-            {[
-              ["targets", "Dashboard targets"],
-              ["custom", "Custom KPIs"],
-              ["hours", "Work hours"],
-              ["staff", "Staff complement"],
-            ].map(([id, label]) => (
-              <Button key={id} asChild variant="outline" className="w-full sm:w-auto"><a href={`#${id}`}>{label}</a></Button>
-            ))}
+          <nav aria-label="KPI settings sections" className="border-y border-border py-2">
+            <SectionLinks links={[
+              { href: "#targets", label: "Dashboard targets" },
+              { href: "#custom", label: "Custom KPIs" },
+              { href: "#hours", label: "Work hours" },
+              { href: "#staff", label: "Staff complement" },
+            ]} />
           </nav>
-          <section id="targets" aria-labelledby="targets-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+          <section id="targets" aria-labelledby="targets-heading" tabIndex={-1} className="min-w-0 scroll-mt-24 space-y-4 border-t border-border pt-5">
             <header className="space-y-1">
               <h2 className="type-title" id="targets-heading">Dashboard targets and visibility</h2>
               <p className="max-w-3xl text-sm text-muted-foreground">These indicators use calculations from saved incident, audit and training records. A blank target removes the target from the dashboard.</p>
@@ -369,7 +368,7 @@ export default function KpiSettingsPage() {
             </div>
           </section>
 
-          <section id="custom" aria-labelledby="custom-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+          <section id="custom" aria-labelledby="custom-heading" tabIndex={-1} className="min-w-0 scroll-mt-24 space-y-4 border-t border-border pt-5">
             <header className="space-y-1">
               <h2 className="type-title" id="custom-heading">Custom KPIs</h2>
               <p className="max-w-3xl text-sm text-muted-foreground">Choose a calculation that SHEiQpro can derive from saved records. Current values update when those records or hours are changed.</p>
@@ -441,7 +440,7 @@ export default function KpiSettingsPage() {
             </div>
           </section>
 
-          <section id="hours" aria-labelledby="hours-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+          <section id="hours" aria-labelledby="hours-heading" tabIndex={-1} className="min-w-0 scroll-mt-24 space-y-4 border-t border-border pt-5">
             <header className="space-y-1">
               <h2 className="type-title" id="hours-heading">Monthly hours worked</h2>
               <p className="max-w-3xl text-sm text-muted-foreground">Record the total hours worked for the same sites and workforce covered by incident records in your account. TRIR, near-miss frequency rate and injury severity rate use these measured hours as their denominator.</p>
@@ -460,7 +459,7 @@ export default function KpiSettingsPage() {
                 <div className="divide-y divide-border border-y border-border">
                   {[...workHours].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
                     <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                      <span><strong>{record.period}</strong> · {record.hoursWorked.toLocaleString()} hours</span>
+                      <span className="tabular-nums"><strong>{record.period}</strong> · {record.hoursWorked.toLocaleString()} hours</span>
                       <RecordAction action="edit" label={`Edit work hours for ${record.period}`} onClick={() => editWorkHours(record)} />
                     </div>
                   ))}
@@ -469,7 +468,7 @@ export default function KpiSettingsPage() {
             </div>
           </section>
 
-          <section id="staff" aria-labelledby="staff-heading" tabIndex={-1} className="min-w-0 scroll-mt-6 space-y-4 border-t border-border pt-5">
+          <section id="staff" aria-labelledby="staff-heading" tabIndex={-1} className="min-w-0 scroll-mt-24 space-y-4 border-t border-border pt-5">
             <header className="space-y-1">
               <h2 className="type-title" id="staff-heading">Monthly staff complement</h2>
               <p className="max-w-3xl text-sm text-muted-foreground">Record the total employees covered by incident records in your account for each month. Employee-based KPIs use the average monthly total and remain unavailable until each month in the selected dashboard period has a staff count.</p>
@@ -488,7 +487,7 @@ export default function KpiSettingsPage() {
                 <div className="divide-y divide-border border-y border-border">
                   {[...staffComplements].sort((a, b) => b.period.localeCompare(a.period)).slice(0, 12).map(record => (
                     <div key={record.period} className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm">
-                      <span><strong>{record.period}</strong> · {record.staffComplement.toLocaleString()} employees</span>
+                      <span className="tabular-nums"><strong>{record.period}</strong> · {record.staffComplement.toLocaleString()} employees</span>
                       <RecordAction action="edit" label={`Edit staff count for ${record.period}`} onClick={() => editStaffComplement(record)} />
                     </div>
                   ))}

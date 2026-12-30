@@ -33,7 +33,7 @@ export function TrainingJobRoleMatrixDetailsDialog({ entry, courses, onClose }: 
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-indigo-600">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Briefcase className="h-6 w-6" /> Training Requirements for: {entry.jobRole}
           </DialogTitle>
           <DialogDescription>

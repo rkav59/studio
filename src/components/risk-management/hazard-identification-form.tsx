@@ -54,7 +54,7 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
     };
 
     return (
-        <Card className="shadow-card">
+        <Card className="min-w-0">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2"><AlertTriangle className="h-6 w-6 text-orange-500"/>AI-Powered Hazard Identification</CardTitle>
                 <CardDescription>Describe the activity or area to identify potential hazards.</CardDescription>
@@ -86,7 +86,7 @@ export function HazardIdentificationForm({ onSuggestionsGenerated }: HazardIdent
                 </form>
                 {generatedSuggestions && (
                     <div className="mt-6">
-                        <h3 className="text-md font-semibold mb-2">Potential Hazards Identified by AI:</h3>
+                        <h3 className="type-title mb-2">Potential Hazards Identified by AI:</h3>
                         <pre className="whitespace-pre-wrap text-sm text-muted-foreground p-3 bg-muted rounded-md">
                             {generatedSuggestions}
                         </pre>

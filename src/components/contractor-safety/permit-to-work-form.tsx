@@ -106,17 +106,18 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
 
 
   return (
-    <Card className="flex-1 flex flex-col min-h-0 shadow-card">
+    <Card className="flex min-h-0 min-w-0 flex-1 flex-col">
       <CardHeader>
         <UiCardDescription>
           {initialData ? "Update the details of this PTW below." : "Fill in the details for the new PTW."}
         </UiCardDescription>
       </CardHeader>
       <Form {...form}>
-        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={isSubmitting ? event => event.preventDefault() : workflow.submit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
         {recoverDraft && <div className="px-4 pt-4 md:px-6"><FormDraftNotice {...workflow.draft} /></div>}
           <ScrollArea className="flex-1">
-            <CardContent className="space-y-6 p-4 md:p-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
+                <h2 className="type-title">Work details</h2>
             {/* PTW Info */}
             <div className="space-y-4">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -149,7 +150,7 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
             <Separator className="my-6" />
             {/* Validity & Status */}
             <div className="space-y-4">
-                <h3 className="text-lg font-medium">Validity & Status</h3>
+                <h2 className="type-title">Validity & Status</h2>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="startDate" render={({ field }) => (
                         <FormItem className="flex flex-col"><FormLabel>Start Date & Time</FormLabel><FormDatePicker withTime selected={field.value ?? undefined} onSelect={field.onChange} placeholder="Select start date/time" /><FormMessage /></FormItem>
@@ -170,7 +171,7 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
             <Separator className="my-6" />
             {/* Details */}
             <div className="space-y-4">
-                <h3 className="text-lg font-medium">Scope & Precautions</h3>
+                <h2 className="type-title">Scope & Precautions</h2>
                  <FormField control={form.control} name="scopeOfWork" render={({ field }) => (
                     <FormItem><FormLabel>Detailed Scope of Work</FormLabel><FormControl><Textarea placeholder="Describe the full scope of the work to be performed..." rows={3} {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>
@@ -185,7 +186,7 @@ export function PermitToWorkForm({ contractors, initialData, onSave, onCancel, i
             <Separator className="my-6" />
             {/* Authorization & Closure (Optional at creation) */}
             <div className="space-y-4">
-                 <h3 className="text-lg font-medium">Authorization & Closure (Optional)</h3>
+                 <h2 className="type-title">Authorization & Closure (Optional)</h2>
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <FormField control={form.control} name="authorizedBy" render={({ field }) => (
                         <FormItem><FormLabel>Authorized By</FormLabel><FormControl><Input placeholder="Name of authorizer" {...field} /></FormControl><FormMessage /></FormItem>

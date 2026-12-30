@@ -53,9 +53,9 @@ export default function NewManualHazardPage() {
 
   return (
     <div className="space-y-6">
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <div className="flex min-w-0 flex-col items-start gap-3">
             <BackButton onClick={handleCancel} label="Back to Risk Management" />
-            <PageHeading className="flex items-center gap-2">
+            <PageHeading>
                  Log New Manual Hazard
             </PageHeading>
         </div>

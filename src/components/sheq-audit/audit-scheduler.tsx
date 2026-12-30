@@ -103,11 +103,11 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
 
 
   return (
-    <Card className="shadow-card">
+    <Card className="min-w-0">
       <CardHeader>
         <div className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
-                <CardTitle>Audit Program</CardTitle>
+                <CardTitle role="heading" aria-level={2}>Scheduled audits</CardTitle>
             </div>
             <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
                 <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search planned audits" aria-label="Search planned audits" className="w-full sm:w-[250px]" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
@@ -194,7 +194,7 @@ export function AuditScheduler({ scheduledAudits, allChecklistTemplates, onSched
                 <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <div className="flex items-center gap-2">
                     <BookOpenCheck className="h-5 w-5 text-primary" />
-                    <h3 className="font-semibold">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></h3>
+                    <h3 className="font-semibold break-words">{audit.auditName} <span className="text-xs text-muted-foreground">({audit.auditType})</span></h3>
                   </div>
                   <p className="text-sm text-muted-foreground">Scope: {audit.scope}</p>
                   <p className="text-sm text-muted-foreground flex items-center gap-1">

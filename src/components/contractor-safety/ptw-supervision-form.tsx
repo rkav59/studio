@@ -117,7 +117,7 @@ export function PtwSupervisionForm({ ptwNumber, initialData, onSave, onCancel, i
   return (
     <CardContent>
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="min-w-0 space-y-6" aria-label="Supervision details">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <FormField control={form.control} name="supervisorName" render={({ field }) => (
               <FormItem><FormLabel className="flex items-center gap-1"><User className="h-4 w-4"/>Supervisor Name</FormLabel><FormControl><Input placeholder="Supervisor's full name" {...field} /></FormControl><FormMessage /></FormItem>

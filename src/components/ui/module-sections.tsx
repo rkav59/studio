@@ -28,8 +28,23 @@ export function SectionLinks({ links }: { links: readonly SectionLink[] }) {
   );
 }
 
-export function ModuleSections({ title, links, description }: { title: string; links: readonly SectionLink[]; description?: string }) {
+export function ModuleSections({ title, links, description, inline }: {
+  title: string;
+  links: readonly SectionLink[];
+  description?: string;
+  inline?: boolean;
+}) {
   const titleId = React.useId();
+
+  if (inline) {
+    return (
+      <nav aria-labelledby={titleId} className="min-w-0 space-y-2 border-y border-border py-4">
+        <h2 id={titleId} className="type-title">{title}</h2>
+        {description && <p className="text-sm text-muted-foreground">{description}</p>}
+        <SectionLinks links={links} />
+      </nav>
+    );
+  }
 
   return (
     <Card>

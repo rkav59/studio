@@ -26,7 +26,7 @@ export function SegDetailsDialog({ seg, onClose }: SegDetailsDialogProps) {
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-primary">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Users className="h-6 w-6" /> SEG Details: {seg.name}
           </DialogTitle>
           <DialogDescription>

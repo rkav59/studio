@@ -142,10 +142,10 @@ export default function PtwSupervisionListPage() {
 
   return (
     <div className="space-y-6 p-4 md:p-6 lg:p-8">
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-col items-start gap-3">
         <BackButton onClick={handleNavigateBack} label="Back to Permit to Work" />
         <div>
-          <PageHeading className="flex items-center gap-2">
+          <PageHeading>
             Supervision Records for PTW: {ptw.ptwNumber}
           </PageHeading>
           <p className="text-sm text-muted-foreground">Contractor: {contractors.find(c => c.id === ptw.contractorId)?.companyName || "Unknown"}</p>
@@ -155,7 +155,8 @@ export default function PtwSupervisionListPage() {
       <Card>
         <CardHeader className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle>Supervision Log</CardTitle>
+            <CardTitle role="heading" aria-level={2}>Supervision Log</CardTitle>
+            <p role="status" className="text-sm text-muted-foreground tabular-nums">{supervisionRecords.length} {supervisionRecords.length === 1 ? "record" : "records"}</p>
 
           </div>
           <Button onClick={handleAddNewSupervision} className="bg-primary hover:bg-primary/90 text-primary-foreground">
@@ -169,10 +170,10 @@ export default function PtwSupervisionListPage() {
             <ScrollArea className="max-h-[60vh] pr-3">
               <div className="space-y-3">
                 {supervisionRecords.map(record => (
-                  <Card key={record.id} className="p-4 shadow-card">
+                  <article key={record.id} className="min-w-0 border-b border-border py-4">
                     <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                       <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                        <h4 className="font-semibold text-lg">Supervision Date: {format(parseISO(record.supervisionDate), "PPP")}</h4>
+                        <h3 className="font-semibold tabular-nums"><time dateTime={record.supervisionDate}>{format(parseISO(record.supervisionDate), "PPP")}</time></h3>
                         <p className="text-sm text-muted-foreground">Supervisor: {record.supervisorName}</p>
                         <p className={`text-xs font-semibold ${getPerformanceRatingColor(record.overallPerformanceRating)}`}>
                           Overall Rating: {record.overallPerformanceRating}
@@ -190,7 +191,7 @@ export default function PtwSupervisionListPage() {
                     </div>
                     {record.summaryNotes && <p className="text-xs text-muted-foreground mt-1 italic">Notes: {record.summaryNotes.substring(0,150)}{record.summaryNotes.length > 150 ? '...' : ''}</p>}
                     {record.actionItemsRequired && <p className="text-xs text-red-500 mt-1">Actions: {record.actionItemsRequired.substring(0,150)}{record.actionItemsRequired.length > 150 ? '...' : ''}</p>}
-                  </Card>
+                  </article>
                 ))}
               </div>
             </ScrollArea>

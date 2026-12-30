@@ -13,7 +13,7 @@ import { defaultPreferences, metricOptions, preferenceSchema, sectionOptions, qu
 
 function Section({ id, title, description, children }: { id: string; title: string; description: string; children: React.ReactNode }) {
   return <Box id={id} component="section" sx={{ borderTop: '1px solid', borderColor: 'divider', py: 2, scrollMarginTop: 100 }}>
-    <Typography component="h2" variant="h6">{title}</Typography><Typography color="text.secondary" variant="body2" sx={{ mb: 3, mt: 0.5 }}>{description}</Typography>{children}
+    <Typography component="h2" className="type-title">{title}</Typography><Typography color="text.secondary" variant="body2" sx={{ mb: 3, mt: 0.5 }}>{description}</Typography>{children}
   </Box>;
 }
 export function PreferencesForm({ initial, section, role }: { role?: UserRole; initial: WorkspacePreferences; section?: "workspace" | "guide" | "notifications" | "accessibility" }) {
@@ -71,7 +71,7 @@ export function PreferencesForm({ initial, section, role }: { role?: UserRole; i
     try { const completed = { ...parsed.data, setupCompleted: true }; await save(completed); setDraft(completed); setMessage("Your preferences are saved across devices."); if (firstSetup) router.replace(completed.landingPage); }
     catch { setError("Your settings could not be saved. Your changes are still here; please try again."); }
   }
-  return <Box component="form" onSubmit={submit} sx={{ minWidth: 0 }}>
+  return <Box component="form" aria-label="Workspace preferences" onSubmit={submit} sx={{ minWidth: 0 }}>
     <fieldset disabled={isSaving} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
       <Stack spacing={3}>
         {(!section || section === "workspace") && <Section id="workspace" title="My workspace" description="Choose where you start and keep your most-used pages close.">
@@ -79,9 +79,9 @@ export function PreferencesForm({ initial, section, role }: { role?: UserRole; i
           <Typography component="h3" fontWeight={700} fontSize={14}>Quick Access pages (up to six)</Typography>
           <Box sx={{ display: "grid", gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" }, mt: 1 }}>{quickAccessPages.filter(page => (!role || navigationAllowed(page.href, role)) && (workspacePages.some(([href]) => href === page.href) || draft.favourites.includes(page.href))).map(({ href: path, label }) => <FormControlLabel key={path} sx={{ minWidth: 0, "& .MuiFormControlLabel-label": { overflowWrap: "anywhere" } }} label={label} control={<Checkbox checked={draft.favourites.includes(path)} disabled={!draft.favourites.includes(path) && draft.favourites.length >= 6} onChange={() => patch({ favourites: toggle(draft.favourites, path) })} />} />)}</Box>
           <Divider sx={{ my: 2 }} /><Typography component="h3" fontWeight={700} fontSize={14}>Dashboard indicators</Typography>
-          <Typography variant="body2" color="text.secondary">Keep at least one indicator. The first selected KPI is highlighted and given more space; use the arrows to set the priority.</Typography>
+          <Typography variant="body2" color="text.secondary">Keep at least one indicator. Use the arrows to change the display order.</Typography>
           <Stack>{metricOptions.map(([key, label]) => <FormControlLabel key={key} label={label} control={<Checkbox checked={draft.dashboardMetrics.includes(key)} disabled={draft.dashboardMetrics.length === 1 && draft.dashboardMetrics.includes(key)} onChange={() => patch({ dashboardMetrics: toggle(draft.dashboardMetrics, key) })} />} />)}</Stack>
-          <Stack spacing={1} sx={{ mt: 1 }}>{draft.dashboardMetrics.map((key, index) => <Stack key={key} direction="row" spacing={0.5} alignItems="center" sx={{ p: 1, border: 1, borderColor: "divider", borderRadius: 2 }}>
+          <Stack spacing={1} sx={{ mt: 1 }}>{draft.dashboardMetrics.map((key, index) => <Stack key={key} direction="row" spacing={0.5} alignItems="center" sx={{ py: 1, px: 0.5, borderBottom: 1, borderColor: "divider" }}>
             <Typography sx={{ flex: 1, minWidth: 0, overflowWrap: "anywhere", fontSize: 14 }}>{index + 1}. {metricOptions.find(([id]) => id === key)?.[1]}</Typography>
             <IconButton aria-label={`Move ${metricOptions.find(([id]) => id === key)?.[1]} up`} disabled={index === 0} onClick={() => moveMetric(index, -1)}><ArrowUpwardRounded fontSize="small" /></IconButton>
             <IconButton aria-label={`Move ${metricOptions.find(([id]) => id === key)?.[1]} down`} disabled={index === draft.dashboardMetrics.length - 1} onClick={() => moveMetric(index, 1)}><ArrowDownwardRounded fontSize="small" /></IconButton>

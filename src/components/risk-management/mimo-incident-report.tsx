@@ -25,25 +25,24 @@ export function MimoReportDownloads({ report }: { report: MimoIncidentReport }) 
       download(html,"text/html;charset=utf-8","Mimo-incident-report-"+report.id+".html");
     } catch { setError("The report could not be downloaded. Please retry."); }
   }
-  return <div className="space-y-2"><div className="flex flex-wrap gap-2">
-    <Button type="button" variant="outline" onClick={downloadReport}>Download report</Button>
+  return <div className="space-y-2"><div className="flex flex-col flex-wrap gap-2 sm:flex-row">
+    <Button type="button" onClick={downloadReport}>Download report</Button>
     <Button type="button" variant="outline" onClick={()=>download(mimoReportMarkdown(report),"text/markdown;charset=utf-8","Mimo-incident-report-"+report.id+".md")}>Download Markdown</Button>
   </div><p className="text-xs text-muted-foreground">The formatted report opens in your browser and can be printed or saved as PDF. Markdown can be reused in document-upload fields.</p>{error&&<p role="alert" className="text-destructive">{error}</p>}</div>;
 }
 export function MimoIncidentReportPreview({ report }: { report: MimoIncidentReport }) {
-  return <article aria-label="Mimo incident analysis report" className="app-card min-w-0 space-y-6 rounded-xl bg-card p-4 sm:p-6">
-    <header className="space-y-3 border-b pb-4">
-      <p className="text-xs font-medium text-primary">SHEiQpro · Investigations</p>
-      <h2 className="type-title break-words">Mimo incident analysis report</h2>
-      <p className="text-sm text-muted-foreground">Saved online · submitted to Investigations · draft requiring practitioner review</p>
+  return <article aria-label="Mimo incident analysis report" className="app-card min-w-0 space-y-6 rounded-[var(--radius)] bg-card p-5 sm:p-6">
+    <header className="space-y-3 border-b border-border pb-4">
+      <h2 className="type-title">Report details</h2>
+      <p className="text-sm text-muted-foreground">Saved to Investigations. Practitioner review required.</p>
       <dl className="grid min-w-0 gap-3 text-sm sm:grid-cols-2">
         <div className="min-w-0"><dt className="text-muted-foreground">Reference</dt><dd className="mt-1 break-all">{report.id}</dd></div>
-        <div><dt className="text-muted-foreground">Prepared</dt><dd className="mt-1">{displayDate(report.created_at)}</dd></div>
+        <div><dt className="text-muted-foreground">Prepared</dt><dd className="mt-1 tabular-nums"><time dateTime={report.created_at}>{displayDate(report.created_at)}</time></dd></div>
         <div className="min-w-0"><dt className="text-muted-foreground">Site/location</dt><dd className="mt-1 break-words">{report.site_location}</dd></div>
         <div><dt className="text-muted-foreground">Country</dt><dd className="mt-1 break-words">{report.country}</dd></div>
       </dl>
     </header>
-    {[{ title:"Incident details supplied", text:report.incident_details },...mimoReportSections(report.analysis)].map((section,index)=><section key={index} className="min-w-0 space-y-2"><h3 className="font-medium break-words">{section.title}</h3><p className="whitespace-pre-wrap break-words text-sm leading-6">{section.text}</p></section>)}
+    {[{ title:"Incident details supplied", text:report.incident_details },...mimoReportSections(report.analysis)].map((section,index)=><section key={index} className="min-w-0 space-y-2 border-t border-border pt-4"><h3 className="font-medium break-words">{section.title}</h3><p className="whitespace-pre-wrap break-words text-sm leading-6">{section.text}</p></section>)}
     <footer className="border-t pt-4 text-xs leading-5 text-muted-foreground">{disclaimer}</footer>
   </article>;
 }

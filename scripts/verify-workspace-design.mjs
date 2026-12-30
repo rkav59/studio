@@ -225,6 +225,113 @@ try {
     await page.waitForURL("**/records/ppeItems/" + itemId);
   }
   console.log("Signed-in checks passed for tasks, breadcrumbs, page and record search, pins, recent pages and register return.");
+
+  // These views link to the same register and should retain the dashboard scope.
+  await page.goto(base + "/risk-management/incidents?type=Near+Miss&recordable=true");
+  const incidentViews = page.getByRole("navigation", { name: "Incident report views" });
+  await incidentViews.getByRole("link", { name: "Unresolved reports" }).click();
+  await page.waitForURL(url => url.pathname === "/risk-management/incidents" &&
+    url.searchParams.get("type") === "Near Miss" && url.searchParams.get("recordable") === "true" &&
+    url.searchParams.get("status") === "open");
+  await incidentViews.getByRole("link", { name: "Unresolved reports" }).and(page.locator('[aria-current="page"]')).waitFor();
+
+  await page.goto(base + "/checklist-templates");
+  const templateTypes = page.getByRole("group", { name: "Template type" });
+  await templateTypes.getByRole("button", { name: "System templates" }).click();
+  await templateTypes.getByRole("button", { name: "System templates", pressed: true }).waitFor();
+  await page.getByRole("searchbox", { name: "Search checklist templates" }).fill("no-match-design-137");
+  await page.getByText("No template names match your search.", { exact: true }).waitFor();
+
+  await page.goto(base + "/dashboard?months=12");
+  const dashboardTabs = page.getByRole("tablist", { name: "Dashboard sections" });
+  await dashboardTabs.getByRole("tab", { name: "Overview", selected: true }).waitFor();
+  await page.getByRole("tabpanel", { name: "Overview" }).getByRole("region", { name: "Key safety indicators" }).waitFor();
+  await dashboardTabs.getByRole("tab", { name: "Events & deadlines" }).click();
+  await page.waitForURL(url => url.searchParams.get("tab") === "events" && url.searchParams.get("months") === "12");
+  await page.getByRole("tabpanel", { name: "Events & deadlines" }).getByRole("group", { name: "Event filters" }).waitFor();
+
+  await page.goto(base + "/dashboard/performance?months=12&metricSearch=no-match-overview-137");
+  await page.getByText("No indicators match these filters.", { exact: true }).waitFor();
+  await page.getByRole("button", { name: "Clear performance filters" }).click();
+  await page.waitForURL(url => !url.searchParams.has("metricSearch") && url.searchParams.get("months") === "12");
+
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/laboratory-safety");
+    const findingStatus = page.getByRole("group", { name: "Finding status" });
+    await findingStatus.getByRole("button", { name: "All findings", pressed: true }).waitFor();
+    await findingStatus.getByRole("button", { name: "Verified", exact: true }).click();
+    await findingStatus.getByRole("button", { name: "Verified", pressed: true }).waitFor();
+    await checkPageWidth("laboratory-safety", width, "field-operations");
+
+    await page.goto(base + "/crane-hoist-safety");
+    const craneNavigation = page.getByRole("navigation", { name: "Crane and hoist sections" });
+    await craneNavigation.getByRole("link", { name: "Inspection history" }).click();
+    await page.waitForURL(url => url.hash === "#history-heading");
+    await page.getByRole("heading", { name: "Inspection history", exact: true }).waitFor();
+    await checkPageWidth("crane-hoist-safety", width, "field-operations");
+  }
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/environmental-monitoring");
+    const monitoringShortcuts = page.getByRole("group", { name: "Monitoring status shortcuts" });
+    const overdue = monitoringShortcuts.getByRole("button", { name: /^Overdue/ });
+    await overdue.click();
+    await monitoringShortcuts.getByRole("button", { name: /^Overdue/, pressed: true }).waitFor();
+    assert.equal(await page.getByLabel("Status", { exact: true }).inputValue(), "overdue");
+    await overdue.click();
+    assert.equal(await page.getByLabel("Status", { exact: true }).inputValue(), "");
+    await checkPageWidth("environmental-monitoring", width, "people-resources");
+
+    await page.goto(base + "/training-competence/she-induction");
+    const inductionSections = page.getByRole("navigation", { name: "SHE Induction sections" });
+    await inductionSections.getByRole("button", { name: "Induction guides" }).click();
+    await inductionSections.getByRole("button", { name: "Induction guides", pressed: true }).waitFor();
+    await page.getByRole("heading", { name: /Generic SHE Induction guide/ }).waitFor();
+    await checkPageWidth("training-competence/she-induction", width, "people-resources");
+  }
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/ai-recommendations");
+    await page.getByRole("link", { name: "Open Mimo chat" }).click();
+    await page.waitForURL(url => url.pathname === "/mimo");
+    await page.getByRole("form", { name: "Mimo message composer" }).getByRole("textbox", { name: "Message Mimo" }).waitFor();
+    await checkPageWidth("mimo", width, "tools-insights");
+
+    await page.goto(base + "/library");
+    const librarySearch = page.getByRole("searchbox", { name: "Search Library documents" });
+    await librarySearch.fill("no-match-library-137");
+    await page.getByText("No documents match your search or category.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Clear document filters" }).click();
+    assert.equal(await librarySearch.inputValue(), "");
+    await page.getByRole("navigation", { name: "Library sections" }).getByRole("link", { name: /Deletion requests/i }).click();
+    await page.waitForURL(url => url.searchParams.get("view") === "requests");
+    await page.getByRole("heading", { name: /deletion requests/i }).waitFor();
+    await checkPageWidth("library", width, "tools-insights");
+  }
+
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/user-management");
+    const userFilters = page.getByRole("group", { name: "User filters" });
+    const role = userFilters.getByRole("combobox", { name: "Filter users by role" });
+    await role.selectOption("visitor");
+    assert.equal(await role.inputValue(), "visitor");
+    await role.selectOption("");
+    await checkPageWidth("user-management", width, "administration");
+
+    await page.goto(base + "/billing");
+    const period = page.getByRole("group", { name: "Billing interval" });
+    await period.getByRole("button", { name: /Annual/ }).click();
+    await period.getByRole("button", { name: /Annual/, pressed: true }).waitFor();
+    await period.getByRole("button", { name: "Monthly" }).click();
+    await period.getByRole("button", { name: "Monthly", pressed: true }).waitFor();
+    await checkPageWidth("billing", width, "administration");
+  }
+
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;

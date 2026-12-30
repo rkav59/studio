@@ -90,7 +90,7 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
   }
 
   return (
-    <Card className="shadow-card">
+    <Card className="min-w-0">
       <CardHeader>
         {/* Title and Description will be handled by parent page if needed */}
       </CardHeader>
@@ -150,7 +150,7 @@ export function SuggestRootCauseForm({ onSuggestionsGenerated }: SuggestRootCaus
 
         {rootCauseSuggestions && (
           <div className="mt-6 space-y-3">
-            <h3 className="text-md font-semibold flex items-center gap-2">
+            <h3 className="type-title flex items-center gap-2">
               <Brain className="h-5 w-5 text-purple-500" />
               AI Suggested Root Causes:
             </h3>

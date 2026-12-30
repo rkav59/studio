@@ -39,7 +39,7 @@ export function SheProgramDetailsDialog({ program, onClose }: SheProgramDetailsD
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-primary">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Activity className="h-6 w-6" /> SHE Program: {program.programName}
           </DialogTitle>
           <DialogDescription>
@@ -50,7 +50,7 @@ export function SheProgramDetailsDialog({ program, onClose }: SheProgramDetailsD
         <ScrollArea className="max-h-[70vh] pr-4 my-4">
             <div className="space-y-4 text-sm">
                 <section>
-                    <h3 className="text-md font-semibold mb-1">Core Details</h3>
+                    <h3 className="mb-1 font-semibold text-foreground">Core Details</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-1">
                         <p><strong className="text-muted-foreground">Type:</strong> {program.programType}</p>
                         <div className="flex items-center gap-1">

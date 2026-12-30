@@ -201,11 +201,11 @@ export function AuditExecutionForm({ audit, onSaveAudit, saving }: AuditExecutio
 
   return (
     <Form {...form}>
-      <form onSubmit={(e) => e.preventDefault()} className="space-y-8">
+      <form onSubmit={(e) => e.preventDefault()} className="min-w-0 space-y-8">
         
         <Card>
           <CardHeader>
-            <CardTitle>Audit Checklist</CardTitle>
+            <CardTitle role="heading" aria-level={3}>Audit Checklist</CardTitle>
             <CardDescription>Go through each item, edit as needed, update status, and add relevant notes and observations.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -236,14 +236,14 @@ export function AuditExecutionForm({ audit, onSaveAudit, saving }: AuditExecutio
 
         <Card>
           <CardHeader>
-            <CardTitle>Non-Conformances (NCs)</CardTitle>
+            <CardTitle role="heading" aria-level={3}>Non-Conformances (NCs)</CardTitle>
             <CardDescription>Log any deviations or non-conformances identified during the audit, including proposed CAPA details.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             {ncFields.map((ncItem, index) => {
               const currentStatus = form.watch(`nonConformances.${index}.actionStatus`);
               return (
-                <Card key={ncItem.id} className="p-4 relative bg-destructive/10 border-destructive/50 space-y-3">
+                <section key={ncItem.id} className="relative min-w-0 space-y-4 rounded-xl bg-muted p-4">
                   <RecordAction action="delete" label={`Remove nonconformity ${index + 1}`} className="absolute top-2 right-2" disabled={uploading} onClick={() => removeNc(index)} />
                   <FormField
                     control={form.control}
@@ -433,7 +433,7 @@ export function AuditExecutionForm({ audit, onSaveAudit, saving }: AuditExecutio
                       />
                     </>
                   )}
-                </Card>
+                </section>
               )
             })}
             <Button
@@ -452,7 +452,7 @@ export function AuditExecutionForm({ audit, onSaveAudit, saving }: AuditExecutio
 
         <Card>
             <CardHeader>
-                <CardTitle>Overall Summary</CardTitle>
+                <CardTitle role="heading" aria-level={3}>Overall Summary</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
                 <FormField

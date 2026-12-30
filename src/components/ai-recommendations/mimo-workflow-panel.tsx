@@ -47,11 +47,14 @@ export function MimoWorkflowPanel() {
   const [openTool, setOpenTool] = useState<Tool["key"] | null>(null);
   return (
     <>
-    <section aria-label="Mimo AI workflows" className="min-w-0 divide-y divide-border border-y border-border">
+    <section id="mimo-workflows" aria-labelledby="mimo-workflows-title" className="min-w-0 scroll-mt-24 space-y-2">
+      <h2 id="mimo-workflows-title" className="type-title">Mimo AI workflows</h2>
+      <div className="divide-y divide-border border-y border-border">
       {tools.map(tool => (
         <Workflow key={tool.key + ":" + user?.uid + ":" + userProfile?.organizationId + ":" + userProfile?.role}
           tool={tool} open={openTool === tool.key} toggle={() => setOpenTool(current => current === tool.key ? null : tool.key)} />
       ))}
+      </div>
     </section>
     <SavedMimoDrafts key={user?.uid + ":" + userProfile?.organizationId + ":" + userProfile?.role} />
     </>
@@ -190,19 +193,19 @@ function Workflow({ tool, open, toggle }: { tool: Tool; open: boolean; toggle: (
   const Icon = tool.icon;
   return (
     <section className="min-w-0 py-2">
-      <h2>
+      <h3>
         <button type="button" id={id + "-toggle"} aria-expanded={open} aria-controls={id + "-section"} onClick={toggle}
-          className="flex min-h-12 w-full min-w-0 items-center gap-3 rounded-md px-2 text-left font-semibold hover:bg-muted/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+          className="flex min-h-12 w-full min-w-0 items-center gap-3 rounded-md px-2 text-left font-semibold hover:bg-muted/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring aria-expanded:bg-accent aria-expanded:text-accent-foreground">
           <Icon className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
           <span className="min-w-0 flex-1">{tool.name}</span>
           <ChevronDown className={open ? "h-4 w-4 shrink-0 rotate-180" : "h-4 w-4 shrink-0"} aria-hidden="true" />
         </button>
-      </h2>
+      </h3>
       <div id={id + "-section"} aria-labelledby={id + "-toggle"} role="region" hidden={!open} className="min-w-0 space-y-5 px-2 py-3">
         {tool.key === "contractor" && !canVet ? (
           <p className="text-sm text-muted-foreground">Contractor vetting is available to administrators and SHE officers.</p>
         ) : (
-          <form onSubmit={generate} className="max-w-3xl space-y-4">
+          <form onSubmit={generate} className="max-w-3xl space-y-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
             {tool.key === "audit" && (
               <div className="space-y-2">
                 <Label htmlFor={id + "-audit"}>Completed or closed audit</Label>
@@ -318,10 +321,31 @@ function SavedMimoDrafts() {
       {drafts.data && (drafts.data.rows.length ? (
         <ul className="divide-y divide-border border-y border-border">
           {drafts.data.rows.map(draft => (
-            <li key={draft.id} className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-2">
-              <p className="min-w-0 break-words text-sm font-medium">{draft.title}</p>
-              <Button type="button" variant="outline" aria-expanded={selected === draft.id}
-                onClick={() => setSelected(previous => previous === draft.id ? "" : draft.id)}>View draft<span className="sr-only"> {draft.title}</span></Button>
+            <li key={draft.id} className="min-w-0 space-y-3 py-3">
+              <div className="flex min-w-0 flex-wrap items-center justify-between gap-2">
+                <p className="min-w-0 break-words text-sm font-medium">{draft.title}</p>
+                <Button type="button" variant="ghost" aria-expanded={selected === draft.id}
+                  aria-controls={selected === draft.id ? `mimo-draft-${draft.id}` : undefined}
+                  onClick={() => setSelected(previous => previous === draft.id ? "" : draft.id)}>
+                  {selected === draft.id ? "Close draft" : "View draft"}<span className="sr-only"> {draft.title}</span>
+                </Button>
+              </div>
+              {selected === draft.id && <div id={`mimo-draft-${draft.id}`}>
+                {detail.isPending ? <p role="status" className="text-sm">Loading draft…</p> : detail.isError ? (
+                  <p role="alert" className="text-sm">Could not open this draft.</p>
+                ) : detail.data && (
+                  <section aria-label={detail.data.title} className="min-w-0 space-y-3 rounded-xl border border-border bg-card p-4 [overflow-wrap:anywhere] sm:p-5">
+                    <h3 className="font-semibold">{detail.data.title}</h3>
+                    {detail.data.form_data.sampled && <p className="text-sm text-muted-foreground">The draft uses a sample of detailed findings. Counts cover the selected audit.</p>}
+                    <DraftContent value={detail.data.output} />
+                    <SuggestionFeedback key={detail.data.id} target={{ draftId: detail.data.id }} />
+                    <div className="flex flex-wrap gap-2">
+                      <RecordAction action="download" label="Download draft" onClick={() => detail.data && downloadMimoWorkflowDraft(detail.data)} />
+                      <MimoDraftDestination draft={detail.data} />
+                    </div>
+                  </section>
+                )}
+              </div>}
             </li>
           ))}
         </ul>
@@ -329,24 +353,11 @@ function SavedMimoDrafts() {
       {drafts.data && drafts.data.count > drafts.data.size && (
         <div className="flex flex-wrap items-center gap-2">
           <Button type="button" variant="outline" disabled={page === 0} onClick={() => { setPage(page - 1); setSelected(""); }}>Previous</Button>
-          <span className="text-sm">Page {page + 1} of {Math.ceil(drafts.data.count / drafts.data.size)}</span>
+          <span className="text-sm text-muted-foreground tabular-nums">Page {page + 1} of {Math.ceil(drafts.data.count / drafts.data.size)}</span>
           <Button type="button" variant="outline" disabled={(page + 1) * drafts.data.size >= drafts.data.count} onClick={() => { setPage(page + 1); setSelected(""); }}>Next</Button>
         </div>
       )}
-      {selected && (detail.isPending ? <p role="status" className="text-sm">Loading draft…</p> : detail.isError ? (
-        <p role="alert" className="text-sm">Could not open this draft.</p>
-      ) : detail.data && (
-        <section aria-label={detail.data.title} className="min-w-0 space-y-3 border-t border-border pt-4 [overflow-wrap:anywhere]">
-          <h3 className="font-semibold">{detail.data.title}</h3>
-          {detail.data.form_data.sampled && <p className="text-sm text-muted-foreground">The draft uses a sample of detailed findings. Counts cover the selected audit.</p>}
-          <DraftContent value={detail.data.output} />
-          <SuggestionFeedback key={detail.data.id} target={{ draftId: detail.data.id }} />
-          <div className="flex flex-wrap gap-2">
-            <RecordAction action="download" label="Download draft" onClick={() => detail.data && downloadMimoWorkflowDraft(detail.data)} />
-            <MimoDraftDestination draft={detail.data} />
-          </div>
-        </section>
-      ))}
+
     </section>
   );
 }

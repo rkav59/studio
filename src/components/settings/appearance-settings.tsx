@@ -9,7 +9,7 @@ export function AppearanceSettings() {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
   return <Box component="section" aria-labelledby="appearance-title" sx={{ borderTop: '1px solid', borderColor: 'divider', py: 2 }}>
-      <Typography id="appearance-title" component="h2" variant="h6">Appearance</Typography>
+      <Typography id="appearance-title" component="h2" className="type-title">Appearance</Typography>
       <Typography color="text.secondary" variant="body2" sx={{ mt: 0.5, mb: 2 }}>
         Choose a light or dark workspace. Your choice is saved on this device and applies immediately.
       </Typography>

@@ -17,9 +17,9 @@ export function BillingGate({ children }: { children: React.ReactNode }) {
   </div>;
   if (state === "active") return <>{children}</>;
   if (state === "read-only") return <>
-    <section role="status" className="mb-5 rounded-xl border border-amber-300 bg-amber-50 p-4 text-slate-900">
-      <h1 className="font-semibold">Workspace is read-only</h1>
-      <p className="mt-1 text-sm text-slate-700">Your subscription has ended. You can review and export workspace records during the 90-day retention period. Subscribe again to restore editing.</p>
+    <section role="status" className="mb-5 rounded-xl border border-border bg-muted p-4 text-foreground">
+      <h2 className="type-title">Workspace is read-only</h2>
+      <p className="mt-1 text-sm text-muted-foreground">Your subscription has ended. You can review and export workspace records during the 90-day retention period. Subscribe again to restore editing.</p>
       <Button asChild className="mt-3"><Link href="/billing">Manage subscription</Link></Button>
     </section>
     {children}

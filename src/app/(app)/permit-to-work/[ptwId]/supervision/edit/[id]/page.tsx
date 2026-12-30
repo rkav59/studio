@@ -123,9 +123,9 @@ export default function EditPtwSupervisionPage() {
 
   return (
     <div className="space-y-6">
-       <div className="flex min-w-0 flex-wrap items-center gap-3">
+       <div className="flex min-w-0 flex-col items-start gap-3">
             <BackButton onClick={handleCancel} label="Back to Supervision List" />
-            <PageHeading className="flex items-center gap-2">Edit Supervision for PTW: {ptw.ptwNumber}</PageHeading>
+            <PageHeading>Edit Supervision for PTW: {ptw.ptwNumber}</PageHeading>
         </div>
       <Card className="shadow-card">
         <PtwSupervisionForm 

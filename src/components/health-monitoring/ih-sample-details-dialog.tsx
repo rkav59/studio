@@ -33,7 +33,7 @@ export function IhSampleDetailsDialog({ sample, segName, onClose }: IhSampleDeta
     <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2 text-accent-foreground">
+          <DialogTitle className="flex items-center gap-2 text-foreground">
             <Thermometer className="h-6 w-6" /> IH Sample Details
           </DialogTitle>
           <DialogDescription>

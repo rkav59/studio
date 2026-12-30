@@ -80,7 +80,8 @@ export function ManualHazardForm({ initialData, onSave, onCancel, isSubmitting }
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
         <ScrollArea className="flex-1">
-            <CardContent className="p-6 space-y-6">
+            <CardContent className="min-w-0 space-y-6 p-4 sm:p-6">
+              <h2 className="type-title">Hazard details</h2>
                 <FormField control={form.control} name="activityDescription" render={({ field }) => (
                     <FormItem><FormLabel className="flex items-center gap-1"><Activity className="h-4 w-4"/>Activity / Process / Area</FormLabel><FormControl><Input placeholder="e.g., Using angle grinder in Workshop B" {...field} /></FormControl><FormMessage /></FormItem>
                 )}/>

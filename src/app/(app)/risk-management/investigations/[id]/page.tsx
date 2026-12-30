@@ -67,7 +67,7 @@ function EntryForm({ edit, members, entries, pending, onSave, onCancel }: {
 
   const name = kind === "witness" ? "Witness name" : kind === "why" ? "Question" : "Title";
   return (
-    <form className="space-y-4 rounded-lg border p-3 sm:p-4" onSubmit={submit}>
+    <form className="min-w-0 space-y-4 rounded-xl bg-muted p-4" onSubmit={submit}>
       <h3 className="font-semibold">{entry ? "Edit" : "Add"} {entryLabels[kind].toLowerCase()}</h3>
       {kind === "evidence" ? (
         <div className="min-w-0 space-y-2">
@@ -318,18 +318,18 @@ export default function InvestigationPage() {
       <BackButton href={investigationPath} label="Back to investigations" />
       <header className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <p className="text-sm text-muted-foreground">IN-{item.number}</p>
+          <p className="text-sm text-muted-foreground tabular-nums">IN-{item.number}</p>
           <PageHeading className="">{item.title}</PageHeading>
         </div>
         <StatusBadge>{statuses[item.status]}</StatusBadge>
       </header>
-      <nav aria-label="Investigation sections" className="flex flex-wrap gap-2">
-        {tabs.map(tab => <Button key={tab} type="button" size="sm" variant={section === tab ? "default" : "outline"}
-          className="min-h-11" aria-current={section === tab ? "location" : undefined}
+      <nav aria-label="Investigation sections" className="flex flex-wrap gap-1 border-y border-border py-2">
+        {tabs.map(tab => <Button key={tab} type="button" size="sm" variant="ghost"
+          className="min-h-11 aria-[current=location]:bg-accent aria-[current=location]:text-accent-foreground" aria-current={section === tab ? "location" : undefined}
           disabled={pending} onClick={() => selectSection(tab)}>{tab}</Button>)}
       </nav>
       <Card>
-        <CardHeader><CardTitle className="text-xl"><h2>{section}</h2></CardTitle>
+        <CardHeader><CardTitle role="heading" aria-level={2}>{section}</CardTitle>
           {!edit && !completion && !confirmRemove && stageIndex >= 0 && <div className="flex flex-wrap items-center gap-2 pt-2">
             {previousStage && <Button variant="outline" size="sm" disabled={pending} onClick={() => selectSection(previousStage)}>Previous: {previousStage}</Button>}
             {nextStage && <Button variant="outline" size="sm" disabled={pending} onClick={() => selectSection(nextStage)}>Next: {nextStage}</Button>}

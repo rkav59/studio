@@ -158,7 +158,7 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
 
 
                 <Separator className="my-6"/>
-                <h3 className="text-lg font-medium text-muted-foreground">Meeting Content {isSchedulingPhase && <span className="text-sm font-normal text-muted-foreground/80">(Typically filled after meeting)</span>}</h3>
+                <h3 className="type-title">Meeting Content {isSchedulingPhase && <span className="text-sm font-normal text-muted-foreground/80">(Typically filled after meeting)</span>}</h3>
 
                 <FormField control={form.control} name="agenda" render={({ field }) => (
                     <FormItem><FormLabel>Agenda</FormLabel><FormControl><Textarea placeholder="Key topics and agenda items..." rows={4} {...field} /></FormControl><FormMessage /></FormItem>
@@ -173,7 +173,7 @@ export function SheMeetingForm({ programs, initialData, onSave, onCancel, isSubm
                 )}/>
 
                 <Separator className="my-6"/>
-                <Card className="bg-muted/30">
+                <Card className="min-w-0 bg-muted/30 shadow-none">
                     <CardHeader className="pb-3">
                         <CardTitle className="text-md flex items-center gap-2">
                             <ClipboardList className="h-5 w-5"/>Action Items {isSchedulingPhase && <span className="text-sm font-normal text-muted-foreground/80">(Typically added during/after meeting)</span>}

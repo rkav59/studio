@@ -53,7 +53,7 @@ export function CourseForm({ initialData, onSave, onCancel, isSubmitting }: Cour
   return (
     // Removed DialogContent wrapper
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
         {/* Removed DialogHeader */}
         <ScrollArea className="flex-1 p-6 space-y-6"> {/* Added ScrollArea and padding */}
           <FormField

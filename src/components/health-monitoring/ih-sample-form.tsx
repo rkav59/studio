@@ -109,9 +109,9 @@ export function IhSampleForm({ segs, initialData, onSave, onCancel, isSubmitting
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
         <ScrollArea className="flex-1">
-          <div className="p-6 space-y-6">
+          <div className="min-w-0 space-y-6 p-4 sm:p-6">
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <FormField
                 control={form.control}

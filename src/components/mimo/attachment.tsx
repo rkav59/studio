@@ -10,9 +10,9 @@ export function MimoAttachment({ file, onOpen, onRemove, disabled }: {
   disabled?: boolean;
 }) {
   const type = [file.kind === "library" ? "Library" : "Upload", file.extension?.toUpperCase()].filter(Boolean).join(" · ");
-  return <div className="flex min-w-0 max-w-full items-center rounded-xl bg-muted">
+  return <div className="flex min-w-0 max-w-full items-center rounded-[var(--radius-control)] border border-border bg-muted">
     <button type="button" onClick={onOpen} aria-label={"Preview " + file.filename}
-      className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-3 py-2 text-left focus-visible:ring-2">
+      className="flex min-h-11 min-w-0 items-center gap-2 rounded-xl px-3 py-2 text-left focus-visible:ring-2 focus-visible:ring-ring">
       <FileText aria-hidden="true" className="size-4 shrink-0" />
       <span className="min-w-0">
         <span title={file.filename} className="block truncate text-sm">{file.filename}</span>

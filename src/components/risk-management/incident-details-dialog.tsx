@@ -187,7 +187,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
         <ScrollArea className="max-h-[70vh] pr-4 my-4">
             <div className="space-y-4 text-sm">
                 <section>
-                    <h3 className="text-md font-semibold mb-1 border-b pb-1">Event Overview</h3>
+                    <h3 className="type-title mb-2 border-b border-border pb-2">Event Overview</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-2">
                         <p><strong className="text-muted-foreground">Type:</strong> {incident.type}</p>
                         <p><CalendarDays className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Date & Time:</strong> {format(parseISO(incident.timestamp), "PPPp")}</p>
@@ -214,7 +214,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
                 <Separator/>
                 
                 <section>
-                    <h3 className="text-md font-semibold mb-1 border-b pb-1">Classification & Impact</h3><p>{classificationState(incident)} · Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
+                    <h3 className="type-title mb-2 border-b border-border pb-2">Classification & Impact</h3><p>{classificationState(incident)} · Reporting basis: {incident.reportingBasis || "Not confirmed"}</p>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
                         {incident.classification && <p><Briefcase className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Classification:</strong> {incident.classification}</p>}
                         {incident.severityLevel && <p><BarChart3 className="inline h-4 w-4 mr-1 text-muted-foreground" /><strong>Severity:</strong> {incident.severityLevel}</p>}
@@ -227,7 +227,7 @@ export function IncidentDetailsDialog({ incident, onClose, canInvestigate }: Inc
                 <Separator/>
 
                 <section>
-                    <h3 className="text-md font-semibold mb-1 border-b pb-1">Status & Follow-up</h3>
+                    <h3 className="type-title mb-2 border-b border-border pb-2">Status & Follow-up</h3>
                      <div className="grid grid-cols-1 md:grid-cols-2 gap-x-3 gap-y-1">
                         <p className="flex items-center gap-1"><Activity className="h-4 w-4 text-muted-foreground" /><strong>Status:</strong> <StatusBadge>{incident.status || 'N/A'}</StatusBadge></p>
                         <p className="flex items-center gap-1">{incident.rootCauseAnalyzed ? <CheckSquare className="h-4 w-4 text-green-500"/> : <XCircle className="h-4 w-4 text-muted-foreground"/>} Root Cause Analysis Done</p>

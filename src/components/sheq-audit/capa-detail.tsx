@@ -14,6 +14,7 @@ import { mimoAuditFocus } from "@/lib/mimo-workflow-drafts";
 import { Textarea } from "@/components/ui/textarea";
 import { Card,CardContent,CardHeader,CardTitle } from "@/components/ui/card";
 import { BackButton } from "@/components/ui/back-button";
+import { SectionLinks } from "@/components/ui/module-sections";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { RecordDocument } from "@/components/records/record-document";
 import { recordHref } from "@/lib/resource-links";
@@ -78,17 +79,27 @@ export function CapaDetail({id}:{id:string}) {
  return <div className="min-w-0 space-y-6">
   <div className="print-hide space-y-6">
   <BackButton href={capaPath} label="Back to CAPA register"/>
-  <header className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-sm text-muted-foreground">CAPA-{c.number} · {c.severity}</p><h1 className="break-words">{c.title}</h1><p className="flex flex-wrap gap-2"><StatusBadge>{capaStatuses[c.status]}</StatusBadge>{isCapaOverdue(c) && <StatusBadge>Overdue</StatusBadge>}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={downloadReport} disabled={!!people.error||people.isLoading||!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Download report</Button><Button variant="outline" onClick={()=>window.print()} disabled={!!people.error||people.isLoading||!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Print / save PDF</Button></div></header>
+  <header className="flex flex-wrap items-start justify-between gap-4"><div className="min-w-0"><p className="text-sm text-muted-foreground tabular-nums">CAPA-{c.number} · {c.severity}</p><h1 className="break-words">{c.title}</h1><p className="flex flex-wrap gap-2"><StatusBadge>{capaStatuses[c.status]}</StatusBadge>{isCapaOverdue(c) && <StatusBadge>Overdue</StatusBadge>}</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={downloadReport} disabled={!!people.error||people.isLoading||!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Download report</Button><Button variant="outline" onClick={()=>window.print()} disabled={!!people.error||people.isLoading||!!history.error||!!evidence.error||history.isLoading||evidence.isLoading}>Print / save PDF</Button></div></header>
   <div aria-live="polite">{notice&&<p role="status">{notice}</p>}{error&&<div role="alert" className="space-y-2"><p className="text-destructive">{error}</p><p className="text-sm">Your unsaved inputs are retained. If the record changed elsewhere, copy your draft before reloading the saved version.</p><Button variant="outline" onClick={()=>window.location.reload()}>Reload saved version</Button></div>}</div>
   {record.error&&<p role="alert" className="text-destructive">The saved CAPA could not be refreshed: {messageFor(record.error)}. Your current draft is retained.</p>}
   {(people.error||history.error||evidence.error)&&<div role="alert" className="space-y-2"><p className="text-destructive">Some CAPA details could not load: {messageFor(people.error||history.error||evidence.error)}</p><Button variant="outline" onClick={()=>{void people.refetch();void evidence.refetch();void history.refetch();}}>Retry details</Button></div>}
-  <Card><CardHeader><CardTitle>Source audit finding</CardTitle></CardHeader><CardContent className="space-y-3"><p className="font-medium">{c.source.auditName}</p><p className="whitespace-pre-wrap break-words">{c.source.finding.description}</p><p className="text-sm text-muted-foreground">Original audit date: {displayDate(c.source.auditDate)} · Finding reference: {c.finding_id}</p>
+  <nav aria-label="CAPA sections" className="border-y border-border py-2">
+    <SectionLinks links={[
+      { label: "Source finding", href: "#capa-source" },
+      { label: "Plan", href: "#capa-plan" },
+      { label: "Actions", href: "#capa-actions" },
+      { label: "Evidence", href: "#capa-evidence" },
+      { label: "Effectiveness review", href: "#capa-review" },
+      { label: "Decision history", href: "#capa-history" },
+    ]} />
+  </nav>
+  <Card id="capa-source" className="scroll-mt-24"><CardHeader><CardTitle role="heading" aria-level={2}>Source audit finding</CardTitle></CardHeader><CardContent className="space-y-3"><p className="font-medium">{c.source.auditName}</p><p className="whitespace-pre-wrap break-words">{c.source.finding.description}</p><p className="text-sm text-muted-foreground">Original audit date: {displayDate(c.source.auditDate)} · Finding reference: {c.finding_id}</p>
    {c.source.finding.correctiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed correction:</strong> {c.source.finding.correctiveActionsProposed}</p>}
    {c.source.finding.preventiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed prevention:</strong> {c.source.finding.preventiveActionsProposed}</p>}
    <Link className="ui-text-link" href={recordHref("sheqAudits",c.audit_id,{section:"nonConformances",itemId:c.finding_id})}>Open source finding</Link>
    <p className="text-sm text-muted-foreground">The source snapshot is retained even if the original audit changes. Legacy audit action status is separate from CAPA verification.</p>
   </CardContent></Card>
-  <Card><CardHeader><CardTitle>Containment, root cause and effectiveness plan</CardTitle></CardHeader><CardContent>
+  <Card id="capa-plan" className="scroll-mt-24"><CardHeader><CardTitle role="heading" aria-level={2}>Containment, root cause and effectiveness plan</CardTitle></CardHeader><CardContent>
    {editor&&active?<form onSubmit={e=>{e.preventDefault();change("plan",formPayload(e.currentTarget));}}><fieldset disabled={pending||!!people.error||people.isLoading} className="min-w-0 space-y-4">
     <Field label="CAPA title" name="title" value={c.title} required maxLength={180}/>
     <div className="grid gap-4 sm:grid-cols-2"><Person label="CAPA lead" name="lead_id" value={c.lead_id} members={manager?leads:leads.filter(m=>m.id===c.lead_id)}/><Person label="Effectiveness reviewer" name="reviewer_id" value={c.reviewer_id} members={reviewers}/></div>
@@ -101,7 +112,7 @@ export function CapaDetail({id}:{id:string}) {
     <div className="form-actions"><Button type="submit" loading={pending} disabled={pending}>Save CAPA plan</Button></div>
    </fieldset></form>:<dl className="space-y-4">{[["Lead",name(c.lead_id)],["Reviewer",name(c.reviewer_id)],["Containment",c.containment],["Root cause method",c.cause_method],["Root cause",c.root_cause],["Effectiveness criteria",c.effectiveness_plan],["Review date",displayDate(c.verification_due)]].map(([label,value])=><div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap break-words">{value||"Not provided"}</dd></div>)}</dl>}
   </CardContent></Card>
-  <Card><CardHeader><CardTitle>Corrective and preventive actions</CardTitle><p className="text-sm text-muted-foreground">Action completion records implementation. CAPA closure requires a separate effectiveness review.</p></CardHeader><CardContent className="space-y-5">
+  <Card id="capa-actions" className="scroll-mt-24"><CardHeader><CardTitle role="heading" aria-level={2}>Corrective and preventive actions</CardTitle><p className="text-sm text-muted-foreground">Action completion records implementation. CAPA closure requires a separate effectiveness review.</p></CardHeader><CardContent className="space-y-5">
    {!c.audit_capa_actions.length&&<p className="text-muted-foreground">No actions have been added.</p>}
    <ul className="space-y-4">{c.audit_capa_actions.map(a=><li key={a.id} id={"capa-action-"+a.id} className="min-w-0 space-y-3 rounded-lg bg-muted p-4">
     <h3 className="font-semibold capitalize">{a.kind} action</h3><p className="whitespace-pre-wrap break-words">{a.description}</p>
@@ -121,13 +132,13 @@ export function CapaDetail({id}:{id:string}) {
    }}/>
    <NativeField label="Specific action and deliverable *"><Textarea name="description" value={suggestedAction} onChange={event => setSuggestedAction(event.target.value)} required maxLength={4000} rows={4}/></NativeField><div className="grid gap-4 sm:grid-cols-2"><Person label="Action owner" name="assignee_id" value={c.lead_id} members={owners}/><Field label="Due date" name="due_date" type="date" required/></div><div className="form-actions"><Button type="submit" disabled={pending}>Add action</Button></div></fieldset></form></details>}
   </CardContent></Card>
-  <Card><CardHeader><CardTitle>Objective evidence</CardTitle></CardHeader><CardContent className="space-y-4">
+  <Card id="capa-evidence" className="scroll-mt-24"><CardHeader><CardTitle role="heading" aria-level={2}>Objective evidence</CardTitle></CardHeader><CardContent className="space-y-4">
    <p className="text-sm text-muted-foreground">Private PDF, JPEG, PNG, WebP or text files, up to 10 MB. Registered evidence is retained with its upload history.</p>
    {evidence.isLoading?<p role="status">Loading evidence…</p>:<ul className="space-y-3">{evidence.data?.map(f=><li key={f.id} className="space-y-2"><p className="break-words font-medium">{f.name}</p><p className="text-sm">{name(f.uploaded_by)} · {displayDate(f.created_at)}</p><p className="whitespace-pre-wrap break-words">{f.notes}</p><RecordAction action="download" label={"Download evidence "+f.name} disabled={pending} onClick={()=>run(()=>downloadCapaEvidence(f))} /></li>)}</ul>}
    {!evidence.isLoading&&!evidence.error&&!evidence.data?.length&&<p>No evidence attached.</p>}
    {["open","in_progress","verification"].includes(c.status)&&(editor||user!.uid===c.reviewer_id||c.audit_capa_actions.some(a=>a.assignee_id===user!.uid))&&<form onSubmit={e=>{e.preventDefault();const form=e.currentTarget,data=new FormData(form),file=data.get("file");if(file instanceof File)void run(()=>attachCapaEvidence(c,user!.uid,file,String(data.get("note")||"")),form);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><label className="block space-y-2"><span>Evidence file *</span><Input name="file" type="file" required accept={capaEvidenceTypes.join(",")} className="h-auto min-h-12 max-w-full"/></label><Field label="What does this evidence demonstrate?" name="note" multiline maxLength={4000}/><div className="form-actions"><Button type="submit" loading={pending} disabled={pending}>Attach evidence</Button></div></fieldset></form>}
   </CardContent></Card>
-  <Card><CardHeader><CardTitle>Effectiveness review and closure</CardTitle></CardHeader><CardContent className="space-y-4">
+  <Card id="capa-review" className="scroll-mt-24"><CardHeader><CardTitle role="heading" aria-level={2}>Effectiveness review and closure</CardTitle></CardHeader><CardContent className="space-y-4">
    <p>Planned review: {displayDate(c.verification_due)} · Reviewer: {name(c.reviewer_id)}</p>
    {active&&editor&&<><p className="text-sm text-muted-foreground">Save the plan, implement every action, and attach evidence before requesting verification.</p><Button disabled={pending} onClick={()=>change("submit",{})}>Request effectiveness verification</Button></>}
    {c.status==="verification"&&user!.uid===c.reviewer_id&&<form onSubmit={e=>{e.preventDefault();change("close",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending} className="min-w-0 space-y-4">
@@ -139,7 +150,7 @@ export function CapaDetail({id}:{id:string}) {
    {c.status==="verification"&&user!.uid!==c.reviewer_id&&<p className="text-muted-foreground">Awaiting the assigned reviewer. The action plan is locked during review.</p>}
    {(manager||user!.uid===c.reviewer_id)&&<form onSubmit={e=>{e.preventDefault();change(["closed","cancelled"].includes(c.status)?"reopen":"cancel",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><Field label={["closed","cancelled"].includes(c.status)?"Reason for reopening the CAPA":"Reason for cancelling this CAPA"} name="note" multiline required maxLength={4000}/>{(["closed","cancelled"].includes(c.status)||manager)&&<div className="form-actions"><Button variant="outline" type="submit" disabled={pending}>{["closed","cancelled"].includes(c.status)?"Reopen CAPA":"Cancel CAPA"}</Button></div>}</fieldset></form>}
   </CardContent></Card>
-  <Card><CardHeader><CardTitle>Activity and decision history</CardTitle></CardHeader><CardContent className="space-y-4">
+  <Card id="capa-history" className="scroll-mt-24"><CardHeader><CardTitle role="heading" aria-level={2}>Activity and decision history</CardTitle></CardHeader><CardContent className="space-y-4">
    <form onSubmit={e=>{e.preventDefault();change("comment",formPayload(e.currentTarget),e.currentTarget);}}><fieldset disabled={pending} className="min-w-0 space-y-3"><Field label="Add a progress note or discussion comment" name="note" multiline required maxLength={4000}/><div className="form-actions"><Button type="submit" variant="outline" disabled={pending}>Add comment</Button></div></fieldset></form>
    {history.isLoading?<p role="status">Loading history…</p>:<ol className="space-y-4">{history.data?.map(h=><li key={h.id} className="space-y-1 border-l-2 border-border pl-4"><p className="font-medium">{capaEvents[h.event]||h.event}</p><p className="text-sm text-muted-foreground">{name(h.actor_id)} · {displayDate(h.created_at)}</p><p className="whitespace-pre-wrap break-words">{h.note}</p>{Object.keys(h.detail||{}).length>0&&<details><summary className="min-h-11 cursor-pointer py-3 text-sm">Recorded changes</summary><dl className="space-y-2 text-sm">{Object.entries(h.detail).filter(([,v])=>v!==null).map(([k,v])=><div key={k}><dt className="font-medium">{k.replaceAll("_"," ")}</dt><dd className="whitespace-pre-wrap break-words">{String(v)}</dd></div>)}</dl></details>}</li>)}</ol>}
   </CardContent></Card>

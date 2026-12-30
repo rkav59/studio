@@ -177,7 +177,7 @@ export function MockDrillForm({ plans, initialData, onSave, onCancel, isSubmitti
 
   return (
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+        <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
         {!initialData && <MimoDraftImport kind="drill" onUse={draft => {
           const scenario = mimoDrillScenario(draft);
           const combined = [form.getValues("scenario"), scenario].filter(Boolean).join("\n\n");

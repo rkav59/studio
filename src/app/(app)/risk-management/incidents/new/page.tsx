@@ -109,13 +109,13 @@ export default function NewIncidentPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="flex min-w-0 flex-col items-start gap-3">
         <BackButton onClick={handleCancel} label="Back to Risk Management" />
-        <PageHeading className="flex items-center gap-2">
+        <PageHeading>
           Log New Incident / Event
         </PageHeading>
       </div>
-      {receipt ? <section className="app-card space-y-4 rounded-xl bg-card p-5 [overflow-wrap:anywhere]"><h2 className="text-xl font-semibold">{receipt.pending?"Saved on this device":"Synced report"}</h2><p>Report ID: {receipt.id}</p><p>{receipt.location} · {new Date(receipt.time).toLocaleString()}</p><p>{receipt.description}</p><p role="status">{receipt.pending?"Awaiting server sync. Keep this browser’s data until upload is confirmed.":"Saved on the server."}</p><div className="flex flex-wrap gap-2">{!receipt.pending && <Button asChild><Link href={"/records/incidents/"+receipt.id}>View report</Link></Button>}<Button variant="outline" onClick={()=>{submissionId.current=null;setReceipt(null);}}>Log another report</Button></div></section> : <IncidentForm recoverDraft onSave={handleSaveIncident} onCancel={handleCancel} isSubmitting={isSubmitting} />}
+      {receipt ? <section className="app-card space-y-4 rounded-xl bg-card p-5 [overflow-wrap:anywhere]"><h2 className="type-title">{receipt.pending?"Saved on this device":"Synced report"}</h2><p>Report ID: {receipt.id}</p><p>{receipt.location} · {new Date(receipt.time).toLocaleString()}</p><p>{receipt.description}</p><p role="status">{receipt.pending?"Awaiting server sync. Keep this browser’s data until upload is confirmed.":"Saved on the server."}</p><div className="flex flex-wrap gap-2">{!receipt.pending && <Button asChild><Link href={"/records/incidents/"+receipt.id}>View report</Link></Button>}<Button variant="outline" onClick={()=>{submissionId.current=null;setReceipt(null);}}>Log another report</Button></div></section> : <IncidentForm recoverDraft onSave={handleSaveIncident} onCancel={handleCancel} isSubmitting={isSubmitting} />}
     </div>
   );
 }

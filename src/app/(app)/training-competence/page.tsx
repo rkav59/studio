@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 // Removed Dialog import as forms are now on separate pages
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { PlusCircle, BookOpen, UserCheck, CalendarClock, AlertTriangle, CheckCircle2, BookUser, XCircle, Briefcase } from "lucide-react"; // Added Briefcase
+import { PlusCircle, CalendarClock, AlertTriangle, CheckCircle2, BookUser, Briefcase } from "lucide-react"; // Added Briefcase
 import type { TrainingCourse, TrainingRecord, TrainingRecordStatus, TrainingJobRoleMatrixEntry } from "@/lib/types"; // Added TrainingJobRoleMatrixEntry
 // Removed CourseForm and TrainingRecordForm imports
 import { useToast } from '@/hooks/use-toast';
@@ -329,7 +329,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     );
   }
   if (loadError) {
-    return <div className="text-red-500 text-center py-10">Error loading data: {loadError.message}</div>;
+    return <div role="alert" className="py-6 text-destructive">Training records could not be loaded: {loadError.message}</div>;
   }
 
   return (
@@ -337,12 +337,13 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
     <div className="space-y-8">
       <div>
         {recordView !== 'overview' && <BackButton href="/training-competence" label="Back to Training & Competence" />}
-        <PageHeading className="font-headline">
+        <PageHeading>
           {recordView === 'job-roles' ? 'Job Role Training Matrix' : recordView === 'courses' ? 'Course Catalog' : recordView === 'records' ? 'Training Records' : 'Training & Competence'}
         </PageHeading>
       </div>
       {recordView === 'overview' && <>
         <ModuleSections
+          inline
           title="Training &amp; Competence sections"
           links={[
             { label: "SHE Induction", href: "/training-competence/she-induction" },
@@ -356,8 +357,8 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       {recordsRequiringAttention.length > 0 && (
         <section id="reminders-section" className="min-w-0 space-y-4 border-t border-border pt-4">
           <header>
-            <h2 className="text-lg font-semibold flex items-center gap-2 text-orange-600 dark:text-orange-400">
-              <AlertTriangle className="h-6 w-6"/> Training Reminders
+            <h2 className="type-title">
+              Training Reminders
             </h2>
             <p className="text-sm text-muted-foreground">
               The following training records are expired or require renewal soon.
@@ -365,20 +366,20 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           </header>
           <div>
             <ScrollArea className="max-h-[250px] pr-3">
-              <ul className="space-y-3">
+              <ul className="divide-y divide-border border-y border-border">
                 {recordsRequiringAttention.map(record => {
                   const derivedStatus = getDerivedStatus(record);
                   return (
-                    <li key={record.id} className={`p-3 border rounded-md ${derivedStatus === 'Expired' ? 'bg-red-50 dark:bg-red-900/20' : 'bg-yellow-50 dark:bg-yellow-900/20'}`}>
-                      <div className="flex justify-between items-start gap-2">
+                    <li key={record.id} className="min-w-0 py-3">
+                      <div className="flex flex-wrap items-start justify-between gap-2">
                         <div>
                           <p className="font-semibold">{record.employeeName}</p>
                           <p className="text-sm text-muted-foreground">{getCourseName(record.courseId)}</p>
                         </div>
-                        <div className="text-right shrink-0">
+                        <div className="min-w-0 sm:text-right">
                           <p><StatusBadge>{derivedStatus}</StatusBadge></p>
                           {record.expiryDate && (
-                            <p className="text-xs text-muted-foreground">Expires: {format(parseISO(record.expiryDate), 'PPP')}</p>
+                            <p className="text-xs text-muted-foreground tabular-nums">Expires: {format(parseISO(record.expiryDate), 'PPP')}</p>
                           )}
                         </div>
                       </div>
@@ -392,73 +393,45 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       )}
       <section id="training-matrix" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header>
-          <h2 className="text-lg font-semibold">Training Compliance Matrix</h2>
+          <h2 className="type-title">Training Compliance Matrix</h2>
         </header>
         <div>
           {uniqueEmployees.length === 0 || courses.length === 0 ? (
              <p className="text-muted-foreground text-center py-4">No employee or course data available to build the matrix.</p>
           ) : (
-            <ScrollArea className="w-full whitespace-nowrap rounded-md border">
-              <Table aria-label="Employee training matrix" scrollLabel="Employee training matrix scroll area">
+              <Table aria-label="Employee training matrix" scrollLabel="Employee training matrix scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]">
                 <TableHeader>
                   <TableRow>
-                    <TableHead className="sticky left-0 bg-card z-10 font-semibold">Employee</TableHead>
+                    <TableHead scope="col" className="sticky start-0 z-10 bg-card">Employee</TableHead>
                     {courses.map(course => (
-                      <TableHead key={course.id} className="text-center">{course.name}</TableHead>
+                      <TableHead key={course.id} scope="col" className="text-center">{course.name}</TableHead>
                     ))}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {trainingMatrixData.map(({ employeeName, jobRole, courseStatuses }) => (
                     <TableRow key={employeeName}>
-                      <TableCell className="font-medium sticky left-0 bg-card z-10">
+                      <th scope="row" className="sticky start-0 z-[1] min-w-32 max-w-56 bg-card px-3 py-3 text-start align-middle font-medium">
                         <div>{employeeName}</div>
                         {jobRole && <div className="text-xs text-muted-foreground">{jobRole}</div>}
-                      </TableCell>
+                      </th>
                       {courses.map(course => {
                         const { record, derivedStatus, complianceStatus } = courseStatuses[course.id];
 
-                        const getCellContent = () => {
-                            let colorClass: string;
-                            let IconComponent: JSX.Element;
-                            let text = complianceStatus;
-
-                             switch(complianceStatus) {
-                                case 'Compliant':
-                                    colorClass = "bg-green-100 text-green-700 dark:bg-green-700/30 dark:text-green-300";
-                                    IconComponent = <CheckCircle2 className="h-4 w-4" />;
-                                    text = derivedStatus === 'Requires Renewal' ? 'Renewal Due' : 'Compliant';
-                                    break;
-                                case 'Gap':
-                                    colorClass = "bg-red-100 text-red-700 dark:bg-red-700/30 dark:text-red-300";
-                                    IconComponent = <AlertTriangle className="h-4 w-4" />;
-                                    text = derivedStatus === 'Expired' ? 'Expired' : 'Gap';
-                                    break;
-                                case 'Extra':
-                                    colorClass = "bg-blue-100 text-blue-700 dark:bg-blue-700/30 dark:text-blue-300";
-                                    IconComponent = <PlusCircle className="h-4 w-4" />;
-                                    text = "Extra";
-                                    break;
-                                case 'Not Applicable':
-                                default:
-                                    colorClass = "bg-muted text-muted-foreground/60";
-                                    IconComponent = <XCircle className="h-4 w-4" />;
-                                    text = "N/A";
-                                    break;
-                            }
-                            return (
-                                <div className={cn("px-2 py-1 rounded-full text-xs font-semibold flex items-center justify-center gap-1 w-fit mx-auto", colorClass)}>
-                                    {IconComponent}
-                                    <span className="hidden sm:inline">{text}</span>
-                                </div>
-                            );
-                        };
+                        const isRenewalDue = complianceStatus === "Compliant" && derivedStatus === "Requires Renewal";
+                        const label = isRenewalDue ? "Renewal due" :
+                          complianceStatus === "Gap" && derivedStatus === "Expired" ? "Expired" :
+                          complianceStatus === "Not Applicable" ? "N/A" : complianceStatus;
+                        const tone = isRenewalDue ? "warning" :
+                          complianceStatus === "Compliant" ? "success" :
+                          complianceStatus === "Gap" ? "critical" :
+                          complianceStatus === "Extra" ? "info" : "neutral";
 
                         return (
                           <TableCell key={course.id} className="text-center">
                             <TooltipProvider>
                               <Tooltip>
-                                <TooltipTrigger asChild><div className="flex justify-center">{getCellContent()}</div></TooltipTrigger>
+                                <TooltipTrigger asChild><div className="flex justify-center"><StatusBadge tone={tone}>{label}</StatusBadge></div></TooltipTrigger>
                                 <TooltipContent>
                                   <div className="text-sm space-y-1">
                                     <p className="font-semibold">{employeeName}</p>
@@ -484,7 +457,6 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                   ))}
                 </TableBody>
               </Table>
-            </ScrollArea>
            )}
         </div>
       </section>
@@ -496,14 +468,14 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
        <section id="job-role-matrix" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 md:flex-row md:items-center md:justify-between">
           <div>
-            <h2 className="text-lg font-semibold flex items-center gap-2"><Briefcase className="h-6 w-6 text-indigo-600"/>Job Role Training Matrix</h2>
+            <p role="status" className="text-sm text-muted-foreground tabular-nums">{filteredJobRoleMatrix.length} {filteredJobRoleMatrix.length === 1 ? "job role" : "job roles"}</p>
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search training job roles" aria-label="Search training job roles" className="w-full sm:w-[200px]" value={jobRoleSearchTerm} onChange={(e) => setJobRoleSearchTerm(e.target.value)} />
             <Tooltip>
               <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
+                <div tabIndex={canManageCourses ? undefined : 0} className={cn(!canManageCourses && "cursor-not-allowed")}>
                     <Button onClick={() => canManageCourses && handleOpenNewJobRoleForm()} disabled={!canManageCourses || courses.length === 0} className="bg-primary hover:bg-primary/90 text-primary-foreground">
                         <PlusCircle className="mr-2 h-4 w-4" /> Define Job Role
                     </Button>
@@ -530,12 +502,12 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                     <div className="flex w-full flex-wrap gap-2 sm:ml-4 sm:w-auto sm:shrink-0 sm:justify-end">
                       
                       <Tooltip>
-                          <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><RecordAction action="edit" label={`Edit ${entry.jobRole}`} onClick={() => canManageCourses && handleEditJobRoleEntry(entry)} disabled={!canManageCourses} /></div></TooltipTrigger>
+                          <TooltipTrigger asChild><div tabIndex={canManageCourses ? undefined : 0} className={cn(!canManageCourses && "cursor-not-allowed")}><RecordAction action="edit" label={`Edit ${entry.jobRole}`} onClick={() => canManageCourses && handleEditJobRoleEntry(entry)} disabled={!canManageCourses} /></div></TooltipTrigger>
                           {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                       </Tooltip>
                       <AlertDialog>
                         <Tooltip>
-                            <TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={`Delete ${entry.jobRole}`} disabled={!canManageCourses || (deleteJobRoleEntryMutation.isPending && deleteJobRoleEntryMutation.variables === entry.id)} /></AlertDialogTrigger></div></TooltipTrigger>
+                            <TooltipTrigger asChild><div tabIndex={canManageCourses ? undefined : 0} className={cn(!canManageCourses && "cursor-not-allowed")}><AlertDialogTrigger asChild><RecordAction action="delete" label={`Delete ${entry.jobRole}`} disabled={!canManageCourses || (deleteJobRoleEntryMutation.isPending && deleteJobRoleEntryMutation.variables === entry.id)} /></AlertDialogTrigger></div></TooltipTrigger>
                             {!canManageCourses && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
                         </Tooltip>
                         <DeleteConfirmation title="Delete Job Role?" onConfirm={() => handleDeleteJobRoleEntry(entry.id)}>This will delete the training requirements for "{entry.jobRole}". It will not delete existing training records.</DeleteConfirmation>
@@ -555,14 +527,14 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       <section id="course-catalog" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold flex items-center gap-2"><BookOpen className="h-6 w-6 text-primary"/>Course Catalog</h2>
+            <p role="status" className="text-sm text-muted-foreground tabular-nums">{filteredCourses.length} {filteredCourses.length === 1 ? "course" : "courses"}</p>
 
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <SearchField containerClassName="relative w-full sm:w-auto" aria-label="Search training courses" placeholder="Search courses by name or category" className="w-full sm:w-[200px]" value={courseSearchTerm} onChange={(e) => setCourseSearchTerm(e.target.value)} />
             <Tooltip>
               <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
+                <div tabIndex={canManageCourses ? undefined : 0} className={cn(!canManageCourses && "cursor-not-allowed")}>
                     <Button onClick={() => canManageCourses && handleOpenNewCourseForm()} disabled={!canManageCourses} className="bg-primary hover:bg-primary/90">
                         <PlusCircle className="mr-2 h-4 w-4" /> Add New Course
                     </Button>
@@ -588,7 +560,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                     <div className="flex w-full flex-wrap gap-2 sm:ml-4 sm:w-auto sm:shrink-0 sm:justify-end">
                       <Tooltip>
                           <TooltipTrigger asChild>
-                              <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
+                              <div tabIndex={canManageCourses ? undefined : 0} className={cn(!canManageCourses && "cursor-not-allowed")}>
                                   <RecordAction action="edit" label={`Edit ${course.name}`} onClick={() => canManageCourses && handleEditCourse(course)} disabled={!canManageCourses} />
                               </div>
                           </TooltipTrigger>
@@ -597,7 +569,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                       <AlertDialog>
                         <Tooltip>
                             <TooltipTrigger asChild>
-                                <div tabIndex={0} className={cn(!canManageCourses && "cursor-not-allowed")}>
+                                <div tabIndex={canManageCourses ? undefined : 0} className={cn(!canManageCourses && "cursor-not-allowed")}>
                                     <AlertDialogTrigger asChild>
                                         <RecordAction action="delete" label={`Delete ${course.name}`} onClick={(e) => !canManageCourses && e.preventDefault()} disabled={!canManageCourses || (deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id)} loading={deleteCourseMutation.isPending && deleteCourseMutation.variables === course.id} />
                                     </AlertDialogTrigger>
@@ -621,14 +593,14 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
       <section id="training-records" className="min-w-0 space-y-4 border-t border-border pt-4">
         <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <h2 className="text-lg font-semibold flex items-center gap-2"><UserCheck className="h-6 w-6 text-accent-foreground"/>Training Records</h2>
+            <p role="status" className="text-sm text-muted-foreground tabular-nums">{filteredTrainingRecords.length} {filteredTrainingRecords.length === 1 ? "training record" : "training records"}</p>
             <p className="text-sm text-muted-foreground">Log and track employee training. Status is automatically updated based on expiry dates.</p>
           </div>
           <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
             <SearchField containerClassName="relative w-full sm:w-auto" placeholder="Search training records" aria-label="Search training records" className="w-full sm:w-[200px]" value={recordSearchTerm} onChange={(e) => setRecordSearchTerm(e.target.value)} />
             <Tooltip>
               <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
+                <div tabIndex={canManageRecords ? undefined : 0} className={cn(!canManageRecords && "cursor-not-allowed")}>
                     <Button onClick={() => canManageRecords && handleOpenNewRecordForm()} disabled={!canManageRecords || courses.length === 0} className="bg-primary hover:bg-primary/90">
                       <PlusCircle className="mr-2 h-4 w-4" /> Add New Record
                     </Button>
@@ -645,7 +617,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
           )}
           {filteredTrainingRecords.length > 0 && (
             <div>
-              <Table stacked aria-label="Training records" scrollLabel="Training records table scroll area" className="min-w-[760px]">
+              <Table stacked aria-label="Training records" scrollLabel="Training records table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[760px]">
               <TableHeader>
                 <TableRow>
                   <TableHead scope="col">Employee and course</TableHead>
@@ -667,7 +639,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                       <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                         <Tooltip>
                               <TooltipTrigger asChild>
-                                <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
+                                <div tabIndex={canManageRecords ? undefined : 0} className={cn(!canManageRecords && "cursor-not-allowed")}>
                                   <RecordAction action="edit" label={"Edit " + record.employeeName} onClick={() => canManageRecords && handleEditRecord(record)} disabled={!canManageRecords} />
                                 </div>
                               </TooltipTrigger>
@@ -675,7 +647,7 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
                             </Tooltip><AlertDialog>
                             <Tooltip>
                                 <TooltipTrigger asChild>
-                                  <div tabIndex={0} className={cn(!canManageRecords && "cursor-not-allowed")}>
+                                  <div tabIndex={canManageRecords ? undefined : 0} className={cn(!canManageRecords && "cursor-not-allowed")}>
                                     <AlertDialogTrigger asChild>
                                       <RecordAction action="delete" label={"Delete " + record.employeeName} disabled={!canManageRecords || (deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id)} loading={deleteRecordMutation.isPending && deleteRecordMutation.variables === record.id} />
                                     </AlertDialogTrigger>

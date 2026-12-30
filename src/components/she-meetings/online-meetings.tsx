@@ -82,7 +82,7 @@ export function OnlineMeetingsList() {
         <Button asChild className="w-full sm:w-auto"><Link href={route + "/new"}>Schedule online meeting</Link></Button>}
     </div>
     <section className="min-w-0 space-y-4 border-t border-border pt-4">
-      <header><h2 className="text-lg font-semibold">Your online meetings</h2><p className="text-sm text-muted-foreground">Times are shown in your device’s time zone.</p></header>
+      <header><h2 className="type-title">Your online meetings</h2><p className="text-sm text-muted-foreground">Times are shown in your device’s time zone.</p></header>
       <div className="space-y-4">
         {query.isPending && <p role="status">Loading online meetings…</p>}
         {query.isError && <>
@@ -145,7 +145,7 @@ export function OnlineMeetingDetail({ id }: { id: string }) {
     ) : !meeting ? <p role="status">Loading meeting…</p> : <>
       <PageHeading>{meeting.title}</PageHeading>
       <Card>
-        <CardHeader><CardTitle>Meeting details</CardTitle><CardDescription>{stateOf(meeting)}</CardDescription></CardHeader>
+        <CardHeader><CardTitle role="heading" aria-level={2}>Meeting details</CardTitle><CardDescription>{stateOf(meeting)}</CardDescription></CardHeader>
         <CardContent className="space-y-4">
           <dl className="grid gap-3 sm:grid-cols-2">
             <div><dt className="font-medium">Starts</dt><dd><time dateTime={meeting.starts_at}>{showTime(meeting.starts_at)}</time></dd></div>
@@ -201,7 +201,7 @@ function MeetingEditor({ meeting, onClose }: { meeting?: Schedule; onClose?: () 
     },
   });
   return <Card>
-    <CardHeader><CardTitle>{meeting ? "Edit online meeting" : "Meeting schedule"}</CardTitle></CardHeader>
+    <CardHeader><CardTitle role="heading" aria-level={2}>{meeting ? "Edit online meeting" : "Meeting schedule"}</CardTitle></CardHeader>
     <CardContent>
       {q.isError ? <div className="space-y-3"><p role="alert">{errorText(q.error, "Could not load invite options.")}</p><Button type="button" variant="outline" onClick={() => void q.refetch()}>Retry</Button></div>
         : !q.data ? <p role="status">Loading invite options…</p>
@@ -269,7 +269,7 @@ function EditorForm({ candidates, invitees, meeting, onClose }: {
     save.mutate({ startsAt: start.toISOString(), endsAt: end.toISOString() });
   }
   const shown = candidates.filter(candidate => candidate.name.toLowerCase().includes(search.trim().toLowerCase()));
-  return <form onSubmit={submit} className="space-y-5">
+  return <form onSubmit={submit} className="min-w-0 space-y-6">
     <fieldset disabled={save.isPending} className="min-w-0 space-y-5">
       <div className="space-y-2">
         <Label htmlFor="online-title">Meeting title</Label>

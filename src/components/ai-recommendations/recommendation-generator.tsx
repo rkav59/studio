@@ -84,7 +84,7 @@ export function RecommendationGenerator() {
   return (
     <div className="space-y-6">
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-5">
+        <form aria-label="Mimo incident report" onSubmit={form.handleSubmit(onSubmit)} className="min-w-0 space-y-5">
           <FormField
             control={form.control}
             name="incidentDetails"

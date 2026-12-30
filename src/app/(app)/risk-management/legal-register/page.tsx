@@ -196,7 +196,7 @@ export default function LegalRegisterPage() {
   const renderLegalItem = (item: LegalRegisterItem) => (
     <Card key={item.title} className="shadow-card">
       <CardHeader className="pb-3">
-        <CardTitle className="text-base font-semibold text-primary flex items-center gap-2">
+        <CardTitle className="flex items-center gap-2 text-foreground">
           <FileText className="h-5 w-5" /> {highlightText(item.title, searchTerm)}
         </CardTitle>
         <CardDescription className="text-xs">
@@ -248,7 +248,7 @@ export default function LegalRegisterPage() {
 
       <Card className="shadow-card">
         <CardHeader>
-          <CardTitle>Country-Specific Legal Requirements</CardTitle>
+          <CardTitle role="heading" aria-level={2}>Country-Specific Legal Requirements</CardTitle>
           <CardDescription>
             AI-generated list of potential SHEQ legal and regulatory items for {country || "your country"}.
             {country ? ` This list is tailored for ${country}.` : " Enter the relevant jurisdiction above."}
