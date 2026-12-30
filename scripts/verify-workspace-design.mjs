@@ -233,7 +233,7 @@ try {
   await page.waitForURL(url => url.pathname === "/risk-management/incidents" &&
     url.searchParams.get("type") === "Near Miss" && url.searchParams.get("recordable") === "true" &&
     url.searchParams.get("status") === "open");
-  await incidentViews.locator('[aria-current="page"]').getByText("Unresolved reports").waitFor();
+  await incidentViews.getByRole("link", { name: "Unresolved reports" }).and(page.locator('[aria-current="page"]')).waitFor();
 
   await page.goto(base + "/checklist-templates");
   const templateTypes = page.getByRole("group", { name: "Template type" });
