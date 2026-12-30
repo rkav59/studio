@@ -7,6 +7,8 @@ import { RecordName } from "@/components/ui/record-name";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
+import { SectionLinks } from "@/components/ui/module-sections";
+import { SearchField } from "@/components/ui/search-field";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -16,7 +18,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { useAuth } from "@/contexts/auth-context";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -112,7 +113,7 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
       {selected && <BackButton href={maintenancePath} label="Back to asset register" />}
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="min-w-0 [overflow-wrap:anywhere]">
-          <PageHeading className="">{asset?.name ?? "Asset maintenance"}</PageHeading>
+          <PageHeading>{asset?.name ?? "Asset maintenance"}</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">{asset ? `${asset.asset_tag} · ${asset.location}` : "Manage equipment and track maintenance work through Job Cards."}</p>
         </div>
         {!selected && manager && <Button className={actionClass} disabled={!!edit} onClick={event => openForm("new", event.currentTarget)}>Add asset</Button>}
@@ -123,9 +124,15 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
           </Button>}
         </div>}
       </header>
+      {asset && uuidPattern.test(asset.id) && <nav aria-label="Asset sections" className="border-y border-border py-2">
+        <SectionLinks links={[
+          { href: "#asset-details-heading", label: "Asset details" },
+          { href: "#asset-history-heading", label: "Maintenance Job Cards" },
+        ]} />
+      </nav>}
       {notice && <p role="status">{notice}</p>}
-      {edit && <section className="min-w-0 space-y-4 border-t border-border pt-4">
-        <header><h2 id="asset-form-heading" ref={heading} tabIndex={-1} className="text-lg font-semibold">{draft ? "Edit asset" : "Add asset"}</h2></header>
+      {edit && <section aria-labelledby="asset-form-heading" className="min-w-0 space-y-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
+        <header><h2 id="asset-form-heading" ref={heading} tabIndex={-1} className="type-title">{draft ? "Edit asset" : "Add asset"}</h2></header>
         <div>
           <form className="space-y-4" aria-labelledby="asset-form-heading" onSubmit={save}>
             <div className="grid gap-4 md:grid-cols-2">
@@ -147,9 +154,9 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
               <Textarea id="asset-notes" name="notes" className="text-base" maxLength={4000} defaultValue={draft?.notes} />
             </div>
             {mutation.isError && <p role="alert" className="break-words text-destructive">{maintenanceError(mutation.error, "Could not save this asset.")}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button className={actionClass} type="submit" disabled={mutation.isPending} loading={mutation.isPending} done={mutation.isSuccess}>{mutation.isPending ? "Saving…" : "Save asset"}</Button>
+            <div className="form-actions">
               <Button className={actionClass} variant="outline" type="button" disabled={mutation.isPending} onClick={() => openForm(null)}>Cancel</Button>
+              <Button className={actionClass} type="submit" disabled={mutation.isPending} loading={mutation.isPending} done={mutation.isSuccess}>{mutation.isPending ? "Saving…" : "Save asset"}</Button>
             </div>
           </form>
         </div>
@@ -158,22 +165,22 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
       {assets.isError && <div role="alert"><p>Could not load assets.</p><Button variant="outline" onClick={() => void assets.refetch()}>Retry</Button></div>}
       {selected && assets.isSuccess && !asset && <p>Asset unavailable.</p>}
       {asset && <section className="min-w-0 space-y-4 border-t border-border pt-4">
-        <h2 className="text-lg font-semibold">Asset details</h2>
+        <h2 id="asset-details-heading" className="type-title scroll-mt-24">Asset details</h2>
         <dl className="grid gap-4 sm:grid-cols-2">
-          <div><dt className="font-medium">Status</dt><dd>{assetStatuses[asset.status]}</dd></div>
+          <div><dt className="font-medium">Status</dt><dd><StatusBadge>{assetStatuses[asset.status]}</StatusBadge></dd></div>
           <div><dt className="font-medium">Category</dt><dd>{asset.category}</dd></div>
           <div><dt className="font-medium">Serial number</dt><dd>{asset.serial_number || "—"}</dd></div>
-          <div><dt className="font-medium">Next service date</dt><dd>{asset.next_service_on || "—"} {due(asset) && <Badge variant="destructive">Service due</Badge>}</dd></div>
+          <div><dt className="font-medium">Next service date</dt><dd className="flex flex-wrap items-center gap-2 tabular-nums">{asset.next_service_on ? <time dateTime={asset.next_service_on}>{asset.next_service_on}</time> : "—"} {due(asset) && <StatusBadge tone="critical">Service due</StatusBadge>}</dd></div>
           {asset.notes && <div className="sm:col-span-2"><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap">{asset.notes}</dd></div>}
         </dl>
       </section>}
       {asset && uuidPattern.test(asset.id) && <WorkHistory assetId={asset.id} profile={profile} manager={manager} />}
       {!selected && assets.isSuccess && <>
         <section aria-labelledby="assets-heading" className="space-y-4">
-          <h2 id="assets-heading" className="text-lg font-semibold">Asset register</h2>
-          <div className="grid gap-3 sm:grid-cols-2">
+          <h2 id="assets-heading" className="type-title">Asset register</h2>
+          <div role="group" aria-label="Asset filters" className="grid gap-3 border-y border-border py-4 sm:grid-cols-2">
             <div className="space-y-2"><Label htmlFor="asset-search">Search assets</Label>
-              <Input placeholder="Search assets by name or reference" id="asset-search" className="h-11 text-base" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+              <SearchField placeholder="Search assets by name or reference" id="asset-search" className="h-11 text-base" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
             </div>
             <div className="space-y-2"><Label htmlFor="asset-status-filter">Asset status</Label>
               <NativeSelect id="asset-status-filter" value={status} onChange={event => { setStatus(event.target.value); setPage(0); }}>
@@ -181,20 +188,20 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
                 {Object.entries(assetStatuses).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
               </NativeSelect>
             </div>
+            <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm tabular-nums sm:col-span-2">
+              <input type="checkbox" className="h-4 w-4 accent-primary" checked={dueOnly} onChange={event => { setDueOnly(event.target.checked); setPage(0); }} />
+              Service due only ({all.filter(due).length})
+            </label>
           </div>
-          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" className="h-4 w-4 accent-primary" checked={dueOnly} onChange={event => { setDueOnly(event.target.checked); setPage(0); }} />
-            Service due only ({all.filter(due).length})
-          </label>
-          {filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching assets</p> : assets.isSuccess && <div className="flex flex-wrap items-center gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setStatus(""); setDueOnly(false); setPage(0); }}>Clear filters</Button> : manager ? <Button onClick={event => openForm("new", event.currentTarget)}>Add asset</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>}
+          {filtered.length ? <p role="status" className="text-sm text-muted-foreground tabular-nums">{filtered.length} matching assets</p> : assets.isSuccess && <div className="flex flex-wrap items-center gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setStatus(""); setDueOnly(false); setPage(0); }}>Clear filters</Button> : manager ? <Button onClick={event => openForm("new", event.currentTarget)}>Add asset</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>}
           {filtered.length > 0 && (
-  <Table stacked aria-label="Asset register" scrollLabel="Asset register table scroll area" className="min-w-[620px]">
+  <Table stacked aria-label="Asset register" scrollLabel="Asset register table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[620px]">
     <TableHeader><TableRow><TableHead scope="col">Asset</TableHead><TableHead scope="col">Tag and category</TableHead><TableHead scope="col">Location</TableHead><TableHead scope="col">Status</TableHead></TableRow></TableHeader>
     <TableBody>{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(item => <TableRow key={item.id}>
   <th scope="row" role="rowheader" className="min-w-40 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={assetHref(item.id)}>{item.name}</RecordName></th>
   <TableCell mobileLabel="Tag and category" className="align-top [overflow-wrap:anywhere]"><p>{item.asset_tag}</p><p>{item.category}</p></TableCell>
   <TableCell mobileLabel="Location" className="align-top [overflow-wrap:anywhere]">{item.location}</TableCell>
-  <TableCell mobileLabel="Status" className="align-top"><div className="flex flex-wrap gap-2"><StatusBadge>{assetStatuses[item.status]}</StatusBadge>{due(item) && <Badge variant="destructive">Service due</Badge>}</div></TableCell>
+  <TableCell mobileLabel="Status" className="align-top"><div className="flex flex-wrap gap-2"><StatusBadge>{assetStatuses[item.status]}</StatusBadge>{due(item) && <StatusBadge tone="critical">Service due</StatusBadge>}</div></TableCell>
 </TableRow>)}</TableBody>
   </Table>
 )}
@@ -206,7 +213,8 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
 }
 
 function Pagination({ page, count, onChange }: { page: number; count: number; onChange: (page: number) => void }) {
-  return <div className="flex flex-wrap gap-2">
+  return <div className="flex flex-wrap items-center gap-2">
+    <span className="text-sm text-muted-foreground tabular-nums">Page {page + 1} of {Math.ceil(count / 20)}</span>
     <Button variant="outline" className="min-h-11" disabled={page === 0} onClick={() => onChange(page - 1)}>Previous</Button>
     <Button variant="outline" className="min-h-11" disabled={(page + 1) * 20 >= count} onClick={() => onChange(page + 1)}>Next</Button>
   </div>;
@@ -221,7 +229,7 @@ function WorkHistory({ assetId, profile, manager }: {
     queryFn: () => loadMaintenanceWork(profile.organizationId, assetId, page),
   });
   return <section className="min-w-0 space-y-4 border-t border-border pt-4">
-    <h2 className="text-lg font-semibold">Maintenance Job Cards</h2>
+    <h2 id="asset-history-heading" className="type-title scroll-mt-24">Maintenance Job Cards</h2>
     {history.isPending && <p role="status">Loading Job Cards…</p>}
     {history.isError && <div role="alert"><p>Could not load maintenance work.</p><Button variant="outline" onClick={() => void history.refetch()}>Retry</Button></div>}
     {history.data && <>
@@ -232,7 +240,7 @@ function WorkHistory({ assetId, profile, manager }: {
             <h3 className="font-medium">{work.card_number}</h3>
             <StatusBadge>{work.status}</StatusBadge>{work.removed_at && " · Card deleted"}
           </div>
-          <p className="text-sm text-muted-foreground">{maintenanceKinds[work.kind]} · {format(new Date(work.work_at), "PPP")}</p>
+          <p className="text-sm text-muted-foreground tabular-nums">{maintenanceKinds[work.kind]} · <time dateTime={work.work_at}>{format(new Date(work.work_at), "PPP")}</time></p>
           {manager && work.card_owner_id === profile.id && !work.removed_at && <Button asChild variant="outline" className={actionClass}>
             <Link href={`/job-cards/edit/${encodeURIComponent(work.job_card_id)}`}>Open Job Card</Link>
           </Button>}

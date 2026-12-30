@@ -83,9 +83,9 @@ export default function NewTrainingJobRoleMatrixPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex min-w-0 flex-wrap items-center gap-3">
+      <div className="flex min-w-0 flex-col items-start gap-3">
         <BackButton onClick={handleCancel} label="Back to Job Role Training Matrix" />
-        <PageHeading className="flex items-center gap-2">Define New Job Role Requirements</PageHeading>
+        <PageHeading>Define New Job Role Requirements</PageHeading>
       </div>
       <TrainingJobRoleMatrixForm
         courses={courses}

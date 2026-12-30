@@ -108,9 +108,9 @@ export function MedicalTestForm({ segs, initialData, onSave, onCancel, isEditing
 
   return (
     <Form {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="flex-1 flex flex-col min-h-0">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
           <ScrollArea className="flex-1">
-            <div className="p-6 space-y-6">
+            <div className="min-w-0 space-y-6 p-4 sm:p-6">
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <FormField control={form.control} name="employeeName" render={({ field }) => (
                       <FormItem><FormLabel>Employee Name</FormLabel><FormControl><Input placeholder="Full name of employee" {...field} /></FormControl><FormMessage /></FormItem>

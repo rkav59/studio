@@ -4,6 +4,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { RecordAction } from "@/components/ui/record-action";
 import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
+import { SearchField } from "@/components/ui/search-field";
 import { PageHeading } from "@/components/ui/page-heading";
 
 
@@ -125,15 +126,11 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
 
   const all = readings.data ?? [];
   const term = search.trim().toLowerCase();
-  const filtered = all.filter(row =>
-    (!category || row.category === category) && (!status || readingStatus(row, today) === status)
+  const matchingSite = all.filter(row => (!category || row.category === category)
     && (!term || [row.site, row.monitoring_point, row.parameter].some(value => value.toLowerCase().includes(term))));
+  const filtered = matchingSite.filter(row => !status || readingStatus(row, today) === status);
   const visiblePage = Math.min(page, Math.max(0, Math.ceil(filtered.length / 20) - 1));
-  const counts = [
-    { label: "Scheduled or overdue", value: all.filter(row => row.status === "scheduled").length },
-    { label: "Overdue", value: all.filter(row => readingStatus(row, today) === "overdue").length },
-    { label: "Outside limits", value: all.filter(row => row.status === "outside_limit").length },
-  ];
+  const summaryStatuses = ["scheduled", "overdue", "outside_limit"] as const;
 
   function exportResults() {
     const url = URL.createObjectURL(new Blob(["\uFEFF", monitoringCsv(filtered, today)], { type: "text/csv;charset=utf-8" }));
@@ -148,27 +145,37 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
     <div className="min-w-0 space-y-6">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <PageHeading className="">Environmental monitoring</PageHeading>
+          <PageHeading>Environmental monitoring</PageHeading>
           <p className="mt-1 text-sm text-muted-foreground">Schedule sampling, record measurements and track results against site-specific limits.</p>
         </div>
         {writer && canStartMonitoringAdd(Boolean(edit), save.isPending) && <Button ref={addButton} className={actionClass} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button>}
       </header>
       {notice && <p role="status" className="text-sm">{notice}</p>}
-      {readings.isSuccess && <dl className="grid gap-2 border-y border-border py-2 sm:grid-cols-3">
-        {counts.map(count => <div key={count.label} className="px-2 py-2">
-          <dt className="text-sm text-muted-foreground">{count.label}</dt>
-          <dd className="mt-1 text-2xl font-semibold">{count.value}</dd>
-        </div>)}
-      </dl>}
+      {readings.isSuccess && <div role="group" aria-label="Monitoring status shortcuts" className="grid gap-2 border-y border-border py-3 sm:grid-cols-3">
+        {summaryStatuses.map(value => (
+          <Button
+            key={value}
+            type="button"
+            variant="ghost"
+            aria-pressed={status === value}
+            className="min-w-0 justify-between gap-3 px-3 text-start aria-pressed:bg-accent aria-pressed:text-accent-foreground sm:items-start sm:justify-between"
+            onClick={() => { setStatus(status === value ? "" : value); setPage(0); }}
+          >
+            <span>{monitoringStatuses[value]}</span>
+            <span className="type-title tabular-nums">{matchingSite.filter(row => readingStatus(row, today) === value).length}</span>
+          </Button>
+        ))}
+      </div>}
       {edit && (
-        <section className="min-w-0 space-y-4 border-t border-border pt-4">
-          <header><h2 id="monitoring-form-heading" tabIndex={-1} ref={formHeading} className="text-lg font-semibold">
+        <section className="min-w-0 space-y-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
+          <header><h2 id="monitoring-form-heading" tabIndex={-1} ref={formHeading} className="type-title">
             {record ? "Edit monitoring record" : "Add monitoring record"}
           </h2></header>
           <div>
             <form key={record?.id ?? "new"} aria-labelledby="monitoring-form-heading" className="space-y-4" onSubmit={submit}>
               <p className="text-sm text-muted-foreground">Enter a due date to schedule a sample. Enter the sampling date and result when you have a measurement. Limits and results use the same unit.</p>
-              <div className="grid gap-4 md:grid-cols-2">
+              <fieldset className="grid min-w-0 gap-4 md:grid-cols-2">
+                <legend className="mb-3 font-semibold">Sample and measurement</legend>
                 <div className="space-y-2">
                   <Label htmlFor="reading-category">Category</Label>
                   <NativeSelect id="reading-category" name="category" defaultValue={record?.category ?? ""} required>
@@ -185,15 +192,16 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                       required={!("type" in field) && !("optional" in field)} />
                   </div>
                 ))}
-              </div>
-              <div className="grid gap-4 md:grid-cols-2">
+              </fieldset>
+              <fieldset className="grid min-w-0 gap-4 md:grid-cols-2">
+                <legend className="mb-3 font-semibold">Follow-up and notes</legend>
                 <div className="space-y-2"><Label htmlFor="notes">Notes</Label><Textarea id="notes" name="notes" className="text-base" defaultValue={record?.notes} maxLength={4000} /></div>
                 <div className="space-y-2"><Label htmlFor="follow_up">Follow-up actions</Label><Textarea id="follow_up" name="follow_up" className="text-base" defaultValue={record?.follow_up} maxLength={4000} /></div>
-              </div>
+              </fieldset>
               {save.isError && <p role="alert" className="break-words text-sm text-destructive">{describeError(save.error)}</p>}
-              <div className="flex flex-wrap gap-2">
-                <Button type="submit" className={actionClass} disabled={save.isPending} loading={save.isPending} done={save.isSuccess}>{save.isPending ? "Saving…" : "Save monitoring record"}</Button>
+              <div className="form-actions">
                 <Button type="button" variant="outline" className={actionClass} disabled={save.isPending} onClick={() => openForm(null)}>Cancel</Button>
+                <Button type="submit" className={actionClass} disabled={save.isPending} loading={save.isPending} done={save.isSuccess}>{save.isPending ? "Saving…" : "Save monitoring record"}</Button>
               </div>
             </form>
           </div>
@@ -201,13 +209,13 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
       )}
       <section aria-labelledby="monitoring-register" className="space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <h2 id="monitoring-register" className="text-lg font-semibold">Monitoring register</h2>
+          <h2 id="monitoring-register" className="type-title">Monitoring register</h2>
           <Button variant="outline" className={actionClass} disabled={!filtered.length || blocksStarterBulkExport} title={blocksStarterBulkExport ? "Bulk CSV export is available on Professional and Organization plans." : undefined} onClick={exportResults}>Export filtered records</Button>
         </div>
-        <div className="grid gap-3 md:grid-cols-3">
+        <div role="group" aria-label="Monitoring filters" className="grid gap-3 border-y border-border py-4 md:grid-cols-3">
           <div className="space-y-2">
             <Label htmlFor="monitoring-search">Search site, point or parameter</Label>
-            <Input placeholder="Search monitoring records" className="h-11 text-base" id="monitoring-search" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
+            <SearchField placeholder="Search monitoring records" className="h-11 text-base" id="monitoring-search" value={search} onChange={event => { setSearch(event.target.value); setPage(0); }} />
           </div>
           <div className="space-y-2">
             <Label htmlFor="monitoring-category-filter">Category</Label>
@@ -226,7 +234,7 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         </div>
         {readings.isPending && <p role="status">Loading monitoring records…</p>}
         {readings.isError && <div role="alert" className="space-y-2"><p>Could not load the monitoring register.</p><Button variant="outline" onClick={() => void readings.refetch()}>Retry</Button></div>}
-        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>)}
+        {readings.isSuccess && (filtered.length ? <p role="status" className="text-sm text-muted-foreground tabular-nums">{filtered.length} matching records</p> : <div className="flex flex-wrap gap-2">{all.length ? <Button variant="outline" onClick={() => { setSearch(""); setCategory(""); setStatus(""); setPage(0); }}>Clear filters</Button> : writer ? <Button disabled={!canStartMonitoringAdd(Boolean(edit), save.isPending)} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button> : <Link className="ui-text-link" href="/settings#guide">Open guide</Link>}</div>)}
         <ul className="divide-y divide-border border-y border-border">{filtered.slice(visiblePage * 20, visiblePage * 20 + 20).map(row => {
           const current = readingStatus(row, today);
           const editable = manager || (profile.role === "she_rep" && row.created_by === profile.id);
@@ -236,19 +244,25 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
                 <h3 className="font-semibold">{row.parameter}</h3>
               </div>
               <StatusBadge tone={["outside_limit", "overdue"].includes(current) ? "critical" : undefined}>{monitoringStatuses[current]}</StatusBadge>
-            </div><p className="text-sm">{row.result !== null ? `${row.result} ${row.unit} · Sampled ${row.sampled_on}` : `Sampling due ${row.due_on}`}</p><details>
+            </div>
+            <p className="text-sm tabular-nums">
+              {row.result !== null ? <><strong>{row.result} {row.unit}</strong>{row.sampled_on && <> · Sampled <time dateTime={row.sampled_on}>{row.sampled_on}</time></>}</> :
+                <>Sampling due {row.due_on ? <time dateTime={row.due_on}>{row.due_on}</time> : "—"}</>}
+            </p>
+            <details>
               <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">Record details</summary>
               <dl className="grid gap-3 sm:grid-cols-2">
-                <div><dt className="font-medium">Limits ({row.unit})</dt><dd>Lower {row.lower_limit ?? "—"} · Upper {row.upper_limit ?? "—"}</dd></div>
+                <div><dt className="font-medium">Limits ({row.unit})</dt><dd className="tabular-nums">Lower {row.lower_limit ?? "—"} · Upper {row.upper_limit ?? "—"}</dd></div>
                 <div><dt className="font-medium">Limit reference</dt><dd>{row.limit_reference || "—"}</dd></div>
                 <div><dt className="font-medium">Method</dt><dd>{row.method || "—"}</dd></div>
-                <div><dt className="font-medium">Scheduled date</dt><dd>{row.due_on || "—"}</dd></div>
+                <div><dt className="font-medium">Scheduled date</dt><dd className="tabular-nums">{row.due_on || "—"}</dd></div>
                 <div><dt className="font-medium">Notes</dt><dd className="whitespace-pre-wrap">{row.notes || "—"}</dd></div>
                 <div><dt className="font-medium">Follow-up actions</dt><dd className="whitespace-pre-wrap">{row.follow_up || "—"}</dd></div>
               </dl>
             </details>{editable && <RecordAction action="edit" label={`Edit record: ${row.parameter}`} disabled={save.isPending} onClick={event => openForm(row, event.currentTarget)} />}</li>;
         })}</ul>
-        {filtered.length > 20 && <div className="flex flex-wrap gap-2">
+        {filtered.length > 20 && <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground tabular-nums">Page {visiblePage + 1} of {Math.ceil(filtered.length / 20)}</span>
           <Button className="min-h-11" variant="outline" disabled={visiblePage === 0} onClick={() => setPage(visiblePage - 1)}>Previous</Button>
           <Button className="min-h-11" variant="outline" disabled={(visiblePage + 1) * 20 >= filtered.length} onClick={() => setPage(visiblePage + 1)}>Next</Button>
         </div>}

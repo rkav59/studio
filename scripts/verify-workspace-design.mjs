@@ -273,6 +273,26 @@ try {
     await checkPageWidth("crane-hoist-safety", width, "field-operations");
   }
 
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/environmental-monitoring");
+    const monitoringShortcuts = page.getByRole("group", { name: "Monitoring status shortcuts" });
+    const overdue = monitoringShortcuts.getByRole("button", { name: /^Overdue/ });
+    await overdue.click();
+    await monitoringShortcuts.getByRole("button", { name: /^Overdue/, pressed: true }).waitFor();
+    assert.equal(await page.getByLabel("Status", { exact: true }).inputValue(), "overdue");
+    await overdue.click();
+    assert.equal(await page.getByLabel("Status", { exact: true }).inputValue(), "");
+    await checkPageWidth("environmental-monitoring", width, "people-resources");
+
+    await page.goto(base + "/training-competence/she-induction");
+    const inductionSections = page.getByRole("navigation", { name: "SHE Induction sections" });
+    await inductionSections.getByRole("button", { name: "Induction guides" }).click();
+    await inductionSections.getByRole("button", { name: "Induction guides", pressed: true }).waitFor();
+    await page.getByRole("heading", { name: /Generic SHE Induction guide/ }).waitFor();
+    await checkPageWidth("training-competence/she-induction", width, "people-resources");
+  }
+
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;
