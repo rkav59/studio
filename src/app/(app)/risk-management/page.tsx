@@ -49,6 +49,12 @@ const MANUAL_HAZARDS_COLLECTION = 'manualHazards';
 const MANUAL_RISK_ASSESSMENTS_COLLECTION = 'manualRiskAssessments';
 const RISK_REGISTER_ENTRIES_COLLECTION = 'riskRegisterEntries';
 const INCIDENTS_COLLECTION = 'incidents';
+const INCIDENT_REGISTER_PATH = "/risk-management/incidents";
+const incidentReportViews = [
+  { label: "All reports", status: "", review: "" },
+  { label: "Unresolved reports", status: "open", review: "" },
+  { label: "Awaiting review", status: "", review: "pending" },
+] as const;
 const CONTROL_REMINDER_LEAD_DAYS = 7;
 const RISK_REVIEW_REMINDER_LEAD_DAYS = 30;
 
@@ -82,7 +88,10 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
   const lostDaysOnly = params.get("lostDays") === "true";
   const requestedType = params.get("type");
   const reportType = requestedType && ["Incident", "Near Miss", "Hazard", "Tracked"].includes(requestedType) ? requestedType : undefined;
-  const scopedReports = Boolean(reportType || recordableOnly || lostDaysOnly || params.get("from") || params.get("to") || params.get("owner") || incidentFilter || reviewFilter);
+  const hasReportScope = Boolean(reportType || recordableOnly || lostDaysOnly || params.get("from") || params.get("to") || params.get("owner"));
+  const reportScope = new URLSearchParams(params.toString());
+  reportScope.delete("status");
+  reportScope.delete("review");
   const period={from:Number(params.get("from")||0),to:Number(params.get("to")||Infinity)};
   const disabledTooltipContent = "You do not have permission to perform this action.";
 
@@ -447,17 +456,12 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
     <TooltipProvider>
     <div className="space-y-8">
       {!recordView && (assessmentsError || riskRegisterError) && <div role="alert"><p>Some sections could not be refreshed. Your logging actions remain available.</p><Button onClick={() => void queryClient.refetchQueries({type:"active"})}>Retry unavailable sections</Button></div>}
-      {recordView === "incidents" && <p className="text-sm text-muted-foreground">{params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}</p>}
-      {recordView === "incidents" && scopedReports && <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
-        <span>Filtered reports{recordableOnly ? " · Recordable" : lostDaysOnly ? " · Lost workdays" : reportType === "Tracked" ? " · Incidents and near misses" : reportType ? " · " + reportType : ""}</span>
-        <Link className="ui-text-link" href="/risk-management/incidents">Clear report filters</Link>
-      </p>}
       {recordView && <BackButton href="/risk-management" label="Back to risk management" />}
-      <div className="space-y-2">
-        <PageHeading className="font-headline">
-          {recordView === "incidents" ? "Logged incidents" : recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
+      {recordView !== "incidents" && (
+        <PageHeading>
+          {recordView === "hazards" ? "Logged hazards" : recordView === "assessments" ? "Risk Assessments" : recordView === "risk-register" ? "Risk Register" : recordView === "controls" ? "Control Monitoring" : "Risk Management"}
         </PageHeading>
-      </div>
+      )}
 
       {!recordView && (
         <ModuleSections
@@ -474,34 +478,68 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
 
     {(recordView === "incidents" || !recordView) && <>{/* Incident Log Section */}
     <section id="incident-log" className="space-y-4">
-        <header className="flex flex-col items-stretch gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-                <h2 className="text-lg font-semibold flex items-center gap-2">Incident Log</h2>
-
-            </div>
-             <Tooltip>
-              <TooltipTrigger asChild>
-                <div tabIndex={0} className={cn(!canCreate && "cursor-not-allowed")}>
-                  <Button onClick={() => canCreate && router.push('/risk-management/incidents/new')} disabled={!canCreate} className="w-full bg-primary hover:bg-primary/90 text-primary-foreground">
-                      <PlusCircle className="mr-2 h-4 w-4" /> Log New Incident/Event
-                  </Button>
-                </div>
-              </TooltipTrigger>
-              {!canCreate && (
-                <TooltipContent>
-                  <p>{disabledTooltipContent}</p>
-                </TooltipContent>
-              )}
-            </Tooltip>
+        <header className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-2">
+            {recordView === "incidents" ? (
+              <>
+                <PageHeading>Logged incidents</PageHeading>
+                <p className="text-sm text-muted-foreground">
+                  {params.get("owner") === user?.uid || !canManageRegister ? "My records" : "Workspace incident review"}
+                </p>
+              </>
+            ) : <h2 className="type-title">Incident Log</h2>}
+          </div>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div tabIndex={canCreate ? undefined : 0} className={cn(!canCreate && "cursor-not-allowed")}>
+                <Button onClick={() => canCreate && router.push(`${INCIDENT_REGISTER_PATH}/new`)} disabled={!canCreate} className="w-full">
+                  <PlusCircle aria-hidden="true" /> Log New Incident/Event
+                </Button>
+              </div>
+            </TooltipTrigger>
+            {!canCreate && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}
+          </Tooltip>
         </header>
-        <div>
-            {recordView && isLoadingIncidents && <p role="status">Loading incidents.</p>}
-            {incidentsError && <div role="alert"><p>Incident records could not be refreshed. Loaded rows remain below.</p><Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] })}>Retry incidents</Button></div>}
-            {recordView && <div className="flex flex-wrap gap-2 mb-3"><Button asChild variant="outline"><Link href="/risk-management/incidents">All reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?status=open">Unresolved reports</Link></Button><Button asChild variant="outline"><Link href="/risk-management/incidents?review=pending">Awaiting review</Link></Button></div>}
-            {!recordView ? <Link className="ui-text-link" href="/risk-management/incidents">View logged incidents</Link> : visibleIncidents.length === 0 ? (
-                <p className="text-muted-foreground py-4">{incidents.length ? "No reports match these filters." : "No incidents, near misses, or hazards logged yet."}</p>
+
+        {recordView === "incidents" && (
+          <div className="space-y-2 border-y border-border py-2">
+            <nav aria-label="Incident report views" className="flex flex-wrap gap-1">
+              {incidentReportViews.map(({ label, status, review }) => {
+                const filter = new URLSearchParams(reportScope);
+                if (status) filter.set("status", status);
+                if (review) filter.set("review", review);
+                const queryString = filter.toString();
+                return (
+                  <Link
+                    key={label}
+                    href={queryString ? `${INCIDENT_REGISTER_PATH}?${queryString}` : INCIDENT_REGISTER_PATH}
+                    aria-current={incidentFilter === status && reviewFilter === review ? "page" : undefined}
+                    className="inline-flex min-h-11 items-center rounded-full px-4 py-2 text-sm font-medium text-muted-foreground hover:bg-muted focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground"
+                  >
+                    {label}
+                  </Link>
+                );
+              })}
+            </nav>
+            {hasReportScope && (
+              <div className="flex flex-wrap items-center gap-x-4 px-4 text-sm text-muted-foreground">
+                <p>Filtered reports{recordableOnly ? " · Recordable" : lostDaysOnly ? " · Lost workdays" : reportType === "Tracked" ? " · Incidents and near misses" : reportType ? " · " + reportType : ""}</p>
+                <Link className="ui-text-link" href={INCIDENT_REGISTER_PATH}>Clear report filters</Link>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div className="space-y-2">
+            {incidentsError && <div role="alert" className="space-y-2"><p>{incidents.length ? "Incident records could not be refreshed. Loaded rows remain below." : "Incident records could not be loaded."}</p><Button variant="outline" onClick={() => void queryClient.refetchQueries({ queryKey: [INCIDENTS_COLLECTION, user?.uid] })}>Retry incidents</Button></div>}
+            {!recordView ? <Link className="ui-text-link" href={INCIDENT_REGISTER_PATH}>View logged incidents</Link> : isLoadingIncidents ? (
+                <p role="status" className="text-muted-foreground">Loading incidents.</p>
+            ) : visibleIncidents.length === 0 ? (
+                !incidentsError && <p role="status" className="py-4 text-muted-foreground">{incidents.length ? "No reports match these filters." : "No incidents, near misses, or hazards logged yet."}</p>
             ) : (
-                <Table stacked aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[400px]" className="min-w-[680px]">
+              <>
+                <p role="status" className="text-[length:var(--type-metadata-size)] font-medium text-muted-foreground tabular-nums">{visibleIncidents.length} {visibleIncidents.length === 1 ? "report" : "reports"}</p>
+                <Table stacked aria-label="Incident log" scrollLabel="Incident log table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]" className="min-w-[680px]">
                   <TableHeader>
                     <TableRow>
                       <TableHead scope="col">Incident or event</TableHead>
@@ -514,7 +552,7 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                         {visibleIncidents.map(incident => (
                            <TableRow key={incident.id}>
                               <th scope="row" role="rowheader" className="min-w-44 p-4 text-left align-top font-medium [overflow-wrap:anywhere]"><RecordName href={recordHref("incidents", incident.id)}><span><span className="block">{incident.type}</span>{incident.description.substring(0, 70)}{incident.description.length > 70 ? '…' : ''}</span></RecordName></th>
-                              <TableCell mobileLabel="Date and location" className="align-top"><p>{format(parseISO(incident.timestamp), "PPPp")}</p><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
+                              <TableCell mobileLabel="Date and location" className="align-top"><time dateTime={incident.timestamp} className="tabular-nums">{format(parseISO(incident.timestamp), "PPPp")}</time><p className="break-words text-muted-foreground">{incident.location}</p></TableCell>
                               <TableCell mobileLabel="Classification and status" className="align-top"><p>{classificationState(incident)}</p><p><StatusBadge>{incident.status || 'Open'}</StatusBadge></p>{incident.spillResponse && <p className="text-primary">Environmental spill response</p>}</TableCell>
                               <TableCell mobileLabel="Actions" className="align-top"><div className="flex min-w-36 flex-wrap gap-2">
                                         {canCreate && (
@@ -532,7 +570,9 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
                                     </div></TableCell>
                             </TableRow>
                         ))}
-                    </TableBody></Table>
+                  </TableBody>
+                </Table>
+              </>
             )}
         </div>
     </section>
