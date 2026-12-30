@@ -93,7 +93,7 @@ export function MemoryDialog({ owner, correction, onClose }: {
           ? <Button variant="outline" onClick={() => { setError(""); setReload(value => value + 1); }}>Retry loading memory</Button>
           : <p role="status">Loading memories…</p>)}
         {state && (
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap gap-2 border-y border-border py-3">
             <Button variant="outline" disabled={busy} onClick={() => void update({ action: "settings", enabled: !state.enabled }, state.enabled ? "Memory paused for your chats." : "Memory enabled for your chats.")}>
               {state.enabled ? "Pause memory" : "Enable memory"}
             </Button>
@@ -101,7 +101,7 @@ export function MemoryDialog({ owner, correction, onClose }: {
           </div>
         )}
         {showEditor && (
-          <form className="space-y-4" onSubmit={save}>
+          <form aria-label="Mimo memory editor" className="min-w-0 space-y-4 rounded-xl border border-border bg-card p-4" onSubmit={save}>
             {!editing && state?.canPropose && (
               <label className="grid gap-2 text-sm font-medium">Memory scope
                 <NativeSelect value={scope} disabled={busy} onChange={event => setScope(event.target.value === "workspace" ? "workspace" : "personal")}>

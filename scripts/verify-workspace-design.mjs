@@ -293,6 +293,26 @@ try {
     await checkPageWidth("training-competence/she-induction", width, "people-resources");
   }
 
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/ai-recommendations");
+    await page.getByRole("link", { name: "Open Mimo chat" }).click();
+    await page.waitForURL(url => url.pathname === "/mimo");
+    await page.getByRole("form", { name: "Mimo message composer" }).getByRole("textbox", { name: "Message Mimo" }).waitFor();
+    await checkPageWidth("mimo", width, "tools-insights");
+
+    await page.goto(base + "/library");
+    const librarySearch = page.getByRole("searchbox", { name: "Search Library documents" });
+    await librarySearch.fill("no-match-library-137");
+    await page.getByText("No documents match your search or category.", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Clear document filters" }).click();
+    assert.equal(await librarySearch.inputValue(), "");
+    await page.getByRole("navigation", { name: "Library sections" }).getByRole("link", { name: /Deletion requests/i }).click();
+    await page.waitForURL(url => url.searchParams.get("view") === "requests");
+    await page.getByRole("heading", { name: /deletion requests/i }).waitFor();
+    await checkPageWidth("library", width, "tools-insights");
+  }
+
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;
