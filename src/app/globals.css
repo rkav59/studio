@@ -41,7 +41,7 @@ html[data-workspace-motion="reduced"] .skeleton-shimmer { animation: none; }
 }
 
 .workspace-view-transition {
-  animation: workspace-view-enter 220ms ease-out both;
+  animation: workspace-view-enter 220ms var(--motion-easing) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -77,36 +77,55 @@ html[data-workspace-motion="reduced"] *::after {
 
 @layer base {
   :root {
-    --font-app: var(--font-geist), Arial, sans-serif;
+    /* Shared HIG roles for Tailwind, MUI and native HTML controls. */
+    --font-app: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", system-ui, sans-serif;
+    --type-display-tracking: -0.02em;
+    --type-title-tracking: -0.015em;
+    --type-metadata-size: 0.8125rem;
+    --radius-control: 10px;
+    --radius-sheet: 20px;
+    --motion-easing: cubic-bezier(0.25, 0.1, 0.25, 1);
+    --hairline: rgb(0 0 0 / 8%);
+    --chrome-surface: rgb(255 255 255 / 72%);
+    --app-card-shadow: 0 2px 12px rgb(0 0 0 / 4%);
+    --app-menu-shadow: 0 12px 32px rgb(0 0 0 / 12%);
+    --status-success-tint: #34c759;
+    --status-warning-tint: #ff9500;
+    --status-critical-tint: #ff3b30;
+    --status-success-ink: #1c612c;
+    --status-warning-ink: #7a4100;
+    --status-critical-ink: #9e2119;
+    --status-info-ink: #0059b5;
+    --predictive-tint: #af52de;
     --type-display-size: 1.875rem;
-    --type-display-weight: 750;
+    --type-display-weight: 700;
     --type-title-size: 1.25rem;
-    --type-title-weight: 700;
+    --type-title-weight: 600;
     --type-body-size: 1rem;
     --type-body-weight: 400;
     --type-label-size: 0.875rem;
     --type-label-weight: 600;
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    --background: 240.000 11.111% 96.471%;
+    --foreground: 240.000 3.333% 11.765%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
+    --card-foreground: 240.000 3.333% 11.765%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
-    --primary: 224 76% 48%;
+    --popover-foreground: 240.000 3.333% 11.765%;
+    --primary: 210.132 100.000% 44.510%;
     --primary-foreground: 0 0% 100%;
-    --action-hover: 226 71% 40%;
-    --action-active: 224 64% 33%;
-    --secondary: 221.2 83.2% 53.3%;
+    --action-hover: 210.300 100.000% 39.216%;
+    --action-active: 210.349 100.000% 33.725%;
+    --secondary: 210.132 100.000% 44.510%;
     --secondary-foreground: 0 0% 100%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 25% 27.8%;
-    --accent: 214 95% 97%;
-    --accent-foreground: 224 76% 38%;
+    --muted: 240.000 11.111% 96.471%;
+    --muted-foreground: 240.000 2.222% 44.118%;
+    --accent: 211.429 77.778% 94.706%;
+    --accent-foreground: 210.497 100.000% 35.490%;
     --destructive: 0 74% 42%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 221.2 83.2% 53.3%;
+    --border: 240.000 8.000% 90.196%;
+    --input: 240.000 3.057% 55.098%;
+    --ring: 210.132 100.000% 44.510%;
     --radius: 1rem;
     --success: 142.1 76.2% 36.3%;
     --success-foreground: 0 0% 100%;
@@ -120,14 +139,14 @@ html[data-workspace-motion="reduced"] *::after {
     --info: 199.7 88.7% 47.8%;
     --info-foreground: 0 0% 100%;
     --info-background: 204 100% 97.1%;
-    --sidebar-background: 0 0% 100%;
-    --sidebar-foreground: 222 47% 11%;
-    --sidebar-primary: 224 76% 48%;
+    --sidebar-background: 240.000 33.333% 98.824%;
+    --sidebar-foreground: 240.000 3.333% 11.765%;
+    --sidebar-primary: 210.132 100.000% 44.510%;
     --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 214 95% 97%;
-    --sidebar-accent-foreground: 224 76% 38%;
-    --sidebar-border: 214.3 31.8% 91.4%;
-    --sidebar-ring: 221.2 83.2% 53.3%;
+    --sidebar-accent: 211.429 77.778% 94.706%;
+    --sidebar-accent-foreground: 210.497 100.000% 35.490%;
+    --sidebar-border: 240.000 8.000% 90.196%;
+    --sidebar-ring: 210.132 100.000% 44.510%;
     --chart-1: 221.2 83.2% 53.3%;
     --chart-2: 199 89% 48%;
     --chart-3: 142.1 76.2% 36.3%;
@@ -137,27 +156,35 @@ html[data-workspace-motion="reduced"] *::after {
   }
 
   .dark {
-    --background: 222 47% 11%;
-    --foreground: 210 40% 98%;
-    --card: 217 33% 17%;
-    --card-foreground: 210 40% 98%;
-    --popover: 217 33% 17%;
-    --popover-foreground: 210 40% 98%;
-    --primary: 213 94% 68%;
-    --primary-foreground: 222 47% 11%;
-    --action-hover: 212 96% 78%;
-    --action-active: 214 95% 85%;
-    --secondary: 221.2 83.2% 60%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 215 28% 17%;
-    --muted-foreground: 215 20% 75%;
-    --accent: 215 28% 17%;
-    --accent-foreground: 214 95% 80%;
+    --hairline: rgb(255 255 255 / 12%);
+    --chrome-surface: rgb(34 34 37 / 72%);
+    --app-card-shadow: 0 2px 12px rgb(0 0 0 / 12%);
+    --app-menu-shadow: 0 12px 32px rgb(0 0 0 / 32%);
+    --status-success-ink: #a6e9b7;
+    --status-warning-ink: #ffd39a;
+    --status-critical-ink: #ffb5af;
+    --status-info-ink: #b5daff;
+    --background: 240.000 4.545% 8.627%;
+    --foreground: 240.000 11.111% 96.471%;
+    --card: 240.000 4.225% 13.922%;
+    --card-foreground: 240.000 11.111% 96.471%;
+    --popover: 240.000 3.797% 15.490%;
+    --popover-foreground: 240.000 11.111% 96.471%;
+    --primary: 211.049 100.000% 71.961%;
+    --primary-foreground: 240.000 4.545% 8.627%;
+    --action-hover: 210.556 100.000% 78.824%;
+    --action-active: 210.000 100.000% 85.490%;
+    --secondary: 211.049 100.000% 71.961%;
+    --secondary-foreground: 240.000 4.545% 8.627%;
+    --muted: 240.000 4.651% 16.863%;
+    --muted-foreground: 240.000 6.475% 72.745%;
+    --accent: 211.250 40.678% 23.137%;
+    --accent-foreground: 210.000 100.000% 85.490%;
     --destructive: 0 91% 71%;
     --destructive-foreground: 222 47% 11%;
-    --border: 215 20% 27%;
-    --input: 215 20% 27%;
-    --ring: 221.2 88% 74%;
+    --border: 240.000 4.762% 24.706%;
+    --input: 240.000 3.333% 47.059%;
+    --ring: 211.049 100.000% 71.961%;
     --success: 142 70% 55%;
     --success-foreground: 145 60% 8%;
     --success-background: 145 60% 18%;
@@ -170,14 +197,14 @@ html[data-workspace-motion="reduced"] *::after {
     --info: 199 90% 62%;
     --info-foreground: 215 60% 10%;
     --info-background: 200 50% 18%;
-    --sidebar-background: 222 47% 11%;
-    --sidebar-foreground: 210 40% 98%;
-    --sidebar-primary: 213 94% 68%;
-    --sidebar-primary-foreground: 222 47% 11%;
-    --sidebar-accent: 215 28% 17%;
-    --sidebar-accent-foreground: 214 95% 80%;
-    --sidebar-border: 215 20% 27%;
-    --sidebar-ring: 221.2 88% 74%;
+    --sidebar-background: 240.000 3.704% 10.588%;
+    --sidebar-foreground: 240.000 11.111% 96.471%;
+    --sidebar-primary: 211.049 100.000% 71.961%;
+    --sidebar-primary-foreground: 240.000 4.545% 8.627%;
+    --sidebar-accent: 211.250 40.678% 23.137%;
+    --sidebar-accent-foreground: 210.000 100.000% 85.490%;
+    --sidebar-border: 240.000 4.762% 24.706%;
+    --sidebar-ring: 211.049 100.000% 71.961%;
     --chart-1: 221.2 83.2% 65%;
     --chart-2: 199 89% 58%;
     --chart-3: 142 70% 55%;
@@ -194,6 +221,7 @@ html[data-workspace-motion="reduced"] *::after {
   body {
     @apply bg-background text-foreground;
     font-family: var(--font-app);
+    font-variant-numeric: tabular-nums;
     font-size: var(--type-body-size);
     font-weight: var(--type-body-weight);
     line-height: 1.5;
@@ -202,10 +230,11 @@ html[data-workspace-motion="reduced"] *::after {
 }
 
 
-/* Four shared Geist text roles for Tailwind, plain HTML and MUI surfaces. */
+/* Shared semantic text styles. */
 @layer components {
   .ui-text-link {
-    @apply inline-flex min-h-11 max-w-full items-center rounded-sm text-primary underline underline-offset-4;
+    @apply inline-flex min-h-11 max-w-full items-center rounded-sm underline underline-offset-4;
+    color: var(--status-info-ink);
     overflow-wrap: anywhere;
   }
   button.ui-text-link { padding: 0; }
@@ -217,8 +246,8 @@ html[data-workspace-motion="reduced"] *::after {
     outline-offset: 2px;
   }
 
-  .type-display { font-family: var(--font-app); font-size: var(--type-display-size); font-weight: var(--type-display-weight); line-height: 1.2; letter-spacing: -0.035em; }
-  .type-title { font-family: var(--font-app); font-size: var(--type-title-size); font-weight: var(--type-title-weight); line-height: 1.35; letter-spacing: -0.025em; }
+  .type-display { font-family: var(--font-app); font-size: var(--type-display-size); font-weight: var(--type-display-weight); line-height: 1.2; letter-spacing: var(--type-display-tracking); }
+  .type-title { font-family: var(--font-app); font-size: var(--type-title-size); font-weight: var(--type-title-weight); line-height: 1.35; letter-spacing: var(--type-title-tracking); }
   .type-body { font-family: var(--font-app); font-size: var(--type-body-size); font-weight: var(--type-body-weight); line-height: 1.5; letter-spacing: 0; }
   .type-label { font-family: var(--font-app); font-size: var(--type-label-size); font-weight: var(--type-label-weight); line-height: 1.4; letter-spacing: 0; }
 }
@@ -233,7 +262,7 @@ html[data-workspace-motion="reduced"] *::after {
     font-size: var(--type-display-size);
     font-weight: var(--type-display-weight);
     line-height: 1.2;
-    letter-spacing: -0.035em;
+    letter-spacing: var(--type-display-tracking);
   }
   .workspace-content h1 svg {
     @apply h-6 w-6 shrink-0 text-primary sm:h-7 sm:w-7;
@@ -276,10 +305,9 @@ html[data-workspace-motion="reduced"] *::after {
   /* Native selects retain platform keyboard and screen-reader behavior. */
   select:not([multiple]) {
     min-height: 44px;
-    border-radius: 12px;
-    border-color: hsl(var(--border));
+    border-radius: var(--radius-control);
+    border-color: hsl(var(--input));
     background-color: hsl(var(--card));
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
     cursor: pointer;
   }
   select:not([multiple]):focus-visible {
@@ -425,71 +453,24 @@ html[data-workspace-density="compact"] .document-fields { row-gap: 0.625rem; }
   padding: 0;
 }
 
-/* Standard card surfaces across shared, MUI and explicitly marked legacy module cards.
-   Root-only overrides prevent local decorative borders/shadows from reviving older designs. */
-:root {
-  --app-card-shadow: 0 2px 10px rgba(15, 23, 42, 0.07);
-  --app-card-shadow-hover: 0 6px 18px rgba(15, 23, 42, 0.12);
-}
-.dark {
-  --app-card-shadow: 0 2px 12px rgba(0, 0, 0, 0.3), 0 0 3px rgba(255, 255, 255, 0.1);
-  --app-card-shadow-hover: 0 10px 28px rgba(0, 0, 0, 0.4), 0 0 3px rgba(255, 255, 255, 0.12);
-}
+/* Shared card depth is static, including legacy module panels. */
 :is(.ui-card, .MuiCard-root, .app-card) {
-  border: 0 !important;
+  border: 1px solid var(--hairline) !important;
   box-shadow: var(--app-card-shadow) !important;
-  transition: transform 160ms ease, box-shadow 160ms ease;
-}
-@media (hover: hover) and (pointer: fine) {
-  :is(.ui-card, .MuiCard-root, .app-card):not([aria-disabled="true"]):not(.Mui-disabled):hover {
-    transform: translateY(-3px) !important;
-    box-shadow: var(--app-card-shadow-hover) !important;
-  }
 }
 :is(.ui-card, .MuiCard-root, .app-card):focus-visible {
   outline: 3px solid hsl(var(--ring));
   outline-offset: 3px;
 }
-@media (hover: none), (pointer: coarse) {
-  :is(.ui-card, .MuiCard-root, .app-card):hover { transform: none !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(.ui-card, .MuiCard-root, .app-card),
-  :is(.ui-card, .MuiCard-root, .app-card):hover {
-    transform: none !important;
-    transition: none !important;
-  }
-}
-html[data-workspace-motion="reduced"] :is(.ui-card, .MuiCard-root, .app-card),
-html[data-workspace-motion="reduced"] :is(.ui-card, .MuiCard-root, .app-card):hover {
-  transform: none !important;
-  transition: none !important;
-}
 @media print {
-  :is(.ui-card, .MuiCard-root, .app-card),
-  :is(.ui-card, .MuiCard-root, .app-card):hover {
-    transform: none !important;
-    transition: none !important;
-    box-shadow: none !important;
-  }
+  :is(.ui-card, .MuiCard-root, .app-card) { box-shadow: none !important; }
 }
 
 /* Exact record/action link destinations. */
 [id^="record-"], [id^="investigation-entry-"] { scroll-margin-top: 6rem; }
 [id^="record-"]:focus, [id^="investigation-entry-"]:focus { outline: 2px solid hsl(var(--primary)); outline-offset: 4px; border-radius: .5rem; }
 
-/* Borderless search and dropdown surfaces shared by every module.
-   Focus and validation indicators remain distinct from decorative boundaries. */
-:root {
-  --app-control-shadow: 0 2px 10px rgba(15, 23, 42, 0.09);
-  --app-control-shadow-hover: 0 4px 14px rgba(15, 23, 42, 0.14);
-  --app-menu-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
-}
-.dark {
-  --app-control-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
-  --app-control-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.4);
-  --app-menu-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
-}
+/* Search and select controls have a visible boundary. Floating menus carry elevation. */
 :is(
   .ui-control-surface,
   select:not(.MuiNativeSelect-select),
@@ -497,20 +478,12 @@ html[data-workspace-motion="reduced"] :is(.ui-card, .MuiCard-root, .app-card):ho
   .ui-command-search,
   .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
 ) {
-  border: 0 !important;
+  border: 1px solid hsl(var(--input));
+  border-radius: var(--radius-control);
   background-color: hsl(var(--card));
-  box-shadow: var(--app-control-shadow);
-  transition: box-shadow 160ms ease;
+  box-shadow: none;
 }
-:is(
-  .ui-control-surface,
-  select:not(.MuiNativeSelect-select),
-  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
-  .ui-command-search,
-  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
-) > .MuiOutlinedInput-notchedOutline {
-  border: 0 !important;
-}
+.MuiInputBase-root.MuiOutlinedInput-root:has(> .MuiOutlinedInput-notchedOutline) { border: 0; }
 :is(
   .ui-control-surface,
   select:not(.MuiNativeSelect-select),
@@ -569,36 +542,9 @@ html[data-workspace-motion="reduced"] :is(.ui-card, .MuiCard-root, .app-card):ho
   outline-color: hsl(var(--destructive));
 }
 :is(.ui-menu-surface, .MuiMenu-paper, .MuiAutocomplete-paper) {
-  border: 0 !important;
+  border: 1px solid var(--hairline) !important;
   box-shadow: var(--app-menu-shadow) !important;
 }
-@media (hover: hover) and (pointer: fine) {
-  :is(
-  .ui-control-surface,
-  select:not(.MuiNativeSelect-select),
-  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
-  .ui-command-search,
-  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
-):not(:disabled):not(.Mui-disabled):not([aria-disabled="true"]):not([aria-invalid="true"]):not(.Mui-error):not(:has([aria-invalid="true"])):hover {
-    box-shadow: var(--app-control-shadow-hover);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  :is(
-  .ui-control-surface,
-  select:not(.MuiNativeSelect-select),
-  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
-  .ui-command-search,
-  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
-) { transition: none; }
-}
-html[data-workspace-motion="reduced"] :is(
-  .ui-control-surface,
-  select:not(.MuiNativeSelect-select),
-  input:not(.MuiInputBase-input):not([cmdk-input]):is([type="search"], [role="searchbox"], [role="combobox"], [aria-label*="search" i], [aria-label*="filter" i], [id*="search" i]),
-  .ui-command-search,
-  .MuiInputBase-root:has(:is(.MuiSelect-select, .MuiNativeSelect-select, input[type="search"], input[role="combobox"], input[aria-label*="search" i], input[aria-label*="filter" i], input[id*="search" i]))
-) { transition: none; }
 @media (forced-colors: active) {
   :is(
   .ui-control-surface,
@@ -755,4 +701,19 @@ html {
 #main-content:focus-visible {
   outline: 2px solid hsl(var(--ring));
   outline-offset: -2px;
+}
+
+/* Opaque fallback keeps foreground text readable without backdrop-filter. */
+.workspace-toolbar.MuiAppBar-root {
+  background-color: hsl(var(--card));
+}
+@supports ((backdrop-filter: blur(20px)) or (-webkit-backdrop-filter: blur(20px))) {
+  .workspace-toolbar.MuiAppBar-root {
+    background-color: var(--chrome-surface);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+  }
+}
+@media (prefers-contrast: more) {
+  .workspace-toolbar.MuiAppBar-root { background-color: hsl(var(--card)); }
 }

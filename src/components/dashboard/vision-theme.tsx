@@ -6,34 +6,11 @@ import { useMemo } from "react";
 import { createTheme, ThemeProvider as MuiThemeProvider } from "@mui/material/styles";
 import { useTheme as useColorScheme } from "next-themes";
 
-export const visionColors = {
-  background: "#FFFFFF",
-  paper: "#FFFFFF",
-  primary: "#2563EB",
-  secondary: "#2563EB",
-  heading: "#0F172A",
-  muted: "#475569",
-  subtle: "#475569",
-  border: "#E2E8F0",
-  positive: "#15803D",
-  warning: "#B45309",
-  negative: "#DC2626",
-  info: "#0369A1",
-} as const;
-
-const darkColors = {
-  background: "#0F172A",
-  paper: "#1E293B",
-  primary: "#2563EB",
-  secondary: "#2563EB",
-  heading: "#F8FAFC",
-  muted: "#CBD5E1",
-  subtle: "#94A3B8",
-  border: "#334155",
-  positive: "#22C55E",
-  warning: "#F59E0B",
-  negative: "#EF4444",
-  info: "#38BDF8",
+// MUI derives colour variants from literal palette values. Keep these accents
+// aligned with --primary and use the shared CSS roles for surface styles.
+const palettes = {
+  light: { primary: "#0071E3", onPrimary: "#FFFFFF", canvas: "#F5F5F7", paper: "#FFFFFF", label: "#1D1D1F", secondaryLabel: "#6E6E73", hairline: "rgba(0, 0, 0, 0.08)", positive: "#1C612C", warning: "#7A4100", negative: "#9E2119", info: "#0059B5" },
+  dark: { primary: "#70B5FF", onPrimary: "#151517", canvas: "#151517", paper: "#222225", label: "#F5F5F7", secondaryLabel: "#B5B5BE", hairline: "rgba(255, 255, 255, 0.12)", positive: "#A6E9B7", warning: "#FFD39A", negative: "#FFB5AF", info: "#B5DAFF" },
 } as const;
 
 const containedAction = {
@@ -43,56 +20,56 @@ const containedAction = {
 };
 
 function createAppTheme(mode: "light" | "dark") {
-  const colors = mode === "dark" ? darkColors : visionColors;
+  const colors = palettes[mode];
   return createTheme({
     palette: {
       mode,
-      primary: { main: mode === "dark" ? "#93C5FD" : "#1D4ED8", contrastText: mode === "dark" ? "#0F172A" : "#FFFFFF" },
-      secondary: { main: mode === "dark" ? "#93C5FD" : "#1D4ED8", contrastText: mode === "dark" ? "#0F172A" : "#FFFFFF" },
-      background: { default: colors.background, paper: colors.paper },
-      text: { primary: colors.heading, secondary: colors.muted },
-      success: { main: colors.positive, light: mode === "dark" ? "#14532D" : "#DCFCE7", dark: mode === "dark" ? "#86EFAC" : "#15803D", contrastText: mode === "dark" ? "#F0FDF4" : "#14532D" },
-      warning: { main: colors.warning, light: mode === "dark" ? "#713F12" : "#FEF3C7", dark: mode === "dark" ? "#FDE68A" : "#B45309", contrastText: mode === "dark" ? "#FFFBEB" : "#78350F" },
-      error: { main: colors.negative, light: mode === "dark" ? "#7F1D1D" : "#FEE2E2", dark: mode === "dark" ? "#FCA5A5" : "#B91C1C", contrastText: mode === "dark" ? "#FEF2F2" : "#7F1D1D" },
-      info: { main: colors.info, light: mode === "dark" ? "#172554" : "#E0F2FE", dark: mode === "dark" ? "#7DD3FC" : "#0369A1", contrastText: mode === "dark" ? "#F0F9FF" : "#075985" },
-      divider: colors.border,
+      primary: { main: colors.primary, contrastText: colors.onPrimary },
+      secondary: { main: colors.primary, contrastText: colors.onPrimary },
+      background: { default: colors.canvas, paper: colors.paper },
+      text: { primary: colors.label, secondary: colors.secondaryLabel },
+      success: { main: colors.positive, light: mode === "dark" ? "#14532D" : "#DCFCE7", dark: mode === "dark" ? "#86EFAC" : "#15803D", contrastText: colors.onPrimary },
+      warning: { main: colors.warning, light: mode === "dark" ? "#713F12" : "#FEF3C7", dark: mode === "dark" ? "#FDE68A" : "#B45309", contrastText: colors.onPrimary },
+      error: { main: colors.negative, light: mode === "dark" ? "#7F1D1D" : "#FEE2E2", dark: mode === "dark" ? "#FCA5A5" : "#B91C1C", contrastText: colors.onPrimary },
+      info: { main: colors.info, light: mode === "dark" ? "#172554" : "#E0F2FE", dark: mode === "dark" ? "#7DD3FC" : "#0369A1", contrastText: colors.onPrimary },
+      divider: colors.hairline,
       action: {
-        selected: mode === "dark" ? "rgba(37, 99, 235, 0.24)" : "#DBEAFE",
-        hover: mode === "dark" ? "rgba(248, 250, 252, 0.08)" : "#F1F5F9",
-        focus: "rgba(37, 99, 235, 0.18)",
+        selected: "hsl(var(--sidebar-accent))",
+        hover: "hsl(var(--muted))",
+        focus: "hsl(var(--ring) / 0.35)",
       },
     },
     typography: {
       fontFamily: "var(--font-app)",
-      h1: { fontSize: "var(--type-display-size)", fontWeight: 750, lineHeight: 1.2, letterSpacing: "-0.035em" },
-      h2: { fontSize: "var(--type-display-size)", fontWeight: 750, lineHeight: 1.2, letterSpacing: "-0.035em" },
-      h3: { fontSize: "var(--type-title-size)", fontWeight: 700, lineHeight: 1.35, letterSpacing: "-0.025em" },
-      h4: { fontSize: "var(--type-title-size)", fontWeight: 700, lineHeight: 1.35, letterSpacing: "-0.025em" },
-      h5: { fontSize: "var(--type-title-size)", fontWeight: 700, lineHeight: 1.35, letterSpacing: "-0.025em" },
-      h6: { fontSize: "var(--type-title-size)", fontWeight: 700, lineHeight: 1.35, letterSpacing: "-0.025em" },
+      h1: { fontSize: "var(--type-display-size)", fontWeight: 700, lineHeight: 1.2, letterSpacing: "var(--type-display-tracking)" },
+      h2: { fontSize: "var(--type-display-size)", fontWeight: 700, lineHeight: 1.2, letterSpacing: "var(--type-display-tracking)" },
+      h3: { fontSize: "var(--type-title-size)", fontWeight: 600, lineHeight: 1.35, letterSpacing: "var(--type-title-tracking)" },
+      h4: { fontSize: "var(--type-title-size)", fontWeight: 600, lineHeight: 1.35, letterSpacing: "var(--type-title-tracking)" },
+      h5: { fontSize: "var(--type-title-size)", fontWeight: 600, lineHeight: 1.35, letterSpacing: "var(--type-title-tracking)" },
+      h6: { fontSize: "var(--type-title-size)", fontWeight: 600, lineHeight: 1.35, letterSpacing: "var(--type-title-tracking)" },
       body1: { fontSize: "var(--type-body-size)", fontWeight: 400, lineHeight: 1.5 },
       body2: { fontSize: "var(--type-body-size)", fontWeight: 400, lineHeight: 1.5 },
       subtitle1: { fontSize: "var(--type-label-size)", fontWeight: 600, lineHeight: 1.4 },
       subtitle2: { fontSize: "var(--type-label-size)", fontWeight: 600, lineHeight: 1.4 },
-      caption: { fontSize: "var(--type-label-size)", fontWeight: 600, lineHeight: 1.4 },
+      caption: { fontSize: "var(--type-metadata-size)", fontWeight: 500, lineHeight: 1.4 },
       button: { fontSize: "var(--type-label-size)", textTransform: "none", fontWeight: 600 },
     },
-    shape: { borderRadius: 12 },
+    shape: { borderRadius: 10 },
     components: {
+      MuiDivider: { styleOverrides: { root: { borderColor: "var(--hairline)" } } },
       MuiPaper: { styleOverrides: { root: { backgroundImage: "none" } } },
       MuiTooltip: { styleOverrides: { tooltip: { backgroundColor: "hsl(var(--foreground))", color: "hsl(var(--background))" }, arrow: { color: "hsl(var(--foreground))" } } },
       MuiCard: {
         defaultProps: { elevation: 0 },
-        styleOverrides: { root: { ...cardSurfaceSx, borderRadius: 12, backgroundColor: colors.paper } },
+        styleOverrides: { root: { ...cardSurfaceSx, backgroundColor: "hsl(var(--card))" } },
       },
       MuiButton: {
         styleOverrides: {
           root: {
             borderRadius: 10, boxShadow: "none", minHeight: 48, padding: "12px 24px", fontWeight: 600,
-            "&:hover": { boxShadow: "0 2px 8px rgba(15, 23, 42, 0.14)" },
             "&:active": { transform: "translateY(1px)", boxShadow: "none" },
             "&[aria-busy=\"true\"]": { pointerEvents: "none", opacity: 0.8 },
-            "&[data-state=\"done\"]": { outline: "2px solid #166534", outlineOffset: 2 },
+            "&[data-state=\"done\"]": { outline: "2px solid var(--status-success-ink)", outlineOffset: 2 },
             "&.Mui-focusVisible": { outline: "2px solid hsl(var(--ring))", outlineOffset: 2 },
           },
           containedPrimary: containedAction,
@@ -113,7 +90,7 @@ function createAppTheme(mode: "light" | "dark") {
       MuiTextField: { defaultProps: { size: "small" } },
       MuiInputBase: { styleOverrides: { root: { minWidth: 0, fontSize: 16, "@media (min-width: 600px)": { fontSize: 14 } } } },
       MuiOutlinedInput: {
-        styleOverrides: { root: { minHeight: 44, borderRadius: 10, backgroundColor: colors.paper, "& .MuiOutlinedInput-notchedOutline": { borderColor: colors.border }, "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary }, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: colors.secondary, borderWidth: 2 } } },
+        styleOverrides: { root: { minHeight: 44, borderRadius: 10, backgroundColor: "hsl(var(--card))", "& .MuiOutlinedInput-notchedOutline": { borderColor: "hsl(var(--input))" }, "&:hover .MuiOutlinedInput-notchedOutline": { borderColor: "hsl(var(--ring))" }, "&.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "hsl(var(--ring))", borderWidth: 2 } } },
       },
       MuiIconButton: { styleOverrides: { root: {
         minWidth: 48, minHeight: 48,
@@ -125,9 +102,9 @@ function createAppTheme(mode: "light" | "dark") {
         "&.Mui-focusVisible": { outline: "2px solid hsl(var(--ring))", outlineOffset: 2 },
       } } },
       MuiMenu: { styleOverrides: { paper: { borderRadius: 12, border: 0, boxShadow: "var(--app-menu-shadow)", marginTop: 6 }, list: { padding: 8 } } },
-      MuiSelect: { styleOverrides: { icon: { color: colors.muted } } },
+      MuiSelect: { styleOverrides: { icon: { color: "hsl(var(--muted-foreground))" } } },
       MuiMenuItem: { styleOverrides: { root: {
-        minHeight: 40, borderRadius: 8, marginBottom: 2, fontSize: 14,
+        minHeight: 44, borderRadius: 8, marginBottom: 2, fontSize: 14,
         "&.Mui-selected": { backgroundColor: mode === "dark" ? "#1E3A5F" : "#EFF6FF", color: mode === "dark" ? "#DBEAFE" : "#1E3A8A", fontWeight: 650 },
         "&.Mui-selected::after": { content: '"✓"', marginLeft: "auto", paddingLeft: 12, color: colors.primary, fontWeight: 700 },
         "&.Mui-selected:hover, &.Mui-selected.Mui-focusVisible": { backgroundColor: mode === "dark" ? "#1E40AF" : "#DBEAFE" },
@@ -137,9 +114,13 @@ function createAppTheme(mode: "light" | "dark") {
         paper: { borderRadius: 12, border: 0, boxShadow: "var(--app-menu-shadow)" },
         option: { "&[aria-selected='true']": { backgroundColor: mode === "dark" ? "#1E3A5F" : "#EFF6FF", color: mode === "dark" ? "#DBEAFE" : "#1E3A8A", fontWeight: 650 } },
       } },
-      MuiDialog: { styleOverrides: { paper: { margin: 16, maxWidth: "calc(100% - 32px)", maxHeight: "calc(100dvh - 32px)", backgroundColor: colors.paper, border: "1px solid " + colors.border } } },
+      MuiDialog: { styleOverrides: { paper: { margin: 16, maxWidth: "calc(100% - 32px)", maxHeight: "calc(100dvh - 32px)", backgroundColor: "hsl(var(--card))", border: "1px solid var(--hairline)", borderRadius: "var(--radius-sheet)", boxShadow: "var(--app-menu-shadow)" } } },
       MuiChip: { styleOverrides: { root: { fontWeight: 600 } } },
-      MuiTableCell: { styleOverrides: { root: { borderColor: colors.border, color: colors.muted } } },
+      MuiTableCell: { styleOverrides: {
+        root: { borderColor: "var(--hairline)", color: "hsl(var(--foreground))", fontVariantNumeric: "tabular-nums" },
+        head: { color: "hsl(var(--muted-foreground))", fontSize: "var(--type-metadata-size)", fontWeight: 500 },
+        stickyHeader: { backgroundColor: "hsl(var(--card))" },
+      } },
       MuiAlert: {
         styleOverrides: {
           standardSuccess: { color: mode === "dark" ? "#BBF7D0" : "#166534", backgroundColor: mode === "dark" ? "#14532D" : "#DCFCE7", border: "1px solid " + (mode === "dark" ? "#166534" : "#BBF7D0") },

@@ -77,7 +77,7 @@ export default {
         body: ['var(--font-app)'],
         headline: ['var(--font-app)'],
       },
-      boxShadow: { card: "0 1px 2px 0 rgb(15 23 42 / 0.05)" },
+      boxShadow: { card: "var(--app-card-shadow)", floating: "var(--app-menu-shadow)" },
       keyframes: {
         'accordion-down': {
           from: {

@@ -10,7 +10,7 @@ const Table = React.forwardRef<
     <table
       ref={ref}
       role="table"
-      className={cn("w-full caption-bottom text-sm", className)}
+      className={cn("w-full caption-bottom text-sm tabular-nums", className)}
       {...props}
     />
   </div>
@@ -21,7 +21,7 @@ const TableHeader = React.forwardRef<
   HTMLTableSectionElement,
   React.HTMLAttributes<HTMLTableSectionElement>
 >(({ className, ...props }, ref) => (
-  <thead role="rowgroup" ref={ref} className={cn("[&_tr]:border-b", className)} {...props} />
+  <thead role="rowgroup" ref={ref} className={cn("sticky top-0 z-[1] [&_tr]:border-b", className)} {...props} />
 ))
 TableHeader.displayName = "TableHeader"
 
@@ -77,7 +77,7 @@ const TableHead = React.forwardRef<
     role="columnheader"
     ref={ref}
     className={cn(
-      "h-12 whitespace-nowrap bg-muted/50 px-3 text-left align-middle text-xs font-semibold sm:px-4 text-muted-foreground [&:has([role=checkbox])]:pr-0",
+      "h-12 whitespace-nowrap bg-card px-3 text-start align-middle text-[length:var(--type-metadata-size)] font-medium sm:px-4 text-muted-foreground [&:has([role=checkbox])]:pr-0",
       className
     )}
     {...props}

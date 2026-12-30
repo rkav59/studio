@@ -2,6 +2,8 @@
 
 Safety, Health and Environmental management application built with Next.js and Supabase.
 
+The [SHEiQpro Human Interface Guidelines](docs/interface-standards.md) govern all UI work.
+
 See [Supabase migration and setup](docs/supabase-migration.md) for project configuration, authentication, private uploads, invitations, deployment and validation.
 
 ```sh

@@ -25,7 +25,6 @@ import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 
 import { SidebarIconRail } from "@/components/layout/sidebar-icon-rail";
-import { sidebarShadow } from "@/components/layout/sidebar-shadow";
 
 import { Mimo } from "@/components/layout/mimo";
 import { mimoWorkflowForPath, mimoWorkflows } from "@/lib/mimo/workflow-context";
@@ -45,7 +44,7 @@ import { useBillingStatus } from "@/lib/billing/use-billing-status";
 import { organisationFeaturesVisible } from "@/lib/plan-visibility";
 import { BILLING_ENABLED } from "@/lib/billing/feature-flags";
 
-const width = 264;
+const width = 256;
 const railWidth = 72;
 type NavItem = { href: string; label: string; icon: SvgIconComponent; adminOnly?: boolean };
 const groups: { label: string; items: NavItem[] }[] = [
@@ -143,8 +142,8 @@ function SideNav({ currentPath, recent, userProfile, userName, showGuideShortcut
               const active = currentPath === item.href || currentPath.startsWith(item.href + "/");
               const Icon = item.icon;
               return <li key={item.href}><ListItemButton component={Link} href={item.href} onClick={close} selected={active} aria-current={active ? (currentPath === item.href ? "page" : "location") : undefined}
-                sx={{ borderRadius: 2.5, px: 1.25, py: 0.35, minHeight: 44, color: theme => active ? theme.palette.primary.main : theme.palette.text.secondary, "@media (max-height: 720px)": { minHeight: 44, py: 0.1 },
-                  "&.Mui-selected": { bgcolor: "action.selected", color: "primary.main" },
+                sx={{ borderRadius: "9999px", px: 1.25, py: 0.35, minHeight: 44, color: active ? "hsl(var(--sidebar-accent-foreground))" : "text.secondary", "@media (max-height: 720px)": { minHeight: 44, py: 0.1 },
+                  "&.Mui-selected": { bgcolor: "action.selected", color: "hsl(var(--sidebar-accent-foreground))" },
                   "&.Mui-selected:hover": { bgcolor: "action.selected" }, "&:hover": { bgcolor: "action.hover" } }}>
                 <ListItemIcon sx={{ minWidth: 32, color: "inherit" }}><Icon sx={{ fontSize: 19 }} /></ListItemIcon>
                 <ListItemText primary={item.label} primaryTypographyProps={{ fontSize: "var(--type-label-size)", fontWeight: active ? 500 : 400, noWrap: false, sx: { overflowWrap: "anywhere", wordBreak: "normal", hyphens: "none", lineHeight: 1.35 } }} />
@@ -292,7 +291,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           const dialog = close?.closest('[role="dialog"]');
           if (close && dialog && (document.activeElement === dialog || !dialog.contains(document.activeElement))) close.focus();
         } }}
-        sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, border: 0, boxShadow: theme => sidebarShadow(theme, "left") } }}>
+        sx={{ display: { xs: "block", md: "none" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width, borderRight: "1px solid var(--hairline)", bgcolor: "hsl(var(--sidebar-background))", boxShadow: "var(--app-menu-shadow)" } }}>
         <Box sx={{ display: "flex", justifyContent: "flex-end", pr: 1, pt: 1 }}>
           <IconButton ref={closeNavigationRef} aria-label="Close navigation" onClick={() => setMobileOpen(false)}><CloseRounded /></IconButton>
         </Box>
@@ -300,14 +299,14 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
           {contents(() => setMobileOpen(false))}
         </Box>
       </Drawer>
-      <Drawer variant="permanent" open sx={{ display: { xs: "none", md: "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: sidebarCollapsed ? railWidth : width, border: 0, boxShadow: theme => sidebarShadow(theme, "left") } }}>
+      <Drawer variant="permanent" open sx={{ display: { xs: "none", md: "block" }, "& .MuiDrawer-paper": { boxSizing: "border-box", width: sidebarCollapsed ? railWidth : width, borderRight: "1px solid var(--hairline)", bgcolor: "hsl(var(--sidebar-background))", boxShadow: "var(--app-menu-shadow)" } }}>
         <Box component="nav" aria-label="Primary navigation" sx={{ flex: 1, minHeight: 0, display: "flex", flexDirection: "column" }}>
           {contents(() => {}, sidebarCollapsed)}
         </Box>
       </Drawer>
     </Box>
     <Box sx={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", mr: { lg: hubOpen ? "440px" : 0 } }}>
-      <AppBar ref={headerRef} position="sticky" color="transparent" elevation={0} sx={{ bgcolor: "background.default", backdropFilter: "blur(12px)", zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
+      <AppBar className="workspace-toolbar" ref={headerRef} position="sticky" color="transparent" elevation={0} sx={{ zIndex: theme => theme.zIndex.appBar, borderBottom: 1, borderColor: "divider" }}>
         <Toolbar sx={{ gap: { xs: 0.5, sm: 1.5 }, flexWrap: "wrap", py: 1, minHeight: { xs: 68, sm: 76 }, px: { xs: 2, md: 3, lg: 4 }, "& .MuiIconButton-root": { minWidth: 44, minHeight: 44 } }}>
           <IconButton edge="start" aria-label="Open navigation" aria-haspopup="dialog" aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)} sx={{ display: { md: "none" } }}><MenuRounded /></IconButton>
           <Box sx={{ flex: 1, minWidth: 80, flexBasis: { xs: "calc(100% - 52px)", sm: "auto" } }}>
@@ -342,7 +341,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
     </Box>
     <Drawer anchor="right" variant={wideScreen ? "persistent" : "temporary"} ModalProps={{ keepMounted: true }} open={hubOpen} onClose={closeMimo}
       PaperProps={{ id: "mimo-sidebar", component: "aside", "aria-label": "Mimo", onKeyDown: (event: KeyboardEvent) => { if(event.key === "Escape"){event.stopPropagation();closeMimo();} } }}
-      sx={{ "& .MuiDrawer-paper": { width: 440, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: theme => sidebarShadow(theme, "right"), borderLeft: 1, borderColor: "divider", overflow: "hidden", display: "flex", flexDirection: "column" } }}>
+      sx={{ "& .MuiDrawer-paper": { width: 440, maxWidth: "100vw", boxSizing: "border-box", top: 0, bottom: 0, height: "100dvh", borderRadius: 0, boxShadow: "var(--app-menu-shadow)", borderLeft: 1, borderColor: "divider", overflow: "hidden", display: "flex", flexDirection: "column" } }}>
       <Mimo key={user?.uid + ":" + userProfile?.organizationId} name={user?.displayName} onClose={closeMimo} workflow={mimoWorkflow} />
     </Drawer>
   </Box>;

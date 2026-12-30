@@ -5,6 +5,8 @@ Implementation branch: ux/audit-remediation. Review: https://github.com/rkav59/s
 
 **Release status: acceptance incomplete.** This document records implementation and verification separately. A passing build does not establish that the authenticated usability session passed.
 
+Current UI work follows the [SHEiQpro Human Interface Guidelines](interface-standards.md). The findings below record the earlier audit.
+
 ## Findings
 
 | ID | Implemented change | Automated evidence | Remaining acceptance evidence |
