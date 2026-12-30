@@ -3,6 +3,8 @@ import { useRegisterValue } from "@/contexts/register-navigation";
 import { DeleteConfirmation } from "@/components/ui/delete-confirmation";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { RecordMenuButton } from "@/components/ui/record-menu";
+import { NativeSelect } from "@/components/ui/native-select";
+import { StatusBadge } from "@/components/ui/status-badge";
 import { SearchField } from "@/components/ui/search-field";
 import { PageHeading } from "@/components/ui/page-heading";
 
@@ -24,7 +26,6 @@ import { UserPlus, Users, Crown, AlertTriangle, Mail, KeyRound } from "lucide-re
 import { UserProfile, UserRole } from "@/lib/types";
 
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
@@ -51,6 +52,7 @@ export default function UserManagementPage() {
 
     const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useRegisterValue("user-management/page:searchTerm", "");
+    const [roleFilter, setRoleFilter] = useRegisterValue("user-management/page:role", "");
     const [inviteEmail, setInviteEmail] = useState("");
     const [inviteRole, setInviteRole] = useState<UserRole>("visitor");
     const [isInviting, setIsInviting] = useState(false);
@@ -112,12 +114,13 @@ export default function UserManagementPage() {
     const isLoading = !userProfile || isLoadingOrgUsers;
 
     const filteredUsers = useMemo(() => {
-        if (!searchTerm) return organizationUsers;
-        return organizationUsers.filter(u =>
-            u.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-            u.email.toLowerCase().includes(searchTerm.toLowerCase())
+        const search = searchTerm.trim().toLowerCase();
+        return organizationUsers.filter(member =>
+            (!roleFilter || member.role === roleFilter) &&
+            (!search || member.displayName?.toLowerCase().includes(search) || member.email.toLowerCase().includes(search))
         );
-    }, [organizationUsers, searchTerm]);
+    }, [organizationUsers, searchTerm, roleFilter]);
+    const filtering = Boolean(searchTerm.trim() || roleFilter);
 
     const handleSendInvite = async () => {
         if (!canManageUsers) return;
@@ -164,19 +167,15 @@ export default function UserManagementPage() {
     return (
         <TooltipProvider>
         <div className="space-y-6">
-            <div className="space-y-2">
-                <PageHeading className="font-headline flex items-center gap-2">User Management</PageHeading>
-            </div>
-            <Alert><Mail className="h-4 w-4" /><AlertTitle>Organisation invitations</AlertTitle><AlertDescription>Invited colleagues join using a verified email address. Invitations expire after seven days.</AlertDescription></Alert>
-            <section className="min-w-0 space-y-4 border-t border-border pt-4">
-                <header className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                    <h2 className="text-lg font-semibold">Organization Users</h2>
-                     <div className="flex w-full min-w-0 flex-wrap items-center gap-2 md:w-auto">
-                        <SearchField containerClassName="min-w-0 flex-1 basis-48" placeholder="Search users by name or email" aria-label="Search users by name or email" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} />
+            <header className="flex min-w-0 flex-wrap items-start justify-between gap-4">
+                <div className="space-y-2">
+                    <PageHeading>User Management</PageHeading>
+                    <p className="text-sm text-muted-foreground">Manage organisation members and their workspace roles.</p>
+                </div>
                         <Dialog open={isInviteDialogOpen} onOpenChange={setIsInviteDialogOpen}>
-                          <Tooltip><TooltipTrigger asChild><div tabIndex={0} className={cn(!canManageUsers && "cursor-not-allowed")}><DialogTrigger asChild><Button disabled={!canManageUsers}><UserPlus className="mr-2 h-4 w-4"/>Invite User</Button></DialogTrigger></div></TooltipTrigger>{!canManageUsers && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
+                          <Tooltip><TooltipTrigger asChild><div tabIndex={canManageUsers ? undefined : 0} className={cn(!canManageUsers && "cursor-not-allowed")}><DialogTrigger asChild><Button disabled={!canManageUsers}><UserPlus className="mr-2 h-4 w-4"/>Invite User</Button></DialogTrigger></div></TooltipTrigger>{!canManageUsers && <TooltipContent><p>{disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                              <DialogContent>
-                                <DialogHeader><DialogTitle>Invite New User</DialogTitle><DialogDescription>Enter the user's email and assign them a role. An invitation email will be sent.</DialogDescription></DialogHeader>
+                                <DialogHeader><DialogTitle>Invite New User</DialogTitle><DialogDescription>Choose the email and role for this member. Invitations expire after seven days.</DialogDescription></DialogHeader>
                                 <div className="space-y-4 py-4">
                                     {invitationResult && <div className="space-y-2"><WorkspaceState tone="success" title={invitationResult.emailSent ? "Invitation emailed" : "Invitation created"} description={invitationResult.emailSent ? "You can also copy the invitation link." : "Copy the invitation link and share it with the invited colleague."} /><Input aria-label="Invitation link" readOnly value={invitationResult.inviteUrl}/><Button type="button" variant="outline" onClick={()=>navigator.clipboard.writeText(invitationResult.inviteUrl).then(()=>toast({title:'Link copied'})).catch(()=>toast({title:'Select and copy the link above'}))}>Copy link</Button></div>}
                                     <div className="space-y-2"><Label htmlFor="email" className="flex items-center gap-1"><Mail className="h-4 w-4"/>Email</Label><Input id="email" type="email" placeholder="new.user@example.com" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} /></div>
@@ -190,25 +189,36 @@ export default function UserManagementPage() {
                                 <DialogFooter><DialogClose asChild><Button variant="outline">Cancel</Button></DialogClose><Button onClick={handleSendInvite} disabled={isInviting}>{isInviting && <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />}Send Invite</Button></DialogFooter>
                             </DialogContent>
                         </Dialog>
-                    </div>
-                </header>
+            </header>
+            <section aria-labelledby="workspace-users-heading" className="min-w-0 space-y-4 border-t border-border pt-4">
+                <h2 id="workspace-users-heading" className="type-title">Organization Users</h2>
+                <div role="group" aria-label="User filters" className="grid min-w-0 gap-3 border-y border-border py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                    <SearchField placeholder="Search users by name or email" aria-label="Search users by name or email" value={searchTerm} onChange={event => setSearchTerm(event.target.value)} />
+                    <NativeSelect aria-label="Filter users by role" value={roleFilter} onChange={event => setRoleFilter(event.target.value)}>
+                        <option value="">All roles</option>
+                        {USER_ROLES.map(role => <option key={role} value={role}>{role.replace('_', ' ')}</option>)}
+                    </NativeSelect>
+                </div>
+                {!usersUnavailable && filteredUsers.length > 0 && <p role="status" className="text-sm text-muted-foreground tabular-nums">
+                    {filteredUsers.length} {filteredUsers.length === 1 ? "member" : "members"}
+                </p>}
                 {usersUnavailable ? <WorkspaceState tone="error" title="Workspace users unavailable" description="Try reloading the user register." action={<Button variant="outline" onClick={() => void reloadUsers()}>Retry</Button>} /> :
                 filteredUsers.length === 0 ? <WorkspaceState
-                    title={searchTerm.trim() ? "No users match your search" : "No users to display"}
-                    description={searchTerm.trim() ? "Search with a different name or email address." : undefined}
-                    action={searchTerm.trim() ? <Button variant="ghost" onClick={() => setSearchTerm("")}>Clear search</Button> : canManageUsers ? <Button variant="outline" onClick={() => setIsInviteDialogOpen(true)}>Invite user</Button> : undefined}
+                    title={filtering ? "No users match these filters" : "No users to display"}
+                    description={filtering ? "Try a different name, email address, or role." : undefined}
+                    action={filtering ? <Button variant="ghost" onClick={() => { setSearchTerm(""); setRoleFilter(""); }}>Clear filters</Button> : canManageUsers ? <Button variant="outline" onClick={() => setIsInviteDialogOpen(true)}>Invite user</Button> : undefined}
                 /> :
-                    <Table stacked aria-label="Workspace users" scrollLabel="Workspace users table scroll area">
-                            <TableHeader><TableRow><TableHead>User</TableHead><TableHead>Role</TableHead><TableHead className="text-right">Actions</TableHead></TableRow></TableHeader>
+                    <Table stacked aria-label="Workspace users" scrollLabel="Workspace users table scroll area" scrollClassName="max-h-[clamp(16rem,55dvh,40rem)]">
+                            <TableHeader><TableRow><TableHead scope="col">User</TableHead><TableHead scope="col">Role</TableHead><TableHead scope="col" className="text-right">Actions</TableHead></TableRow></TableHeader>
                             <TableBody>
                                 {filteredUsers.map((orgUser) => (
                                         <TableRow key={orgUser.id}>
-                                            <TableCell className="[overflow-wrap:anywhere]"><div className="font-medium">{orgUser.displayName || 'Unnamed User'}{orgUser.id === user?.uid && " (You)"}</div><div className="text-sm text-muted-foreground">{orgUser.email}</div></TableCell>
-                                            <TableCell mobileLabel="Role"><Badge variant="secondary" className="capitalize">{orgUser.role.replace('_', ' ')}</Badge></TableCell>
+                                            <th scope="row" className="min-w-40 p-3 text-start font-normal [overflow-wrap:anywhere] sm:p-4"><div className="font-medium">{orgUser.displayName || 'Unnamed User'}{orgUser.id === user?.uid && " (You)"}</div><div className="text-sm text-muted-foreground">{orgUser.email}</div></th>
+                                            <TableCell mobileLabel="Role"><span className="capitalize"><StatusBadge tone="neutral">{orgUser.role.replace('_', ' ')}</StatusBadge></span></TableCell>
                                             <TableCell mobileLabel="Actions" className="text-right">
                                                 <DropdownMenu>
                                                     <Tooltip><TooltipTrigger asChild>
-                                                        <div tabIndex={0} className={cn(!canManageUsers || orgUser.id === user?.uid, "cursor-not-allowed")}><RecordMenuButton label={`Manage user actions for ${orgUser.displayName || orgUser.email}`} disabled={!canManageUsers || orgUser.id === user?.uid} /></div>
+                                                        <div tabIndex={!canManageUsers || orgUser.id === user?.uid ? 0 : undefined} className={cn(!canManageUsers || orgUser.id === user?.uid, "cursor-not-allowed")}><RecordMenuButton label={`Manage user actions for ${orgUser.displayName || orgUser.email}`} disabled={!canManageUsers || orgUser.id === user?.uid} /></div>
                                                     </TooltipTrigger>{(!canManageUsers || orgUser.id === user?.uid) && <TooltipContent><p>{orgUser.id === user?.uid ? "You cannot manage your own account." : disabledTooltipContent}</p></TooltipContent>}</Tooltip>
                                                     <DropdownMenuContent align="end">
                                                         <DropdownMenuItem onClick={() => handleOpenRoleDialog(orgUser)}>Change Role</DropdownMenuItem>
@@ -234,7 +244,7 @@ export default function UserManagementPage() {
                             <DialogDescription>Select a new role for this user. This will affect their permissions across the application.</DialogDescription>
                         </DialogHeader>
                         <div className="py-4">
-                            <Label htmlFor="new-role">New Role</Label>
+                            <Label htmlFor="new-role">New role</Label>
                             <Select value={newRole} onValueChange={(value: UserRole) => setNewRole(value)}>
                                 <SelectTrigger id="new-role"><SelectValue placeholder="Select a role" /></SelectTrigger>
                                 <SelectContent>{USER_ROLES.map(role => (<SelectItem key={role} value={role} className="capitalize">{role.replace('_', ' ')}</SelectItem>))}</SelectContent>

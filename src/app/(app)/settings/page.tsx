@@ -1,11 +1,13 @@
 "use client";
 import { WorkspaceState } from "@/components/ui/workspace-state";
+import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { BackButton } from "@/components/ui/back-button";
 
 import { useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Alert, Box, Button, Skeleton, Stack, Typography } from "@mui/material";
+import { Alert, Box, Button, Skeleton, Stack } from "@mui/material";
 import { useAuth } from "@/contexts/auth-context";
 import { useWorkspacePreferences } from "@/contexts/workspace-preferences-context";
 import { AppearanceSettings } from "@/components/settings/appearance-settings";
@@ -36,30 +38,19 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
   }, [router, sectionView, isLoading, preferences.setupCompleted]);
   const visible = sections.filter(section => section.id !== "branding" || canBrand);
   const title = sections.find(section => section.id === sectionView)?.label ?? "Settings";
-  return <Box sx={{ maxWidth: 960, mx: "auto", minWidth: 0 }}>
+  return <Box className="space-y-5" sx={{ maxWidth: 960, mx: "auto", minWidth: 0 }}>
     {sectionView && <BackButton href="/settings" label="Back to Settings" />}
-    <Typography component="h1" variant="h4">{title}</Typography>
-    {!sectionView && <Link href="/settings/ai-assistant" className="ui-text-link mt-2">AI assistant</Link>}
+    <PageHeading>{title}</PageHeading>
+    {!sectionView && (isLoading || error || !preferences.setupCompleted) && <Link href="/settings/ai-assistant" className="ui-text-link">AI assistant</Link>}
     {(!sectionView || sectionView === "accessibility") && <Box sx={{ my: 3 }}><AppearanceSettings /></Box>}
     {isLoading ? <Stack spacing={2}><Skeleton variant="rounded" height={180} /><Skeleton variant="rounded" height={160} /></Stack> :
       error ? <WorkspaceState tone="error" title="Saved preferences unavailable" description="Reload your preferences before making changes." action={<Button onClick={reload}>Retry</Button>} /> :
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :
       sectionView ? <PreferencesForm role={userProfile?.role} initial={preferences} section={sectionView} /> :
       !preferences.setupCompleted ? <PreferencesForm role={userProfile?.role} initial={preferences} /> :
-      <Stack component="nav" aria-label="Settings sections" divider={<Box sx={{ borderBottom: "1px solid", borderColor: "divider" }} />} sx={{ mt: 3 }}>
-        {visible.map(section => (
-          <Box key={section.id} sx={{ py: 1, minWidth: 0 }}>
-            <Typography component="h2" variant="h6">
-              <Link
-                href={`/settings/${section.id}`}
-                className="ui-text-link"
-              >
-                {section.label}
-              </Link>
-            </Typography>
-            <Typography color="text.secondary" variant="body2" sx={{ pb: 1 }}>{section.description}</Typography>
-          </Box>
-        ))}
-      </Stack>}
+      <ModuleSections inline title="Settings sections" links={[
+        ...visible.map(section => ({ href: `/settings/${section.id}`, label: section.label, description: section.description })),
+        { href: "/settings/ai-assistant", label: "AI assistant", description: "Assistant availability and Library retrieval." },
+      ]} />}
   </Box>;
 }

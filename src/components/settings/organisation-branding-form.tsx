@@ -40,7 +40,7 @@ function Editor({ initial }: { initial: OrganisationBranding }) {
     } catch { setError("Check your administrator access and try saving again."); }
     finally { setBusy(false); }
   }
-  return <Box component="form" onSubmit={submit}>
+  return <Box component="form" aria-label="Organisation branding" onSubmit={submit}>
     <fieldset disabled={busy || reading} style={{ border: 0, minWidth: 0, padding: 0, margin: 0 }}>
       <Stack spacing={2}>
         <TextField label="Organisation name" fullWidth required value={name} inputProps={{ maxLength: 140 }} onChange={e => { setName(e.target.value); setMessage(""); }} />
@@ -61,7 +61,7 @@ function Editor({ initial }: { initial: OrganisationBranding }) {
 export function OrganisationBrandingForm() {
   const query = useOrganisationBranding();
   return <Box component="section" id="branding" sx={{ borderTop: '1px solid', borderColor: 'divider', py: 2, mt: 3, scrollMarginTop: 100 }}>
-    <Typography component="h2" variant="h6">Organisation branding</Typography>
+    <Typography component="h2" className="type-title">Organisation branding</Typography>
     <Typography variant="body2" color="text.secondary" sx={{ mb: 3, mt: 0.5 }}>Administrator changes apply to everyone in this organisation.</Typography>
     {query.isPending ? <Typography role="status">Loading branding...</Typography> : query.isError ? <WorkspaceState tone="error" title="Organisation branding unavailable" description="Try loading your organisation settings again." action={<Button onClick={() => void query.refetch()}>Retry</Button>} /> : <Editor key={query.data.id} initial={query.data} />}
   </Box>;

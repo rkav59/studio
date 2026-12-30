@@ -1,4 +1,6 @@
 "use client";
+import { PageHeading } from "@/components/ui/page-heading";
+import { SectionLinks } from "@/components/ui/module-sections";
 import { BackButton } from "@/components/ui/back-button";
 
 
@@ -168,15 +170,22 @@ export default function BillingPage() {
   const planName = (id: string | null) => id === "individual_starter" ? "Starter" : id === "individual_professional" ? "Professional" : id === "organization" ? "Business" : id === "developer_organization" ? "Developer workspace" : "Workspace";
 
   return (
-    <main className="mx-auto w-full max-w-6xl space-y-8 p-4 sm:p-6">
+    <main className="mx-auto w-full min-w-0 max-w-6xl space-y-6 p-4 sm:p-6">
       <BackButton href="/workspace" label="Back to workspace" />
       <header className="space-y-2">
-        <p className="text-sm font-semibold uppercase tracking-wide text-blue-700">SHEiQpro billing</p>
-        <h1 className="text-3xl font-bold tracking-tight text-foreground">Plans for safer, smarter work</h1>
+        <PageHeading>Plans for safer, smarter work</PageHeading>
         <p className="max-w-3xl text-muted-foreground">Choose a plan and billing period. Eligible new customers receive one 30-day trial per person or organisation.</p>
       </header>
 
-      {!loading && !billingAvailable && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Subscription checkout is not enabled yet. Your current workspace access is unchanged.</p>}
+      <nav aria-label="Billing sections" className="border-y border-border py-2">
+        <SectionLinks links={[
+          { href: "#next-billing-date", label: "Next billing date", hidden: loading },
+          { href: "#billing-plans", label: "Subscription plans" },
+          { href: "#billing-terms", label: "Trial, payment and cancellation" },
+        ]} />
+      </nav>
+
+      {!loading && !billingAvailable && <p role="status" className="rounded-xl border border-border bg-muted p-4 text-sm text-foreground">Subscription checkout is not enabled yet. Your current workspace access is unchanged.</p>}
 
       {loading ? (
         <section aria-label="Loading subscription details" className="space-y-3">
@@ -186,17 +195,17 @@ export default function BillingPage() {
         </section>
       ) : billing?.status === "developer_organization" ? (
         <section className="min-w-0 border-t border-border pt-5">
-          <h2 className="text-xl font-semibold text-foreground">Developer workspace access</h2>
+          <h2 className="type-title">Developer workspace access</h2>
           <p className="mt-1 text-muted-foreground">This verified developer organisation is exempt from subscription billing.</p>
         </section>
       ) : billing && billing.status !== "billing_setup" && (billing.active || billing.readOnly) ? (
         <section className="min-w-0 border-t border-border pt-5">
           <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
             <div>
-              <h2 className="text-xl font-semibold text-foreground">Current subscription</h2>
-              <p className="mt-1 text-muted-foreground">{planName(billing.plan)} · {billing.interval ?? "monthly"}{billing.plan === "organization" ? ` · ${billing.seatCount ?? 2} seats` : " · 1 user"}</p>
-              {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-amber-800">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
-              {billing.readOnly && <p className="mt-2 text-sm text-amber-800">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
+              <h2 className="type-title">Current subscription</h2>
+              <p className="mt-1 text-muted-foreground tabular-nums">{planName(billing.plan)} · {billing.interval ?? "monthly"}{billing.plan === "organization" ? ` · ${billing.seatCount ?? 2} seats` : " · 1 user"}</p>
+              {billing.cancelAtPeriodEnd && <p className="mt-2 text-sm text-[var(--status-warning-ink)] tabular-nums">Cancellation is scheduled for {fmtDate(billing.currentPeriodEnd)}.</p>}
+              {billing.readOnly && <p className="mt-2 text-sm text-[var(--status-warning-ink)] tabular-nums">Read-only access ends {fmtDate(billing.retainUntil)}. Export records before then.</p>}
             </div>
             <Button type="button" variant="outline" onClick={() => void openPortal()} loading={busy && activeAction === "portal"} disabled={busy || !billingAvailable || billing?.canManageBilling !== true}>
               Manage subscription
@@ -210,28 +219,28 @@ export default function BillingPage() {
         </section>
       )}
 
-      {!loading && <section aria-labelledby="next-billing-date" className="min-w-0 border-t border-border pt-5"><h2 id="next-billing-date" className="text-xl font-semibold">Next billing date</h2>{upcomingPayment.date && <p className="mt-2 text-lg font-semibold"><time dateTime={upcomingPayment.date}>{fmtDate(upcomingPayment.date)}</time></p>}<p className="mt-1 text-muted-foreground">{upcomingPayment.detail}</p></section>}
+      {!loading && <section aria-labelledby="next-billing-date" className="min-w-0 border-t border-border pt-5"><h2 id="next-billing-date" className="text-xl font-semibold">Next billing date</h2>{upcomingPayment.date && <p className="mt-2 text-lg font-semibold tabular-nums"><time dateTime={upcomingPayment.date}>{fmtDate(upcomingPayment.date)}</time></p>}<p className="mt-1 text-muted-foreground">{upcomingPayment.detail}</p></section>}
 
-      <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Billing interval">
+      <div id="billing-plans" className="flex scroll-mt-24 flex-wrap items-center gap-2 border-t border-border pt-4" role="group" aria-label="Billing interval">
         <span className="mr-2 text-sm font-medium text-muted-foreground">Billing period</span>
-        <Button type="button" variant={annual ? "outline" : "default"} onClick={() => setInterval("monthly")} aria-pressed={!annual}>Monthly</Button>
-        <Button type="button" variant={annual ? "default" : "outline"} onClick={() => setInterval("annual")} aria-pressed={annual}>Annual · save 15%</Button>
+        <Button type="button" variant="ghost" className="aria-pressed:bg-accent aria-pressed:text-accent-foreground" onClick={() => setInterval("monthly")} aria-pressed={!annual}>Monthly</Button>
+        <Button type="button" variant="ghost" className="aria-pressed:bg-accent aria-pressed:text-accent-foreground" onClick={() => setInterval("annual")} aria-pressed={annual}>Annual · save 15%</Button>
       </div>
 
-      {billingAvailable && billing?.trialCheckoutPending && !billing.active && <p role="status" className="rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-sky-900">Your trial checkout is unfinished or awaiting confirmation. An unfinished checkout has not used your 30-day trial. Select the same plan and billing period to continue setup.</p>}
+      {billingAvailable && billing?.trialCheckoutPending && !billing.active && <p role="status" className="rounded-xl border border-border bg-muted p-4 text-sm text-foreground">Your trial checkout is unfinished or awaiting confirmation. An unfinished checkout has not used your 30-day trial. Select the same plan and billing period to continue setup.</p>}
 
-      {billingAvailable && billing?.trialAvailable === false && !billing.active && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">This person or organisation has already used its free trial. Your selected plan will be charged when checkout completes; review the first charge amount before confirming.</p>}
+      {billingAvailable && billing?.trialAvailable === false && !billing.active && <p role="status" className="rounded-xl border border-border bg-muted p-4 text-sm text-foreground">This person or organisation has already used its free trial. Your selected plan will be charged when checkout completes; review the first charge amount before confirming.</p>}
 
       {notice && <div role="status" className="app-card rounded-xl bg-card p-4"><p>{notice}</p><Button className="mt-3" variant="outline" disabled={loading || busy} onClick={() => void refresh()}>Refresh subscription</Button></div>}
       {billing && billing.status !== "developer_organization" && billing.canManageBilling === false && <p className="text-sm text-muted-foreground">An organisation administrator can change this workspace’s subscription.</p>}
       {billing?.active && billing.status !== "developer_organization" && <p className="text-sm text-muted-foreground">Switch plans at any time. Review prorated charges, credits and renewal details before confirming. Business has a two-seat billing minimum. Starter and Professional require one active workspace user.</p>}
-      {error && <p role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive">{error}</p>}
 
-      <section className="grid gap-5 lg:grid-cols-3" aria-label="Subscription plans">
-        <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
-          <div><h2 className="text-xl font-semibold text-foreground">Starter</h2><p className="mt-1 text-sm text-muted-foreground">Core SHE management for one seat.</p></div>
-          <p className="my-5 text-2xl font-bold text-foreground">{price(9)}</p>
-          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$7.65 per month equivalent, billed annually</p>}
+      <section className="grid gap-4 lg:grid-cols-3" aria-label="Subscription plans">
+        <article className="app-card flex min-w-0 flex-col rounded-[var(--radius)] bg-card p-5 sm:p-6">
+          <div><h2 className="type-title">Starter</h2><p className="mt-1 text-sm text-muted-foreground">Core SHE management for one seat.</p></div>
+          <p className="my-4 text-xl font-bold text-foreground tabular-nums">{price(9)}</p>
+          {annual && <p className="-mt-2 mb-4 text-sm text-muted-foreground tabular-nums">$7.65 per month equivalent, billed annually</p>}
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>One user with online web access</li>
             <li>Personal dashboard, KPIs and global record search</li>
@@ -245,10 +254,10 @@ export default function BillingPage() {
           </ul>         {billing?.active ? <Button variant="outline" disabled={(billing.plan === "individual_starter" && billing.interval === interval) || busy || billing.canManageBilling !== true || billing.status === "developer_organization"} onClick={() => void reviewPlan("individual_starter")} loading={busy && activeAction === "individual_starter"}>{billing.plan === "individual_starter" && billing.interval === interval ? "Current plan" : "Switch to Starter"}</Button> : <Button onClick={() => void startCheckout("individual_starter")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_starter"}>{checkoutLabel}</Button>}
         </article>
 
-        <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
-          <div><h2 className="text-xl font-semibold text-foreground">Professional</h2><p className="mt-1 text-sm text-muted-foreground">All SHEiQpro features for one seat.</p></div>
-          <p className="my-5 text-2xl font-bold text-foreground">{price(19)}</p>
-          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$16.15 per month equivalent, billed annually</p>}
+        <article className="app-card flex min-w-0 flex-col rounded-[var(--radius)] bg-card p-5 sm:p-6">
+          <div><h2 className="type-title">Professional</h2><p className="mt-1 text-sm text-muted-foreground">All SHEiQpro features for one seat.</p></div>
+          <p className="my-4 text-xl font-bold text-foreground tabular-nums">{price(19)}</p>
+          {annual && <p className="-mt-2 mb-4 text-sm text-muted-foreground tabular-nums">$16.15 per month equivalent, billed annually</p>}
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>One user with online web access</li>
             <li>Everything in Starter: dashboard, risk, incident, audit, training, PPE, contractor and operational modules</li>
@@ -260,10 +269,10 @@ export default function BillingPage() {
           </ul>         {billing?.active ? <Button variant="outline" disabled={(billing.plan === "individual_professional" && billing.interval === interval) || busy || billing.canManageBilling !== true || billing.status === "developer_organization"} onClick={() => void reviewPlan("individual_professional")} loading={busy && activeAction === "individual_professional"}>{billing.plan === "individual_professional" && billing.interval === interval ? "Current plan" : "Switch to Professional"}</Button> : <Button onClick={() => void startCheckout("individual_professional")} disabled={checkoutDisabled} loading={busy && activeAction === "individual_professional"}>{checkoutLabel}</Button>}
         </article>
 
-        <article className="app-card flex flex-col rounded-2xl bg-card p-6 shadow-sm">
-          <div><h2 className="text-xl font-semibold text-foreground">Business</h2><p className="mt-1 text-sm text-muted-foreground">Full functionality for teams of two or more.</p></div>
-          <p className="my-5 text-2xl font-bold text-foreground">{price(29, true)}</p><p className="mb-4 text-sm font-semibold text-muted-foreground">Two-seat minimum: {annual ? "$591.60 / year ($49.30 / month equivalent)" : "$58.00 / month"}</p>
-          {annual && <p className="-mt-4 mb-4 text-xs text-slate-500">$24.65 per seat/month equivalent, billed annually</p>}
+        <article className="app-card flex min-w-0 flex-col rounded-[var(--radius)] bg-card p-5 sm:p-6">
+          <div><h2 className="type-title">Business</h2><p className="mt-1 text-sm text-muted-foreground">Full functionality for teams of two or more.</p></div>
+          <p className="my-4 text-xl font-bold text-foreground tabular-nums">{price(29, true)}</p><p className="mb-4 text-sm font-semibold text-muted-foreground tabular-nums">Two-seat minimum: {annual ? "$591.60 / year ($49.30 / month equivalent)" : "$58.00 / month"}</p>
+          {annual && <p className="-mt-2 mb-4 text-sm text-muted-foreground tabular-nums">$24.65 per seat/month equivalent, billed annually</p>}
           <ul className="mb-6 flex-1 list-disc space-y-2 pl-5 text-sm text-muted-foreground">
             <li>Billed per active seat, with a two-seat minimum</li>
             <li>Everything in Professional for every seat, including AI, OCR and advanced reports</li>
@@ -276,22 +285,22 @@ export default function BillingPage() {
         </article>
       </section>
 
-      <section className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-sm leading-6 text-muted-foreground">
-        <h2 className="font-semibold text-foreground">Trial, payment and cancellation</h2>
+      <section id="billing-terms" className="scroll-mt-24 space-y-2 border-t border-border pt-4 text-sm leading-6 text-muted-foreground">
+        <h2 className="type-title text-foreground">Trial, payment and cancellation</h2>
         <p className="mt-1">Checkout collects payment details to start the subscription. You will not be charged during the 30-day trial. At trial end, the selected subscription renews automatically at the displayed rate, plus any applicable taxes. Checkout shows the exact first charge date and amount before you confirm. Cancel at any time from Manage or cancel; cancel before the trial ends to avoid the first charge.</p>
         <p className="mt-2">A free trial is limited to one per person and one per organisation. After cancellation or non-renewal, workspace data remains read-only for 90 days for review and export, then operational records and files are scheduled for deletion. Backups may persist for up to 30 additional days. Organisations remain responsible for retaining SHE records required by their applicable laws.</p>
       </section>
 
       <Dialog open={!!quote} onOpenChange={(open) => { if (!open && !busy) setQuote(null); }}>
-        <DialogContent className="max-h-[90dvh] overflow-y-auto" onEscapeKeyDown={(e) => { if (busy) e.preventDefault(); }} onPointerDownOutside={(e) => { if (busy) e.preventDefault(); }}>
+        <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto" onEscapeKeyDown={(e) => { if (busy) e.preventDefault(); }} onPointerDownOutside={(e) => { if (busy) e.preventDefault(); }}>
           <DialogHeader><DialogTitle>Review plan change</DialogTitle><DialogDescription>Confirm the new plan and the payment provider’s price before continuing.</DialogDescription></DialogHeader>
           {quote && <div className="space-y-3 text-sm">
             <p className="text-base font-medium">{planName(quote.planId)} · {quote.interval} · {quote.quantity} {quote.quantity === 1 ? "seat" : "seats"}</p>
-            <dl className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <dt className="text-muted-foreground">Charge now, including tax</dt><dd className="font-medium">{money(Math.max(0, quote.amount), quote.currency)}</dd>
-              <dt className="text-muted-foreground">Recurring total before tax</dt><dd>{money(quote.recurring, quote.recurringCurrency)} / {quote.interval === "annual" ? "year" : "month"}</dd>
-              <dt className="text-muted-foreground">Next billing date</dt><dd>{fmtDate(quote.nextBillingDate)}</dd>
-              {!!quote.credit && <><dt className="text-muted-foreground">Credit balance adjustment</dt><dd>{money(quote.credit, quote.creditCurrency)}</dd></>}
+            <dl className="divide-y divide-border border-y border-border tabular-nums">
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2"><dt className="text-muted-foreground">Charge now, including tax</dt><dd className="font-semibold">{money(Math.max(0, quote.amount), quote.currency)}</dd></div>
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2"><dt className="text-muted-foreground">Recurring total before tax</dt><dd>{money(quote.recurring, quote.recurringCurrency)} / {quote.interval === "annual" ? "year" : "month"}</dd></div>
+              <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2"><dt className="text-muted-foreground">Next billing date</dt><dd>{fmtDate(quote.nextBillingDate)}</dd></div>
+              {!!quote.credit && <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 py-2"><dt className="text-muted-foreground">Credit balance adjustment</dt><dd>{money(quote.credit, quote.creditCurrency)}</dd></div>}
             </dl>
             <p>Changes take effect once the provider confirms them. Any charge uses your subscription’s saved payment method. Credits apply according to the provider’s billing rules.</p>
             {quote.discountChanged && <p className="font-medium">Your discount changes with this product. Review the charge and recurring total above before confirming.</p>}

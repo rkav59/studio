@@ -119,9 +119,9 @@ export function Mimo({ name, onClose, fullPage = false, embedded = false, initia
    {onClose&&!expanded&&<Icon label="Collapse Mimo" onClick={onClose}><ChevronRight/></Icon>}
   </header>}
   {!embedded&&(chat?.temporary||(!chat&&temporary))&&<p className="px-4 pb-2 text-center text-xs text-muted-foreground">Temporary chat · excluded from history; daily cleanup removes chats inactive for 24 hours.</p>}
-  <div className="relative flex min-h-0 flex-1">
+  <div className="relative flex min-h-0 flex-1 overflow-hidden">
    <div className="relative flex min-h-0 min-w-0 flex-1 flex-col">
-    <div ref={viewport} role="log" aria-label="Mimo conversation" aria-live="off" tabIndex={0} onScroll={()=>{const el=viewport.current;if(el){follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<100;setScrolled(!follow.current);}}} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6">
+    <div ref={viewport} role="log" aria-label="Mimo conversation" aria-live="off" tabIndex={0} onScroll={()=>{const el=viewport.current;if(el){follow.current=el.scrollHeight-el.scrollTop-el.clientHeight<100;setScrolled(!follow.current);}}} className="min-h-0 flex-1 overflow-y-auto overscroll-contain scroll-py-3 px-4 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:px-6">
      <div className="mx-auto w-full min-w-0 max-w-3xl pb-6 pt-2">
       {!path.length ? (
         embedded ? <p className="py-4 text-sm text-muted-foreground">Edit the request below. Add the relevant details or attach evidence before sending.</p>
@@ -178,7 +178,7 @@ export function Mimo({ name, onClose, fullPage = false, embedded = false, initia
    </div>
   </div>
   {/* Reserve room for the scrollable response when the chat is inside a short sheet. */}
-  <div className={(embedded ? "max-h-[min(65dvh,50%)] " : "max-h-[65dvh] ") + "shrink-0 overflow-y-auto px-2 pb-2 pt-2 sm:px-5"}><div className="mx-auto max-w-3xl">
+  <div className={(embedded ? "max-h-[min(50dvh,50%)] " : "max-h-[min(48dvh,48%)] ") + "shrink-0 overflow-y-auto px-2 pb-2 pt-2 sm:px-5"}><div className="mx-auto max-w-3xl">
    {notice&&<div role="status" className="mb-2 flex items-center gap-2 rounded-xl bg-muted px-3 text-xs"><p className="flex-1 py-2">{notice}</p><Icon label="Dismiss notice" onClick={()=>setNotice("")}><X/></Icon></div>}
    {error&&<div role="alert" className="mb-2 flex items-start gap-1 rounded-xl bg-destructive/10 px-3 text-sm text-destructive"><p className="min-w-0 flex-1 py-3 [overflow-wrap:anywhere]">{error}</p><Icon label="Dismiss error" onClick={()=>setError("")}><X/></Icon></div>}
    {task && path.length>0 && !draft.trim() && !running && <Button type="button" variant="ghost" className="mb-1 min-h-11 max-w-full whitespace-normal text-left" onClick={()=>{setDraft(task.prompt);textarea.current?.focus();}}>{task.action}</Button>}

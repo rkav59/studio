@@ -313,6 +313,25 @@ try {
     await checkPageWidth("library", width, "tools-insights");
   }
 
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: width === 320 ? 420 : 900 });
+    await page.goto(base + "/user-management");
+    const userFilters = page.getByRole("group", { name: "User filters" });
+    const role = userFilters.getByRole("combobox", { name: "Filter users by role" });
+    await role.selectOption("visitor");
+    assert.equal(await role.inputValue(), "visitor");
+    await role.selectOption("");
+    await checkPageWidth("user-management", width, "administration");
+
+    await page.goto(base + "/billing");
+    const period = page.getByRole("group", { name: "Billing interval" });
+    await period.getByRole("button", { name: /Annual/ }).click();
+    await period.getByRole("button", { name: /Annual/, pressed: true }).waitFor();
+    await period.getByRole("button", { name: "Monthly" }).click();
+    await period.getByRole("button", { name: "Monthly", pressed: true }).waitFor();
+    await checkPageWidth("billing", width, "administration");
+  }
+
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;
