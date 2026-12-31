@@ -279,6 +279,7 @@ try {
     await historyLink.waitFor();
     assert.ok((await historyLink.boundingBox()).height >= 44);
     assert.equal(await historyLink.locator('svg[aria-hidden="true"]').count(), 1);
+    await page.keyboard.press("Tab");
     await historyLink.focus();
     assert.equal(await historyLink.evaluate(element => getComputedStyle(element).textDecorationLine), "none");
     assert.notEqual(await historyLink.evaluate(element => getComputedStyle(element).outlineStyle), "none");
