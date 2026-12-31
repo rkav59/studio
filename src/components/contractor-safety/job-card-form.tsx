@@ -188,7 +188,7 @@ export function JobCardForm({ contractors, initialData, initialAssetId, onSave, 
                     </NativeSelect>
                   </FormControl>
                   <FormMessage />
-                  {assets.isError && <p role="alert" className="text-sm text-destructive">Asset list unavailable. <button type="button" className="underline" onClick={() => void assets.refetch()}>Retry</button></p>}
+                  {assets.isError && <p role="alert" className="text-sm text-destructive">Asset list unavailable. <button type="button" className="ui-text-link" onClick={() => void assets.refetch()}>Retry</button></p>}
                 </FormItem>
               )}/>
               {selectedAsset && <FormField control={form.control} name="maintenanceType" render={({ field }) => (

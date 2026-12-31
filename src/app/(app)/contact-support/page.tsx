@@ -19,7 +19,7 @@ export default function ContactSupportPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <a href="mailto:sentriq263@gmail.com" className="inline-flex min-h-11 items-center break-all font-semibold text-primary underline underline-offset-4">
+          <a href="mailto:sentriq263@gmail.com" className="ui-text-link">
             sentriq263@gmail.com
           </a>
           <p className="mt-2 text-sm text-muted-foreground">Our support team aims to respond within 24–48 business hours.</p>

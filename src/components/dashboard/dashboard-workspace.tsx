@@ -197,7 +197,7 @@ function PerformanceTable({ rows, source }: { rows: PerformanceRow[]; source: (r
     <Stack spacing={1} sx={{ display: { xs: "flex", sm: "none" } }} aria-label="SHEQ KPI performance cards">
       {rows.map(row => <Box component="article" key={row.kpiKey ?? row.name} sx={{ borderBottom: 1, borderColor: "divider", py: 2 }}>
         <Stack direction="row" justifyContent="space-between" alignItems="center" useFlexGap flexWrap="wrap" gap={1} sx={{ mb: 1.25 }}>
-          <Typography component="h3" sx={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 500, overflowWrap: "anywhere" }}><Link className="ui-text-link [overflow-wrap:anywhere]" href={source(row)}>{row.name}</Link></Typography>
+          <Typography component="h3" sx={{ minWidth: 0, fontSize: 13, lineHeight: 1.4, fontWeight: 500, overflowWrap: "anywhere" }}><Link className="ui-text-link ui-record-link" href={source(row)}>{row.name}</Link></Typography>
           <StatusBadge>{row.status}</StatusBadge>
         </Stack>
         {row.status === "Not available" && <Link className="ui-text-link" href={source(row)}>Add source data</Link>}
@@ -211,7 +211,7 @@ function PerformanceTable({ rows, source }: { rows: PerformanceRow[]; source: (r
       <Table stickyHeader size="small" sx={{ minWidth: 520, fontVariantNumeric: "tabular-nums" }} aria-label="SHEQ KPI performance table">
         <TableHead><TableRow sx={{ bgcolor: c.background }}>{["Indicator", "Current value", "Target", "Status"].map(h => <TableCell scope="col" key={h} sx={{ bgcolor: c.paper, fontSize: "var(--type-metadata-size)", fontWeight: 500, color: c.muted, py: 1.6 }}>{h}</TableCell>)}</TableRow></TableHead>
         <TableBody>{rows.map(row => <TableRow key={row.kpiKey ?? row.name} hover>
-          <TableCell component="th" scope="row" sx={{ fontSize: 13, fontWeight: 500, py: 2 }}><Link className="ui-text-link [overflow-wrap:anywhere]" href={source(row)}>{row.name}</Link></TableCell>
+          <TableCell component="th" scope="row" sx={{ fontSize: 13, fontWeight: 500, py: 2 }}><Link className="ui-text-link ui-record-link" href={source(row)}>{row.name}</Link></TableCell>
           <TableCell sx={{ fontSize: 13, fontWeight: 500 }}>{row.value}</TableCell>
           <TableCell sx={{ fontSize: 12.5, color: c.muted }}>{row.target === null ? <Link href="/dashboard/kpi-settings" className="ui-text-link">Set target</Link> : row.target + row.unit}</TableCell>
           <TableCell><StatusBadge>{row.status}</StatusBadge>{row.status === "Not available" && <Link className="ui-text-link block" href={source(row)}>Add source data</Link>}</TableCell>
@@ -226,8 +226,8 @@ function TaskList({ items, now }: { items: HubActionItem[]; now: number }) {
   return <Stack component="ul" spacing={1} sx={{ listStyle: "none", m: 0, p: 0 }}>
     {items.map(item => (
       <Stack component="li" key={item.id} direction="row" useFlexGap flexWrap="wrap" alignItems="center" gap={1}>
-        <Typography component={Link} href={item.href} className="ui-text-link"
-          sx={{ minWidth: 0, flex: "1 1 220px", py: 1, overflowWrap: "anywhere" }}>{item.title}</Typography>
+        <Typography component={Link} href={item.href} className="ui-text-link ui-record-link"
+          sx={{ minWidth: 0, flex: "1 1 220px", py: 1, fontWeight: 600, overflowWrap: "anywhere" }}>{item.title}</Typography>
         <Stack direction="row" useFlexGap flexWrap="wrap" alignItems="center" gap={1}>
           <Typography variant="body2" color="text.secondary">{actionDueLabel(item.dueDate, new Date(now))}</Typography>
           {item.urgency === "critical" || item.urgency === "high" ? <Chip size="small"
@@ -242,8 +242,8 @@ function RecordPreview({ entries, empty }: { entries: { id: string; title: strin
   if (!entries.length) return <Typography color="text.secondary">{empty}</Typography>;
   return <Stack component="ul" spacing={1} sx={{ listStyle: "none", m: 0, p: 0 }}>
     {entries.map(entry => <Stack component="li" key={entry.id} direction="row" justifyContent="space-between" useFlexGap flexWrap="wrap" alignItems="center" gap={1}>
-      <Typography component={Link} href={entry.href} className="ui-text-link line-clamp-2"
-        sx={{ minWidth: 0, flex: "1 1 220px", py: 1, overflowWrap: "anywhere" }}>{entry.title}</Typography>
+      <Typography component={Link} href={entry.href} className="ui-text-link ui-record-link line-clamp-2"
+        sx={{ minWidth: 0, flex: "1 1 220px", py: 1, fontWeight: 600, overflowWrap: "anywhere" }}>{entry.title}</Typography>
       <Typography variant="body2" color="text.secondary">{shortDate.format(entry.date)}</Typography>
     </Stack>)}
   </Stack>;
@@ -444,7 +444,7 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
         {priorityActions.length > 0 ? <TaskList items={priorityActions.slice(0, 3)} now={now} /> :
           hasTasks && workspaceActions.isPending ? <Typography role="status">Loading assigned work…</Typography> :
           hasTasks && !partialActions ? <Typography color="text.secondary">No critical or overdue assigned work.</Typography> : null}
-        {hasTasks && partialActions && <Typography color="text.secondary" role="status">Some assigned work is unavailable. <Link className="ui-text-link" href={actionsHref}>Open actions</Link></Typography>}
+        {hasTasks && partialActions && <Typography color="text.secondary" role="status">Some assigned work is unavailable. <Link className="ui-inline-link" href={actionsHref}>Open actions</Link></Typography>}
         {model && <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}>
           {model.openIncidentCount > 0 && <Button component={Link} href={incidentHref("open", false)}>{model.openIncidentCount} open reports</Button>}
           {(role === "admin" || role === "she_officer") && pendingClassification > 0 &&
@@ -516,7 +516,7 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
               <SurfaceHeading title="Performance requiring attention" action={<Link className="ui-text-link" href={performanceHref}>View all performance indicators</Link>} />
               {exceptions.length ? <Stack spacing={1}>{exceptions.slice(0, 3).map(row => (
                 <Stack key={row.kpiKey ?? row.name} direction="row" alignItems="center" useFlexGap flexWrap="wrap" gap={1} justifyContent="space-between">
-                  <Link className="ui-text-link [overflow-wrap:anywhere]" href={sourceFor(row)}>{row.name}</Link>
+                  <Link className="ui-text-link ui-record-link" href={sourceFor(row)}>{row.name}</Link>
                   <StatusBadge>{row.status}</StatusBadge>
                 </Stack>
               ))}</Stack> : <Typography color="text.secondary">No target breaches in the available indicators.</Typography>}

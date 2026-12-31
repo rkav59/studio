@@ -8,7 +8,7 @@ import { fieldLabel, recordDate, recordSections, recordTitle, recordTypes, safeR
 export function RecordValue({ value, name }: { value: unknown; name: string }) {
   if (value === null || value === undefined || value === "") return <span className="text-muted-foreground">Not provided</span>;
   const related = relatedRecordHref(name, value);
-  if (related) return <Link className="inline-flex min-h-11 items-center text-primary underline" href={related}>Open {fieldLabel(name).replace(/ Id$/, "").toLowerCase()}</Link>;
+  if (related) return <Link className="ui-text-link" href={related}>Open {fieldLabel(name).replace(/ Id$/, "").toLowerCase()}</Link>;
   const date = recordDate(value, name);
   if (date) return <span>{date}</span>;
   if (typeof value === "boolean") return <span>{value ? "Yes" : "No"}</span>;
@@ -17,7 +17,7 @@ export function RecordValue({ value, name }: { value: unknown; name: string }) {
     const fields = Object.entries(value).filter(([key]) => visibleField(key));
     return fields.length ? <dl className="grid min-w-0 gap-3">{fields.map(([key, item]) => <div key={key} className="min-w-0"><dt className="mb-1 text-sm font-medium text-muted-foreground">{fieldLabel(key)}</dt><dd className="min-w-0 whitespace-pre-wrap [overflow-wrap:anywhere]"><RecordValue value={item} name={key} /></dd></div>)}</dl> : <span className="text-muted-foreground">No displayable details</span>;
   }
-  if (typeof value === "string" && safeRecordLink(value)) return <a className="inline-flex min-h-11 max-w-full items-center break-all text-primary underline underline-offset-4" href={value} target={value.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">Open {fieldLabel(name).toLowerCase()}</a>;
+  if (typeof value === "string" && safeRecordLink(value)) return <a className="ui-text-link" href={value} target={value.startsWith("/") ? undefined : "_blank"} rel="noopener noreferrer">Open {fieldLabel(name).toLowerCase()}</a>;
   return <span className="whitespace-pre-wrap [overflow-wrap:anywhere]">{String(value)}</span>;
 }
 

@@ -53,7 +53,7 @@ export function JobCardDetailsDialog({ jobCard, contractorName, onClose }: JobCa
                         <p><strong>Location:</strong> {jobCard.location}</p>
                         {jobCard.assetId && (
                             <p className="md:col-span-2">
-                                <Link className="inline-flex min-h-11 items-center text-primary underline" href={assetHref(jobCard.assetId)}>Open maintenance asset</Link>
+                                <Link className="ui-text-link" href={assetHref(jobCard.assetId)}>Open maintenance asset</Link>
                                 {jobCard.maintenanceType && <span> · {maintenanceKinds[jobCard.maintenanceType]}</span>}
                             </p>
                         )}

@@ -93,7 +93,7 @@ export function OnlineMeetingsList() {
           <ul className="divide-y">
             {query.data.slice(0, pageSize).map(meeting => <li key={meeting.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 py-4">
               <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                <Link className="ui-text-link font-medium" href={route + "/" + meeting.id}>{meeting.title}</Link>
+                <Link className="ui-text-link ui-record-link" href={route + "/" + meeting.id}>{meeting.title}</Link>
                 <p className="text-sm text-muted-foreground">{showTime(meeting.starts_at)} · {stateOf(meeting)} · {meeting.host_id === user?.uid ? "Host" : "Invited"}</p>
               </div>
             </li>)}

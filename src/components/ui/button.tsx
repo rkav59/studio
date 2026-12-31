@@ -13,7 +13,7 @@ const buttonVariants = cva(
         outline: "border border-input bg-card text-foreground hover:bg-muted active:bg-muted",
         secondary: "bg-muted text-foreground hover:bg-accent hover:text-accent-foreground active:bg-accent",
         ghost: "text-foreground hover:bg-muted active:bg-muted",
-        link: "text-[var(--status-info-ink)] underline underline-offset-4 hover:decoration-2",
+        link: "text-[var(--status-info-ink)] no-underline hover:bg-accent hover:text-accent-foreground active:bg-accent",
       },
       size: {
         default: "min-h-12 px-6 py-3",

@@ -151,7 +151,15 @@ try {
     const priority = page.getByRole("region", { name: "Requires attention" });
     const assigned = priority.getByRole("link", { name: dashboardTask, exact: true });
     await assigned.waitFor({ timeout: 5000 });
-    assert.match(await assigned.getAttribute("href"), new RegExp("/records/sheMeetings/" + dashboardMeetingId + "#record-actionItems-item-"));
+    const assignedHref = await assigned.getAttribute("href");
+    assert.match(assignedHref, new RegExp("/records/sheMeetings/" + dashboardMeetingId + "#record-actionItems-item-"));
+    assert.equal(await assigned.evaluate(element => getComputedStyle(element).textDecorationLine), "none");
+    assert.ok(await assigned.evaluate(element => getComputedStyle(element).fontWeight >= 600));
+    await assigned.click();
+    await page.waitForURL(base + assignedHref);
+    const actionAnchor = new URL(assignedHref, base).hash.slice(1);
+    await page.locator('[id="' + actionAnchor + '"]').waitFor();
+    await page.goto(base + "/dashboard");
     const kpis = page.getByRole("region", { name: "Key safety indicators" });
     await kpis.getByRole("link", { name: "Near misses", exact: true }).click();
     await page.waitForURL(url => url.pathname === "/risk-management/incidents" && url.searchParams.get("type") === "Near Miss");
@@ -267,7 +275,14 @@ try {
 
     await page.goto(base + "/crane-hoist-safety");
     const craneNavigation = page.getByRole("navigation", { name: "Crane and hoist sections" });
-    await craneNavigation.getByRole("link", { name: "Inspection history" }).click();
+    const historyLink = craneNavigation.getByRole("link", { name: "Inspection history" });
+    await historyLink.waitFor();
+    assert.ok((await historyLink.boundingBox()).height >= 44);
+    assert.equal(await historyLink.locator('svg[aria-hidden="true"]').count(), 1);
+    await historyLink.focus();
+    assert.equal(await historyLink.evaluate(element => getComputedStyle(element).textDecorationLine), "none");
+    assert.notEqual(await historyLink.evaluate(element => getComputedStyle(element).outlineStyle), "none");
+    await historyLink.click();
     await page.waitForURL(url => url.hash === "#history-heading");
     await page.getByRole("heading", { name: "Inspection history", exact: true }).waitFor();
     await checkPageWidth("crane-hoist-safety", width, "field-operations");
@@ -307,9 +322,11 @@ try {
     await page.getByText("No documents match your search or category.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Clear document filters" }).click();
     assert.equal(await librarySearch.inputValue(), "");
-    await page.getByRole("navigation", { name: "Library sections" }).getByRole("link", { name: /Deletion requests/i }).click();
+    const librarySections = page.getByRole("navigation", { name: "Library sections" });
+    await librarySections.getByRole("link", { name: /Deletion requests/i }).click();
     await page.waitForURL(url => url.searchParams.get("view") === "requests");
     await page.getByRole("heading", { name: /deletion requests/i }).waitFor();
+    assert.equal(await librarySections.getByRole("link", { name: /Deletion requests/i }).getAttribute("aria-current"), "page");
     await checkPageWidth("library", width, "tools-insights");
   }
 

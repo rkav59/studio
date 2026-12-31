@@ -71,7 +71,7 @@ export function CapaRegister() {
    <label className="space-y-2"><span>Non-conformance</span><NativeSelect required disabled={create.isPending||!selected} value={selectedFindingId} onChange={e=>setFinding(e.target.value)}><option value="">Choose a finding</option>{findings.map((n,i)=><option key={n.id} value={n.id}>NC {i+1} · {n.severity} · {n.description}</option>)}</NativeSelect></label></div>
    <p className="text-sm text-muted-foreground">One CAPA per finding. Selecting an existing finding opens its CAPA. Original finding details are retained as a source snapshot.</p>
    {sources.error&&<p role="alert" className="text-destructive">{messageFor(sources.error)}</p>}
-   {sources.data?.length===0&&<p>No audits are available. <Link className="text-primary underline" href="/sheq-audit/program">Record an audit and its findings first.</Link></p>}
+   {sources.data?.length===0&&<p>No audits are available. <Link className="ui-inline-link" href="/sheq-audit/program">Record an audit and its findings first.</Link></p>}
    {create.error&&<p role="alert" className="text-destructive">{messageFor(create.error)}</p>}
    <div className="form-actions"><Button type="submit" loading={create.isPending} disabled={create.isPending||!validFinding||!!sources.error}>Create or open CAPA</Button></div>
   </form></CardContent></Card>}

@@ -79,7 +79,7 @@ export default function FaqPage() {
           <Accordion type="single" collapsible className="w-full">
             {faqs.map((faq, index) => (
               <AccordionItem value={`item-${index}`} key={index}>
-                <AccordionTrigger className="text-left hover:no-underline">
+                <AccordionTrigger className="text-left">
                     {faq.question}
                 </AccordionTrigger>
                 <AccordionContent className="text-muted-foreground whitespace-pre-line">

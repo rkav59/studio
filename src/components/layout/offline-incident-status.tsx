@@ -83,7 +83,7 @@ export function OfflineIncidentStatus() {
         <ul className="space-y-2">
           {pending.map(item => (
             <li key={item.id}>
-              <Link className="inline-flex min-h-11 items-center underline focus-visible:ring-2 focus-visible:ring-blue-700" href={"/records/incidents/" + item.id}>
+              <Link className="ui-text-link ui-record-link" href={"/records/incidents/" + item.id}>
                 <span>{item.payload.location} · {new Date(item.queuedAt).toLocaleString()}<br />{item.id}</span>
               </Link>
               <p>{incidentSyncMessage(item.error)}</p>

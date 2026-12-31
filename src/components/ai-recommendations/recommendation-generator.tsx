@@ -127,7 +127,7 @@ export function RecommendationGenerator() {
             />
           </div>
           
-          <p className="text-sm text-muted-foreground">{country ? `Country: ${country} · from your profile.` : <>No country is set in your profile. Recommendations will use general guidance. <Link href="/user-profile" className="text-primary underline">Update profile</Link></>}</p>
+          <p className="text-sm text-muted-foreground">{country ? `Country: ${country} · from your profile.` : <>No country is set in your profile. Recommendations will use general guidance. <Link href="/user-profile" className="ui-inline-link">Update profile</Link></>}</p>
           <Button type="submit" disabled={isLoading || isReading || isLoadingProfile || !userProfile} className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-primary-foreground">
             {isLoading ? (
               <Skeleton className="mr-2 h-4 w-4 rounded-sm" aria-hidden="true" />
@@ -143,7 +143,7 @@ export function RecommendationGenerator() {
         </form>
       </Form>
 
-      {reportError&&<p role="alert" className="break-words text-destructive">{reportError} <Link href="/risk-management/investigations?view=mimo" className="underline">Open saved reports</Link></p>}
+      {reportError&&<p role="alert" className="break-words text-destructive">{reportError} <Link href="/risk-management/investigations?view=mimo" className="ui-inline-link">Open saved reports</Link></p>}
       {report && report.created_by===userProfile?.id && report.organization_id===userProfile?.organizationId && (
         <div className="space-y-4">
           <div className="flex flex-wrap items-center gap-3"><Link className="ui-text-link" href={mimoReportPath(report.id)}>Open report in Investigations</Link></div>

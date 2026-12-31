@@ -239,7 +239,7 @@ export function NotificationCentre() {
                   : agenda.isError ? <WorkspaceState tone="error" title="Upcoming reminders unavailable" action={<Button onClick={() => void agenda.refetch()}>Retry</Button>} />
                   : events.length ? events.map(event => (
                     <Box key={event.id} component="article" sx={{ py: 0.5, borderBottom: 1, borderColor: "divider", overflowWrap: "anywhere" }}>
-                      <Link className="ui-text-link" href={event.href} onClick={closeCentre}>{event.title}</Link>
+                      <Link className="ui-text-link ui-record-link" href={event.href} onClick={closeCentre}>{event.title}</Link>
                       <Typography color="text.secondary" variant="body2" sx={{ pb: 0.5 }}>{event.kind} · {new Date(event.date).toLocaleDateString()}</Typography>
                     </Box>
                   )) : <WorkspaceState title="No upcoming reminders" description="No events fall within your selected reminder window." />}
