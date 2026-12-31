@@ -56,6 +56,15 @@ function Choice({ label, value, options, onChange }: { label: string; value: str
     </FormControl>
   );
 }
+function DateFilter({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  return (
+    <Stack spacing={0.5}>
+      <FormLabel htmlFor={id} sx={{ fontSize: "var(--type-metadata-size)", fontWeight: 500 }}>{label}</FormLabel>
+      <TextField id={id} type="date" size="small" value={value} onChange={event => onChange(event.target.value)} />
+    </Stack>
+  );
+}
 const option = (value: string, label = value) => ({ value, label });
 
 /** Freeze membership/order during refresh; update the contents of existing rows in place. */
@@ -114,8 +123,8 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
       <TextField placeholder="Search reports" type="search" size="small" label="Search reports" value={q} onChange={e => set("reportSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
       <Choice label="Report status" value={status} onChange={value => set("reportStatus", value)} options={[option("open", "Unresolved"), option("all", "All statuses"), option("pending", "Awaiting classification"), ...["Open", "Under Investigation", "Actions Pending", "Closed"].map(value => option(value))]} />
       <Choice label="Report type" value={type} onChange={value => set("reportType", value)} options={[option("all", "All types"), ...["Incident", "Near Miss", "Hazard"].map(value => option(value))]} />
-      <TextField size="small" type="date" label="Reported from" InputLabelProps={{ shrink: true }} value={from} onChange={e => set("reportFrom", e.target.value)} />
-      <TextField size="small" type="date" label="Reported to" InputLabelProps={{ shrink: true }} value={to} onChange={e => set("reportTo", e.target.value)} />
+      <DateFilter label="Reported from" value={from} onChange={value => set("reportFrom", value)} />
+      <DateFilter label="Reported to" value={to} onChange={value => set("reportTo", value)} />
       <Button onClick={() => update({ reportSearch: null, reportStatus: null, reportType: null, reportFrom: null, reportTo: null, reportPage: 1 })}>Clear report filters</Button>
     </Box>
     <PagedList items={filtered} filterKey={filterKey} pageKey="reportPage" label="reports" empty="No reports match these filters." render={item => <Box component="article" sx={rowSx}>

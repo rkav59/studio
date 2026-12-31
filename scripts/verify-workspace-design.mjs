@@ -306,9 +306,9 @@ try {
       const date = reports.getByLabel(name, { exact: true });
       assert.ok(await date.evaluate(element => {
         const label = element.labels[0];
-        const legend = element.closest(".MuiOutlinedInput-root").querySelector("legend");
-        return legend.getBoundingClientRect().width >= label.getBoundingClientRect().width;
-      }), name + " label fits inside the outline notch");
+        const field = element.closest(".MuiOutlinedInput-root");
+        return label.getBoundingClientRect().bottom <= field.getBoundingClientRect().top;
+      }), name + " label sits above the date field");
     }
 
     await page.goto(base + "/dashboard/performance");
