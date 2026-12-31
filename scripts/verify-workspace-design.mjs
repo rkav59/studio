@@ -275,6 +275,52 @@ try {
     assert.deepEqual(borders, Array.from({ length: 5 }, () => ["0px", "1px"]));
   }
 
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/dashboard");
+    const reportingPeriod = page.getByRole("combobox", { name: "Dashboard reporting period" });
+    await reportingPeriod.waitFor();
+    assert.deepEqual(await reportingPeriod.evaluate(element => {
+      const field = element.closest(".MuiOutlinedInput-root");
+      return [getComputedStyle(field).borderTopWidth, getComputedStyle(field.querySelector("fieldset")).borderTopWidth];
+    }), ["0px", "1px"], "Overview reporting period has one border");
+
+    await page.getByRole("tab", { name: "Reports & actions" }).click();
+    const reports = page.getByRole("group", { name: "Report filters" });
+    const actions = page.getByRole("group", { name: "Action filters" });
+    for (const [group, names] of [[reports, ["Report status", "Report type"]], [actions, ["Urgency", "Action type", "Due date", "Source"]]]) {
+      await group.waitFor();
+      for (const name of names) {
+        const select = group.getByRole("combobox", { name });
+        assert.ok(await select.evaluate(element => {
+          const label = document.getElementById(element.getAttribute("aria-labelledby").split(" ")[0]);
+          return label.getBoundingClientRect().bottom <= element.closest(".MuiOutlinedInput-root").getBoundingClientRect().top;
+        }), name + " label sits above the select");
+      }
+      const borders = await group.locator(".MuiOutlinedInput-root").evaluateAll(fields => fields.map(field => [
+        getComputedStyle(field).borderTopWidth, getComputedStyle(field.querySelector("fieldset")).borderTopWidth,
+      ]));
+      assert.deepEqual(borders, Array.from({ length: 5 }, () => ["0px", "1px"]));
+    }
+    for (const name of ["Reported from", "Reported to"]) {
+      const date = reports.getByLabel(name, { exact: true });
+      assert.ok(await date.evaluate(element => {
+        const label = element.labels[0];
+        const legend = element.closest(".MuiOutlinedInput-root").querySelector("legend");
+        return legend.getBoundingClientRect().width >= label.getBoundingClientRect().width;
+      }), name + " label fits inside the outline notch");
+    }
+
+    await page.goto(base + "/dashboard/performance");
+    const performance = page.getByRole("region", { name: "SHEQ performance" });
+    await performance.getByRole("searchbox", { name: "Search performance indicators" }).waitFor();
+    const borders = await performance.locator(".MuiOutlinedInput-root").evaluateAll(fields => fields.map(field => [
+      getComputedStyle(field).borderTopWidth, getComputedStyle(field.querySelector("fieldset")).borderTopWidth,
+    ]));
+    assert.deepEqual(borders, [["0px", "1px"], ["0px", "1px"]]);
+  }
+  console.log("Verified single field borders and clear filter labels across the dashboard at three widths.");
+
   await page.goto(base + "/dashboard/performance?months=12&metricSearch=no-match-overview-137");
   await page.getByText("No indicators match these filters.", { exact: true }).waitFor();
   await page.getByRole("button", { name: "Clear performance filters" }).click();
