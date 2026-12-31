@@ -3,10 +3,10 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { dashboardActionOrder } from "@/lib/dashboard-overview";
 import { recordHref } from "@/lib/resource-links";
 
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Alert, Box, Button, Chip, FormControl, InputLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, FormControl, FormLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
 import type { Incident } from "@/lib/types";
 import { actionDueLabel, type HubActionItem } from "@/lib/hub-actions";
 
@@ -40,8 +40,21 @@ const filtersSx = { display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minma
 const rowSx = { py: 1.5, minWidth: 0, borderBottom: "1px solid", borderColor: "divider" };
 const clampText = { overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontWeight: 500 } as const;
 function Choice({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
-  const id = label.toLowerCase().replace(/[^a-z]+/g, "-");
-  return <FormControl size="small" fullWidth><InputLabel id={id + "-label"}>{label}</InputLabel><Select labelId={id + "-label"} label={label} value={options.some(item => item.value === value) ? value : options[0].value} onChange={event => onChange(event.target.value)}>{options.map(item => <MenuItem key={item.value} value={item.value}>{item.label}</MenuItem>)}</Select></FormControl>;
+  const labelId = useId();
+  return (
+    <FormControl size="small" fullWidth>
+      <FormLabel id={labelId} component="span" sx={{ mb: 0.5, fontSize: "var(--type-metadata-size)", fontWeight: 500 }}>
+        {label}
+      </FormLabel>
+      <Select
+        labelId={labelId}
+        value={options.some(item => item.value === value) ? value : options[0].value}
+        onChange={event => onChange(event.target.value)}
+      >
+        {options.map(item => <MenuItem key={item.value} value={item.value}>{item.label}</MenuItem>)}
+      </Select>
+    </FormControl>
+  );
 }
 const option = (value: string, label = value) => ({ value, label });
 

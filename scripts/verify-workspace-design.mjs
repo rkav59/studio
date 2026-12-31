@@ -256,7 +256,24 @@ try {
   await page.getByRole("tabpanel", { name: "Overview" }).getByRole("region", { name: "Key safety indicators" }).waitFor();
   await dashboardTabs.getByRole("tab", { name: "Events & deadlines" }).click();
   await page.waitForURL(url => url.searchParams.get("tab") === "events" && url.searchParams.get("months") === "12");
-  await page.getByRole("tabpanel", { name: "Events & deadlines" }).getByRole("group", { name: "Event filters" }).waitFor();
+  const eventFilters = page.getByRole("tabpanel", { name: "Events & deadlines" }).getByRole("group", { name: "Event filters" });
+  await eventFilters.waitFor();
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const name of ["Event type", "Event period", "Event status", "Event view"]) {
+      const select = eventFilters.getByRole("combobox", { name });
+      assert.ok(await select.evaluate(element => {
+        const label = document.getElementById(element.getAttribute("aria-labelledby").split(" ")[0]);
+        const control = element.closest(".MuiOutlinedInput-root");
+        return label.getBoundingClientRect().bottom <= control.getBoundingClientRect().top;
+      }), name + " label sits above the select");
+    }
+    const borders = await eventFilters.locator(".MuiOutlinedInput-root").evaluateAll(controls => controls.map(control => [
+      getComputedStyle(control).borderTopWidth,
+      getComputedStyle(control.querySelector(".MuiOutlinedInput-notchedOutline")).borderTopWidth,
+    ]));
+    assert.deepEqual(borders, Array.from({ length: 5 }, () => ["0px", "1px"]));
+  }
 
   await page.goto(base + "/dashboard/performance?months=12&metricSearch=no-match-overview-137");
   await page.getByText("No indicators match these filters.", { exact: true }).waitFor();
