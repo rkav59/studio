@@ -5,7 +5,7 @@ function inline(text:string):React.ReactNode[]{
   if(part.startsWith("\x60"))return <code key={i} className="rounded bg-muted px-1 py-0.5 text-[.9em]">{part.slice(1,-1)}</code>;
   if(part.startsWith("**"))return <strong key={i}>{part.slice(2,-2)}</strong>;
   const link=part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-  if(link){const href=link[2];return /^(https?:\/\/|\/(?!\/))/.test(href)?<a key={i} href={href} className="text-primary underline underline-offset-4" {...(href.startsWith("http")?{target:"_blank",rel:"noopener noreferrer"}:{})}>{link[1]}</a>:link[1];}
+  if(link){const href=link[2];return /^(https?:\/\/|\/(?!\/))/.test(href)?<a key={i} href={href} className="ui-inline-link" {...(href.startsWith("http")?{target:"_blank",rel:"noopener noreferrer"}:{})}>{link[1]}</a>:link[1];}
   return part;
  });
 }

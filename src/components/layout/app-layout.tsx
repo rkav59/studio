@@ -313,7 +313,7 @@ function Shell({ children, userProfile }: { children: ReactNode; userProfile: Us
             <Breadcrumbs aria-label="Breadcrumb" separator="/" sx={{ "& ol": { flexWrap: "wrap" }, "& li": { minWidth: 0 }, fontSize: 13 }}>
               {trail.map((entry, index) => index === trail.length - 1
                 ? <Typography key={entry.href} aria-current="page" variant="body2" sx={{ color: "text.primary", overflowWrap: "anywhere", fontWeight: 600 }}>{entry.label}</Typography>
-                : <Link key={entry.href} href={entry.href} className="ui-text-link">{entry.label}</Link>)}
+                : <Link key={entry.href} href={entry.href} className="ui-text-link ui-breadcrumb-link">{entry.label}</Link>)}
             </Breadcrumbs>
           </Box>
           {pin && <Tooltip title={preferences.favourites.includes(pin.href) ? "Unpin page" : "Pin page"}><span><IconButton aria-label={preferences.favourites.includes(pin.href) ? "Unpin page" : "Pin page"} color={preferences.favourites.includes(pin.href) ? "primary" : "default"} disabled={isSaving || isLoading || !!preferencesError || (!preferences.favourites.includes(pin.href) && preferences.favourites.length >= 6)} onClick={async () => { try { await save({ ...preferences, favourites: preferences.favourites.includes(pin.href) ? preferences.favourites.filter(href => href !== pin.href) : [...preferences.favourites, pin.href] }); } catch { toast({ title: "Quick Access could not be updated", variant: "destructive" }); } }} aria-pressed={preferences.favourites.includes(pin.href)}>{preferences.favourites.includes(pin.href) ? <PushPinRounded /> : <PushPinOutlined />}</IconButton></span></Tooltip>}

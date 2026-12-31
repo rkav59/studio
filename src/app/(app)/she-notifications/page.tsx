@@ -173,7 +173,7 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
                   <StatusBadge tone="neutral">{noticeCategories[notice.category]}</StatusBadge>
                   {notice.priority !== "routine" && <StatusBadge tone={notice.priority === "urgent" ? "critical" : "warning"}>{noticePriorities[notice.priority]}</StatusBadge>}
                 </div>
-                <h3 className="type-title"><Link className="ui-text-link" href={noticeHref(notice.id)}>{notice.title}</Link></h3>
+                <h3 className="type-title"><Link className="ui-text-link ui-record-link" href={noticeHref(notice.id)}>{notice.title}</Link></h3>
                 <p className="text-sm text-muted-foreground">
                   {notice.author?.display_name?.trim() || "SHE team"} · <time className="tabular-nums" dateTime={notice.published_at}>{new Date(notice.published_at).toLocaleString()}</time>
                 </p>

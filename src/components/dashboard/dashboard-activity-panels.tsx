@@ -107,7 +107,7 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
     </Box>
     <PagedList items={filtered} filterKey={filterKey} pageKey="reportPage" label="reports" empty="No reports match these filters." render={item => <Box component="article" sx={rowSx}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" useFlexGap flexWrap="wrap" gap={1}><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.type} / {formatDate(dateTime(item.timestamp))}</Typography><StatusBadge>{item.status || "Open"}</StatusBadge></Stack>
-      <Link className="ui-text-link mt-1" href={recordHref("incidents", item.id)}><span className="line-clamp-2">{item.description || "Read report"}</span></Link>
+      <Link className="ui-text-link ui-record-link mt-1" href={recordHref("incidents", item.id)}><span className="line-clamp-2">{item.description || "Read report"}</span></Link>
       <Typography sx={{ fontSize: 12, fontWeight: 400, mt: 0.5, overflowWrap: "anywhere" }} color="text.secondary">{item.location || "Location not recorded"}</Typography>
     </Box>} />
 
@@ -128,7 +128,7 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
   });
   const set = (key: string, value: string) => update({ [key]: value, actionPage: 1 });
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
-    <PanelTitle title="Your actions & reviews" action={<Button size="small" onClick={() => update({ actionSearch: null, urgency: null, actionKind: null, due: null, actionSource: null, actionPage: 1 })}>View all actions</Button>} />
+    <PanelTitle title="Your actions & reviews" action={<button type="button" className="ui-text-link text-sm" onClick={() => update({ actionSearch: null, urgency: null, actionKind: null, due: null, actionSource: null, actionPage: 1 })}>Clear action filters</button>} />
     <Typography sx={{ fontSize: 12, fontWeight: 400, mb: 2 }} color="text.secondary">Assigned to you. Open work across all dates.</Typography>
     <Box role="group" aria-label="Action filters" sx={filtersSx}>
       <TextField placeholder="Search actions" type="search" label="Search actions" size="small" value={q} onChange={e => set("actionSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
@@ -142,7 +142,7 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
       {warningCount > 0 && <Alert severity="info" sx={{ mb: 2 }}>Some sources are unavailable. Counts and lists cover available sources.</Alert>}
       <PagedList items={filtered} filterKey={[q, urgency, kind, due, source].join("|")} pageKey="actionPage" label="actions" empty="No actions match these filters." render={item => <Box component="article" sx={rowSx}>
         <Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" color={item.urgency === "critical" ? "error" : item.urgency === "high" ? "warning" : "default"} label={item.urgency.charAt(0).toUpperCase() + item.urgency.slice(1)} /><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.kind === "approval" ? "Review" : "Action"} / {item.source}</Typography></Stack>
-        <Link className="ui-text-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link>
+        <Link className="ui-text-link ui-record-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link>
         <Typography sx={{ ...clampText, fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.context}</Typography>
         <Typography sx={{ fontSize: 12, fontWeight: 400, mt: 0.5 }} color="text.secondary">{actionDueLabel(item.dueDate, new Date(now))}</Typography>
       </Box>} />
@@ -206,7 +206,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
     <PagedList items={agenda} filterKey={[q, type, status, range, view, month, selectedDay].join("|")} pageKey="eventPage" label="events & deadlines" empty="No events or deadlines match these filters." render={(item, index, visible) => {
       const day = localDay(item.date);
       return <>{(index === 0 || localDay(visible[index - 1].date) !== day) && <Typography component="h3" sx={{ fontSize: 14, fontWeight: 500, pt: 1 }}>{formatDate(item.date)}</Typography>}
-        <Box component="article" sx={rowSx}><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" label={item.type} /><StatusBadge>{item.status}</StatusBadge></Stack><Link className="ui-text-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link></Box>
+        <Box component="article" sx={rowSx}><Stack direction="row" useFlexGap flexWrap="wrap" gap={1}><Chip size="small" label={item.type} /><StatusBadge>{item.status}</StatusBadge></Stack><Link className="ui-text-link ui-record-link mt-1" href={item.href}><span className="line-clamp-2">{item.title}</span></Link></Box>
       </>;
     }} />
   </Box>;

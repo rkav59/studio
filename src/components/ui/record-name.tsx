@@ -8,6 +8,6 @@ type RecordNameProps = { children: ReactNode } & (
 
 export function RecordName(props: RecordNameProps) {
   const { href, onOpen, children } = props;
-  if (href !== undefined) return <Link href={href} aria-current={props["aria-current"]} className="ui-text-link">{children}</Link>;
-  return <button type="button" className="ui-text-link text-left" aria-haspopup="dialog" onClick={onOpen}>{children}</button>;
+  if (href !== undefined) return <Link href={href} aria-current={props["aria-current"]} className="ui-text-link ui-record-link">{children}</Link>;
+  return <button type="button" className="ui-text-link ui-record-link text-left" aria-haspopup="dialog" onClick={onOpen}>{children}</button>;
 }

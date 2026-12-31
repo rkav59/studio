@@ -364,7 +364,7 @@ ${result.recommendationReasoning}
                             )}
                              {initialData?.documents?.[index]?.filePath && !documentFiles.has(docItem.id) && (
                                  <FormDescription className="text-xs">
-                                   <DocumentLink path={initialData.documents[index].filePath!} className="text-blue-600 hover:underline">
+                                   <DocumentLink path={initialData.documents[index].filePath!} className="ui-text-link">
                                      View current uploaded file
                                    </DocumentLink>
                                  </FormDescription>

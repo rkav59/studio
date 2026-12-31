@@ -1,3 +1,4 @@
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
@@ -17,8 +18,11 @@ export function SectionLinks({ links }: { links: readonly SectionLink[] }) {
     <ul className={detailed ? "divide-y divide-border" : "flex min-w-0 flex-col gap-x-6 sm:flex-row sm:flex-wrap"}>
       {links.filter(link => !link.hidden).map(({ label, href, current, description, summary }) => (
         <li key={href} className={detailed ? "grid min-w-0 gap-2 py-3 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center" : "min-w-0 max-w-full"}>
-          <div>
-            <Link href={href} aria-current={current ? "page" : undefined} className="ui-text-link aria-[current=page]:font-bold">{label}</Link>
+          <div className="min-w-0">
+            <Link href={href} aria-current={current ? "page" : undefined} className="ui-text-link ui-section-link">
+              <span className="min-w-0">{label}</span>
+              <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 rtl:rotate-180" strokeWidth={1.75} />
+            </Link>
             {description && <p className="text-sm text-muted-foreground">{description}</p>}
           </div>
           {summary}

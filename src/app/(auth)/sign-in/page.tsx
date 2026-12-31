@@ -34,7 +34,7 @@ export default function SignInPage() {
     <div className="space-y-2"><p className="text-sm font-semibold text-primary">WELCOME BACK</p><h2 className="text-3xl font-bold tracking-tight sm:text-4xl">Sign in to SHEiQpro</h2><p className="text-muted-foreground">Your safer workplace starts here.</p></div>
     <form onSubmit={submit} className="space-y-5">
       <div className="space-y-2"><label htmlFor="email" className="text-sm font-medium">Work email</label><Input id="email" type="email" autoComplete="email" placeholder="you@company.com" required value={email} onChange={e => setEmail(e.target.value)} className="h-12" /></div>
-      <div className="space-y-2"><div className="flex items-center justify-between"><label htmlFor="password" className="text-sm font-medium">Password</label><Link href={emailSchema.safeParse(email.trim()).success ? "/forgot-password?email=" + encodeURIComponent(email.trim()) : "/forgot-password"} className="inline-flex min-h-12 items-center text-sm font-semibold text-primary hover:underline focus-visible:ring-2 focus-visible:ring-blue-700">Forgot password?</Link></div>
+      <div className="space-y-2"><div className="flex items-center justify-between"><label htmlFor="password" className="text-sm font-medium">Password</label><Link href={emailSchema.safeParse(email.trim()).success ? "/forgot-password?email=" + encodeURIComponent(email.trim()) : "/forgot-password"} className="ui-text-link min-h-12 text-sm">Forgot password?</Link></div>
         <PasswordField visible={show} onToggle={() => setShow(!show)} id="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} />
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{notice && <p role="status" className="text-sm text-emerald-600">{notice}</p>}
@@ -42,7 +42,7 @@ export default function SignInPage() {
     </form>
     <div className="flex items-center gap-4 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or continue with<span className="h-px flex-1 bg-border" /></div>
     <SocialButtons />
-    <p className="text-center text-sm text-muted-foreground">New to SHEiQpro? <Link href="/sign-up" className="font-semibold text-primary hover:underline">Create an account</Link></p>
+    <p className="text-center text-sm text-muted-foreground">New to SHEiQpro? <Link href="/sign-up" className="ui-inline-link">Create an account</Link></p>
   </div>;
 }
 

@@ -55,7 +55,7 @@ export default function SignUpPage() {
       <div className="flex gap-3">{step === 2 && <BackButton onClick={() => { setStep(1); setError(""); }} label="Back" />}<Button type="submit" disabled={busy || (step === 1 ? !validDetails : !validPassword)} aria-label={busy ? "Creating account" : undefined} className="h-12 flex-1" loading={busy}>{step === 1 ? "Continue to password" : "Create account"}<ArrowRight className="ml-2 h-4 w-4" /></Button></div>
     </form>}
     {step === 1 && !notice && <><div className="flex items-center gap-4 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />or sign up with<span className="h-px flex-1 bg-border" /></div><SocialButtons isSignUp /></>}
-    <p className="text-center text-sm text-muted-foreground">Already have an account? <Link href="/sign-in" className="font-semibold text-primary hover:underline">Sign in</Link></p>
+    <p className="text-center text-sm text-muted-foreground">Already have an account? <Link href="/sign-in" className="ui-inline-link">Sign in</Link></p>
   </div>;
 }
 
