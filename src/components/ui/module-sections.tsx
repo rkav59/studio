@@ -1,3 +1,5 @@
+"use client";
+
 import { ChevronDown, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import * as React from "react";
