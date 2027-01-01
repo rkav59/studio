@@ -25,19 +25,23 @@ try{
   const js=await readFile(join(dir,'app.js')),css=await readFile(join(dir,'app.css'));
   server=createServer((req,res)=>{const script=req.url==='/app.js',style=req.url==='/app.css';res.setHeader('Content-Type',script?'text/javascript':style?'text/css':'text/html');res.end(script?js:style?css:'<!doctype html><html lang="en"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/app.css"><body class="bg-background p-4 text-foreground"><div id="root"></div><script src="/app.js"></script></body></html>');});await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   const url=`http://127.0.0.1:${server.address().port}`;browser=await chromium.launch({headless:true});const page=await browser.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+  async function selectWorkflow(name) {
+    await page.getByRole('button', { name: 'SHE Induction sections', exact: true }).click();
+    await page.getByRole('menu', { name: 'SHE Induction sections', exact: true }).getByRole('menuitem', { name, exact: true }).click();
+  }
   await page.goto(url);await page.getByRole('heading',{name:'SHE Induction',exact:true}).waitFor();
   for(const tab of ['Bookings','Scheduled sessions','Book SHE induction','Induction guides']){
-    await page.getByRole('button',{name:tab,exact:true}).click();await page.locator('details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
+    await selectWorkflow(tab);await page.locator('details').evaluateAll(nodes=>nodes.forEach(n=>n.open=true));
     for(const dark of [false,true]){await page.evaluate(dark=>document.documentElement.classList.toggle('dark',dark),dark);for(const width of [320,360,390,768,1024,1440]){await page.setViewportSize({width,height:760});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${tab} ${width}px ${dark?'dark':'light'} overflows`);}}
     console.log(`PASS ${tab}: six widths in both themes`);
   }
-  await page.getByRole('button',{name:'Book SHE induction',exact:true}).click();await page.setViewportSize({width:320,height:420});
+  await selectWorkflow('Book SHE induction');await page.setViewportSize({width:320,height:420});
   await page.getByLabel('Choose a scheduled SHE induction session',{exact:true}).selectOption('session-1');await page.getByLabel('Participant names (one per line, up to 100)',{exact:true}).fill('Person One\nPerson Two');
   await page.getByRole('button',{name:'Request SHE induction',exact:true}).click();await page.getByRole('alert').filter({hasText:'Synthetic failure'}).waitFor();assert.equal(await page.getByLabel('Participant names (one per line, up to 100)',{exact:true}).inputValue(),'Person One\nPerson Two');
   assert.equal(await page.evaluate(()=>window.__lastRpc.name),'request_she_induction');assert.equal(await page.evaluate(()=>window.__lastRpc.input.input.sessionId),'session-1');
-  await page.getByRole('button',{name:'Bookings',exact:true}).click();await page.locator('details').first().evaluate(n=>n.open=true);await page.getByLabel('Response / attendance note',{exact:true}).fill('Confirmed by the assigned officer');await page.getByRole('button',{name:'Confirm booking',exact:true}).click();assert.equal(await page.evaluate(()=>window.__lastRpc.input.action),'confirm');
-  await page.goto(url+'/?role=she_rep&plan=starter');await page.getByRole('button',{name:'Induction guides',exact:true}).click();await page.getByRole('heading',{name:'Generic SHE Induction guide - included on Starter',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Upload and generate custom guide',exact:true}).count(),0);
-  await page.getByRole('button',{name:'Scheduled sessions',exact:true}).click();assert.equal(await page.getByRole('button',{name:'Publish scheduled session',exact:true}).count(),0);await page.getByRole('button',{name:'Bookings',exact:true}).click();await page.locator('details').first().evaluate(n=>n.open=true);assert.equal(await page.getByRole('button',{name:'Confirm booking',exact:true}).count(),0);
+  await selectWorkflow('Bookings');await page.locator('details').first().evaluate(n=>n.open=true);await page.getByLabel('Response / attendance note',{exact:true}).fill('Confirmed by the assigned officer');await page.getByRole('button',{name:'Confirm booking',exact:true}).click();assert.equal(await page.evaluate(()=>window.__lastRpc.input.action),'confirm');
+  await page.goto(url+'/?role=she_rep&plan=starter');await selectWorkflow('Induction guides');await page.getByRole('heading',{name:'Generic SHE Induction guide - included on Starter',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'Upload and generate custom guide',exact:true}).count(),0);
+  await selectWorkflow('Scheduled sessions');assert.equal(await page.getByRole('button',{name:'Publish scheduled session',exact:true}).count(),0);await selectWorkflow('Bookings');await page.locator('details').first().evaluate(n=>n.open=true);assert.equal(await page.getByRole('button',{name:'Confirm booking',exact:true}).count(),0);
   await page.goto(url+'/?role=visitor');await page.getByText('Your role cannot access induction bookings. Ask your host to book your visit.',{exact:true}).waitFor();assert.equal(await page.locator('form').count(),0);
   assert.deepEqual(errors,[]);console.log('PASS scheduled selection, retained booking, officer response, Starter generic guide, role restrictions and short-height actions');
 }finally{await browser?.close();if(server)await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});}
