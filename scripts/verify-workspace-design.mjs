@@ -256,10 +256,21 @@ try {
   await page.getByRole("tabpanel", { name: "Overview" }).getByRole("region", { name: "Key safety indicators" }).waitFor();
   await dashboardTabs.getByRole("tab", { name: "Events & deadlines" }).click();
   await page.waitForURL(url => url.searchParams.get("tab") === "events" && url.searchParams.get("months") === "12");
-  const eventFilters = page.getByRole("tabpanel", { name: "Events & deadlines" }).getByRole("group", { name: "Event filters" });
-  await eventFilters.waitFor();
+  const eventsPanel = page.getByRole("tabpanel", { name: "Events & deadlines" });
+  const searchEvents = eventsPanel.getByRole("searchbox", { name: "Search events & deadlines" });
+  const filterToggle = eventsPanel.getByRole("button", { name: /^Filters/ });
+  const eventFilters = eventsPanel.getByRole("group", { name: "Event filters" });
   for (const width of [320, 390, 1440]) {
-    await page.setViewportSize({ width, height: 900 });
+    await page.setViewportSize({ width, height: 640 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await searchEvents.waitFor();
+    await eventFilters.waitFor({ state: "hidden" });
+    assert.equal(await filterToggle.getAttribute("aria-expanded"), "false");
+    const results = eventsPanel.getByRole("region", { name: "events & deadlines", exact: true });
+    assert.ok(await results.evaluate(element => element.getBoundingClientRect().top < window.innerHeight), "An event result or empty state starts in the initial viewport");
+    await filterToggle.click();
+    await eventFilters.waitFor();
+    assert.equal(await filterToggle.getAttribute("aria-expanded"), "true");
     for (const name of ["Event type", "Event period", "Event status", "Event view"]) {
       const select = eventFilters.getByRole("combobox", { name });
       assert.ok(await select.evaluate(element => {
@@ -272,8 +283,23 @@ try {
       getComputedStyle(control).borderTopWidth,
       getComputedStyle(control.querySelector(".MuiOutlinedInput-notchedOutline")).borderTopWidth,
     ]));
-    assert.deepEqual(borders, Array.from({ length: 5 }, () => ["0px", "1px"]));
+    assert.deepEqual(borders, Array.from({ length: 4 }, () => ["0px", "1px"]));
+    await filterToggle.click();
   }
+
+  await searchEvents.fill("warehouse");
+  await filterToggle.click();
+  await eventFilters.getByRole("combobox", { name: "Event type" }).click();
+  await page.getByRole("option", { name: "Meeting", exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get("eventType") === "Meeting" && url.searchParams.get("eventSearch") === "warehouse");
+  await eventsPanel.getByRole("button", { name: "Filters (1)", exact: true }).waitFor();
+  await filterToggle.click();
+  await eventFilters.waitFor({ state: "hidden" });
+  assert.equal(await searchEvents.inputValue(), "warehouse");
+  await filterToggle.click();
+  await eventFilters.getByRole("button", { name: "Clear event filters" }).click();
+  await page.waitForURL(url => !url.searchParams.has("eventType") && url.searchParams.get("eventSearch") === "warehouse");
+  await filterToggle.click();
 
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({ width, height: 900 });

@@ -5,6 +5,7 @@ import { recordHref } from "@/lib/resource-links";
 
 import { Fragment, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import FilterListRounded from "@mui/icons-material/FilterListRounded";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Alert, Box, Button, Chip, FormControl, FormLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
 import type { Incident } from "@/lib/types";
@@ -173,8 +174,11 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
 }
 export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent[]; now: number; partial?: boolean }) {
   const { params, update } = useDashboardLocation();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const filtersId = useId();
   const q = params.get("eventSearch") || "", type = params.get("eventType") || "all", status = params.get("eventStatus") || "all", range = params.get("eventRange") || "upcoming";
   const view = params.get("eventView") === "calendar" ? "calendar" : "agenda";
+  const activeFilters = [type !== "all", status !== "all", range !== "upcoming"].filter(Boolean).length;
   const selectedDay = params.get("eventDay") || "";
   const today = dateTime(localDay(now));
   const weekEnd = new Date(today);
@@ -197,13 +201,35 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
     <PanelTitle title="Events & deadlines" action={<Link className="ui-text-link" href="/she-meetings">Manage events</Link>} />
     {partial && <Alert severity="info" sx={{ mb: 2 }}>Some deadline sources are unavailable.</Alert>}
-    <Box role="group" aria-label="Event filters" sx={filtersSx}>
-      <TextField placeholder="Search events & deadlines" type="search" label="Search events & deadlines" size="small" value={q} onChange={e => set("eventSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
-      <Choice label="Event type" value={type} onChange={value => set("eventType", value)} options={[option("all", "All types"), ...["Meeting", "Programme", "Deadline"].map(value => option(value))]} />
-      <Choice label="Event period" value={range} onChange={value => set("eventRange", value)} options={[option("upcoming", "Upcoming"), option("week", "Next 7 days"), option("all", "All dates"), option("past", "Past")]} />
-      <Choice label="Event status" value={status} onChange={value => update({ eventStatus: value, eventRange: ["Completed", "Cancelled", "Past"].includes(value) ? "all" : range, eventPage: 1, eventDay: null })} options={[option("all", "All statuses"), ...["Planned", "Ongoing", "On Hold", "Completed", "Cancelled", "Past", "Due", "Overdue"].map(value => option(value))]} />
-      <Choice label="Event view" value={view} onChange={value => set("eventView", value)} options={[option("agenda", "Agenda"), option("calendar", "Calendar")]} />
-      <Button onClick={() => update({ eventSearch: null, eventType: null, eventRange: null, eventStatus: null, eventDay: null, eventPage: 1 })}>Clear event filters</Button>
+    <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
+      <TextField
+        type="search"
+        size="small"
+        placeholder="Search events"
+        value={q}
+        onChange={e => set("eventSearch", e.target.value)}
+        inputProps={{ "aria-label": "Search events & deadlines", maxLength: 200 }}
+        sx={{ flex: 1, minWidth: 0 }}
+      />
+      <Button
+        variant="outlined"
+        startIcon={<FilterListRounded />}
+        aria-expanded={filtersOpen}
+        aria-controls={filtersId}
+        onClick={() => setFiltersOpen(open => !open)}
+        sx={{ flexShrink: 0, minHeight: 44, px: { xs: 1, sm: 2 }, "& .MuiButton-startIcon": { mr: 0.5, ml: 0 } }}
+      >
+        Filters{activeFilters ? " (" + activeFilters + ")" : ""}
+      </Button>
+    </Stack>
+    <Box id={filtersId} role="group" aria-label="Event filters" hidden={!filtersOpen}>
+      {filtersOpen && <Box sx={filtersSx}>
+        <Choice label="Event type" value={type} onChange={value => set("eventType", value)} options={[option("all", "All types"), ...["Meeting", "Programme", "Deadline"].map(value => option(value))]} />
+        <Choice label="Event period" value={range} onChange={value => set("eventRange", value)} options={[option("upcoming", "Upcoming"), option("week", "Next 7 days"), option("all", "All dates"), option("past", "Past")]} />
+        <Choice label="Event status" value={status} onChange={value => update({ eventStatus: value, eventRange: ["Completed", "Cancelled", "Past"].includes(value) ? "all" : range, eventPage: 1, eventDay: null })} options={[option("all", "All statuses"), ...["Planned", "Ongoing", "On Hold", "Completed", "Cancelled", "Past", "Due", "Overdue"].map(value => option(value))]} />
+        <Choice label="Event view" value={view} onChange={value => set("eventView", value)} options={[option("agenda", "Agenda"), option("calendar", "Calendar")]} />
+        {activeFilters > 0 && <Button onClick={() => update({ eventType: null, eventRange: null, eventStatus: null, eventDay: null, eventPage: 1 })} sx={{ justifySelf: "start" }}>Clear event filters</Button>}
+      </Box>}
     </Box>
     {view === "calendar" && <>
       <Stack direction="row" justifyContent="space-between" alignItems="center" useFlexGap flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
