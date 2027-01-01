@@ -235,6 +235,26 @@ try {
   console.log("Signed-in checks passed for tasks, breadcrumbs, page and record search, pins, recent pages and register return.");
 
   // These views link to the same register and should retain the dashboard scope.
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/risk-management");
+    const sections = page.getByRole("navigation", { name: "Risk Management sections" });
+    const expected = [
+      ["Incidents & hazards", ["Incident register", "Hazard register", "Incident investigations"]],
+      ["Assessments & controls", ["Pre-task Risk Assessment", "Risk Assessments", "Risk Register", "Control Monitoring"]],
+      ["Compliance & tools", ["Legal register", "AI Tools"]],
+    ];
+    for (const [title, labels] of expected) {
+      const group = sections.getByRole("region", { name: title, exact: true });
+      await group.waitFor();
+      assert.deepEqual((await group.getByRole("link").allTextContents()).map(label => label.trim()), labels);
+    }
+    await sections.getByRole("link", { name: "AI Tools", exact: true }).click();
+    await page.waitForURL(url => url.hash === "#ai-tools");
+    await page.getByRole("heading", { name: "Intelligent Risk Tools" }).waitFor();
+    await checkPageWidth("risk-management", width, "grouped-sections");
+  }
+
   await page.goto(base + "/risk-management/incidents?type=Near+Miss&recordable=true");
   const incidentViews = page.getByRole("navigation", { name: "Incident report views" });
   await incidentViews.getByRole("link", { name: "Unresolved reports" }).click();
