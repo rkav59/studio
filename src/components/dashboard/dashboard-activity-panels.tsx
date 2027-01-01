@@ -3,10 +3,11 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { dashboardActionOrder } from "@/lib/dashboard-overview";
 import { recordHref } from "@/lib/resource-links";
 
-import { Fragment, useEffect, useMemo, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import FilterListRounded from "@mui/icons-material/FilterListRounded";
 import { usePathname, useSearchParams } from "next/navigation";
-import { Alert, Box, Button, Chip, FormControl, InputLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
+import { Alert, Box, Button, Chip, FormControl, FormLabel, MenuItem, Pagination, Select, Stack, TextField, Typography } from "@mui/material";
 import type { Incident } from "@/lib/types";
 import { actionDueLabel, type HubActionItem } from "@/lib/hub-actions";
 
@@ -40,8 +41,30 @@ const filtersSx = { display: "grid", gap: 1.5, gridTemplateColumns: { xs: "minma
 const rowSx = { py: 1.5, minWidth: 0, borderBottom: "1px solid", borderColor: "divider" };
 const clampText = { overflowWrap: "anywhere", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", fontWeight: 500 } as const;
 function Choice({ label, value, options, onChange }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void }) {
-  const id = label.toLowerCase().replace(/[^a-z]+/g, "-");
-  return <FormControl size="small" fullWidth><InputLabel id={id + "-label"}>{label}</InputLabel><Select labelId={id + "-label"} label={label} value={options.some(item => item.value === value) ? value : options[0].value} onChange={event => onChange(event.target.value)}>{options.map(item => <MenuItem key={item.value} value={item.value}>{item.label}</MenuItem>)}</Select></FormControl>;
+  const labelId = useId();
+  return (
+    <FormControl size="small" fullWidth>
+      <FormLabel id={labelId} component="span" sx={{ mb: 0.5, fontSize: "var(--type-metadata-size)", fontWeight: 500 }}>
+        {label}
+      </FormLabel>
+      <Select
+        labelId={labelId}
+        value={options.some(item => item.value === value) ? value : options[0].value}
+        onChange={event => onChange(event.target.value)}
+      >
+        {options.map(item => <MenuItem key={item.value} value={item.value}>{item.label}</MenuItem>)}
+      </Select>
+    </FormControl>
+  );
+}
+function DateFilter({ label, value, onChange }: { label: string; value: string; onChange: (value: string) => void }) {
+  const id = useId();
+  return (
+    <Stack spacing={0.5}>
+      <FormLabel htmlFor={id} sx={{ fontSize: "var(--type-metadata-size)", fontWeight: 500 }}>{label}</FormLabel>
+      <TextField id={id} type="date" size="small" value={value} onChange={event => onChange(event.target.value)} />
+    </Stack>
+  );
 }
 const option = (value: string, label = value) => ({ value, label });
 
@@ -81,6 +104,50 @@ function PagedList<T extends { id: string }>({ items, filterKey, pageKey, label,
 function PanelTitle({ title, action }: { title: string; action?: ReactNode }) {
   return <Stack direction="row" justifyContent="space-between" alignItems="center" useFlexGap flexWrap="wrap" gap={1} sx={{ mb: 2 }}><Typography component="h2" sx={{ fontSize: "var(--type-title-size)", fontWeight: 600 }}>{title}</Typography>{action}</Stack>;
 }
+function SearchAndFilters({ searchLabel, placeholder = searchLabel, search, onSearch, filterLabel, activeCount, clearLabel, onClear, children }: {
+  searchLabel: string;
+  placeholder?: string;
+  search: string;
+  onSearch: (value: string) => void;
+  filterLabel: string;
+  activeCount: number;
+  clearLabel: string;
+  onClear: () => void;
+  children: ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const filtersId = useId();
+
+  return <>
+    <Stack direction="row" alignItems="center" gap={1} sx={{ mb: 2 }}>
+      <TextField
+        type="search"
+        size="small"
+        placeholder={placeholder}
+        value={search}
+        onChange={event => onSearch(event.target.value)}
+        inputProps={{ "aria-label": searchLabel, maxLength: 200 }}
+        sx={{ flex: 1, minWidth: 0 }}
+      />
+      <Button
+        variant="outlined"
+        startIcon={<FilterListRounded />}
+        aria-expanded={open}
+        aria-controls={filtersId}
+        onClick={() => setOpen(open => !open)}
+        sx={{ flexShrink: 0, minHeight: 44, px: { xs: 1, sm: 2 }, "& .MuiButton-startIcon": { mr: 0.5, ml: 0 } }}
+      >
+        Filters{activeCount ? " (" + activeCount + ")" : ""}
+      </Button>
+    </Stack>
+    <Box id={filtersId} role="group" aria-label={filterLabel} hidden={!open}>
+      {open && <Box sx={filtersSx}>
+        {children}
+        {activeCount > 0 && <Button onClick={onClear} sx={{ justifySelf: "start" }}>{clearLabel}</Button>}
+      </Box>}
+    </Box>
+  </>;
+}
 export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
   const { params, update } = useDashboardLocation();
 
@@ -95,16 +162,22 @@ export function ReportsPanel({ incidents }: { incidents: Incident[] }) {
       && (!from || date >= dateTime(from)) && (!to || date < dateTime(to) + 86400000);
   }).sort((a, b) => dateTime(b.timestamp) - dateTime(a.timestamp) || a.id.localeCompare(b.id));
   const set = (key: string, value: string) => update({ [key]: value, reportPage: 1 });
-  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
+  return <Box component="section" aria-label="Report activity" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
     <PanelTitle title="Reports" action={<Link className="ui-text-link" href="/risk-management/incidents">View all reports</Link>} />
-    <Box role="group" aria-label="Report filters" sx={filtersSx}>
-      <TextField placeholder="Search reports" type="search" size="small" label="Search reports" value={q} onChange={e => set("reportSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
+    <SearchAndFilters
+      searchLabel="Search reports"
+      search={q}
+      onSearch={value => set("reportSearch", value)}
+      filterLabel="Report filters"
+      activeCount={[status !== "open", type !== "all", Boolean(from), Boolean(to)].filter(Boolean).length}
+      clearLabel="Clear report filters"
+      onClear={() => update({ reportStatus: null, reportType: null, reportFrom: null, reportTo: null, reportPage: 1 })}
+    >
       <Choice label="Report status" value={status} onChange={value => set("reportStatus", value)} options={[option("open", "Unresolved"), option("all", "All statuses"), option("pending", "Awaiting classification"), ...["Open", "Under Investigation", "Actions Pending", "Closed"].map(value => option(value))]} />
       <Choice label="Report type" value={type} onChange={value => set("reportType", value)} options={[option("all", "All types"), ...["Incident", "Near Miss", "Hazard"].map(value => option(value))]} />
-      <TextField size="small" type="date" label="Reported from" InputLabelProps={{ shrink: true }} value={from} onChange={e => set("reportFrom", e.target.value)} />
-      <TextField size="small" type="date" label="Reported to" InputLabelProps={{ shrink: true }} value={to} onChange={e => set("reportTo", e.target.value)} />
-      <Button onClick={() => update({ reportSearch: null, reportStatus: null, reportType: null, reportFrom: null, reportTo: null, reportPage: 1 })}>Clear report filters</Button>
-    </Box>
+      <DateFilter label="Reported from" value={from} onChange={value => set("reportFrom", value)} />
+      <DateFilter label="Reported to" value={to} onChange={value => set("reportTo", value)} />
+    </SearchAndFilters>
     <PagedList items={filtered} filterKey={filterKey} pageKey="reportPage" label="reports" empty="No reports match these filters." render={item => <Box component="article" sx={rowSx}>
       <Stack direction="row" alignItems="center" justifyContent="space-between" useFlexGap flexWrap="wrap" gap={1}><Typography sx={{ fontSize: 12, fontWeight: 400 }} color="text.secondary">{item.type} / {formatDate(dateTime(item.timestamp))}</Typography><StatusBadge>{item.status || "Open"}</StatusBadge></Stack>
       <Link className="ui-text-link ui-record-link mt-1" href={recordHref("incidents", item.id)}><span className="line-clamp-2">{item.description || "Read report"}</span></Link>
@@ -127,16 +200,23 @@ export function ActionsPanel({ items, isPending, isError, warningCount, onRetry,
       && (due === "all" || (due === "overdue" ? date < start : due === "week" ? date >= start && date < end.getTime() : !Number.isFinite(date)));
   });
   const set = (key: string, value: string) => update({ [key]: value, actionPage: 1 });
-  return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
-    <PanelTitle title="Your actions & reviews" action={<button type="button" className="ui-text-link text-sm" onClick={() => update({ actionSearch: null, urgency: null, actionKind: null, due: null, actionSource: null, actionPage: 1 })}>Clear action filters</button>} />
+  return <Box component="section" aria-label="Assigned actions and reviews" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
+    <PanelTitle title="Your actions & reviews" />
     <Typography sx={{ fontSize: 12, fontWeight: 400, mb: 2 }} color="text.secondary">Assigned to you. Open work across all dates.</Typography>
-    <Box role="group" aria-label="Action filters" sx={filtersSx}>
-      <TextField placeholder="Search actions" type="search" label="Search actions" size="small" value={q} onChange={e => set("actionSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
+    <SearchAndFilters
+      searchLabel="Search actions"
+      search={q}
+      onSearch={value => set("actionSearch", value)}
+      filterLabel="Action filters"
+      activeCount={[urgency, kind, due, source].filter(value => value !== "all").length}
+      clearLabel="Clear action filters"
+      onClear={() => update({ urgency: null, actionKind: null, due: null, actionSource: null, actionPage: 1 })}
+    >
       <Choice label="Urgency" value={urgency} onChange={value => set("urgency", value)} options={[option("all", "All urgency levels"), option("priority", "Critical & high"), ...["critical", "high", "medium", "low"].map(value => option(value, value.charAt(0).toUpperCase() + value.slice(1)))]} />
       <Choice label="Action type" value={kind} onChange={value => set("actionKind", value)} options={[option("all", "Actions & reviews"), option("action", "Actions"), option("approval", "Pending reviews")]} />
       <Choice label="Due date" value={due} onChange={value => set("due", value)} options={[option("all", "All due dates"), option("overdue", "Overdue"), option("week", "Next 7 days"), option("none", "No due date")]} />
       <Choice label="Source" value={source} onChange={value => set("actionSource", value)} options={[option("all", "All sources"), ...Array.from(new Set(items.map(item => item.source))).sort().map(value => option(value))]} />
-    </Box>
+    </SearchAndFilters>
     {isPending && !items.length ? <Typography role="status">Loading actions...</Typography> : isError && !items.length ? <Alert severity="warning" action={<Button color="inherit" onClick={onRetry}>Retry</Button>}>Actions could not be loaded.</Alert> : <>
       {isError && <Alert severity="warning" sx={{ mb: 2 }} action={<Button color="inherit" onClick={onRetry}>Retry</Button>}>Refresh failed. Previously loaded actions remain visible.</Alert>}
       {warningCount > 0 && <Alert severity="info" sx={{ mb: 2 }}>Some sources are unavailable. Counts and lists cover available sources.</Alert>}
@@ -153,6 +233,7 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
   const { params, update } = useDashboardLocation();
   const q = params.get("eventSearch") || "", type = params.get("eventType") || "all", status = params.get("eventStatus") || "all", range = params.get("eventRange") || "upcoming";
   const view = params.get("eventView") === "calendar" ? "calendar" : "agenda";
+  const activeFilters = [type !== "all", status !== "all", range !== "upcoming"].filter(Boolean).length;
   const selectedDay = params.get("eventDay") || "";
   const today = dateTime(localDay(now));
   const weekEnd = new Date(today);
@@ -175,14 +256,21 @@ export function EventsWorkspace({ items, now, partial }: { items: DashboardEvent
   return <Box component="section" sx={{ minWidth: 0, borderTop: "1px solid", borderColor: "divider", py: 2 }}>
     <PanelTitle title="Events & deadlines" action={<Link className="ui-text-link" href="/she-meetings">Manage events</Link>} />
     {partial && <Alert severity="info" sx={{ mb: 2 }}>Some deadline sources are unavailable.</Alert>}
-    <Box role="group" aria-label="Event filters" sx={filtersSx}>
-      <TextField placeholder="Search events & deadlines" type="search" label="Search events & deadlines" size="small" value={q} onChange={e => set("eventSearch", e.target.value)} inputProps={{ maxLength: 200 }} />
+    <SearchAndFilters
+      searchLabel="Search events & deadlines"
+      placeholder="Search events"
+      search={q}
+      onSearch={value => set("eventSearch", value)}
+      filterLabel="Event filters"
+      activeCount={activeFilters}
+      clearLabel="Clear event filters"
+      onClear={() => update({ eventType: null, eventRange: null, eventStatus: null, eventDay: null, eventPage: 1 })}
+    >
       <Choice label="Event type" value={type} onChange={value => set("eventType", value)} options={[option("all", "All types"), ...["Meeting", "Programme", "Deadline"].map(value => option(value))]} />
       <Choice label="Event period" value={range} onChange={value => set("eventRange", value)} options={[option("upcoming", "Upcoming"), option("week", "Next 7 days"), option("all", "All dates"), option("past", "Past")]} />
       <Choice label="Event status" value={status} onChange={value => update({ eventStatus: value, eventRange: ["Completed", "Cancelled", "Past"].includes(value) ? "all" : range, eventPage: 1, eventDay: null })} options={[option("all", "All statuses"), ...["Planned", "Ongoing", "On Hold", "Completed", "Cancelled", "Past", "Due", "Overdue"].map(value => option(value))]} />
       <Choice label="Event view" value={view} onChange={value => set("eventView", value)} options={[option("agenda", "Agenda"), option("calendar", "Calendar")]} />
-      <Button onClick={() => update({ eventSearch: null, eventType: null, eventRange: null, eventStatus: null, eventDay: null, eventPage: 1 })}>Clear event filters</Button>
-    </Box>
+    </SearchAndFilters>
     {view === "calendar" && <>
       <Stack direction="row" justifyContent="space-between" alignItems="center" useFlexGap flexWrap="wrap" gap={1} sx={{ mb: 2 }}>
         <Button onClick={() => shift(-1)} aria-label="Previous month">Previous</Button>

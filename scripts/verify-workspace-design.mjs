@@ -256,7 +256,136 @@ try {
   await page.getByRole("tabpanel", { name: "Overview" }).getByRole("region", { name: "Key safety indicators" }).waitFor();
   await dashboardTabs.getByRole("tab", { name: "Events & deadlines" }).click();
   await page.waitForURL(url => url.searchParams.get("tab") === "events" && url.searchParams.get("months") === "12");
-  await page.getByRole("tabpanel", { name: "Events & deadlines" }).getByRole("group", { name: "Event filters" }).waitFor();
+  const eventsPanel = page.getByRole("tabpanel", { name: "Events & deadlines" });
+  const searchEvents = eventsPanel.getByRole("searchbox", { name: "Search events & deadlines" });
+  const filterToggle = eventsPanel.getByRole("button", { name: /^Filters/ });
+  const eventFilters = eventsPanel.getByRole("group", { name: "Event filters" });
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 640 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await searchEvents.waitFor();
+    await eventFilters.waitFor({ state: "hidden" });
+    assert.equal(await filterToggle.getAttribute("aria-expanded"), "false");
+    const results = eventsPanel.getByRole("region", { name: "events & deadlines", exact: true });
+    assert.ok(await results.evaluate(element => element.getBoundingClientRect().top < window.innerHeight), "An event result or empty state starts in the initial viewport");
+    await filterToggle.click();
+    await eventFilters.waitFor();
+    assert.equal(await filterToggle.getAttribute("aria-expanded"), "true");
+    for (const name of ["Event type", "Event period", "Event status", "Event view"]) {
+      const select = eventFilters.getByRole("combobox", { name });
+      assert.ok(await select.evaluate(element => {
+        const label = document.getElementById(element.getAttribute("aria-labelledby").split(" ")[0]);
+        const control = element.closest(".MuiOutlinedInput-root");
+        return label.getBoundingClientRect().bottom <= control.getBoundingClientRect().top;
+      }), name + " label sits above the select");
+    }
+    const borders = await eventFilters.locator(".MuiOutlinedInput-root").evaluateAll(controls => controls.map(control => [
+      getComputedStyle(control).borderTopWidth,
+      getComputedStyle(control.querySelector(".MuiOutlinedInput-notchedOutline")).borderTopWidth,
+    ]));
+    assert.deepEqual(borders, Array.from({ length: 4 }, () => ["0px", "1px"]));
+    await filterToggle.click();
+  }
+
+  await searchEvents.fill("warehouse");
+  await filterToggle.click();
+  await eventFilters.getByRole("combobox", { name: "Event type" }).click();
+  await page.getByRole("option", { name: "Meeting", exact: true }).click();
+  await page.waitForURL(url => url.searchParams.get("eventType") === "Meeting" && url.searchParams.get("eventSearch") === "warehouse");
+  await eventsPanel.getByRole("button", { name: "Filters (1)", exact: true }).waitFor();
+  await filterToggle.click();
+  await eventFilters.waitFor({ state: "hidden" });
+  assert.equal(await searchEvents.inputValue(), "warehouse");
+  await filterToggle.click();
+  await eventFilters.getByRole("button", { name: "Clear event filters" }).click();
+  await page.waitForURL(url => !url.searchParams.has("eventType") && url.searchParams.get("eventSearch") === "warehouse");
+  await filterToggle.click();
+
+  for (const width of [320, 390, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/dashboard");
+    const reportingPeriod = page.getByRole("combobox", { name: "Dashboard reporting period" });
+    await reportingPeriod.waitFor();
+    assert.deepEqual(await reportingPeriod.evaluate(element => {
+      const field = element.closest(".MuiOutlinedInput-root");
+      return [getComputedStyle(field).borderTopWidth, getComputedStyle(field.querySelector("fieldset")).borderTopWidth];
+    }), ["0px", "1px"], "Overview reporting period has one border");
+
+    await page.getByRole("tab", { name: "Reports & actions" }).click();
+    const reportActivity = page.getByRole("region", { name: "Report activity" });
+    const assignedWork = page.getByRole("region", { name: "Assigned actions and reviews" });
+    const reports = reportActivity.getByRole("group", { name: "Report filters" });
+    const actions = assignedWork.getByRole("group", { name: "Action filters" });
+    const reportResults = reportActivity.getByRole("region", { name: "reports", exact: true });
+    await reportResults.waitFor();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    assert.ok(await reportResults.evaluate(element => element.getBoundingClientRect().top < window.innerHeight));
+    for (const [section, group, searchName, labels] of [
+      [reportActivity, reports, "Search reports", ["Report status", "Report type"]],
+      [assignedWork, actions, "Search actions", ["Urgency", "Action type", "Due date", "Source"]],
+    ]) {
+      const toggle = section.getByRole("button", { name: /^Filters/ });
+      await section.getByRole("searchbox", { name: searchName }).waitFor();
+      await group.waitFor({ state: "hidden" });
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      await toggle.click();
+      await group.waitFor();
+      for (const name of labels) {
+        const select = group.getByRole("combobox", { name });
+        assert.ok(await select.evaluate(element => {
+          const label = document.getElementById(element.getAttribute("aria-labelledby").split(" ")[0]);
+          return label.getBoundingClientRect().bottom <= element.closest(".MuiOutlinedInput-root").getBoundingClientRect().top;
+        }), name + " label sits above the select");
+      }
+      const borders = await group.locator(".MuiOutlinedInput-root").evaluateAll(fields => fields.map(field => [
+        getComputedStyle(field).borderTopWidth, getComputedStyle(field.querySelector("fieldset")).borderTopWidth,
+      ]));
+      assert.deepEqual(borders, Array.from({ length: 4 }, () => ["0px", "1px"]));
+      await toggle.click();
+    }
+    const reportToggle = reportActivity.getByRole("button", { name: /^Filters/ });
+    await reportToggle.click();
+    for (const name of ["Reported from", "Reported to"]) {
+      const date = reports.getByLabel(name, { exact: true });
+      assert.ok(await date.evaluate(element => {
+        const label = element.labels[0];
+        const field = element.closest(".MuiOutlinedInput-root");
+        return label.getBoundingClientRect().bottom <= field.getBoundingClientRect().top;
+      }), name + " label sits above the date field");
+    }
+    await reportToggle.click();
+
+    if (width === 390) {
+      for (const [section, group, searchName, field, choice, key, value, searchKey, clear] of [
+        [reportActivity, reports, "Search reports", "Report type", "Near Miss", "reportType", "Near Miss", "reportSearch", "Clear report filters"],
+        [assignedWork, actions, "Search actions", "Due date", "Overdue", "due", "overdue", "actionSearch", "Clear action filters"],
+      ]) {
+        const search = section.getByRole("searchbox", { name: searchName });
+        const toggle = section.getByRole("button", { name: /^Filters/ });
+        await search.fill("warehouse");
+        await toggle.click();
+        await group.getByRole("combobox", { name: field }).click();
+        await page.getByRole("option", { name: choice, exact: true }).click();
+        await page.waitForURL(url => url.searchParams.get(key) === value && url.searchParams.get(searchKey) === "warehouse");
+        await section.getByRole("button", { name: "Filters (1)", exact: true }).waitFor();
+        await toggle.click();
+        await group.waitFor({ state: "hidden" });
+        await toggle.click();
+        await group.getByRole("button", { name: clear }).click();
+        await page.waitForURL(url => !url.searchParams.has(key) && url.searchParams.get(searchKey) === "warehouse");
+        assert.equal(await search.inputValue(), "warehouse");
+      }
+    }
+
+    await page.goto(base + "/dashboard/performance");
+    const performance = page.getByRole("region", { name: "SHEQ performance" });
+    await performance.getByRole("searchbox", { name: "Search performance indicators" }).waitFor();
+    const borders = await performance.locator(".MuiOutlinedInput-root").evaluateAll(fields => fields.map(field => [
+      getComputedStyle(field).borderTopWidth, getComputedStyle(field.querySelector("fieldset")).borderTopWidth,
+    ]));
+    assert.deepEqual(borders, [["0px", "1px"], ["0px", "1px"]]);
+  }
+  console.log("Verified single field borders and clear filter labels across the dashboard at three widths.");
 
   await page.goto(base + "/dashboard/performance?months=12&metricSearch=no-match-overview-137");
   await page.getByText("No indicators match these filters.", { exact: true }).waitFor();

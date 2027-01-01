@@ -412,7 +412,7 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
   }}>
     {performance && <Box sx={{ mb: 2 }}><BackButton href={tabHref("overview")} label="Back to Dashboard" /></Box>}
     <Stack direction={{ xs: "column", sm: "row" }} justifyContent="space-between" alignItems={{ xs: "stretch", sm: "center" }} gap={2} sx={{ mb: 2 }}>
-      <PageHeading>{performance ? "SHEQ performance" : "Dashboard"}</PageHeading>
+      <PageHeading className={!performance && activeTab !== "overview" ? "sr-only sm:not-sr-only" : undefined}>{performance ? "SHEQ performance" : "Dashboard"}</PageHeading>
       <Stack direction="row" alignItems="center" useFlexGap flexWrap="wrap" gap={1.5}>
         <Select size="small" value={months} onChange={event => update({ months: Number(event.target.value) })} inputProps={{ "aria-label": "Dashboard reporting period" }} sx={{ bgcolor: "background.paper", borderRadius: 2, minWidth: 150 }}>
           <MenuItem value={6}>Last 6 months</MenuItem><MenuItem value={12}>Last 12 months</MenuItem>
