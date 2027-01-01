@@ -550,6 +550,11 @@ try {
   };
   for (const [route, title] of Object.entries(workflowMenus)) {
     await page.goto(base + "/" + route);
+    if (route === "settings") {
+      await page.getByRole("button", { name: "Use these settings and continue", exact: true }).click();
+      await page.waitForURL(url => url.pathname !== "/settings");
+      await page.goto(base + "/settings");
+    }
     const trigger = page.getByRole("navigation", { name: title, exact: true }).getByRole("button", { name: title, exact: true });
     await trigger.waitFor();
     assert.equal(await trigger.getAttribute("aria-expanded"), "false");
