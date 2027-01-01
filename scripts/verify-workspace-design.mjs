@@ -239,20 +239,35 @@ try {
     await page.setViewportSize({ width, height: 900 });
     await page.goto(base + "/risk-management");
     const sections = page.getByRole("navigation", { name: "Risk Management sections" });
+    const trigger = sections.getByRole("button", { name: "Risk Management sections" });
+    const menu = page.getByRole("menu", { name: "Risk Management sections" });
+    await trigger.waitFor();
+    await menu.waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    await trigger.press("Enter");
+    await menu.waitFor();
     const expected = [
       ["Incidents & hazards", ["Incident register", "Hazard register", "Incident investigations"]],
       ["Assessments & controls", ["Pre-task Risk Assessment", "Risk Assessments", "Risk Register", "Control Monitoring"]],
       ["Compliance & tools", ["Legal register", "AI Tools"]],
     ];
     for (const [title, labels] of expected) {
-      const group = sections.getByRole("region", { name: title, exact: true });
+      const group = menu.getByRole("group", { name: title, exact: true });
       await group.waitFor();
-      assert.deepEqual((await group.getByRole("link").allTextContents()).map(label => label.trim()), labels);
+      assert.deepEqual((await group.getByRole("menuitem").allTextContents()).map(label => label.trim()), labels);
     }
-    await sections.getByRole("link", { name: "AI Tools", exact: true }).click();
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+    assert.ok(await trigger.evaluate(element => element === document.activeElement));
+    await trigger.click();
+    await menu.getByRole("menuitem", { name: "AI Tools", exact: true }).click();
     await page.waitForURL(url => url.hash === "#ai-tools");
     await page.getByRole("heading", { name: "Intelligent Risk Tools" }).waitFor();
-    await checkPageWidth("risk-management", width, "grouped-sections");
+    await menu.waitFor({ state: "hidden" });
+    await checkPageWidth("risk-management", width, "workflow-menu");
+    await trigger.click();
+    await menu.getByRole("menuitem", { name: "Incident register", exact: true }).click();
+    await page.waitForURL(url => url.pathname === "/risk-management/incidents");
   }
 
   await page.goto(base + "/risk-management/incidents?type=Near+Miss&recordable=true");
