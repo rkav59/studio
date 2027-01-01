@@ -7,7 +7,7 @@ import { RecordName } from "@/components/ui/record-name";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { BackButton } from "@/components/ui/back-button";
 
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { SearchField } from "@/components/ui/search-field";
 import { PageHeading } from "@/components/ui/page-heading";
 
@@ -124,12 +124,18 @@ function AssetRegister({ profile, selected }: { profile: NonNullable<ReturnType<
           </Button>}
         </div>}
       </header>
-      {asset && uuidPattern.test(asset.id) && <nav aria-label="Asset sections" className="border-y border-border py-2">
-        <SectionLinks links={[
+      {asset && uuidPattern.test(asset.id) && <ModuleSections title="Asset sections" groups={[
+        { title: "Asset history", links: [
           { href: "#asset-details-heading", label: "Asset details" },
           { href: "#asset-history-heading", label: "Maintenance Job Cards" },
-        ]} />
-      </nav>}
+        ] },
+      ]} />}
+      {!selected && <ModuleSections title="Asset Maintenance sections" groups={[
+        { title: "Asset register", links: [
+          { label: "Browse assets", href: "#assets-heading" },
+          { label: "Asset form", href: "#asset-form-heading", hidden: !edit },
+        ] },
+      ]} />}
       {notice && <p role="status">{notice}</p>}
       {edit && <section aria-labelledby="asset-form-heading" className="min-w-0 space-y-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
         <header><h2 id="asset-form-heading" ref={heading} tabIndex={-1} className="type-title">{draft ? "Edit asset" : "Add asset"}</h2></header>

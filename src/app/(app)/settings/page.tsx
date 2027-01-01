@@ -48,9 +48,16 @@ export default function SettingsPage({ sectionView }: { sectionView?: SettingsSe
       sectionView === "branding" ? (canBrand ? <OrganisationBrandingForm /> : <Alert severity="warning">Organisation branding is available to eligible administrators.</Alert>) :
       sectionView ? <PreferencesForm role={userProfile?.role} initial={preferences} section={sectionView} /> :
       !preferences.setupCompleted ? <PreferencesForm role={userProfile?.role} initial={preferences} /> :
-      <ModuleSections inline title="Settings sections" links={[
-        ...visible.map(section => ({ href: `/settings/${section.id}`, label: section.label, description: section.description })),
-        { href: "/settings/ai-assistant", label: "AI assistant", description: "Assistant availability and Library retrieval." },
+      <ModuleSections title="Settings sections" groups={[
+        { title: "Workspace preferences", links: visible.filter(section => section.id !== "branding").map(section => ({
+          href: `/settings/${section.id}`, label: section.label, description: section.description,
+        })) },
+        { title: "Organisation and AI", links: [
+          ...visible.filter(section => section.id === "branding").map(section => ({
+            href: `/settings/${section.id}`, label: section.label, description: section.description,
+          })),
+          { href: "/settings/ai-assistant", label: "AI assistant", description: "Assistant availability and Library retrieval." },
+        ] },
       ]} />}
   </Box>;
 }

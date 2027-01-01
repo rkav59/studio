@@ -11,6 +11,7 @@ import { genericInductionGuide, inductionAudiences, inductionBookingStatuses, ty
 import { DEVELOPER_ORGANIZATION_ID } from "@/lib/billing/developer-organization";
 import { BackButton } from "@/components/ui/back-button";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { Button } from "@/components/ui/button";
 import { NativeField as Field } from "@/components/ui/native-field";
 import { Input } from "@/components/ui/input";
@@ -146,7 +147,14 @@ export function SheInductionWorkspace() {
     <BackButton href="/training-competence" label="Back to Training & Competence"/>
     <PageHeading>SHE Induction</PageHeading>
     <p className="text-muted-foreground">Choose a session scheduled by the SHE Officer for employees, visitors or contractors. The SHE Officer acknowledges and confirms bookings, then records actual attendance.</p>
-    <nav aria-label="SHE Induction sections" className="flex flex-wrap gap-1 border-y border-border py-2">{([['bookings','Bookings'],['sessions','Scheduled sessions'],['request','Book SHE induction'],['guides','Induction guides']] as const).map(([id, label]) => <Button key={id} variant="ghost" aria-pressed={panel === id} className="w-full aria-pressed:bg-accent aria-pressed:text-accent-foreground sm:w-auto" disabled={busy} onClick={() => setPanel(id)}>{label}</Button>)}</nav>
+    <ModuleSections title="SHE Induction sections" groups={[
+      { title: "Bookings and sessions", links: ([
+        ["bookings", "Bookings"], ["sessions", "Scheduled sessions"], ["request", "Book SHE induction"],
+      ] as const).map(([id, label]) => ({ label, current: panel === id, disabled: busy, onSelect: () => setPanel(id) })) },
+      { title: "Training material", links: [
+        { label: "Induction guides", current: panel === "guides", disabled: busy, onSelect: () => setPanel("guides") },
+      ] },
+    ]} />
     {records.isSuccess && <Button variant="outline" onClick={() => void records.refetch()} disabled={busy} className="w-full sm:w-auto">Refresh sessions and bookings</Button>}
     {notice && <p role="status" className="rounded-lg bg-muted p-4">{notice}</p>}
     {mutation.isError && <div role="alert" className="space-y-3"><p>{mutation.error.message} Unsaved form entries are retained.</p><Button variant="outline" onClick={() => void records.refetch()}>Refresh saved induction records</Button></div>}

@@ -82,6 +82,13 @@ try {
       console.error("Horizontal overflow", route, width, theme, details);
     }
   }
+  async function openWorkflow(name) {
+    const trigger = page.getByRole("navigation", { name, exact: true }).getByRole("button", { name, exact: true });
+    await trigger.click();
+    const menu = page.getByRole("menu", { name, exact: true });
+    await menu.waitFor();
+    return menu;
+  }
   page.on("pageerror", error => errors.push(error.message));
   await page.goto(base + "/ppe-management/items");
   await page.waitForURL("**/sign-in");
@@ -165,8 +172,8 @@ try {
     await page.waitForURL(url => url.pathname === "/risk-management/incidents" && url.searchParams.get("type") === "Near Miss");
     await page.getByRole("main").getByRole("link", { name: new RegExp(reportTitle) }).waitFor({ timeout: 15000 });
     await page.goto(base + "/dashboard");
-    const frequent = page.getByRole("navigation", { name: "Frequent tasks" });
-    await frequent.getByRole("link", { name: "Report an incident" }).click();
+    const frequent = await openWorkflow("Frequent tasks");
+    await frequent.getByRole("menuitem", { name: "Report an incident" }).click();
     await page.waitForURL("**/risk-management/incidents/new");
     const description = page.getByRole("textbox", { name: "Description of Event" });
     const draftText = "Verify recovery of an unfinished warehouse report.";
@@ -192,7 +199,8 @@ try {
     const inventory = page.getByRole("searchbox", { name: "Search PPE inventory" });
     await inventory.fill("Acceptance test");
     await crumbs.getByRole("link", { name: "PPE Management", exact: true }).click();
-    await page.getByRole("navigation", { name: "PPE Management sections" }).getByRole("link", { name: /inventory|items/i }).first().click();
+    const ppeMenu = await openWorkflow("PPE Management sections");
+    await ppeMenu.getByRole("menuitem", { name: "PPE Inventory" }).click();
     await inventory.waitFor();
     const inventoryTable = page.getByRole("table", { name: "PPE inventory", exact: true });
     const record = inventoryTable.getByRole("button", { name: itemName, exact: true });
@@ -235,6 +243,41 @@ try {
   console.log("Signed-in checks passed for tasks, breadcrumbs, page and record search, pins, recent pages and register return.");
 
   // These views link to the same register and should retain the dashboard scope.
+  for (const width of [320, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(base + "/risk-management");
+    const sections = page.getByRole("navigation", { name: "Risk Management sections" });
+    const trigger = sections.getByRole("button", { name: "Risk Management sections" });
+    const menu = page.getByRole("menu", { name: "Risk Management sections" });
+    await trigger.waitFor();
+    await menu.waitFor({ state: "hidden" });
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    await trigger.press("Enter");
+    await menu.waitFor();
+    const expected = [
+      ["Incidents & hazards", ["Incident register", "Hazard register", "Incident investigations"]],
+      ["Assessments & controls", ["Pre-task Risk Assessment", "Risk Assessments", "Risk Register", "Control Monitoring"]],
+      ["Compliance & tools", ["Legal register", "AI Tools"]],
+    ];
+    for (const [title, labels] of expected) {
+      const group = menu.getByRole("group", { name: title, exact: true });
+      await group.waitFor();
+      assert.deepEqual((await group.getByRole("menuitem").allTextContents()).map(label => label.trim()), labels);
+    }
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+    assert.ok(await trigger.evaluate(element => element === document.activeElement));
+    await trigger.click();
+    await menu.getByRole("menuitem", { name: "AI Tools", exact: true }).click();
+    await page.waitForURL(url => url.hash === "#ai-tools");
+    await page.getByRole("heading", { name: "Intelligent Risk Tools" }).waitFor();
+    await menu.waitFor({ state: "hidden" });
+    await checkPageWidth("risk-management", width, "workflow-menu");
+    await trigger.click();
+    await menu.getByRole("menuitem", { name: "Incident register", exact: true }).click();
+    await page.waitForURL(url => url.pathname === "/risk-management/incidents");
+  }
+
   await page.goto(base + "/risk-management/incidents?type=Near+Miss&recordable=true");
   const incidentViews = page.getByRole("navigation", { name: "Incident report views" });
   await incidentViews.getByRole("link", { name: "Unresolved reports" }).click();
@@ -403,15 +446,12 @@ try {
     await checkPageWidth("laboratory-safety", width, "field-operations");
 
     await page.goto(base + "/crane-hoist-safety");
-    const craneNavigation = page.getByRole("navigation", { name: "Crane and hoist sections" });
-    const historyLink = craneNavigation.getByRole("link", { name: "Inspection history" });
-    await historyLink.waitFor();
-    assert.ok((await historyLink.boundingBox()).height >= 44);
-    assert.equal(await historyLink.locator('svg[aria-hidden="true"]').count(), 1);
-    await page.keyboard.press("Tab");
+    const craneMenu = await openWorkflow("Crane and hoist sections");
+    const historyLink = craneMenu.getByRole("menuitem", { name: "Inspection history" });
+    assert.ok(await historyLink.evaluate(element => element.offsetHeight >= 44), "Menu items have a 44px touch target");
     await historyLink.focus();
+    assert.ok(await historyLink.evaluate(element => element === document.activeElement));
     assert.equal(await historyLink.evaluate(element => getComputedStyle(element).textDecorationLine), "none");
-    assert.notEqual(await historyLink.evaluate(element => getComputedStyle(element).outlineStyle), "none");
     await historyLink.click();
     await page.waitForURL(url => url.hash === "#history-heading");
     await page.getByRole("heading", { name: "Inspection history", exact: true }).waitFor();
@@ -431,10 +471,12 @@ try {
     await checkPageWidth("environmental-monitoring", width, "people-resources");
 
     await page.goto(base + "/training-competence/she-induction");
-    const inductionSections = page.getByRole("navigation", { name: "SHE Induction sections" });
-    await inductionSections.getByRole("button", { name: "Induction guides" }).click();
-    await inductionSections.getByRole("button", { name: "Induction guides", pressed: true }).waitFor();
+    const inductionSections = await openWorkflow("SHE Induction sections");
+    await inductionSections.getByRole("menuitem", { name: "Induction guides" }).click();
     await page.getByRole("heading", { name: /Generic SHE Induction guide/ }).waitFor();
+    const selectedInduction = await openWorkflow("SHE Induction sections");
+    assert.equal(await selectedInduction.getByRole("menuitem", { name: "Induction guides" }).getAttribute("aria-current"), "page");
+    await page.keyboard.press("Escape");
     await checkPageWidth("training-competence/she-induction", width, "people-resources");
   }
 
@@ -452,11 +494,13 @@ try {
     await page.getByText("No documents match your search or category.", { exact: true }).waitFor();
     await page.getByRole("button", { name: "Clear document filters" }).click();
     assert.equal(await librarySearch.inputValue(), "");
-    const librarySections = page.getByRole("navigation", { name: "Library sections" });
-    await librarySections.getByRole("link", { name: /Deletion requests/i }).click();
+    const librarySections = await openWorkflow("Library sections");
+    await librarySections.getByRole("menuitem", { name: /Deletion requests/i }).click();
     await page.waitForURL(url => url.searchParams.get("view") === "requests");
     await page.getByRole("heading", { name: /deletion requests/i }).waitFor();
-    assert.equal(await librarySections.getByRole("link", { name: /Deletion requests/i }).getAttribute("aria-current"), "page");
+    const libraryMenu = await openWorkflow("Library sections");
+    assert.equal(await libraryMenu.getByRole("menuitem", { name: /Deletion requests/i }).getAttribute("aria-current"), "page");
+    await page.keyboard.press("Escape");
     await checkPageWidth("library", width, "tools-insights");
   }
 
@@ -799,6 +843,51 @@ try {
     await page.waitForURL(url => url.pathname === destination);
     visited.add(route);
   }
+  await page.setViewportSize({ width: 390, height: 680 });
+  const workflowMenus = {
+    "dashboard": "Frequent tasks",
+    "she-notifications": "SHE notifications sections",
+    "risk-management": "Risk Management sections",
+    "sheq-audit": "SHEQ Audit sections",
+    "she-meetings": "SHE Meetings & Programs sections",
+    "checklist-templates": "Checklist Templates sections",
+    "laboratory-safety": "Laboratory Safety sections",
+    "crane-hoist-safety": "Crane and hoist sections",
+    "contractor-safety": "Contractor Safety sections",
+    "permit-to-work": "Permit to Work sections",
+    "job-cards": "Job Cards sections",
+    "emergency-preparedness": "Emergency Preparedness sections",
+    "ppe-management": "PPE Management sections",
+    "training-competence": "Training & Competence sections",
+    "maintenance": "Asset Maintenance sections",
+    "health-monitoring": "Health Monitoring sections",
+    "environmental-monitoring": "Environmental monitoring sections",
+    "ai-recommendations": "Ask Mimo sections",
+    "library": "Library sections",
+    "user-management": "User Management sections",
+    "settings": "Settings sections",
+    "billing": "Billing sections"
+  };
+  for (const [route, title] of Object.entries(workflowMenus)) {
+    await page.goto(base + "/" + route);
+    if (route === "settings") {
+      await page.getByRole("button", { name: "Use these settings and continue", exact: true }).click();
+      await page.waitForURL(url => url.pathname !== "/settings");
+      await page.goto(base + "/settings");
+    }
+    const trigger = page.getByRole("navigation", { name: title, exact: true }).getByRole("button", { name: title, exact: true });
+    await trigger.waitFor();
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    const menu = await openWorkflow(title);
+    assert.ok(await menu.getByRole("group").count(), route + " has a named workflow group");
+    assert.ok(await menu.getByRole("menuitem").count(), route + " has workflow destinations");
+    const box = await menu.boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= 390, route + " menu fits the phone viewport");
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+  }
+  console.log("Verified compact workflow menus across all 22 modules.");
+
   const directory = "src/app/(app)";
   const modulesWithHome = readdirSync(directory).filter(name => existsSync(join(directory, name, "page.tsx")));
   assert.deepEqual(modulesWithHome.filter(name => !visited.has(name)), [], "Every workspace module home must be exercised");

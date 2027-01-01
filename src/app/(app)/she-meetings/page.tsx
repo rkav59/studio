@@ -416,12 +416,16 @@ export default function SheMeetingsPage({ recordView }: { recordView?: "programs
         <ModuleSections
           inline
           title="SHE Meetings &amp; Programs sections"
-          links={[
-            { label: "Reminders", href: "#reminders-section" },
-            { label: "Timeline", href: "#timeline-section" },
-            { label: "SHE Programs", href: "/she-meetings/programs" },
-            { label: "SHE Meetings", href: "/she-meetings/meetings" },
-            { label: "Online meetings", href: "/she-meetings/online" },
+          groups={[
+            { title: "Planning and follow-up", links: [
+              { label: "Reminders", href: "#reminders-section" },
+              { label: "Timeline", href: "#timeline-section" },
+              { label: "SHE Programs", href: "/she-meetings/programs" },
+            ] },
+            { title: "Meetings", links: [
+              { label: "SHE Meetings", href: "/she-meetings/meetings" },
+              { label: "Online meetings", href: "/she-meetings/online" },
+            ] },
           ]}
         />
       )}

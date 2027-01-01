@@ -473,16 +473,31 @@ function RiskManagementContent({ recordView }: { recordView?: "incidents" | "haz
         <ModuleSections
           inline
           title="Risk Management sections"
-          links={[
-            { label: "Incident register", href: "/risk-management/incidents" },
-            { label: "Hazard register", href: "/risk-management/hazards" },
-            { label: "Incident investigations", href: "/risk-management/investigations", hidden: userProfile?.role === "visitor" },
-            { label: "Pre-task Risk Assessment", href: "/risk-management/pre-task", hidden: userProfile?.role === "visitor" },
-            { label: "Risk Assessments", href: "/risk-management/assessments" },
-            { label: "Risk Register", href: "/risk-management/risk-register" },
-            { label: "Control Monitoring", href: "/risk-management/controls" },
-            { label: "Legal register", href: "/risk-management/legal-register" },
-            { label: "AI Tools", href: "#ai-tools" },
+          groups={[
+            {
+              title: "Incidents & hazards",
+              links: [
+                { label: "Incident register", href: "/risk-management/incidents" },
+                { label: "Hazard register", href: "/risk-management/hazards" },
+                { label: "Incident investigations", href: "/risk-management/investigations", hidden: userProfile?.role === "visitor" },
+              ],
+            },
+            {
+              title: "Assessments & controls",
+              links: [
+                { label: "Pre-task Risk Assessment", href: "/risk-management/pre-task", hidden: userProfile?.role === "visitor" },
+                { label: "Risk Assessments", href: "/risk-management/assessments" },
+                { label: "Risk Register", href: "/risk-management/risk-register" },
+                { label: "Control Monitoring", href: "/risk-management/controls" },
+              ],
+            },
+            {
+              title: "Compliance & tools",
+              links: [
+                { label: "Legal register", href: "/risk-management/legal-register" },
+                { label: "AI Tools", href: "#ai-tools" },
+              ],
+            },
           ]}
         />
       )}

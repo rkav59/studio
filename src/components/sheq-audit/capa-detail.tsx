@@ -14,7 +14,7 @@ import { mimoAuditFocus } from "@/lib/mimo-workflow-drafts";
 import { Textarea } from "@/components/ui/textarea";
 import { Card,CardContent,CardHeader,CardTitle } from "@/components/ui/card";
 import { BackButton } from "@/components/ui/back-button";
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
 import { RecordDocument } from "@/components/records/record-document";
 import { recordHref } from "@/lib/resource-links";
@@ -83,16 +83,18 @@ export function CapaDetail({id}:{id:string}) {
   <div aria-live="polite">{notice&&<p role="status">{notice}</p>}{error&&<div role="alert" className="space-y-2"><p className="text-destructive">{error}</p><p className="text-sm">Your unsaved inputs are retained. If the record changed elsewhere, copy your draft before reloading the saved version.</p><Button variant="outline" onClick={()=>window.location.reload()}>Reload saved version</Button></div>}</div>
   {record.error&&<p role="alert" className="text-destructive">The saved CAPA could not be refreshed: {messageFor(record.error)}. Your current draft is retained.</p>}
   {(people.error||history.error||evidence.error)&&<div role="alert" className="space-y-2"><p className="text-destructive">Some CAPA details could not load: {messageFor(people.error||history.error||evidence.error)}</p><Button variant="outline" onClick={()=>{void people.refetch();void evidence.refetch();void history.refetch();}}>Retry details</Button></div>}
-  <nav aria-label="CAPA sections" className="border-y border-border py-2">
-    <SectionLinks links={[
+  <ModuleSections title="CAPA sections" groups={[
+    { title: "Plan and act", links: [
       { label: "Source finding", href: "#capa-source" },
       { label: "Plan", href: "#capa-plan" },
       { label: "Actions", href: "#capa-actions" },
       { label: "Evidence", href: "#capa-evidence" },
+    ] },
+    { title: "Verify and close", links: [
       { label: "Effectiveness review", href: "#capa-review" },
       { label: "Decision history", href: "#capa-history" },
-    ]} />
-  </nav>
+    ] },
+  ]} />
   <Card id="capa-source" className="scroll-mt-24"><CardHeader><CardTitle role="heading" aria-level={2}>Source audit finding</CardTitle></CardHeader><CardContent className="space-y-3"><p className="font-medium">{c.source.auditName}</p><p className="whitespace-pre-wrap break-words">{c.source.finding.description}</p><p className="text-sm text-muted-foreground">Original audit date: {displayDate(c.source.auditDate)} · Finding reference: {c.finding_id}</p>
    {c.source.finding.correctiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed correction:</strong> {c.source.finding.correctiveActionsProposed}</p>}
    {c.source.finding.preventiveActionsProposed&&<p className="whitespace-pre-wrap"><strong>Originally proposed prevention:</strong> {c.source.finding.preventiveActionsProposed}</p>}

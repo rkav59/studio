@@ -2,7 +2,7 @@
 import { RecordAction } from "@/components/ui/record-action";
 import { BackButton } from "@/components/ui/back-button";
 
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { PageHeading } from "@/components/ui/page-heading";
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -320,14 +320,16 @@ export default function KpiSettingsPage() {
         </div>
       ) : (
         <>
-          <nav aria-label="KPI settings sections" className="border-y border-border py-2">
-            <SectionLinks links={[
+          <ModuleSections title="KPI settings sections" groups={[
+            { title: "Indicator setup", links: [
               { href: "#targets", label: "Dashboard targets" },
               { href: "#custom", label: "Custom KPIs" },
+            ] },
+            { title: "Exposure data", links: [
               { href: "#hours", label: "Work hours" },
               { href: "#staff", label: "Staff complement" },
-            ]} />
-          </nav>
+            ] },
+          ]} />
           <section id="targets" aria-labelledby="targets-heading" tabIndex={-1} className="min-w-0 scroll-mt-24 space-y-4 border-t border-border pt-5">
             <header className="space-y-1">
               <h2 className="type-title" id="targets-heading">Dashboard targets and visibility</h2>

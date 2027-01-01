@@ -2,7 +2,7 @@
 import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
@@ -95,12 +95,12 @@ function InvestigationList({ source, view }: { source: string; view: "mimo" | "i
         )}
       </header>
 
-      <nav aria-label="Investigation sections">
-        <SectionLinks links={[
+      <ModuleSections title="Investigation sections" groups={[
+        { title: "Investigation records", links: [
           { label: "Investigations", href: investigationPath, current: view === "investigations" },
           { label: "Mimo reports", href: investigationPath + "?view=mimo", current: view === "mimo" },
-        ]} />
-      </nav>
+        ] },
+      ]} />
       {view==="mimo"?<MimoReportRegister key={scope.join(":")} />:<>
 
       {showCreate && canStart(profile.role) && (

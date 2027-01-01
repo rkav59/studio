@@ -5,7 +5,7 @@ import { recordHref } from "@/lib/resource-links";
 
 import { frequentTasks } from "@/lib/workspace-navigation";
 import { workspacePages } from "@/lib/workspace-preferences";
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { kpiSourceHref } from "@/lib/empty-state-actions";
 
 import { useEffect, useMemo, useState } from "react";
@@ -458,10 +458,9 @@ export function DashboardWorkspace({ performance = false }: { performance?: bool
           <Typography color="text.secondary">{actionItems.length ? "Priority items are shown above." : partialActions ? "No tasks in the available sources." : "You have no assigned tasks."}</Typography>}
       </Box>}
           </Box>
-          <Box component="nav" aria-label="Frequent tasks" sx={{ borderTop: "1px solid", borderColor: "divider", pt: 2 }}>
-      <SurfaceHeading title="Frequent tasks" />
-      <SectionLinks links={frequentTasks(workspacePages.map(([href, label]) => ({ href, label })), userProfile?.role)} />
-    </Box>
+          <ModuleSections title="Frequent tasks" groups={[
+        { title: "Record and review", links: frequentTasks(workspacePages.map(([href, label]) => ({ href, label })), userProfile?.role) },
+      ]} />
       </Stack>}
       {!data && !performance && activeTab === "reports" && actionPanel ? (
         <Box id="dashboard-actions" sx={{ scrollMarginTop: 96 }}>{actionPanel}</Box>

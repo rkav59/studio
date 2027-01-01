@@ -7,6 +7,7 @@ import { StatusBadge } from "@/components/ui/status-badge";
 import { BackButton } from "@/components/ui/back-button";
 
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
@@ -323,11 +324,11 @@ export default function InvestigationPage() {
         </div>
         <StatusBadge>{statuses[item.status]}</StatusBadge>
       </header>
-      <nav aria-label="Investigation sections" className="flex flex-wrap gap-1 border-y border-border py-2">
-        {tabs.map(tab => <Button key={tab} type="button" size="sm" variant="ghost"
-          className="min-h-11 aria-[current=location]:bg-accent aria-[current=location]:text-accent-foreground" aria-current={section === tab ? "location" : undefined}
-          disabled={pending} onClick={() => selectSection(tab)}>{tab}</Button>)}
-      </nav>
+      <ModuleSections title="Investigation sections" groups={[
+        { title: "Investigation workflow", links: tabs.map(tab => ({
+          label: tab, current: section === tab, disabled: pending, onSelect: () => selectSection(tab),
+        })) },
+      ]} />
       <Card>
         <CardHeader><CardTitle role="heading" aria-level={2}>{section}</CardTitle>
           {!edit && !completion && !confirmRemove && stageIndex >= 0 && <div className="flex flex-wrap items-center gap-2 pt-2">

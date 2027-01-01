@@ -7,6 +7,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SearchField } from "@/components/ui/search-field";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { Skeleton } from "@/components/ui/skeleton";
@@ -190,6 +191,12 @@ export default function UserManagementPage() {
                             </DialogContent>
                         </Dialog>
             </header>
+            <ModuleSections title="User Management sections" groups={[
+                { title: "Organisation members", links: [
+                    { label: "Organisation users", href: "#workspace-users-heading" },
+                    { label: "Invite a user", hidden: !canManageUsers, onSelect: () => setIsInviteDialogOpen(true) },
+                ] },
+            ]} />
             <section aria-labelledby="workspace-users-heading" className="min-w-0 space-y-4 border-t border-border pt-4">
                 <h2 id="workspace-users-heading" className="type-title">Organization Users</h2>
                 <div role="group" aria-label="User filters" className="grid min-w-0 gap-3 border-y border-border py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">

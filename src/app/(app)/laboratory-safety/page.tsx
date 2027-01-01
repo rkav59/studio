@@ -2,6 +2,7 @@
 import { NativeSelect } from "@/components/ui/native-select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { useState, type FormEvent } from "react";
@@ -68,6 +69,15 @@ export default function LaboratorySafety() {
         {canWrite && <Button aria-expanded={entryOpen} aria-controls={entryOpen ? "lab-finding-form" : undefined} onClick={() => { save.reset(); setEntryOpen(true); }}>Record finding</Button>}
       </div>
     </header>
+    <ModuleSections title="Laboratory Safety sections" groups={[
+      { title: "Inspection findings", links: [
+        { label: "My laboratory findings", href: "#lab-register-title" },
+        { label: "Record an inspection finding", hidden: !canWrite, onSelect: () => { save.reset(); setEntryOpen(true); } },
+      ] },
+      { title: "Incident reporting", links: [
+        { label: "Report a laboratory incident", href: "/risk-management/incidents/new", hidden: !canReportIncident },
+      ] },
+    ]} />
     {canWrite && entryOpen && <form id="lab-finding-form" aria-labelledby="lab-finding-title" onChange={() => { if (save.isSuccess) save.reset(); }} onSubmit={submit} className="grid min-w-0 gap-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
       <h2 id="lab-finding-title" className="type-title">Record an inspection finding</h2>
       <NativeField label="Hazard category"><NativeSelect value={topic} onChange={e=>setTopic(e.target.value as keyof typeof topics)}>{Object.keys(topics).map(t=><option key={t}>{t}</option>)}</NativeSelect></NativeField>

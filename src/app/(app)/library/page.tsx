@@ -5,7 +5,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { RecordName } from "@/components/ui/record-name";
 import { RecordAction } from "@/components/ui/record-action";
 import { SearchField } from "@/components/ui/search-field";
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { Suspense,useEffect,useRef,useState } from 'react';
 import { useSearchParams,useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -77,12 +77,12 @@ function LibraryWorkspace(){
  const needsReason=action?.decision==='request'||action?.decision==='reject';
  return <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6">
   <PageHeading>Library</PageHeading>
-  <nav aria-label="Library sections" className="border-y border-border py-2">
-        <SectionLinks links={[
-          { label: "Documents", href: "/library", current: !requestsView },
-          { label: manager ? "Deletion requests" : "My deletion requests", href: "/library?view=requests", current: requestsView },
-        ]} />
-      </nav>
+  <ModuleSections title="Library sections" groups={[
+    { title: "Document management", links: [
+      { label: "Documents", href: "/library", current: !requestsView },
+      { label: manager ? "Deletion requests" : "My deletion requests", href: "/library?view=requests", current: requestsView },
+    ] },
+  ]} />
   {requestsView?<DeletionRequests scope={scope} manager={manager} onReview={(item:LibraryDeletionRequest,decision)=>showAction({id:item.document_id,title:item.document_title,requestId:item.id,decision})}/>:<>
    <details className="min-w-0 rounded-[var(--radius)] border border-border bg-card px-4 sm:px-6">
     <summary className="min-h-11 cursor-pointer rounded-lg py-3 font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Add a document</summary>

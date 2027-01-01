@@ -226,16 +226,20 @@ export default function EmergencyPreparednessPage({ recordView }: { recordView?:
         </PageHeading>
       </div>
 
-      {!recordView && <ModuleSections inline title="Emergency Preparedness sections" links={[
-          { title: "Emergency Plans", description: "Response procedures and plan review dates.", href: "/emergency-preparedness/plans", count: plans.length, loading: isLoadingPlans, error: plansError, retry: reloadPlans },
-          { title: "Resource Inventory", description: "Emergency equipment, stock and inspection dates.", href: "/emergency-preparedness/resources", count: resources.length, loading: isLoadingResources, error: resourcesError, retry: reloadResources },
-          { title: "Mock Drill Logbook", description: "Scheduled drills, completed exercises and follow-up actions.", href: "/emergency-preparedness/drills", count: drills.length, loading: isLoadingDrills, error: drillsError, retry: reloadDrills },
-        ].map(section => ({
-          href: section.href, label: section.title, description: section.description,
-          summary: section.loading ? <p role="status">Loading summary.</p> : section.error ? (
-            <div><p role="alert">Summary unavailable.</p><Button variant="outline" onClick={() => void section.retry()}>Retry summary</Button></div>
-          ) : <p className="text-sm text-muted-foreground tabular-nums"><strong>{section.count}</strong> {section.count === 1 ? "record" : "records"}</p>,
-        }))} />}
+      {!recordView && <ModuleSections title="Emergency Preparedness sections" groups={[
+        { title: "Response readiness", links: [
+          { label: "Emergency Plans", href: "/emergency-preparedness/plans", description: isLoadingPlans ? "Loading summary" : plansError ? "Summary unavailable" : `${plans.length} records · response procedures and reviews` },
+          { label: "Resource Inventory", href: "/emergency-preparedness/resources", description: isLoadingResources ? "Loading summary" : resourcesError ? "Summary unavailable" : `${resources.length} records · equipment, stock and inspections` },
+        ] },
+        { title: "Exercises and follow-up", links: [
+          { label: "Mock Drill Logbook", href: "/emergency-preparedness/drills", description: isLoadingDrills ? "Loading summary" : drillsError ? "Summary unavailable" : `${drills.length} records · drills and follow-up` },
+        ] },
+        { title: "Retry unavailable summaries", links: [
+          { label: "Retry emergency plans summary", hidden: !plansError, onSelect: () => void reloadPlans() },
+          { label: "Retry resource inventory summary", hidden: !resourcesError, onSelect: () => void reloadResources() },
+          { label: "Retry mock drills summary", hidden: !drillsError, onSelect: () => void reloadDrills() },
+        ] },
+      ]} />}
 
       {!recordView && pendingDrillActions > 0 && (<Alert variant="info" className="shadow-card"><ListChecksIcon className="h-4 w-4" /><AlertTitle>Pending Drill Actions</AlertTitle><UiAlertDescription><strong className="tabular-nums">{pendingDrillActions}</strong> pending action items from mock drills. <Link className="ui-text-link" href="/emergency-preparedness/drills">Open drill logbook</Link></UiAlertDescription></Alert>)}
 
