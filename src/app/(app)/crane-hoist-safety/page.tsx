@@ -5,7 +5,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { useRef, useState, type FormEvent } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { PageHeading } from "@/components/ui/page-heading";
 import { Button } from "@/components/ui/button";
 import { NativeField as Field } from "@/components/ui/native-field";
@@ -143,13 +143,15 @@ export default function CraneHoistSafety() {
     {userProfile?.role === "visitor" && <p>Your role cannot access crane inspection records.</p>}
     {records.isError && <div role="alert" className="space-y-3"><p>Inspections could not be loaded: {records.error.message}</p><Button variant="outline" onClick={() => void records.refetch()}>Retry loading inspections</Button></div>}
     {records.isSuccess && userProfile?.role !== "visitor" && <>
-      <nav aria-label="Crane and hoist sections" className="border-y border-border py-2">
-        <SectionLinks links={[
+      <ModuleSections title="Crane and hoist sections" groups={[
+        { title: "Inspections", links: [
           { label: "Pre-use inspection", href: "#pre-use-heading" },
           { label: "Inspection history", href: "#history-heading" },
+        ] },
+        { title: "Authorisation", links: [
           { label: "Inspector and reviewer permissions", href: "#inspection-permissions", hidden: !manager },
-        ]} />
-      </nav>
+        ] },
+      ]} />
       {manager && <details id="inspection-permissions" className="min-w-0 scroll-mt-24 border-b border-border py-4">
         <summary className="min-h-11 cursor-pointer font-semibold">Inspector and reviewer permissions</summary>
         <p className="my-4 text-sm text-muted-foreground">Assign equipment-specific access after checking competency. Admin and SHE Officer can record and review, but must supply a competency reference. Core checklist requirements cannot be switched off.</p>

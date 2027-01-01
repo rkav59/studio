@@ -364,12 +364,16 @@ export default function PpeManagementPage({ recordView }: { recordView?: "items"
         <ModuleSections
           inline
           title="PPE Management sections"
-          links={[
-            { label: "Inspection Schedule", href: "#inspection-schedule" },
-            { label: "PPE Inventory", href: "/ppe-management/items" },
-            { label: "Issuance Log", href: "/ppe-management/issuances" },
-            { label: "Inspection Log", href: "/ppe-management/inspections" },
-            { label: "Job Role Matrix", href: "/ppe-management/job-role-matrix" },
+          groups={[
+            { title: "Stock and issue", links: [
+              { label: "PPE Inventory", href: "/ppe-management/items" },
+              { label: "Issuance Log", href: "/ppe-management/issuances" },
+              { label: "Job Role Matrix", href: "/ppe-management/job-role-matrix" },
+            ] },
+            { title: "Inspections", links: [
+              { label: "Inspection Schedule", href: "#inspection-schedule" },
+              { label: "Inspection Log", href: "/ppe-management/inspections" },
+            ] },
           ]}
         />
       )}

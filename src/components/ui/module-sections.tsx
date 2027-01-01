@@ -22,9 +22,15 @@ type SectionLink = {
   summary?: React.ReactNode;
 };
 
+type SectionAction = Omit<SectionLink, "href" | "summary"> & {
+  href?: never;
+  onSelect: () => void;
+  disabled?: boolean;
+};
+
 type SectionGroup = {
   title: string;
-  links: readonly SectionLink[];
+  links: readonly (SectionLink | SectionAction)[];
 };
 
 export function SectionLinks({ links }: { links: readonly SectionLink[] }) {
@@ -62,6 +68,9 @@ export function ModuleSections({ title, links, groups, description, inline }: {
       links: group.links.filter(link => !link.hidden),
     })).filter(group => group.links.length > 0);
 
+    if (visibleGroups.length === 0) return null;
+
+    const itemClass = "min-h-11 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus:bg-accent focus:text-accent-foreground aria-[current=page]:bg-accent aria-[current=page]:text-accent-foreground";
     return (
       <nav aria-label={title} className="min-w-0">
         {description && <p className="mb-2 text-sm text-muted-foreground">{description}</p>}
@@ -82,17 +91,25 @@ export function ModuleSections({ title, links, groups, description, inline }: {
                 {index > 0 && <DropdownMenuSeparator />}
                 <DropdownMenuGroup aria-label={group.title}>
                   <DropdownMenuLabel className="text-xs text-muted-foreground">{group.title}</DropdownMenuLabel>
-                  {group.links.map(link => (
-                    <DropdownMenuItem
-                      key={link.href}
-                      asChild
-                      className="min-h-11 cursor-pointer whitespace-normal [overflow-wrap:anywhere] focus:bg-accent focus:text-accent-foreground"
-                    >
-                      <Link href={link.href} aria-current={link.current ? "page" : undefined}>
-                        {link.label}
-                      </Link>
-                    </DropdownMenuItem>
-                  ))}
+                  {group.links.map(link => {
+                    const current = link.current ? "page" : undefined;
+                    const label = (
+                      <span className="min-w-0">
+                        <span className="block">{link.label}</span>
+                        {link.description && <span className="block text-xs text-muted-foreground">{link.description}</span>}
+                      </span>
+                    );
+                    return link.href !== undefined ? (
+                      <DropdownMenuItem key={link.href} asChild className={itemClass}>
+                        <Link href={link.href} aria-label={link.label} aria-current={current}>{label}</Link>
+                      </DropdownMenuItem>
+                    ) : (
+                      <DropdownMenuItem key={link.label} aria-label={link.label} aria-current={current} className={itemClass}
+                        disabled={link.disabled} onSelect={link.onSelect}>
+                        {label}
+                      </DropdownMenuItem>
+                    );
+                  })}
                 </DropdownMenuGroup>
               </React.Fragment>
             ))}

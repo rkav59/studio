@@ -253,12 +253,16 @@ export default function HealthMonitoringPage({ recordView }: { recordView?: "seg
         <ModuleSections
           inline
           title="Health Monitoring sections"
-          links={[
-            { label: "Certificate Expiries", href: "#certificate-expiries" },
-            { label: "Similar Exposure Groups", href: "/health-monitoring/segs" },
-            { label: "Industrial Hygiene Sampling", href: "/health-monitoring/ih-samples" },
-            { label: "Medical Tests", href: "/health-monitoring/medical-tests" },
-            { label: "Wellness Programs", href: "/health-monitoring/wellness-programs" },
+          groups={[
+            { title: "Occupational hygiene", links: [
+              { label: "Similar Exposure Groups", href: "/health-monitoring/segs" },
+              { label: "Industrial Hygiene Sampling", href: "/health-monitoring/ih-samples" },
+            ] },
+            { title: "Health surveillance", links: [
+              { label: "Certificate Expiries", href: "#certificate-expiries" },
+              { label: "Medical Tests", href: "/health-monitoring/medical-tests" },
+              { label: "Wellness Programs", href: "/health-monitoring/wellness-programs" },
+            ] },
           ]}
         />
       )}

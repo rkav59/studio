@@ -355,12 +355,16 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
       </div>
 
       {!recordView && (
-        <ModuleSections inline title="Contractor Safety sections" links={[
-          { label: "SHE Induction", href: "/training-competence/she-induction", description: "Book a scheduled induction." },
-          { label: "Contractor Register", href: "/contractor-safety/contractors", description: "Find contractor details and vetting records." },
-          { label: "Contractor Onboarding", href: "/contractor-safety/onboarding", description: "Track work readiness and handover." },
-          { label: "Job Cards", href: "/job-cards" },
-          { label: "Permit to Work", href: "/permit-to-work" },
+        <ModuleSections title="Contractor Safety sections" groups={[
+          { title: "Contractor readiness", links: [
+            { label: "Contractor Register", href: "/contractor-safety/contractors", description: "Find contractor details and vetting records." },
+            { label: "Contractor Onboarding", href: "/contractor-safety/onboarding", description: "Track work readiness and handover." },
+            { label: "SHE Induction", href: "/training-competence/she-induction", description: "Book a scheduled induction." },
+          ] },
+          { title: "Authorisation and work", links: [
+            { label: "Permit to Work", href: "/permit-to-work" },
+            { label: "Job Cards", href: "/job-cards" },
+          ] },
         ]} />
       )}
 
@@ -368,10 +372,11 @@ export function SafetyRegisters({ recordView }: { recordView?: "contractors" | "
         <ModuleSections
           inline
           title={recordView === "ptws" ? "Permit to Work sections" : "Job Cards sections"}
-          description="Manage internal work or associate records with a contractor."
-          links={[
-            { label: "Contractor Safety", href: "/contractor-safety" },
-            recordView === "ptws" ? { label: "Job Cards", href: "/job-cards" } : { label: "Permit to Work", href: "/permit-to-work" },
+          groups={[
+            { title: "Related work", links: [
+              { label: "Contractor Safety", href: "/contractor-safety" },
+              recordView === "ptws" ? { label: "Job Cards", href: "/job-cards" } : { label: "Permit to Work", href: "/permit-to-work" },
+            ] },
           ]}
         />
       )}

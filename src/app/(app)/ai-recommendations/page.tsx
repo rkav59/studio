@@ -4,7 +4,7 @@ import { RecommendationGenerator } from "@/components/ai-recommendations/recomme
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 import { MimoWorkflowPanel } from "@/components/ai-recommendations/mimo-workflow-panel";
 
@@ -18,12 +18,12 @@ export default function AiRecommendationsPage() {
         <Button asChild className="w-full sm:w-auto"><Link href="/mimo">Open Mimo chat</Link></Button>
       </header>
 
-      <nav aria-label="Ask Mimo sections" className="border-y border-border py-2">
-        <SectionLinks links={[
+      <ModuleSections title="Ask Mimo sections" groups={[
+        { title: "AI workflows", links: [
           { label: "AI workflows", href: "#mimo-workflows" },
           { label: "Incident report", href: "#incident-report" },
-        ]} />
-      </nav>
+        ] },
+      ]} />
 
       <AiStatus />
       <MimoWorkflowPanel />

@@ -5,6 +5,7 @@ import { RecordName } from "@/components/ui/record-name";
 import { SearchField } from "@/components/ui/search-field";
 import { cn } from "@/lib/utils";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { PageLoadingSkeleton } from "@/components/ui/page-loading-skeleton";
@@ -213,6 +214,13 @@ export default function ChecklistTemplatesPage() {
           <PlusCircle aria-hidden="true" /> Create New Template
         </Button>
       </header>
+      <ModuleSections title="Checklist Templates sections" groups={[
+        { title: "Template library", links: [
+          { label: "Browse checklist templates", href: "#template-library-heading" },
+          { label: "Create a checklist template", onSelect: handleCreateNew },
+        ] },
+        { title: "Downloads", links: [{ label: "Excel checklists", href: "#excel-checklists-heading" }] },
+      ]} />
 
       <section aria-labelledby="template-library-heading" className="min-w-0 space-y-4">
         <h2 id="template-library-heading" className="sr-only">Checklist templates</h2>

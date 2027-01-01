@@ -1,6 +1,6 @@
 "use client";
 import { PageHeading } from "@/components/ui/page-heading";
-import { SectionLinks } from "@/components/ui/module-sections";
+import { ModuleSections } from "@/components/ui/module-sections";
 import { BackButton } from "@/components/ui/back-button";
 
 
@@ -177,13 +177,15 @@ export default function BillingPage() {
         <p className="max-w-3xl text-muted-foreground">Choose a plan and billing period. Eligible new customers receive one 30-day trial per person or organisation.</p>
       </header>
 
-      <nav aria-label="Billing sections" className="border-y border-border py-2">
-        <SectionLinks links={[
+      <ModuleSections title="Billing sections" groups={[
+        { title: "Subscription", links: [
           { href: "#next-billing-date", label: "Next billing date", hidden: loading },
           { href: "#billing-plans", label: "Subscription plans" },
+        ] },
+        { title: "Payment terms", links: [
           { href: "#billing-terms", label: "Trial, payment and cancellation" },
-        ]} />
-      </nav>
+        ] },
+      ]} />
 
       {!loading && !billingAvailable && <p role="status" className="rounded-xl border border-border bg-muted p-4 text-sm text-foreground">Subscription checkout is not enabled yet. Your current workspace access is unchanged.</p>}
 

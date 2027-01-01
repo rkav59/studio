@@ -2,6 +2,7 @@
 import { useRegisterValue } from "@/contexts/register-navigation";
 import { NativeSelect } from "@/components/ui/native-select";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { useDeferredValue, useEffect, useRef, useState, type FormEvent } from "react";
@@ -105,6 +106,16 @@ function NoticeBoard({ profile }: { profile: UserProfile }) {
           setComposing(true);
         }}>Post a SHE notice</Button>}
       </header>
+      <ModuleSections title="SHE notifications sections" groups={[
+        { title: "Organisation notices", links: [
+          { label: "Browse organisation notices", href: "#notices-heading" },
+          { label: "Post a SHE notice", hidden: !canPublish, disabled: composing, onSelect: () => {
+            setStatus("");
+            publish.reset();
+            setComposing(true);
+          } },
+        ] },
+      ]} />
       {status && <p role="status" className="text-sm">{status}</p>}
       {composing && <section id="notice-composer-panel" aria-labelledby="notice-composer" className="min-w-0 space-y-4 rounded-[var(--radius)] border border-border bg-card p-5 sm:p-6">
         <header><h2 ref={formHeading} tabIndex={-1} id="notice-composer" className="type-title">New SHE notice</h2></header>

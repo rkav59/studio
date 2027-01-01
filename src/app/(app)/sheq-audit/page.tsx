@@ -535,11 +535,15 @@ export default function SheqAuditPage({ recordView, dashboardPeriod }: { recordV
             <ModuleSections
               inline
               title="SHEQ Audit sections"
-              links={[
-                { label: "CAPA register", href: "/sheq-audit/capa" },
-                { label: "Audit Program", href: "/sheq-audit/program" },
-                { label: "Completed Audits", href: "/sheq-audit/completed" },
-                { label: "Archived Audits", href: "/sheq-audit/archived" },
+              groups={[
+                { title: "Audit lifecycle", links: [
+                  { label: "Audit Program", href: "/sheq-audit/program" },
+                  { label: "Completed Audits", href: "/sheq-audit/completed" },
+                  { label: "Archived Audits", href: "/sheq-audit/archived" },
+                ] },
+                { title: "Corrective actions", links: [
+                  { label: "CAPA register", href: "/sheq-audit/capa" },
+                ] },
               ]}
             />
       )}

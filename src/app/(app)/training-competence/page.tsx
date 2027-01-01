@@ -345,13 +345,17 @@ export default function TrainingCompetencePage({ recordView = 'overview' }: { re
         <ModuleSections
           inline
           title="Training &amp; Competence sections"
-          links={[
-            { label: "SHE Induction", href: "/training-competence/she-induction" },
-            { label: "Reminders", href: "#reminders-section", hidden: recordsRequiringAttention.length === 0 },
-            { label: "Training Matrix", href: "#training-matrix" },
-            { label: "Job Role Matrix", href: "/training-competence/job-role-matrix" },
-            { label: "Course Catalog", href: "/training-competence/courses" },
-            { label: "Training Records", href: "/training-competence/records" },
+          groups={[
+            { title: "Training and induction", links: [
+              { label: "SHE Induction", href: "/training-competence/she-induction" },
+              { label: "Course Catalog", href: "/training-competence/courses" },
+              { label: "Training Records", href: "/training-competence/records" },
+            ] },
+            { title: "Competence and renewals", links: [
+              { label: "Training Matrix", href: "#training-matrix" },
+              { label: "Job Role Matrix", href: "/training-competence/job-role-matrix" },
+              { label: "Reminders", href: "#reminders-section", hidden: recordsRequiringAttention.length === 0 },
+            ] },
           ]}
         />
       {recordsRequiringAttention.length > 0 && (

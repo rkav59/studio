@@ -6,6 +6,7 @@ import Link from "next/link";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SearchField } from "@/components/ui/search-field";
 import { PageHeading } from "@/components/ui/page-heading";
+import { ModuleSections } from "@/components/ui/module-sections";
 
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -150,8 +151,15 @@ function MonitoringRegister({ profile }: { profile: NonNullable<ReturnType<typeo
         </div>
         {writer && canStartMonitoringAdd(Boolean(edit), save.isPending) && <Button ref={addButton} className={actionClass} onClick={event => openForm("new", event.currentTarget)}>Add monitoring record</Button>}
       </header>
+      <ModuleSections title="Environmental monitoring sections" groups={[
+        { title: "Monitoring", links: [
+          { label: "Monitoring register", href: "#monitoring-register" },
+          { label: "Status summary", href: "#monitoring-status", hidden: !readings.isSuccess },
+          { label: "Monitoring record form", href: "#monitoring-form-heading", hidden: !edit },
+        ] },
+      ]} />
       {notice && <p role="status" className="text-sm">{notice}</p>}
-      {readings.isSuccess && <div role="group" aria-label="Monitoring status shortcuts" className="grid gap-2 border-y border-border py-3 sm:grid-cols-3">
+      {readings.isSuccess && <div id="monitoring-status" role="group" aria-label="Monitoring status shortcuts" className="grid gap-2 border-y border-border py-3 sm:grid-cols-3">
         {summaryStatuses.map(value => (
           <Button
             key={value}
