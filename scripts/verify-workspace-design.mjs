@@ -523,51 +523,6 @@ try {
     await checkPageWidth("billing", width, "administration");
   }
 
-  await page.setViewportSize({ width: 390, height: 680 });
-  const workflowMenus = {
-    "dashboard": "Frequent tasks",
-    "she-notifications": "SHE notifications sections",
-    "risk-management": "Risk Management sections",
-    "sheq-audit": "SHEQ Audit sections",
-    "she-meetings": "SHE Meetings & Programs sections",
-    "checklist-templates": "Checklist Templates sections",
-    "laboratory-safety": "Laboratory Safety sections",
-    "crane-hoist-safety": "Crane and hoist sections",
-    "contractor-safety": "Contractor Safety sections",
-    "permit-to-work": "Permit to Work sections",
-    "job-cards": "Job Cards sections",
-    "emergency-preparedness": "Emergency Preparedness sections",
-    "ppe-management": "PPE Management sections",
-    "training-competence": "Training & Competence sections",
-    "maintenance": "Asset Maintenance sections",
-    "health-monitoring": "Health Monitoring sections",
-    "environmental-monitoring": "Environmental monitoring sections",
-    "ai-recommendations": "Ask Mimo sections",
-    "library": "Library sections",
-    "user-management": "User Management sections",
-    "settings": "Settings sections",
-    "billing": "Billing sections"
-  };
-  for (const [route, title] of Object.entries(workflowMenus)) {
-    await page.goto(base + "/" + route);
-    if (route === "settings") {
-      await page.getByRole("button", { name: "Use these settings and continue", exact: true }).click();
-      await page.waitForURL(url => url.pathname !== "/settings");
-      await page.goto(base + "/settings");
-    }
-    const trigger = page.getByRole("navigation", { name: title, exact: true }).getByRole("button", { name: title, exact: true });
-    await trigger.waitFor();
-    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
-    const menu = await openWorkflow(title);
-    assert.ok(await menu.getByRole("group").count(), route + " has a named workflow group");
-    assert.ok(await menu.getByRole("menuitem").count(), route + " has workflow destinations");
-    const box = await menu.boundingBox();
-    assert.ok(box && box.x >= 0 && box.x + box.width <= 390, route + " menu fits the phone viewport");
-    await page.keyboard.press("Escape");
-    await menu.waitFor({ state: "hidden" });
-  }
-  console.log("Verified compact workflow menus across all 22 modules.");
-
   const modules = ["emergency-preparedness", "risk-management", "health-monitoring", "ppe-management", "she-meetings", "sheq-audit", "training-competence", "contractor-safety", "permit-to-work", "job-cards"];
   for (const width of [320, 360, 390, 768, 1024, 1440]) {
     const height = width === 320 ? 420 : 900;
@@ -888,6 +843,51 @@ try {
     await page.waitForURL(url => url.pathname === destination);
     visited.add(route);
   }
+  await page.setViewportSize({ width: 390, height: 680 });
+  const workflowMenus = {
+    "dashboard": "Frequent tasks",
+    "she-notifications": "SHE notifications sections",
+    "risk-management": "Risk Management sections",
+    "sheq-audit": "SHEQ Audit sections",
+    "she-meetings": "SHE Meetings & Programs sections",
+    "checklist-templates": "Checklist Templates sections",
+    "laboratory-safety": "Laboratory Safety sections",
+    "crane-hoist-safety": "Crane and hoist sections",
+    "contractor-safety": "Contractor Safety sections",
+    "permit-to-work": "Permit to Work sections",
+    "job-cards": "Job Cards sections",
+    "emergency-preparedness": "Emergency Preparedness sections",
+    "ppe-management": "PPE Management sections",
+    "training-competence": "Training & Competence sections",
+    "maintenance": "Asset Maintenance sections",
+    "health-monitoring": "Health Monitoring sections",
+    "environmental-monitoring": "Environmental monitoring sections",
+    "ai-recommendations": "Ask Mimo sections",
+    "library": "Library sections",
+    "user-management": "User Management sections",
+    "settings": "Settings sections",
+    "billing": "Billing sections"
+  };
+  for (const [route, title] of Object.entries(workflowMenus)) {
+    await page.goto(base + "/" + route);
+    if (route === "settings") {
+      await page.getByRole("button", { name: "Use these settings and continue", exact: true }).click();
+      await page.waitForURL(url => url.pathname !== "/settings");
+      await page.goto(base + "/settings");
+    }
+    const trigger = page.getByRole("navigation", { name: title, exact: true }).getByRole("button", { name: title, exact: true });
+    await trigger.waitFor();
+    assert.equal(await trigger.getAttribute("aria-expanded"), "false");
+    const menu = await openWorkflow(title);
+    assert.ok(await menu.getByRole("group").count(), route + " has a named workflow group");
+    assert.ok(await menu.getByRole("menuitem").count(), route + " has workflow destinations");
+    const box = await menu.boundingBox();
+    assert.ok(box && box.x >= 0 && box.x + box.width <= 390, route + " menu fits the phone viewport");
+    await page.keyboard.press("Escape");
+    await menu.waitFor({ state: "hidden" });
+  }
+  console.log("Verified compact workflow menus across all 22 modules.");
+
   const directory = "src/app/(app)";
   const modulesWithHome = readdirSync(directory).filter(name => existsSync(join(directory, name, "page.tsx")));
   assert.deepEqual(modulesWithHome.filter(name => !visited.has(name)), [], "Every workspace module home must be exercised");
