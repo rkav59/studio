@@ -448,7 +448,7 @@ try {
     await page.goto(base + "/crane-hoist-safety");
     const craneMenu = await openWorkflow("Crane and hoist sections");
     const historyLink = craneMenu.getByRole("menuitem", { name: "Inspection history" });
-    assert.ok((await historyLink.boundingBox()).height >= 44);
+    assert.ok(await historyLink.evaluate(element => element.offsetHeight >= 44), "Menu items have a 44px touch target");
     await historyLink.focus();
     assert.ok(await historyLink.evaluate(element => element === document.activeElement));
     assert.equal(await historyLink.evaluate(element => getComputedStyle(element).textDecorationLine), "none");
