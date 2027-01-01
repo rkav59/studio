@@ -312,11 +312,25 @@ try {
     }), ["0px", "1px"], "Overview reporting period has one border");
 
     await page.getByRole("tab", { name: "Reports & actions" }).click();
-    const reports = page.getByRole("group", { name: "Report filters" });
-    const actions = page.getByRole("group", { name: "Action filters" });
-    for (const [group, names] of [[reports, ["Report status", "Report type"]], [actions, ["Urgency", "Action type", "Due date", "Source"]]]) {
+    const reportActivity = page.getByRole("region", { name: "Report activity" });
+    const assignedWork = page.getByRole("region", { name: "Assigned actions and reviews" });
+    const reports = reportActivity.getByRole("group", { name: "Report filters" });
+    const actions = assignedWork.getByRole("group", { name: "Action filters" });
+    const reportResults = reportActivity.getByRole("region", { name: "reports", exact: true });
+    await reportResults.waitFor();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    assert.ok(await reportResults.evaluate(element => element.getBoundingClientRect().top < window.innerHeight));
+    for (const [section, group, searchName, labels] of [
+      [reportActivity, reports, "Search reports", ["Report status", "Report type"]],
+      [assignedWork, actions, "Search actions", ["Urgency", "Action type", "Due date", "Source"]],
+    ]) {
+      const toggle = section.getByRole("button", { name: /^Filters/ });
+      await section.getByRole("searchbox", { name: searchName }).waitFor();
+      await group.waitFor({ state: "hidden" });
+      assert.equal(await toggle.getAttribute("aria-expanded"), "false");
+      await toggle.click();
       await group.waitFor();
-      for (const name of names) {
+      for (const name of labels) {
         const select = group.getByRole("combobox", { name });
         assert.ok(await select.evaluate(element => {
           const label = document.getElementById(element.getAttribute("aria-labelledby").split(" ")[0]);
@@ -326,8 +340,11 @@ try {
       const borders = await group.locator(".MuiOutlinedInput-root").evaluateAll(fields => fields.map(field => [
         getComputedStyle(field).borderTopWidth, getComputedStyle(field.querySelector("fieldset")).borderTopWidth,
       ]));
-      assert.deepEqual(borders, Array.from({ length: 5 }, () => ["0px", "1px"]));
+      assert.deepEqual(borders, Array.from({ length: 4 }, () => ["0px", "1px"]));
+      await toggle.click();
     }
+    const reportToggle = reportActivity.getByRole("button", { name: /^Filters/ });
+    await reportToggle.click();
     for (const name of ["Reported from", "Reported to"]) {
       const date = reports.getByLabel(name, { exact: true });
       assert.ok(await date.evaluate(element => {
@@ -335,6 +352,29 @@ try {
         const field = element.closest(".MuiOutlinedInput-root");
         return label.getBoundingClientRect().bottom <= field.getBoundingClientRect().top;
       }), name + " label sits above the date field");
+    }
+    await reportToggle.click();
+
+    if (width === 390) {
+      for (const [section, group, searchName, field, choice, key, value, searchKey, clear] of [
+        [reportActivity, reports, "Search reports", "Report type", "Near Miss", "reportType", "Near Miss", "reportSearch", "Clear report filters"],
+        [assignedWork, actions, "Search actions", "Due date", "Overdue", "due", "overdue", "actionSearch", "Clear action filters"],
+      ]) {
+        const search = section.getByRole("searchbox", { name: searchName });
+        const toggle = section.getByRole("button", { name: /^Filters/ });
+        await search.fill("warehouse");
+        await toggle.click();
+        await group.getByRole("combobox", { name: field }).click();
+        await page.getByRole("option", { name: choice, exact: true }).click();
+        await page.waitForURL(url => url.searchParams.get(key) === value && url.searchParams.get(searchKey) === "warehouse");
+        await section.getByRole("button", { name: "Filters (1)", exact: true }).waitFor();
+        await toggle.click();
+        await group.waitFor({ state: "hidden" });
+        await toggle.click();
+        await group.getByRole("button", { name: clear }).click();
+        await page.waitForURL(url => !url.searchParams.has(key) && url.searchParams.get(searchKey) === "warehouse");
+        assert.equal(await search.inputValue(), "warehouse");
+      }
     }
 
     await page.goto(base + "/dashboard/performance");
